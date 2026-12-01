@@ -1,0 +1,66 @@
+/* Paper, moss and small botanical marks. Live text stays separate from the frame.
+   The old 1024 × 340 raster border was stretched around a tall status card. */
+@font-face{font-family:'Cafe24 Dongdong';src:url('/fonts/location/Cafe24DongdongRegular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+:root{--font-place:'Cafe24 Dongdong','Jua',sans-serif;--hud-paper:#fffbee;--hud-ink:#365c47;--hud-edge:#bac9a5}
+#game #hud .player-card{
+ width:268px;max-width:268px;min-width:0;padding:14px 16px 11px!important;
+ border:1px solid #c1cba9!important;border-image:none!important;border-radius:22px 22px 22px 8px!important;
+ background:radial-gradient(ellipse at 10% 0%,#eef4dd99,transparent 70%),linear-gradient(145deg,#fffef7,#fff8e6)!important;
+ box-shadow:inset 0 0 0 4px #fffdf4,inset 0 0 0 5px #e5dfc3,0 4px 0 #a5b49a40,0 8px 18px #314f3320!important;
+ filter:none!important;backdrop-filter:none;isolation:isolate;
+}
+#game #hud .player-card::after{content:'';position:absolute;left:-11px;top:-12px;right:auto;bottom:auto;width:37px;height:42px;background:url('/art/hud/forest-sprig.svg') center/contain no-repeat;pointer-events:none;z-index:3}
+#game #hud .player-card>div{min-width:0}
+#game #hud .player-card>.level-badge{left:15px;top:15px;width:46px;min-width:46px;height:49px;padding-top:13px;border:1px solid #f7ffe9!important;border-radius:15px 15px 15px 5px!important;background:linear-gradient(145deg,#8aaf83,#527e60)!important;box-shadow:0 2px 0 #3c654833,inset 0 1px #e7f3cf!important;text-shadow:none!important;font-size:17px!important}
+#game #hud .player-card #nickname{padding-left:57px;max-width:100%;color:#365c47;font-size:17px;line-height:1.6;text-shadow:none}
+#game #hud .player-card .career-badges{padding-left:57px;margin-bottom:5px}
+#game #hud .player-card .career-title{color:#758269;font-size:12px}
+#game #hud .player-card #level-milestone{margin:8px 0 9px}
+#game #hud .player-card .xp-track{height:6px;margin-top:7px;border:1px solid #d2dbc2!important;border-radius:9px;background:#e3e9d7!important;box-shadow:inset 0 1px #fff8!important;overflow:hidden}
+#game #hud .player-card #xp-fill{background:linear-gradient(90deg,#729c71,#bdd6a0)!important;border-radius:inherit}
+#game #hud .player-card #xp-text,#game #hud .player-card #save-status{margin-top:6px;font-size:12px;line-height:1.6;letter-spacing:0}
+#game #hud .player-card #save-status{margin-right:0;color:#547e5c}
+#game #hud .player-card #save-status[data-state=error]{color:#a34842;font-size:14px}
+/* A small field-note card; the new handwriting is confined to the place display. */
+#game #hud .location-pill{
+ display:block;left:24px;bottom:28px;width:max-content;min-width:210px;max-width:290px;padding:16px 19px 13px!important;
+ border:1px solid #c6c7a5!important;border-image:none!important;border-radius:8px 19px 19px 19px!important;
+ background:radial-gradient(ellipse at 90% 0%,#edf2db88,transparent 70%),linear-gradient(155deg,#fffdf2,#f5f1dc)!important;
+ box-shadow:inset 0 0 0 4px #fffdf2,0 3px 0 #9d9c7440,0 7px 16px #334b2d17!important;
+ filter:none!important;backdrop-filter:none;color:#365c47!important;font-family:var(--font-place);font-weight:400;font-synthesis:none;font-size:22px;line-height:1.3;letter-spacing:0;pointer-events:none;
+}
+#game #hud .location-pill::before{content:'';position:absolute;left:-9px;top:-13px;width:27px;height:32px;background:url('/art/hud/forest-sprig.svg') center/contain no-repeat;transform:rotate(-25deg);pointer-events:none}
+#game #hud .location-pill>.ui-icon{width:19px;height:19px;margin-right:3px;vertical-align:-2px}
+#game #hud .location-pill>span:not(.ui-icon){display:block;max-width:245px;margin-top:5px;color:#66765d;font-family:var(--font-place);font-size:16px;line-height:1.4;font-weight:400;overflow-wrap:anywhere}
+#game #hud .location-pill[data-ambience]:not([data-ambience=""])::after{display:block;content:attr(data-ambience);margin-top:7px;padding-top:6px;border-top:1px dashed #c9cdb2;color:#6e7d63;font-family:var(--font-place);font-size:15px;font-weight:400;line-height:1.3;letter-spacing:0}
+/* Light paper anchors let the existing illustrated buttons remain easy to find. */
+@media(min-width:701px){
+ #game #hud .top-actions .wallet{border:1px solid #d9c7a4!important;border-image:none!important;border-radius:19px!important;background:linear-gradient(145deg,#fffdf4,#fff1d9)!important;box-shadow:inset 0 0 0 3px #fffbef,0 3px 0 #bca78033!important;padding:8px 17px 8px 10px!important}
+ #game #hud .brand-mini{border:1px solid #c1cba9!important;border-image:none!important;border-radius:8px 18px 18px 18px!important;background:linear-gradient(145deg,#fffef4,#eef2dd)!important;box-shadow:inset 0 0 0 3px #fffdf4,0 3px 0 #a5b49a33!important;padding:11px 19px!important;color:#43674d!important}
+}
+@media(max-width:700px){
+ #game #hud .player-card{width:200px;max-width:calc(100vw - 180px);padding:11px 12px 9px!important;border-radius:19px 19px 19px 7px!important}
+ #game #hud .player-card>.level-badge{left:11px;top:12px;width:40px;min-width:40px;height:44px;font-size:15px!important}
+ #game #hud .player-card #nickname{padding-left:47px;font-size:15px}
+ #game #hud .player-card .career-badges{padding-left:47px;margin-bottom:4px}
+ #game #hud .player-card #level-milestone{margin:7px 0}
+ #game #hud .player-card #xp-text,#game #hud .player-card #save-status{font-size:12px}
+ #game #hud .location-pill{left:15px;bottom:calc(145px + env(safe-area-inset-bottom,0px));min-width:0;max-width:180px;padding:11px 13px 9px!important;font-size:20px}
+ #game #hud .location-pill>span:not(.ui-icon){max-width:158px;font-size:14px;margin-top:3px}
+ #game #hud .location-pill[data-ambience]:not([data-ambience=""])::after{font-size:13px;margin-top:4px;padding-top:4px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #game #hud .player-card{transform:none!important;width:224px;max-width:224px;padding:10px 12px 9px!important}
+ #game #hud .player-card>.level-badge{left:11px;top:11px;width:40px;min-width:40px;height:44px;font-size:15px!important}
+ #game #hud .player-card #nickname{padding-left:48px;font-size:15px}
+ #game #hud .player-card .career-badges{padding-left:48px;margin-bottom:2px}
+ #game #hud .player-card #level-milestone{margin:4px 0}
+ #game #hud .player-card #level-milestone .chosen-title{font-size:12px}
+ #game #hud .player-card #xp-text,#game #hud .player-card #save-status{font-size:12px}
+ #game #hud .location-pill{left:134px;bottom:16px;min-width:0;max-width:180px;padding:10px 13px 8px!important;font-size:18px}
+ #game #hud .location-pill>span:not(.ui-icon){font-size:13px;margin-top:2px}
+ #game #hud .location-pill[data-ambience]:not([data-ambience=""])::after{font-size:12px;margin-top:3px;padding-top:3px}
+}
+/* Existing fold/scene controls always have the final say. */
+#game #hud.is-clean-screen :is(.player-card,.location-pill){display:none!important}
+.has-career-combat #game #hud .location-pill{display:none!important}

@@ -695,7 +695,12 @@
     "public/art/workshop/potion-4.webp": "8466517209a3b90e062033641b0501081fd13e9336816eb23ceae649da02712b",
     "public/art/workshop/potion-5.webp": "259df8df6fde51c800382dd497e4aea5555a911a4cf407ce8cd0cca1066f84a8",
     "public/art/workshop/recipe-card.webp": "2c7e6fce916e282edfe071b349732df6ab280cc7c37531df1fcde5a9c42c7556",
-    "src/class-room.ts": "dbd52cafa2d414d2f7cbb3435ec5ccebe3548aba555ded22a686425491d93b0e"
+    "src/class-room.ts": "dbd52cafa2d414d2f7cbb3435ec5ccebe3548aba555ded22a686425491d93b0e",
+    "src/forest-hud.css": "d1c1fab90b5064e5ba12e767a7c09a0607bf7f7992833bd2a34a49345f316e7a",
+    "public/art/hud/forest-sprig.svg": "24517b256e501bf487285a55a762e671d629fe253ec1bdeaf56171d38fc40198",
+    "public/fonts/location/Cafe24DongdongRegular.woff2": "5824eb30705b6d94d36748901b956967dcdf330a46f863e59e7ebd2e5a662efc",
+    "public/fonts/location/License-Dongdong.pdf": "7f5a431f1d65fb91b780ce77209b593c4828b5c45229530449258d6330ad985a",
+    "public/fonts/location/README.txt": "92f28a12ff351149059d2651788570dc47b0f89216cf35d210203799c6c8441b"
   },
-  "generation": "37edd90d33839ddf29d870ad4f5fe8b6df57a5a5872c4ab7b6ea8b26a133ccdb"
+  "generation": "d8e7db938f3881fa7c94c0cf3135f19183c56509c88e5e6fb027feee38dcce4e"
 }

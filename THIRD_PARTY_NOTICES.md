@@ -56,3 +56,7 @@ The bundled dependency retains its own copyright and license terms.
 ## 여기어때 잘난체 2
 
 이름표와 칭호에 ㈜여기어때컴퍼니의 원본 Jalnan2 서체를 사용합니다. 글꼴 파일은 변환·서브셋·개작하지 않았습니다. 공식 배포처는 https://www.gccompany.co.kr/font 이며, 저작권 안내와 공식 라이선스 전문을 `public/fonts/identity/NOTICE.txt` 및 `public/fonts/identity/Jalnan-LICENSE.pdf`에 포함합니다.
+
+## Current-place handwriting (2026-12-01)
+
+Cafe24 Dongdong Regular, copyright Cafe24. Selected via https://noonnu.cc/font_page/341 and downloaded from the publisher's original v3.0 distribution at https://fonts.cafe24.com/. The unmodified WOFF2 and original License-Dongdong.pdf are bundled in public/fonts/location/. Free commercial web embedding and redistribution are permitted under SIL OFL 1.1; standalone font sale is prohibited. See the included PDF and README for full provenance.
