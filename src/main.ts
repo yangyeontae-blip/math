@@ -1,3 +1,4 @@
+import {showStockMarket} from './stock-market-view';
 import { christmasActive, christmasNotice } from './christmas-event';
 import './christmas-event.css';
 import './design-tokens.css';
@@ -271,7 +272,7 @@ function openPlazaWelcome() {
 }
 function openShopStreet() {
   rememberMenu('shops', openShopStreet);
-  navPage('상점거리', shopStreetHtml(import.meta.env.BASE_URL, navButton('workshop','⚗️ 물약 공방','수학 정답으로 모은 지혜 구슬로 물약 만들기')) + '<div class="nav-links">'+navButton('walk','상점거리로 이동')+navButton('plaza','중앙 광장으로 돌아가기')+navButton('back','← 전체 지도')+'</div>', {outfit:()=>openShop('outfit'),beauty:openBeauty,pet:openPetShop,ride:openRideShop,weapon:()=>openShop('weapon'),potion:openPotionShop,workshop:openPotionWorkshop,walk:()=>world.inMarket?closeModal():walkTo('shopStreet','상점거리 입구',enterShopStreet),plaza:()=>walkTo('marketExit','중앙 광장 쪽 출구',()=>switchStage(0)),back:openNavigation});
+  navPage('상점거리', shopStreetHtml(import.meta.env.BASE_URL, navButton('stocks','🏡 숲속 주식 거래소','가격을 보고 가게 주식을 사고팔아요')+navButton('workshop','⚗️ 물약 공방','수학 정답으로 모은 지혜 구슬로 물약 만들기')) + '<div class="nav-links">'+navButton('walk','상점거리로 이동')+navButton('plaza','중앙 광장으로 돌아가기')+navButton('back','← 전체 지도')+'</div>', {outfit:()=>openShop('outfit'),beauty:openBeauty,pet:openPetShop,ride:openRideShop,weapon:()=>openShop('weapon'),potion:openPotionShop,stocks:()=>{if(state)void showStockMarket(state,{open:openModal,persist,refresh,toast});},workshop:openPotionWorkshop,walk:()=>world.inMarket?closeModal():walkTo('shopStreet','상점거리 입구',enterShopStreet),plaza:()=>walkTo('marketExit','중앙 광장 쪽 출구',()=>switchStage(0)),back:openNavigation});
 }
 function openAdventureBook(tab: 'discover' | 'collection' | 'learning' = 'discover') {
   if (!state) return;
@@ -1357,8 +1358,8 @@ async function submitCurriculumAnswer(value: string) {
   const input = document.querySelector<HTMLInputElement>('#curriculum-answer'); if (input) input.disabled = true;
   const numberEntry = document.querySelector<HTMLElement>('.curriculum-number');
   if (numberEntry) numberEntry.hidden = true;
-  const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state):{xp:0,levels:0};refresh();
-  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString():'');
+  const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state):{xp:0,levels:0,berries:0};refresh();
+  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+' · 베리 +'+mathReward.berries.toLocaleString():'');
   const result = $('#curriculum-result'); result.hidden = false;
   result.innerHTML = `<div class="curriculum-explanation"><strong>🌟 이렇게 생각해요</strong><p>${mathTextHtml(q.explanation)}</p></div><button id="curriculum-next" class="primary wide">${run.story ? '이야기 의뢰로 돌아가기 ✉️' : run.index + 1 < run.total ? '다음 문제 →' : run.review ? '복습 마치기' : run.graduation ? '졸업 모험 마치기 🎓' : '임무 완료하기 ✨'}</button>`;
   const recoveryFinished = run.review && run.index + 1 === run.total;
@@ -1624,7 +1625,7 @@ function submitAnswer() {
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   if(b.encounter.arena)career.recordMathAnswer('arena');else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
-  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state);toast('경험치 +'+growth.xp.toLocaleString());}
+  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state);toast('경험치 +'+growth.xp.toLocaleString()+' · 베리 +'+growth.berries.toLocaleString());}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
   if (!b.encounter.arena && !['multiplicationGate', 'expGate'].includes(b.kind) && b.round < (b.goalRounds ?? 1)) {
     audio.play('correct'); world.celebrate(); persist();
@@ -2116,7 +2117,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureConte
 }
 
 if ((import.meta as unknown as { env?: { DEV?: boolean; VITE_BROWSER_TEST?: string } }).env?.DEV || import.meta.env.VITE_BROWSER_TEST === '1') {
-  const devApi = { getWorld:()=>world, openFishing, openDonation, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
+  const devApi = { getWorld:()=>world, openFishing, openDonation, openStockMarket:()=>{if(state)void showStockMarket(state,{open:openModal,persist,refresh,toast});}, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
   Object.assign(window, { __berry: devApi }); void import('./dev-audit').then(module => module.installAudit(devApi as never));
 }
 

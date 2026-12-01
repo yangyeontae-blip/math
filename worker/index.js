@@ -1,3 +1,4 @@
+import {handleMarket} from './market.js';
 import { handleAccounts } from './accounts.js';
 import { handleCommunity } from './community.js';
 import { handleFeedback } from './feedback.js';
@@ -196,6 +197,7 @@ export default {
     if (url.pathname.startsWith('/api/account/')) return handleAccounts(request, env);
     if (url.pathname === '/api/community/guild' || url.pathname === '/api/community/duel') return handleCommunity(request, env);
     if (url.pathname === '/api/feedback') return handleFeedback(request, env);
+    if (url.pathname === '/api/market') return handleMarket(request,env,{json});
     if (url.pathname === '/api/donation') return handleDonation(request, env, { json, corsHeaders, rateLimited });
     if (url.pathname === '/api/weather') return handleWeather(request, env, { json, corsHeaders });
     if (url.pathname === '/promo.mp4') {

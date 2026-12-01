@@ -17,6 +17,8 @@ export const DONATION_GOALS = [
   { at: 100_000, label: '반딧불 등불 두 개가 켜져요' },
   { at: 1_000_000, label: '무지개 깃발이 올라가요' },
   { at: 10_000_000, label: '베리 나무 화관이 생겨요' },
+  { at: 20_000_000, label: '빛나는 꽃길 · 모두 5,000베리 선물' },
+  { at: 30_000_000, label: '무지개와 별 · 모두 10,000베리와 기념 칭호' },
 ] as const;
 export type DonationTotal = { total: number; gifts: number };
 
@@ -49,3 +51,10 @@ async function call(init: RequestInit | undefined, fetcher: typeof fetch): Promi
 export const fetchDonationTotal = (fetcher: typeof fetch = fetch) => call(undefined, fetcher);
 export const sendDonation = (amount: number, requestId: string, fetcher: typeof fetch = fetch) =>
   call({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ amount, requestId }) }, fetcher);
+
+export function claimDonation(s:Save,total:number,goal:number){
+ if(![20_000_000,30_000_000].includes(goal)||!Number.isSafeInteger(total)||total<goal)throw Error('아직 목표에 도착하지 않았어요.');
+ if(s.donationClaims.includes(goal))throw Error('이미 받은 선물이에요.');
+ const amount=goal===20_000_000?5000:10000;if(s.berries+amount>1e9)throw Error('베리를 조금 쓴 뒤 선물을 받아 주세요.');
+ s.berries+=amount;s.donationClaims.push(goal);return amount;
+}

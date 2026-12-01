@@ -25,7 +25,7 @@ test('the donation record survives save round trips and older saves start at zer
 test('goals open one by one as the shared total grows', () => {
   assert.equal(goalsReached(0), 0);
   assert.equal(goalsReached(DONATION_GOALS[0].at), 1);
-  assert.equal(goalsReached(DONATION_GOALS[3].at * 2), 4);
+  assert.equal(goalsReached(DONATION_GOALS[3].at * 2), 5);
 });
 
 test('server errors become child-friendly messages and nothing is applied', async () => {

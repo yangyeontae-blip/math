@@ -11,7 +11,7 @@ test('fishing tier titles travel only to catalog-4 plaza peers', () => {
   for (const c of MATH_CARDS.filter(c => c.tier === 'common')) fishingOf(s).cards[c.id] = 1;
   claimTierSet(s, 'common'); selectTitle(s, 'fish-common');
   const p = plazaProfile(s)!;
-  assert.equal(PLAZA_TITLE_CATALOG, 4); assert.equal(titleCatalogOf(4), 4);
+  assert.equal(PLAZA_TITLE_CATALOG, 5); assert.equal(titleCatalogOf(4), 4);
   assert.equal(compatibleTitleProfile(p, 4).selectedTitleId, 'fish-common');
   for (const old of [1, 2, 3]) { const q = compatibleTitleProfile(p, old); assert.equal(q.selectedTitleId, null); assert.ok(parsePlazaProfile(q)); }
   assert.ok(parsePlazaProfile(p));

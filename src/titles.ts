@@ -16,10 +16,11 @@ export const EXPEDITION_TITLES = [
 ] as const;
 
 
-export type TitleId = 'math-friend'|'level-50'|'level-100'|'level-300'|'level-500'|'level-1000'|'level-2000'|'ppojjaki'|'multiplication'|`grade-${number}`|`expedition-${number}`|'rich-1m'|'rich-10m'|'rich-100m'|'fish-common'|'fish-rare'|'fish-hero';
+export type TitleId = 'donation-together'|'math-friend'|'level-50'|'level-100'|'level-300'|'level-500'|'level-1000'|'level-2000'|'ppojjaki'|'multiplication'|`grade-${number}`|`expedition-${number}`|'rich-1m'|'rich-10m'|'rich-100m'|'fish-common'|'fish-rare'|'fish-hero';
 export type TitleStyle = 'leaf'|'star'|'divine'|'pet'|'study'|'explorer'|'wealth';
 export type TitleDefinition = {id:TitleId;name:string;style:TitleStyle;icon:string;requirement:string;level?:number;grade?:number;expeditions?:number;berries?:number};
 export const TITLES:readonly TitleDefinition[] = [
+ {id:'donation-together',name:'함께 빛낸 숲',style:'leaf',icon:'🌈',requirement:'기부함 3천만 달성 선물 받기'},
  {id:'level-50',name:'베리의 숲 지킴이',style:'leaf',icon:'🍃',requirement:'레벨 50 달성',level:50},
  {id:'level-100',name:'베리의 숲 전설',style:'star',icon:'✦',requirement:'레벨 100 달성',level:100},
  {id:'level-300',name:'베리의 숲 신',style:'divine',icon:'✧',requirement:'레벨 300 달성',level:300},
@@ -42,6 +43,7 @@ export function titleDefinition(id:unknown){return typeof id==='string'?TITLES.f
 export function titleAvailable(s:Save,t:TitleDefinition){
  if(operatorAccess())return true;
  if(t.level)return s.level>=t.level;
+ if(t.id==='donation-together')return !!s.donationClaims?.includes(30000000);
  if(t.berries)return s.berries>=t.berries;
  if(t.grade)return s.grade===t.grade&&!!s.curriculum?.graduationClaimed;
  if(t.expeditions!==undefined)return (s.expedition?.completed??-1)>=t.expeditions;
@@ -61,6 +63,7 @@ export function migratedTitle(s:Save):TitleId|null{
 export function activeTitle(s:Save){const t=titleDefinition(s.selectedTitleId);return t&&titleAvailable(s,t)?t:null;}
 /** One equipped, earned title grants one bonus. Merely owning titles never stacks effects. */
 export function titleEffect(s:Save){
+ if(s.selectedTitleId==='donation-together')return {attack:1,berries:1,label:'꾸미기용 기념 칭호'};
  const t=activeTitle(s);
  if(!t||t.id==='expedition-0')return {attack:1,berries:1,label:'칭호 능력 효과 없음'};
  const bonus=t.style==='explorer'?Math.min(.15,(t.expeditions??0)*.005):t.style==='wealth'?({'rich-1m':.05,'rich-10m':.1,'rich-100m':.15} as Record<string,number>)[t.id]??.05:t.style==='divine'?.15:t.style==='star'?.1:.05;

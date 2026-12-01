@@ -28,7 +28,7 @@ export function submitAstralAnswer(s:Save,runId:string,index:number,value:string
  recordCurriculumAttempt(s,q.unit,correct,0,q.skill,usedHint);
  if(!correct){g.wrong=Math.min(1e9,g.wrong+1);s.learning.wrong=Math.min(1e9,s.learning.wrong+1);return {correct:false,berries:0,xp:0,levels:0,stageComplete:false,firstStage:false,firstForest:false,usedHint};}
  g.correct=Math.min(1e9,g.correct+1);s.learning.correct=Math.min(1e9,s.learning.correct+1);recordDaily(s,'correct');
- const f=ASTRAL_FORESTS[a.forest],effects=potionEffects(s,now);let berries=usedHint?0:f.berries,xp=usedHint?0:mathQuestionXp(s.level,f.xp),firstStage=false,firstForest=false;
+ const f=ASTRAL_FORESTS[a.forest],effects=potionEffects(s,now);let berries=usedHint?0:2*f.berries,xp=usedHint?0:mathQuestionXp(s.level,f.xp),firstStage=false,firstForest=false;
  a.index++;a.hintLevel=0;a.draft='';const stageComplete=a.index===5;
  if(stageComplete){firstStage=a.stage===g.cleared[a.forest]&&(a.forest===0||g.cleared[a.forest-1]===10);if(firstStage){g.cleared[a.forest]++;berries+=f.stageBerries;xp+=f.stageXp;firstForest=g.cleared[a.forest]===10;if(firstForest){berries+=f.forestBerries;xp+=f.forestXp;}}p.active=null;}
  berries=Math.floor(berries*effects.berryMultiplier*(s.pet===PPOJJAK_PET_ID?1.5:1));xp=Math.floor(xp*effects.xpMultiplier*(s.pet===PPOJJAK_PET_ID?1.4:1));

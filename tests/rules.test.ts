@@ -48,7 +48,7 @@ test('division questions grow gradually harder across the ten hunt stages', () =
 });
 test('all weapons and upgrades give the documented rewards for every monster', () => {
   const s = newSave('베리', 0);
-  WEAPONS.forEach((w, wi) => { s.weapon = wi; for (let u = 0; u <= 3; u++) { s.weapons[wi] = u; MONSTERS.forEach((m, mi) => { assert.deepEqual(rewardFor(s, mi, true), { berries: m.berry + w.bonus + mathLevelBerries(1), xp: m.xp, score: Math.round(m.score * (w.multiplier + u * .1)) }); assert.equal(rewardFor(s, mi, false).berries, m.berry + w.bonus + 2 + mathLevelBerries(1, m.rounds)); assert.equal(rewardFor(s, mi, false).score, 0); }); } });
+  WEAPONS.forEach((w, wi) => { s.weapon = wi; for (let u = 0; u <= 3; u++) { s.weapons[wi] = u; MONSTERS.forEach((m, mi) => { assert.deepEqual(rewardFor(s, mi, true), { berries: 2*(m.berry + w.bonus) + mathLevelBerries(1), xp: 2*m.xp, score: Math.round(m.score * (w.multiplier + u * .1)) }); assert.equal(rewardFor(s, mi, false).berries, 2*(m.berry + w.bonus + 2) + mathLevelBerries(1, m.rounds)); assert.equal(rewardFor(s, mi, false).score, 0); }); } });
 });
 test('species-named forest creatures appear across the stages and require several correct answers', () => {
   assert.deepEqual(MONSTERS.slice(4).map(monster => monster.name), ['반짝 별꿀벌', '말랑 민들레 고양이', '살금 달빛 여우', '폭신 꽃구름 양', '씩씩 별도토리 곰']);
@@ -67,18 +67,18 @@ test('purchases, equipment and upgrades cannot spend more than the balance', () 
   buy(s, 'outfit', 7); upgrade(s, 'outfit', 7); upgrade(s, 'outfit', 7); assert.equal(s.berries, 110); assert.equal(s.outfits[7], 2); assert.throws(() => upgrade(s, 'outfit', 7));
 });
 test('outfit combat effects never change the division or arena score rule', () => {
-  const s = newSave('옷', 2), before = rewardFor(s, 3, true); s.berries = 1000; buy(s, 'outfit', 7); upgrade(s, 'outfit', 7); upgrade(s, 'outfit', 7); const after = rewardFor(s, 3, true); assert.equal(after.score, before.score); assert.equal(after.berries, before.berries); assert.equal(after.xp, before.xp + 2);
+  const s = newSave('옷', 2), before = rewardFor(s, 3, true); s.berries = 1000; buy(s, 'outfit', 7); upgrade(s, 'outfit', 7); upgrade(s, 'outfit', 7); const after = rewardFor(s, 3, true); assert.equal(after.score, before.score); assert.equal(after.berries, before.berries); assert.equal(after.xp, before.xp + 4);
 });
-test('level-up threshold, remaining XP and 20 berry gift', () => {
-  const s = newSave('성장', 3); for (let i = 0; i < 4; i++) grantReward(s, 0, true); assert.equal(s.level, 2); assert.equal(s.xp, 0); assert.equal(s.berries, 4 * (8 + mathLevelBerries(1)) + 20); assert.equal(s.tutorial.battle, true);
-  let levelBerries = 0; for (let i = 0; i < 4; i++) { levelBerries += mathLevelBerries(s.level); grantReward(s, 3, false); } assert.equal(s.level, 3); assert.equal(s.xp, 0); assert.equal(s.berries, 140 + 4 * mathLevelBerries(1) + levelBerries);
+test('doubled math XP crosses level thresholds and preserves level gifts', () => {
+ const s=newSave('성장',3);const first=grantReward(s,0,true);assert.equal(first.xp,20);assert.equal(s.level,1);const second=grantReward(s,0,true);assert.equal(second.levels,1);assert.equal(s.level,2);assert.equal(s.xp,0);assert.equal(s.berries,68);assert.deepEqual(validateSave(s),s);
 });
+
 test('secret milestone gifts are paid once on crossing levels 30, 50 and 100', () => {
   for (const [level, gift] of [[30, 30_000], [50, 50_000], [100, 100_000]]) {
     const s = newSave('비밀', 0); s.level = level - 1; s.xp = s.level * 40 - 1;
     const result = grantReward(s, 0, true);
     assert.equal(s.level, level); assert.deepEqual(result.milestones, [{ level, berries: gift }]);
-    assert.equal(s.berries, 8 + mathLevelBerries(level - 1) + 20 + gift);
+    assert.equal(s.berries, 16 + mathLevelBerries(level - 1) + 20 + gift);
     assert.deepEqual(grantReward(s, 0, true).milestones, []);
     assert.deepEqual(validateSave(JSON.parse(JSON.stringify(s))), s);
   }
@@ -101,7 +101,7 @@ test('stages have fixed, non-refilling berries and unlock only after all hunts',
   s.journey.stage = 2; assert.equal(rematchHunt(s, 0), null);
 });
 test('outfit effects boost rewards but do not make problems or weapons optional', () => {
-  const s = newSave('꽃', 0); s.berries = 1000; buy(s, 'outfit', 7); assert.equal(rewardFor(s, 0, false).xp, MONSTERS[0].xp + 2);
+  const s = newSave('꽃', 0); s.berries = 1000; buy(s, 'outfit', 7); assert.equal(rewardFor(s, 0, false).xp, 2*(MONSTERS[0].xp + 2));
   const before = s.berries; s.journey.stage = 1; collectBerry(s, 0); assert.equal(s.berries - before, berryValue(1));
   const encounter = new Encounter(0, false, 1); assert.equal(encounter.answer(String(encounter.question.answer)), 'correct');
 });
@@ -114,7 +114,7 @@ test('trees give only 2 to 4 berries once and stronger weapons cut faster', () =
 test('version 2 saves migrate with untouched tree progress', () => {
   const old = structuredClone(newSave('예전', 0)) as unknown as Record<string, unknown>; old.version = 2;
   const journey = old.journey as { maps: Array<Record<string, unknown>> }; journey.maps.forEach(m => delete m.trees);
-  const migrated = validateSave(old); assert.equal(migrated.version,26); assert.deepEqual(migrated.journey.maps[0].trees, []); assert.equal(migrated.ride, -1); assert.deepEqual(migrated.rides, {}); assert.equal(migrated.pet, -1); assert.deepEqual(migrated.hairstyles, { 0: true }); assert.equal(migrated.settings.maxDividend, 0); assert.equal(migrated.settings.multiplicationRange, 'stage'); assert.equal(migrated.settings.focusUnit, 'all'); assert.equal(migrated.settings.spiralReview, true); assert.deepEqual(migrated.room, { furniture: [], inside: false, positions: {} }); assert.deepEqual(migrated.expedition, { completed: 0, selectedTitle: 0, active: null }); assert.equal(migrated.forest, 'division'); assert.equal(migrated.multiplicationJourney.stage, 0); assert.equal(migrated.curriculum.units.circle.completedMissions.length, 0);
+  const migrated = validateSave(old); assert.equal(migrated.version,27); assert.deepEqual(migrated.journey.maps[0].trees, []); assert.equal(migrated.ride, -1); assert.deepEqual(migrated.rides, {}); assert.equal(migrated.pet, -1); assert.deepEqual(migrated.hairstyles, { 0: true }); assert.equal(migrated.settings.maxDividend, 0); assert.equal(migrated.settings.multiplicationRange, 'stage'); assert.equal(migrated.settings.focusUnit, 'all'); assert.equal(migrated.settings.spiralReview, true); assert.deepEqual(migrated.room, { furniture: [], inside: false, positions: {} }); assert.deepEqual(migrated.expedition, { completed: 0, selectedTitle: 0, active: null }); assert.equal(migrated.forest, 'division'); assert.equal(migrated.multiplicationJourney.stage, 0); assert.equal(migrated.curriculum.units.circle.completedMissions.length, 0);
 });
 test('teacher curriculum ceilings and local learning records behave safely', () => {
   const s = newSave('수업', 0);
@@ -196,9 +196,9 @@ test('Junwoo potions last for their exact time and never overspend', () => {
   buyPotion(s, 0); buyPotion(s, 0); assert.equal(s.berries, 1_000 - POTIONS[0].price * 2); assert.equal(s.potions.stock[0], 2);
   usePotion(s, 0, now); assert.equal(s.potions.berryMultiplier, 2); assert.equal(potionEffects(s, now).berrySeconds, 600);
   assert.throws(() => usePotion(s, 0, now + 1_000)); assert.equal(s.potions.stock[0], 1);
-  const doubled = rewardFor(s, 0, false, now + 599_000).berries; assert.equal(doubled, (MONSTERS[0].berry + 2 + mathLevelBerries(1)) * 2);
+  const doubled = rewardFor(s, 0, false, now + 599_000).berries; assert.equal(doubled, (2*(MONSTERS[0].berry + 2) + mathLevelBerries(1)) * 2);
   for (let i = 0; i < 8; i++) grantReward(s, 0, false, now + 599_000);
-  assert.equal(potionEffects(s, now + 600_001).berryMultiplier, 1); assert.equal(rewardFor(s, 0, false, now + 600_001).berries, MONSTERS[0].berry + 2 + mathLevelBerries(s.level));
+  assert.equal(potionEffects(s, now + 600_001).berryMultiplier, 1); assert.equal(rewardFor(s, 0, false, now + 600_001).berries, 2*(MONSTERS[0].berry + 2) + mathLevelBerries(s.level));
   usePotion(s, 0, now + 600_001); assert.equal(s.potions.stock[0], 0);
   const poor = newSave('부족', 0); assert.throws(() => buyPotion(poor, 2)); assert.equal(poor.berries, 0);
 });
@@ -223,7 +223,7 @@ test('version 8 active potions become a safe five-minute time effect', () => {
   const old = structuredClone(newSave('옛물약', 0)) as unknown as Record<string, unknown>;
   old.version = 8; old.potions = { stock: [1, 0, 0], berryMultiplier: 2, berryUses: 3, xpMultiplier: 1, xpUses: 0 };
   const restored = validateSave(old), effect = potionEffects(restored);
-  assert.equal(restored.version,26); assert.equal(restored.potions.stock.length, POTIONS.length); assert.equal(effect.berryMultiplier, 2); assert.ok(effect.berrySeconds > 295 && effect.berrySeconds <= 300); assert.equal(effect.xpSeconds, 0);
+  assert.equal(restored.version,27); assert.equal(restored.potions.stock.length, POTIONS.length); assert.equal(effect.berryMultiplier, 2); assert.ok(effect.berrySeconds > 295 && effect.berrySeconds <= 300); assert.equal(effect.xpSeconds, 0);
 });
 
 import { sha256Hex } from '../src/sha256';
@@ -253,10 +253,10 @@ test('a nickname change charges exactly 100,000 berries and preserves the save i
 
 test('math forest bonuses grow without modifying the village tutorial or arena',()=>{
  const save=newSave('수학친구',0,3);const monster=MONSTERS[0],stage=3;
- assert.equal(rewardFor(save,0,false).berries,monster.berry+2+mathLevelBerries(1));
+ assert.equal(rewardFor(save,0,false).berries,2*(monster.berry+2)+mathLevelBerries(1));
  journeyFor(save).stage=stage;
- assert.deepEqual(rewardFor(save,0,false),{berries:Math.round((monster.berry+2+stage*5)*1.1)+mathLevelBerries(1),xp:Math.round(monster.xp*1.1),score:0});
- assert.deepEqual(rewardFor(save,0,true),{berries:monster.berry+mathLevelBerries(1),xp:monster.xp,score:monster.score});
+ assert.deepEqual(rewardFor(save,0,false),{berries:2*Math.round((monster.berry+2+stage*5)*1.1)+mathLevelBerries(1),xp:2*Math.round(monster.xp*1.1),score:0});
+ assert.deepEqual(rewardFor(save,0,true),{berries:2*monster.berry+mathLevelBerries(1),xp:2*monster.xp,score:monster.score});
  assert.deepEqual(rewardFor(save,0,false,Date.now(),false),{berries:0,xp:0,score:0});
  assert.equal(clearBonus(stage),308);
 });

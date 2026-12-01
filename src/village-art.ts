@@ -378,5 +378,7 @@ export function donationBoxModel(){
  const flag=goal(2);piece(flag,dark,new T.CylinderGeometry(.04,.05,2.4,6),-.85,1.3,.45);
  for(const [i,c] of [0xe86a6a,0xf2b24c,0xf2e35c,0x7cc47a,0x6aa5e8].entries())block(flag,c,-.55,2.35-i*.14,.45,.56,.14,.03);
  const wreath=goal(3);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;orb(wreath,i%2?berry:leaf,Math.cos(a)*.55,1.82+Math.sin(a)*.08,Math.sin(a)*.55,.1);}
+ const path=goal(4);for(let i=0;i<16;i++){const x=(i%2?1:-1)*1.4,z=1+Math.floor(i/2)*.35;const flower=orb(path,0xffd985,x,.18,z,.12);(flower.material as T.MeshStandardMaterial).emissive=new T.Color(0x665522);}
+ const rainbow=goal(5);for(let i=0;i<5;i++){const arc=piece(rainbow,[0xf07886,0xf6b763,0xf3dc7d,0x90c995,0x8cbdeb][i],new T.TorusGeometry(1.5+i*.11,.05,6,32,Math.PI),0,2.7,-.5);arc.rotation.z=0;}for(const x of [-1.9,1.9])orb(rainbow,0xffdf75,x,3.2,-.5,.18);
  return g;
 }

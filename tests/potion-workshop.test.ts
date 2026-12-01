@@ -5,13 +5,13 @@ import { WORKSHOP_MAX_ORBS, SHOP_BOOST_DAILY_LIMIT, WORKSHOP_RECIPES, WORKSHOP_O
 
 const now = new Date(2026, 10, 21, 12).getTime();
 
-test('math monster berries grow with level by four per round', () => {
+test('math monster berries grow with level by eight per round', () => {
   const s = newSave('수학왕', 0); s.level = 60;
-  assert.equal(mathLevelBerries(60), 240); assert.equal(mathLevelBerries(500, 3), 6000);
-  assert.equal(rewardFor(s, 0, true, now).berries, MONSTERS[0].berry + 240);
-  assert.equal(rewardFor(s, 8, false, now).berries, MONSTERS[8].berry + 2 + 240 * MONSTERS[8].rounds);
+  assert.equal(mathLevelBerries(60), 480); assert.equal(mathLevelBerries(500, 3), 12000);
+  assert.equal(rewardFor(s, 0, true, now).berries, MONSTERS[0].berry * 2 + 480);
+  assert.equal(rewardFor(s, 8, false, now).berries, 2 * (MONSTERS[8].berry + 2) + 480 * MONSTERS[8].rounds);
   assert.equal(rewardFor(s, 8, false, now, false).berries, 0);
-  assert.equal(mathLevelBerries(Number.NaN), 4); assert.equal(mathLevelBerries(10 ** 9), 400000);
+  assert.equal(mathLevelBerries(Number.NaN), 8); assert.equal(mathLevelBerries(10 ** 9), 800000);
 });
 
 test('strong boost potions are workshop-only and weak ones are limited per day', () => {

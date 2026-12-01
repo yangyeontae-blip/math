@@ -1,3 +1,4 @@
+import { emptyMarket, validMarket, type MarketSave } from './stock-market';
 import {DAWN_WEAPONS,DAWN_OUTFITS,DAWN_PETS,DAWN_RIDES,dawnItem} from './dawn-collection';
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
 import {operatorAccess} from './operator-access';
@@ -226,7 +227,7 @@ import { emptyAdventure, defaultDesign, validAdventure, type AdventureProgress }
 export const ROOM_GRID_COLUMNS = 5;
 export const ROOM_GRID_ROWS = 4;
 export interface Save {
-  version: 26; profileId:string; partyClaims:{id:string;expiresAt:number}[]; selectedTitleId:TitleId|null; astralStudy:AstralStudy; world2: WorldTwoProgress; career: CareerProgress; grade: SchoolGrade; nickname: string; character: number; berries: number; level: number; xp: number;
+  version: 27; market: MarketSave; donationClaims: number[]; profileId:string; partyClaims:{id:string;expiresAt:number}[]; selectedTitleId:TitleId|null; astralStudy:AstralStudy; world2: WorldTwoProgress; career: CareerProgress; grade: SchoolGrade; nickname: string; character: number; berries: number; level: number; xp: number;
   weapon: number; outfit: number; weapons: Record<string, number>; outfits: Record<string, number>;
   ride: number; rides: Record<string, boolean>; pet: number; pets: Record<string, boolean>;
   hairstyle: number; hairstyles: Record<string, boolean>; face: number; faces: Record<string, boolean>; teacherMode: boolean;
@@ -286,7 +287,7 @@ export const STAGE_DIVISION_DIFFICULTY = [
 export function newSave(nickname: string, character: number, grade: SchoolGrade = 3): Save {
   if (!nickname.trim() || [...nickname.trim()].length > 10 || !Number.isInteger(character) || character < 0 || character > 3 || !Number.isInteger(grade) || grade < 1 || grade > 6) throw new Error('이름은 1~10자, 학년과 캐릭터를 골라 주세요.');
   const hairstyle = CHARACTERS[character].style;
-  return { version: 26, fishing: emptyFishing(), donation: { given: 0, gifts: 0 }, workshop: emptyPotionWorkshop(), profileId:crypto.randomUUID(), partyClaims:[], selectedTitleId:null, astralStudy:emptyAstralStudy(), world2: emptyWorldTwo(), career: emptyCareer(), grade, nickname: nickname.trim(), character, berries: 0, level: 1, xp: 0, weapon: 0, outfit: 0, weapons: { 0: 0 }, outfits: { 0: 0 }, ride: -1, rides: {}, pet: -1, pets: {}, hairstyle, hairstyles: { 0: true, [hairstyle]: true }, face: 0, faces: { 0: true }, teacherMode: false, best: 0, position: { x: 0, z: 8 }, tutorial: { collected: false, battle: false, shop: false }, settings: { music: true, sound: true, lowQuality: false, maxDividend: 0, multiplicationRange: 'stage', sessionMinutes: 0, focusUnit: 'all', spiralReview: true, practice: { operation: 'auto', tier: 1, skipPicker: false } }, learning: { elapsedSeconds: 0, correct: 0, wrong: 0, wrongQuestions: [] }, discoveries: { monsters: [], pets: [], outfits: [0] }, room: { furniture: [], inside: false, positions: {} }, forest: grade <= 2 ? 'addition' : 'division', journey: emptyJourney(), multiplicationJourney: emptyJourney(), multiplicationFinal: null, multiplicationCompleted: false, multiplicationRewardClaimed: false, additionJourney: emptyJourney(), subtractionJourney: emptyJourney(), additionCompleted: false, subtractionCompleted: false, curriculum: emptyCurriculumProgress(), potions: { stock: POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 }, garden: { rescued: 0, flowers: [-1, -1, -1] }, expedition: emptyExpedition(), story: emptyStory(), homestead: emptyHomestead(), exploration: emptyExploration(), forestTrail: emptyForestTrail(), forestActivities: emptyForestActivities(), petFriends: {}, adventure: emptyAdventure(grade) };
+  return { version: 27, market: emptyMarket(), donationClaims: [], fishing: emptyFishing(), donation: { given: 0, gifts: 0 }, workshop: emptyPotionWorkshop(), profileId:crypto.randomUUID(), partyClaims:[], selectedTitleId:null, astralStudy:emptyAstralStudy(), world2: emptyWorldTwo(), career: emptyCareer(), grade, nickname: nickname.trim(), character, berries: 0, level: 1, xp: 0, weapon: 0, outfit: 0, weapons: { 0: 0 }, outfits: { 0: 0 }, ride: -1, rides: {}, pet: -1, pets: {}, hairstyle, hairstyles: { 0: true, [hairstyle]: true }, face: 0, faces: { 0: true }, teacherMode: false, best: 0, position: { x: 0, z: 8 }, tutorial: { collected: false, battle: false, shop: false }, settings: { music: true, sound: true, lowQuality: false, maxDividend: 0, multiplicationRange: 'stage', sessionMinutes: 0, focusUnit: 'all', spiralReview: true, practice: { operation: 'auto', tier: 1, skipPicker: false } }, learning: { elapsedSeconds: 0, correct: 0, wrong: 0, wrongQuestions: [] }, discoveries: { monsters: [], pets: [], outfits: [0] }, room: { furniture: [], inside: false, positions: {} }, forest: grade <= 2 ? 'addition' : 'division', journey: emptyJourney(), multiplicationJourney: emptyJourney(), multiplicationFinal: null, multiplicationCompleted: false, multiplicationRewardClaimed: false, additionJourney: emptyJourney(), subtractionJourney: emptyJourney(), additionCompleted: false, subtractionCompleted: false, curriculum: emptyCurriculumProgress(), potions: { stock: POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 }, garden: { rescued: 0, flowers: [-1, -1, -1] }, expedition: emptyExpedition(), story: emptyStory(), homestead: emptyHomestead(), exploration: emptyExploration(), forestTrail: emptyForestTrail(), forestActivities: emptyForestActivities(), petFriends: {}, adventure: emptyAdventure(grade) };
 }
 
 export function defaultRoomFurniturePosition(index: number): RoomFurniturePosition {
@@ -673,12 +674,12 @@ export function battleRewardReason(s: Save, question: Question, usedHint: boolea
     && (practiceTier !== undefined && practiceTier < 2 || question.dividend < 100 && question.divisor < 100 && question.answer < 100)) return 'easy';
   return null;
 }
-/** 2026-11-21: 수학 정답 베리가 레벨과 함께 커져요(정답 한 판마다 레벨 × 4베리). */
-export const MATH_BERRY_PER_LEVEL=4;
+/** 2026-11-21: 수학 정답 베리가 레벨과 함께 커져요(정답 한 판마다 레벨 × 8베리). */
+export const MATH_BERRY_PER_LEVEL=8;
 export function mathLevelBerries(level:number,rounds=1){const safe=Math.max(1,Math.min(100000,Math.floor(Number.isFinite(level)?level:1)));return safe*MATH_BERRY_PER_LEVEL*Math.max(1,Math.floor(rounds));}
-/** A correct math answer keeps at least 10% of the next-level XP at high levels. */
-export function mathQuestionXp(level:number,base:number,questions=1){return Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
-export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const xp=mathQuestionXp(s.level,base)*potionEffects(s,now).xpMultiplier;s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels};}
+/** A correct math answer keeps at least 20% of the next-level XP at high levels. */
+export function mathQuestionXp(level:number,base:number,questions=1){return 2*Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
+export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*berryMachineMultiplier(s));s.berries=Math.min(1e9,s.berries+berries);const xp=mathQuestionXp(s.level,base)*effects.xpMultiplier;s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
 export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const m = MONSTERS[monster], w = WEAPONS[s.weapon];
   const { berryMultiplier, xpMultiplier } = potionEffects(s, now);
@@ -688,19 +689,19 @@ export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.n
   const xp = stage > 0 ? Math.round(m.xp * 1.1) : m.xp;
   const levelBerries = mathLevelBerries(s.level, arena ? 1 : monsterBattleRounds(monster, false));
   return {
-    berries: eligible ? Math.floor((berries + w.bonus + levelBerries) * berryMultiplier * berryMachineMultiplier(s)) : 0,
-    xp: eligible ? (mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + OUTFITS[s.outfit].xpBonus) * xpMultiplier : 0,
+    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * berryMachineMultiplier(s)) : 0,
+    xp: eligible ? (mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier : 0,
     score: eligible && arena ? Math.round(m.score * (w.multiplier + s.weapons[s.weapon] * 0.1)) : 0,
   };
 }
 export function grantReward(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const reward = rewardFor(s, monster, arena, now, eligible); let levels = 0;
   const milestones: { level: number; berries: number }[] = [];
-  s.berries += reward.berries; s.xp += reward.xp; s.tutorial.battle = true; if (eligible) { recordDaily(s, 'monster'); chargePotionWorkshop(s, arena ? 1 : monsterBattleRounds(monster, false)); }
+  s.berries = Math.min(1e9,s.berries + reward.berries); s.xp += reward.xp; s.tutorial.battle = true; if (eligible) { recordDaily(s, 'monster'); chargePotionWorkshop(s, arena ? 1 : monsterBattleRounds(monster, false)); }
   while (s.level < 100000 && s.xp >= s.level * 40) {
-    s.xp -= s.level * 40; s.level++; s.berries += 20; levels++;
+    s.xp -= s.level * 40; s.level++; s.berries = Math.min(1e9,s.berries + 20); levels++;
     const gift = s.level === 30 ? 30_000 : s.level === 50 ? 50_000 : s.level === 100 ? 100_000 : 0;
-    if (gift) { s.berries += gift; milestones.push({ level: s.level, berries: gift }); }
+    if (gift) { s.berries = Math.min(1e9,s.berries + gift); milestones.push({ level: s.level, berries: gift }); }
   }
   if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);
   return { ...reward, levels, milestones };
@@ -990,6 +991,7 @@ export function validateSave(value: unknown): Save {
   if(migrated.version===25){migrated.version=26;migrated.partyClaims=[];}
   migrated.world2 = expandWorldTwoSave(migrated.world2);
   if(migrated.version===26&&migrated.profileId===undefined){const hash=sha256Hex('berry-profile-v26:'+JSON.stringify(value));migrated.profileId=hash.slice(0,8)+'-'+hash.slice(8,12)+'-'+hash.slice(12,16)+'-'+hash.slice(16,20)+'-'+hash.slice(20,32);}
+  if(migrated.version===26){migrated.version=27;migrated.market=emptyMarket();migrated.donationClaims=[];}
   migrated.career=expandCareer(migrated.career);
   const s = migrated as unknown as Save;
   // Older v22 saves retain their six potion quantities; new recovery slots start empty.
@@ -1017,7 +1019,7 @@ export function validateSave(value: unknown): Save {
   if (!s.donation || !integer(s.donation.given, 0, 1e12) || !integer(s.donation.gifts, 0, 1e9)) return fail();
   if (!validPotionWorkshop(s.workshop)) return fail();
   if (!s.garden || !integer(s.garden.rescued, 0, 3) || !Array.isArray(s.garden.flowers) || s.garden.flowers.length !== 3 || s.garden.flowers.some(f => !integer(f, -1, 2)) || s.garden.flowers.filter(f => f >= 0).length > s.garden.rescued) return fail();
-  if (s.version !== 26 || typeof s.profileId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s.profileId) || !Array.isArray(s.partyClaims)||s.partyClaims.length>4096||s.partyClaims.some(r=>!r||typeof r.id!=='string'||!/^[a-f0-9-]{36}:\d$/.test(r.id)||!Number.isSafeInteger(r.expiresAt)||r.expiresAt<0)||new Set(s.partyClaims.map(r=>r.id)).size!==s.partyClaims.length || (s.selectedTitleId!==null&&!titleDefinition(s.selectedTitleId)) || !validAstralStudy(s.astralStudy,s.grade,s.level) || s.astralStudy.location!==null&&(s.world2.location!==null||s.career?.location!==null||s.room?.inside||s.homestead?.inside) || !validWorldTwo(s.world2) || s.world2.location!==null&&(s.career?.location!==null||s.room?.inside||s.homestead?.inside) || !validCareer(s.career) || !integer(s.grade, 1, 6) || !OPERATIONS.includes(s.forest) || typeof s.teacherMode !== 'boolean' || typeof s.nickname !== 'string' || !s.nickname.trim() || [...s.nickname].length > 10 || !integer(s.character, 0, 3) || !integer(s.berries, 0, 1e9) || !integer(s.level, 1, 100000) || !integer(s.xp, 0, s.level * 40 - 1) || !integer(s.best, 0, 1e9)) return fail();
+  if (s.version !== 27 || !validMarket(s.market) || !Array.isArray(s.donationClaims) || s.donationClaims.some(n=>![20000000,30000000].includes(n)) || new Set(s.donationClaims).size!==s.donationClaims.length || typeof s.profileId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s.profileId) || !Array.isArray(s.partyClaims)||s.partyClaims.length>4096||s.partyClaims.some(r=>!r||typeof r.id!=='string'||!/^[a-f0-9-]{36}:\d$/.test(r.id)||!Number.isSafeInteger(r.expiresAt)||r.expiresAt<0)||new Set(s.partyClaims.map(r=>r.id)).size!==s.partyClaims.length || (s.selectedTitleId!==null&&!titleDefinition(s.selectedTitleId)) || !validAstralStudy(s.astralStudy,s.grade,s.level) || s.astralStudy.location!==null&&(s.world2.location!==null||s.career?.location!==null||s.room?.inside||s.homestead?.inside) || !validWorldTwo(s.world2) || s.world2.location!==null&&(s.career?.location!==null||s.room?.inside||s.homestead?.inside) || !validCareer(s.career) || !integer(s.grade, 1, 6) || !OPERATIONS.includes(s.forest) || typeof s.teacherMode !== 'boolean' || typeof s.nickname !== 'string' || !s.nickname.trim() || [...s.nickname].length > 10 || !integer(s.character, 0, 3) || !integer(s.berries, 0, 1e9) || !integer(s.level, 1, 100000) || !integer(s.xp, 0, s.level * 40 - 1) || !integer(s.best, 0, 1e9)) return fail();
   if (!validHomestead(s.homestead) || !validExploration(s.exploration) || s.homestead.inside && s.room?.inside || !validForestActivities(s.forestActivities, s.grade) || !validForestTrail(s.forestTrail) || !validAdventure(s.adventure) || !s.pets || !validPetFriends(s.petFriends, s.pets)) return fail();
   const story = s.story;
   if (!story || !Array.isArray(story.completed) || story.completed.some(id => !integer(id, 0, 2)) || new Set(story.completed).size !== story.completed.length) return fail();

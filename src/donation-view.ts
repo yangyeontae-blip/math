@@ -1,6 +1,6 @@
 // 광장 '작은 기부함' 화면(2026-11-26): 모두의 합계 · 내가 낸 베리 · 꾸밈 목표 · 베리 내기.
 import type { Save } from './rules';
-import { DONATION_GOALS, DONATION_MAX, DONATION_PRESETS, applyDonation, donationDaysLeft, donationError, donationOf, donationOpen, fetchDonationTotal, goalsReached, sendDonation, type DonationTotal } from './donation';
+import { claimDonation, DONATION_GOALS, DONATION_MAX, DONATION_PRESETS, applyDonation, donationDaysLeft, donationError, donationOf, donationOpen, fetchDonationTotal, goalsReached, sendDonation, type DonationTotal } from './donation';
 import './storybook-paper.css';
 import './donation.css';
 
@@ -28,7 +28,7 @@ export function showDonation(s: Save, h: Hooks, message = '') {
     <header class="donation-head"><img src="${berry}" alt="" aria-hidden="true" width="72" height="72"><div><small>중앙 광장</small><h2>작은 기부함</h2><p>베리를 조금씩 모아 광장을 함께 꾸며요. 모두가 낸 베리가 한곳에 모여요.</p></div></header>
     ${period}
     <div class="donation-total" role="status" aria-live="polite">${totalHtml}</div>
-    ${nextHtml}
+    ${nextHtml}<div class="donation-presets">${[20000000,30000000].map(g=>`<button class="primary" data-donation-claim="${g}" ${!total||total.total<g||s.donationClaims.includes(g)?'disabled':''}>${g/10000}만 선물 ${s.donationClaims.includes(g)?'받음':'받기'}</button>`).join('')}</div>
     <ul class="donation-goals">${goals}</ul>
     <p class="sb-note donation-mine">내 베리 <b>${n(s.berries)}</b> · 내가 낸 베리 <b>${n(mine.given)}</b>(${n(mine.gifts)}번)</p>
     ${message}
@@ -37,6 +37,7 @@ export function showDonation(s: Save, h: Hooks, message = '') {
     <p class="donation-small">한 번에 ${n(DONATION_MAX)}베리까지 낼 수 있어요. 낸 베리는 돌려받을 수 없어요. 이름은 기록하지 않아요.</p>
     <button class="sb-back" data-close>기부함 떠나기</button>
   </section>`, 'donation-modal');
+  document.querySelectorAll<HTMLButtonElement>('[data-donation-claim]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const t=await fetchDonationTotal();lastTotal=t;const amount=claimDonation(s,t.total,Number(b.dataset.donationClaim));h.persist();h.refresh();h.total(t);h.toast(amount.toLocaleString()+'베리 선물을 받았어요!');showDonation(s,h);}catch(e){h.toast((e as Error).message);showDonation(s,h);}});
   const input = document.querySelector<HTMLInputElement>('#donation-amount');
   if (input) input.oninput = () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); };
   const give = async (amount: number) => {
