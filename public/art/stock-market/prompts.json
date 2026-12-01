@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "style": "Cozy rounded forest village architecture and warm hand-painted watercolor/gouache, original storefronts; no text or franchise characters",
+  "assets": {
+    "bakery-v1.webp": "brick oven bakery, terracotta roof, croissants and cream-apricot awning",
+    "flowers-v1.webp": "sage door, greenhouse roof, hydrangeas and flowers",
+    "adventure-v1.webp": "mossy timber cottage, navy star awning, satchels, lanterns and telescope"
+  },
+  "encoding": "WebP, 768×512, quality 90; original PNG generation retained in Codex generated_images",
+  "prompt_template": "Use case: illustration-story. Production bitmap game UI illustration for Korean elementary-school cozy forest RPG 베리의 숲. Landscape 3:2 composition, a single standalone original storefront. Animal Crossing-like rounded village architecture with Studio Ghibli-like hand-painted watercolor and gouache forest warmth, organic ink lines, softly textured paper and mossy timber, luminous dappled morning sunlight. Cream parchment, sage green, apricot, muted golden palette. Front three-quarter view with full storefront, a little stone path and foliage. No interface, letters, numbers, logo, watermark, charts or franchise characters. Painted illustration, not a flat icon, glossy plastic 3D or photorealism."
+}

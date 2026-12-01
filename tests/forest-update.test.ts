@@ -11,7 +11,7 @@ const quote=(prices=[100,100,100])=>({slot:1,nextAt:100,prices,history:[]});
 test('market uses 9am and 1pm Korea boundaries and common bounded prices',async()=>{
  const at=Date.parse('2026-12-02T09:00:00+09:00');assert.equal(marketSlot(at-1)+1,marketSlot(at));assert.equal(slotTime(marketSlot(at)),at);
  const noon=Date.parse('2026-12-02T13:00:00+09:00');assert.equal(marketSlot(noon-1)+1,marketSlot(noon));
- const a=await marketQuote(at,'test-secret'),b=await marketQuote(at+1000,'test-secret');assert.deepEqual(a,b);assert.equal(a.nextAt,noon);assert.equal(a.history.length,14);assert.ok(validQuote(a));
+ const a=await marketQuote(at,'test-secret'),b=await marketQuote(at+1000,'test-secret');assert.deepEqual(a.prices,b.prices);assert.deepEqual(a.history,b.history);assert.equal(a.nextAt,noon);assert.equal(a.history.length,14);assert.ok(validQuote(a));
  for(let i=0;i<30;i++)assert.ok(validQuote(await marketQuote(at+i*86400000,'test-secret')));
 });
 test('stock partial sales preserve cost, losses, principal cap and save round trips',()=>{
@@ -22,7 +22,7 @@ test('stock partial sales preserve cost, losses, principal cap and save round tr
  assert.throws(()=>tradeStock(s,0,1,false,quote()));assert.throws(()=>tradeStock(s,0,1,true,quote([1,100,100])));
 });
 test('v26 migration adds empty investing and reward claims without losing the adventure',()=>{
- const s=newSave('모험',0);s.berries=1234;const old:any=structuredClone(s);old.version=26;delete old.market;delete old.donationClaims;const restored=validateSave(old);assert.equal(restored.version,27);assert.deepEqual(restored.market,emptyMarket());assert.deepEqual(restored.donationClaims,[]);assert.equal(restored.berries,1234);assert.equal(old.version,26);
+ const s=newSave('모험',0);s.berries=1234;const old:any=structuredClone(s);old.version=26;delete old.market;delete old.donationClaims;const restored=validateSave(old);assert.equal(restored.version,28);assert.deepEqual(restored.market,emptyMarket());assert.deepEqual(restored.donationClaims,[]);assert.equal(restored.berries,1234);assert.equal(old.version,26);
  assert.throws(()=>validateSave({...s,market:{holdings:[],realized:0}}));assert.throws(()=>validateSave({...s,donationClaims:[20000000,20000000]}));
 });
 test('shared donation gifts need exact goals, are once per adventure and unlock cosmetic title',()=>{

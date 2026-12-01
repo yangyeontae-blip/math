@@ -24,10 +24,10 @@ import { huntingPower, huntingCompanionStats, PPOJJAK_PET_ID } from './rules';
 import {createPpojjakiPet,createPpojjakiAura,animatePpojjakiPet,animatePpojjakiAura,disposePpojjakiAssets} from './legendary-pet';
 import {salonHairModel,salonFaceModel,disposeSalonMaterials} from './salon-models';
 import { HUNT_ZONES, HUNT_CAMP } from './hunting';
-import { PLAZA_BENCHES, MARKET_BENCHES, donationBoxModel, postboxModel, potionWorkshopModel, mathForestGateway, academyBuilding, academyInterior, skillEffectModel, VILLAGE_ART, PLAZA_BERRY_TREES, berryTreeModel, plazaGarden, fountainModel, cottageModel, marketGarden, homesteadGarden, stoneLane, districtBorder, flowerBed } from './village-art';
+import { financeStallModel, PLAZA_BENCHES, MARKET_BENCHES, donationBoxModel, postboxModel, potionWorkshopModel, mathForestGateway, academyBuilding, academyInterior, skillEffectModel, VILLAGE_ART, PLAZA_BERRY_TREES, berryTreeModel, plazaGarden, fountainModel, cottageModel, marketGarden, homesteadGarden, stoneLane, districtBorder, flowerBed } from './village-art';
 import { shopSignText, shopInteraction } from './shop-signs';
 import { showEntityLabel } from './navigation';
-import { POTION_WORKSHOP_SPOT, MARKET_SCALE, MARKET_RADIUS, MARKET_DOOR_OFFSET, MARKET_SHOPS, VILLAGE_SPOTS, HALL_GUIDE_SPOT, POSTBOX_SPOT, DONATION_SPOT, villageWelcomeClear, villageTreeSpot, villageMonsterSpot } from './village-layout';
+import { FINANCE_STALLS, POTION_WORKSHOP_SPOT, MARKET_SCALE, MARKET_RADIUS, MARKET_DOOR_OFFSET, MARKET_SHOPS, VILLAGE_SPOTS, HALL_GUIDE_SPOT, POSTBOX_SPOT, DONATION_SPOT, villageWelcomeClear, villageTreeSpot, villageMonsterSpot } from './village-layout';
 import { homeScenery } from './homestead-models';
 import { HOME_ITEMS, objectCells, visitorTargets, homeRoute, homeReachable, type HomeObject } from './homestead';
 import { HOME_EXIT, HOME_PROJECT_SPOTS, HOME_VISITORS, atHomeExit } from './home-experience';
@@ -838,6 +838,11 @@ export class World {
     this.colliders.push({x:POTION_WORKSHOP_SPOT.x,z:POTION_WORKSHOP_SPOT.z,r:POTION_WORKSHOP_SPOT.radius});
     this.sign(workshop,'물약 공방',0,5.05,1.3,3.2,'#3f5e48',true);
     this.addEntity('potionWorkshop','물약 공방 · 이슬이',POTION_WORKSHOP_SPOT.keeper.x,POTION_WORKSHOP_SPOT.keeper.z,makeCharacter(1, 14, 3));
+    for(const [kind,spot] of Object.entries(FINANCE_STALLS)){
+      const bank=kind==='bank',model=financeStallModel(bank);model.position.set(spot.x,0,spot.z);this.scene.add(model);this.colliders.push({x:spot.x,z:spot.z,r:spot.r});
+      this.sign(model,bank?'차곡차곡 베리 은행':'숲속 주식 거래소',0,3.9,.1,4.7,'#36543d',true);
+      this.addEntity(bank?'berryBank':'stockExchange',bank?'베리 은행 · 예금과 적금':'숲속 주식 거래소 · 가게의 꿈 응원하기',spot.x,spot.doorZ,makeCharacter(bank?1:3,bank?14:15,bank?3:0));
+    }
     const exit=this.gate(0x91b9a1);this.addEntity('marketExit','중앙 광장 · 돌아가기',0,11,exit);this.sign(exit,'중앙 광장',0,4.6,0,4.5);
     stoneLane(this.scene,0,8,4,18);
     for(const x of [-23,23])for(const z of [-16,-5,7]){this.tree(x,z,.75,false,0x7fad78);cylinder(this.scene,0x8b6e52,x*.9,.9,z+3,.07,.09,1.8,8);ball(this.scene,0xffe9af,x*.9,1.9,z+3,.2);}

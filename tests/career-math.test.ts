@@ -22,7 +22,7 @@ test('math trials require the chosen job and level, combine forest and arena, an
 
 test('partial math missions survive game export/reload and job changes without resetting or granting unearned ranks',()=>{
  const s=newSave('수학모험가',0);s.level=30;selectJob(s.career,'mage',30);startCareerMathTrial(s.career,'mage',30);recordCareerMathAnswer(s.career,30,'forest');
- const loaded=validateSave(JSON.parse(JSON.stringify(s)));assert.equal(loaded.version,27);assert.equal(careerMathTrialView(loaded.career,30)?.correct,1);
+ const loaded=validateSave(JSON.parse(JSON.stringify(s)));assert.equal(loaded.version,28);assert.equal(careerMathTrialView(loaded.career,30)?.correct,1);
  selectJob(loaded.career,'ranger',30);startCareerMathTrial(loaded.career,'ranger',30);recordCareerMathAnswer(loaded.career,30,'arena');recordCareerMathAnswer(loaded.career,30,'arena');
  selectJob(loaded.career,'mage',30);startCareerMathTrial(loaded.career,'mage',30);assert.equal(careerMathTrialView(loaded.career,30)?.correct,1);
  assert.equal(loaded.career.ranks.mage,0);assert.equal(loaded.berries,s.berries);

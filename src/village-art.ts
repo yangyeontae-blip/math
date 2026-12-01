@@ -382,3 +382,16 @@ export function donationBoxModel(){
  const rainbow=goal(5);for(let i=0;i<5;i++){const arc=piece(rainbow,[0xf07886,0xf6b763,0xf3dc7d,0x90c995,0x8cbdeb][i],new T.TorusGeometry(1.5+i*.11,.05,6,32,Math.PI),0,2.7,-.5);arc.rotation.z=0;}for(const x of [-1.9,1.9])orb(rainbow,0xffdf75,x,3.2,-.5,.18);
  return g;
 }
+
+/** Small wooden finance kiosks at the entrance of the shopping street. */
+export function financeStallModel(bank=false){
+ const g=new T.Group(),wood=0x956944,cream=0xf6e5bc,green=bank?0x779a85:0x90a36b;
+ block(g,wood,0,.65,0,3.6,1.3,2);block(g,cream,0,1.4,.2,3.8,.18,2.2);
+ for(const x of [-1.65,1.65])post(g,wood,x,1.7,-.75,.12,3.4);
+ const roof=piece(g,green,new T.CylinderGeometry(2.45,2.65,.35,8),0,3.25,0);roof.scale.z=.65;
+ for(let i=0;i<7;i++)block(g,i%2?cream:green,(i-3)*.6,3.02,.75,.6,.2,1.2);
+ block(g,wood,0,2.65,-.5,3.1,.65,.14);orb(g,0xf1c876,-1.5,2.8,1,.16);orb(g,0xf1c876,1.5,2.8,1,.16);
+ if(bank){block(g,0xb78043,0,1.75,.3,1.3,.65,.75);block(g,0xe8bd65,0,1.8,.71,.16,.2,.08);for(const x of [-.65,.65])orb(g,0xf1c876,x,1.6,.5,.12);}
+ else{for(const [i,c]of [0xd29b67,0x9daf7d,0xc1a5ce].entries())block(g,c,(i-1)*.8,1.55,.3,.55,.12,.6);post(g,green,-2.1,.5,.7,.2,1);orb(g,0x9eb875,-2.1,1.15,.7,.55);}
+ return g;
+}

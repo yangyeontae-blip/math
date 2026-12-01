@@ -50,3 +50,6 @@ export const MARKET_SHOPS = [
  {id:'weapon',x:-12,z:-2.8,kind:0}, {id:'outfit',x:0,z:-2.8,kind:1}, {id:'pet',x:12,z:-2.8,kind:2},
  {id:'ride',x:-12,z:-13,kind:3}, {id:'beauty',x:0,z:-13,kind:4}, {id:'potion',x:12,z:-13,kind:5},
 ] as const;
+
+/** Entrance-side kiosks, clear of benches, central gate and the six original shops. */
+export const FINANCE_STALLS={exchange:{x:7.8,z:12.7,r:1.9,doorZ:15.1},bank:{x:15.8,z:10.5,r:1.9,doorZ:13.1}} as const;
