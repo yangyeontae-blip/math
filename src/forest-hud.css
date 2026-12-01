@@ -63,4 +63,4 @@
 }
 /* Existing fold/scene controls always have the final say. */
 #game #hud.is-clean-screen :is(.player-card,.location-pill){display:none!important}
-.has-career-combat #game #hud .location-pill{display:none!important}
+#game #hud.has-career-combat .location-pill{display:none!important}
