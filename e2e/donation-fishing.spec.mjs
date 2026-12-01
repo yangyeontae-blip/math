@@ -67,3 +67,49 @@ test('fishing pays berries per catch and a finished tier gives its reward button
   await expect(page.locator('.fishing-set.is-done')).toContainText('반짝 물결 낚시꾼');
   expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(after + 3000);
 });
+
+test('twenty and thirty million goals unlock their decorations at the exact shared total', async ({ page }, info) => {
+  test.setTimeout(180000);
+  const box = { total: 19_999_990, gifts: 100 };
+  await page.route('**/api/donation', async route => {
+    if (route.request().method() === 'POST') { box.total += route.request().postDataJSON().amount; box.gifts++; }
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify(box) });
+  });
+  const visibleGoals = () => page.evaluate(() => window.__berry.getWorld().donationBox.children
+    .filter(o => typeof o.userData.goal === 'number' && o.visible).map(o => o.userData.goal));
+  const s = newSave('숲친구', 0, 3); s.berries = 100;
+  await start(page, s);
+  await expect.poll(visibleGoals).toEqual([0, 1, 2, 3]);
+  await page.evaluate(() => window.__berry.openDonation());
+  await expect(page.locator('.donation-goals li')).toHaveCount(6);
+  await expect(page.locator('.donation-next')).toContainText('다음 꾸밈까지 10베리');
+  await page.locator('[data-donate="10"]').click();
+  await expect(page.locator('.donation-total strong')).toHaveText('20,000,000');
+  await expect(page.locator('.donation-goals li.is-done')).toHaveCount(5);
+  await expect.poll(visibleGoals).toEqual([0, 1, 2, 3, 4]);
+  await expect(page.locator('.donation-next')).toContainText('무지개와 별');
+  await page.locator('[data-donation-claim="20000000"]').click();
+  await expect(page.locator('[data-donation-claim="20000000"]')).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => window.__berry.getState().berries)).toBe(5090);
+  await page.screenshot({ path: info.outputPath('donation-twenty-million.png') });
+  // 다른 친구들의 기부로 합계가 늘어난 뒤 다시 들어와도 이미 연 장식은 이어져요.
+  box.total = 29_999_990;
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#continue').click();
+  await expect(page.locator('#hud')).toBeVisible({ timeout: 30000 });
+  await expect.poll(visibleGoals).toEqual([0, 1, 2, 3, 4]);
+  await page.evaluate(() => window.__berry.openDonation());
+  await expect(page.locator('[data-donation-claim="20000000"]')).toBeDisabled();
+  await expect(page.locator('[data-donation-claim="30000000"]')).toBeDisabled();
+  await page.locator('[data-donate="10"]').click();
+  await expect(page.locator('.donation-total strong')).toHaveText('30,000,000');
+  await expect(page.locator('.donation-goals li.is-done')).toHaveCount(6);
+  await expect(page.locator('.donation-next')).toContainText('모든 꾸밈을 다 열었어요');
+  await expect.poll(visibleGoals).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(await page.evaluate(() => window.__berry.getState().donation.given)).toBe(20);
+  await page.locator('[data-donation-claim="30000000"]').click();
+  await expect(page.locator('[data-donation-claim="30000000"]')).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => window.__berry.getState().berries)).toBe(15080);
+  expect(await page.evaluate(() => window.__berry.getState().donationClaims)).toEqual([20000000, 30000000]);
+  await page.screenshot({ path: info.outputPath('donation-thirty-million.png') });
+});
