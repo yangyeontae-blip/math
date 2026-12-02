@@ -1,0 +1,13 @@
+import {createServer} from 'vite';
+import {chromium} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+const html=`<!doctype html><html><style>html,body{margin:0;background:transparent}canvas{display:block}</style><script type="module">
+import * as T from '/node_modules/three/build/three.module.js';import {financeStallModel} from '/src/village-art.ts';
+const bank=location.search.includes('bank'),scene=new T.Scene(),camera=new T.OrthographicCamera(-4.4,4.4,3.67,-3.67,.1,100);camera.position.set(8,7,13);camera.lookAt(0,2.5,0);
+scene.add(new T.HemisphereLight(0xfff8df,0x8eab85,2.5));const sun=new T.DirectionalLight(0xffedc8,3);sun.position.set(-8,14,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:8,bottom:-8});scene.add(sun);scene.add(financeStallModel(bank));
+const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.12}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(768,640);r.setPixelRatio(1);r.setClearColor(0x000000,0);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;document.body.append(r.domElement);r.render(scene,camera);window.previewReady=true;
+</script></html>`;
+const server=await createServer({server:{host:'127.0.0.1',port:0},plugins:[{name:'finance-art',configureServer(s){s.middlewares.use('/__finance-art',(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(html);});}}]});
+let browser;
+try{await server.listen();const port=server.httpServer.address().port;browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});await mkdir('public/art/finance',{recursive:true});const page=await browser.newPage({viewport:{width:768,height:640},deviceScaleFactor:1});for(const [kind,query]of [['bank','bank'],['exchange','market']]){await page.goto(`http://127.0.0.1:${port}/__finance-art?${query}`);await page.waitForFunction(()=>window.previewReady);await page.screenshot({path:`public/art/finance/${kind}-facility.png`,omitBackground:true});console.log('Rendered '+kind);}await writeFile('public/art/finance/facility-renders.json',JSON.stringify({source:'src/village-art.ts: financeStallModel',renderer:'scripts/render-finance-art.mjs',size:[768,640],description:'Original native Three.js facilities rendered on a transparent background; no external game assets.'},null,2)+'\n');}finally{if(browser)await browser.close();await server.close();}

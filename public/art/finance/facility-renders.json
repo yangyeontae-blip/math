@@ -1,0 +1,9 @@
+{
+  "source": "src/village-art.ts: financeStallModel",
+  "renderer": "scripts/render-finance-art.mjs",
+  "size": [
+    768,
+    640
+  ],
+  "description": "Original native Three.js facilities rendered on a transparent background; no external game assets."
+}

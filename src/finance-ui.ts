@@ -1,19 +1,13 @@
 import './finance-woodland.css';
 
-/** Decorative art stays separate from live prices, interest and controls. */
+/** The same native facilities appear in the village and the finance windows. */
 export function financeHero(kind: 'market' | 'bank') {
-  const bank = kind === 'bank';
-  return `<header class="finance-hero ${bank ? 'finance-hero-bank' : 'finance-hero-market'}">
-    <div class="finance-hero-copy"><span class="finance-eyebrow">${bank ? '상점거리 · 차곡차곡 베리 은행' : '상점거리 · 작은 가게들의 큰 꿈'}</span>
-    <h2>${bank ? '작은 습관이<br>목돈이 돼요' : '숲속 주식 거래소'}</h2>
-    <p>${bank ? '오늘의 베리를 차곡차곡.<br>나만의 통장에 작은 약속을 담아요.' : '가게를 고르고, 가격을 살펴봐요.'}</p></div>
-    <img class="finance-hero-art" src="${import.meta.env.BASE_URL}art/${bank ? 'finance/bank-v1.webp' : 'plaza-guide/place-shops.webp'}" alt="" aria-hidden="true" ${bank ? 'width="1536" height="1024"' : 'width="200" height="207"'}>
-  </header>`;
+ const bank=kind==='bank';
+ return `<header class="finance-hero ${bank?'finance-hero-bank':'finance-hero-market'}"><div class="finance-hero-copy"><span class="finance-eyebrow">${bank?'차곡차곡, 나만의 통장':'작은 가게와 함께 자라요'}</span><h2>${bank?'베리 은행':'숲속 주식 거래소'}</h2><p>${bank?'작은 습관이 목돈이 돼요.<br>오늘의 베리를 통장에 담아 보세요.':'세 가게의 소식을 살펴보고,<br>나의 베리로 응원해요.'}</p></div><img class="finance-hero-art" src="${import.meta.env.BASE_URL}art/finance/${bank?'bank':'exchange'}-facility.png" alt="" aria-hidden="true" width="768" height="640"></header>`;
 }
-
 export function financeIcon(kind: 'deposit' | 'savings') {
-  const shape = kind === 'deposit'
-    ? '<path d="M19 30h26c0 17-6 24-13 24S19 47 19 30Z" fill="#d7a267"/><path d="M17 29c0-8 7-13 15-13s15 5 15 13v4H17Z" fill="#886444"/><path d="M32 16v-6m0 2c8-8 16-5 16-5-2 8-8 10-16 5" fill="#8baf7e"/><path d="m22 24 5 5 5-5 5 5 5-5" fill="none" stroke="#c4a16f" stroke-width="2"/>'
-    : '<path d="M32 49V26" stroke="#678b62" stroke-width="4" stroke-linecap="round"/><path d="M32 32C15 33 12 22 13 15c15-1 22 7 19 17Z" fill="#a8bf87"/><path d="M32 27C31 12 42 9 52 10c-1 15-10 21-20 17Z" fill="#749c73"/><path d="M16 52c8-9 24-9 32 0" stroke="#c19b6d" stroke-width="4" stroke-linecap="round" fill="none"/>';
-  return `<svg class="finance-product-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff9e8"/>${shape}</svg>`;
+ const shape=kind==='deposit'
+  ? '<path d="M16 32h32v17c-6 7-26 7-32 0Z" fill="#d6a45c"/><ellipse cx="32" cy="32" rx="16" ry="7" fill="#f5d58a"/><path d="M18 41c7 5 21 5 28 0m-28 7c7 5 21 5 28 0" fill="none" stroke="#b8894a" stroke-width="2"/><circle cx="32" cy="20" r="12" fill="#e5b45d" stroke="#fff1be" stroke-width="3"/><path d="M27 19c-5 7 2 11 5 8 3 3 10-1 5-8Z" fill="#dd8490"/><path d="M31 18c0-5 6-6 9-5-1 5-5 7-9 5" fill="#749b77"/>'
+  : '<rect x="13" y="13" width="38" height="40" rx="7" fill="#629e8a"/><path d="M19 13v40" stroke="#c3dfbb" stroke-width="3"/><rect x="25" y="21" width="18" height="12" rx="3" fill="#fff4d0"/><path d="m30 27 3 3 5-6" fill="none" stroke="#6a9d7f" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="42" r="3" fill="#eac47e"/><circle cx="39" cy="42" r="3" fill="#c8dfba"/>';
+ return `<svg class="finance-product-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${kind==='deposit'?'#fff4cf':'#e5f0df'}"/>${shape}</svg>`;
 }
