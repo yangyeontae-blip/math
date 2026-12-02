@@ -1,6 +1,8 @@
 import type { Save } from './rules';
-import { ensureFinanceSociology, gradeBandFor, REASON_LABELS, type ReasonTag } from './finance-sociology';
+import { ensureFinanceSociology } from './finance-sociology';
 import {
+  DETECTIVE_REWARD_BERRIES,
+  PAPER_CHECK_REWARD_BERRIES,
   casesForGrade,
   dailyNewspaperCheck,
   submitCriticalCase,
@@ -10,15 +12,16 @@ import type { FinSocViewHooks } from './budget-ledger-view';
 
 const esc = (v: string) =>
   v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const n = (v: number) => v.toLocaleString('ko-KR');
 
-const BAND_LABEL = { low: '1~2학년 추천', mid: '3~4학년 추천', high: '5~6학년 추천' } as const;
+const BAND_LABEL = { low: '쉬움', mid: '보통', high: '도전' } as const;
 
+/** 부스 4: 🕵️ 수상한 장터 탐정단 (두 가판대 비교 & 실제 +80베리 탐정 수당) */
 export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: string): void {
   const fin = ensureFinanceSociology(s);
   const all = casesForGrade(s.grade);
-  const myBand = gradeBandFor(s.grade);
   const active = all.find(c => c.id === selectedId) ?? all.find(c => !fin.solvedCases.includes(c.id)) ?? all[0];
-  const solvedCount = fin.solvedCases.length;
+  const alreadySolved = fin.solvedCases.includes(active.id);
 
   const listHtml = all
     .map(c => {
@@ -26,46 +29,55 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
       const current = c.id === active.id;
       return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-case-id="${c.id}" aria-pressed="${current}">
         <span>${c.icon} ${esc(c.title)}</span>
-        <small>${BAND_LABEL[c.band]}${done ? ' · 해결 ✓' : ''}</small>
+        <small>${BAND_LABEL[c.band]} · ${done ? '해결 완료 ✓' : `수당 +${DETECTIVE_REWARD_BERRIES}베리`}</small>
       </button>`;
     })
-    .join('');
-
-  const reasonOptions = (['evidence', 'need', 'fairness', 'safety-net', 'other'] as const)
-    .map(tag => `<option value="${tag}">${REASON_LABELS[tag]}</option>`)
     .join('');
 
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">학교기반 금융교육 · 2차시 · 비판적 금융문해력</span>
-        <h2>🔍 비판적 경제 탐정 의뢰</h2>
-        <p>광고·소문·가격 착시·정보 비대칭 속에서 근거를 찾아 합리적으로 판단해요. (${s.grade}학년 · ${BAND_LABEL[myBand]} 우선 · 해결 ${solvedCount}/${all.length})</p>
+        <span class="finsoc-kicker">금융의 숲 · 여우 탐정네</span>
+        <h2>🕵️ 수상한 장터 탐정단</h2>
+        <p>가짜 세일·확률 상자·숨은 수리비 함정에 속지 않고 똑똑한 선택을 찾으면 <b>사건마다 탐정 수당 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 해결 ${fin.solvedCases.length}/${all.length})</p>
       </header>
+
       <div class="finsoc-case-list" role="list">${listHtml}</div>
+
       <article class="finsoc-case-detail">
         <header>
-          <span class="finsoc-pill">${esc(active.theme)} · ${BAND_LABEL[active.band]}</span>
+          <span class="finsoc-pill">${esc(active.theme)} · ${alreadySolved ? '수당 수령 완료 ✓' : `첫 해결 보너스 🍓 +${DETECTIVE_REWARD_BERRIES}베리`}</span>
           <h3>${active.icon} ${esc(active.title)}</h3>
-          <small>의뢰인: ${esc(active.npc)}</small>
         </header>
-        <p class="finsoc-story">${esc(active.story)}</p>
-        <details class="finsoc-clue"><summary>🔎 탐정 단서 펼치기</summary><p>${esc(active.clue)}</p></details>
-        <p class="finsoc-question"><b>${esc(active.question)}</b></p>
-        <div class="finsoc-reflect-inline">
-          <label for="detective-reason"><span>판단 기준</span><select id="detective-reason">${reasonOptions}</select></label>
-          <label for="detective-note"><span>내 근거 한 줄 (선택)</span><input id="detective-note" type="text" maxlength="100" placeholder="예: 1병당 가격을 나누어 비교했어요"></label>
+
+        <div class="finsoc-compare-grid">
+          <div class="finsoc-compare-card">
+            <span class="finsoc-kicker">장면 1</span>
+            <p><b>${esc(active.stallA)}</b></p>
+          </div>
+          <div class="finsoc-compare-card">
+            <span class="finsoc-kicker">장면 2</span>
+            <p><b>${esc(active.stallB)}</b></p>
+          </div>
         </div>
+
+        <p class="finsoc-soc-note">🔎 <b>여우 탐정의 힌트:</b> ${esc(active.clue)}</p>
+        <p class="finsoc-question"><b>Q. ${esc(active.question)}</b></p>
+
         <div class="finsoc-choices">
           ${active.choices
-            .map(ch => `<button type="button" class="secondary finsoc-choice-btn" data-choice-id="${ch.id}">${esc(ch.label)}</button>`)
+            .map(
+              ch =>
+                `<button type="button" class="secondary finsoc-choice-btn" data-choice-id="${ch.id}">${esc(ch.label)}</button>`,
+            )
             .join('')}
         </div>
         <div id="detective-feedback" class="finsoc-feedback" role="status" aria-live="polite"></div>
       </article>
+
       <div class="finsoc-footer-actions">
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 금융교육 배움터</button>' : ''}
-        <button type="button" class="secondary" data-close>닫기</button>
+        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
+        <button type="button" class="secondary" data-close>금융의 숲으로 돌아가기</button>
       </div>
     </section>`,
     'finsoc-modal',
@@ -77,16 +89,20 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
 
   document.querySelectorAll<HTMLButtonElement>('[data-choice-id]').forEach(btn => {
     btn.onclick = () => {
-      const reason = (document.querySelector<HTMLSelectElement>('#detective-reason')?.value as ReasonTag) || 'evidence';
-      const note = document.querySelector<HTMLInputElement>('#detective-note')?.value?.trim() || undefined;
-      const res = submitCriticalCase(s, active.id, btn.dataset.choiceId!, reason, note);
+      const res = submitCriticalCase(s, active.id, btn.dataset.choiceId!, 'evidence');
       const box = document.querySelector<HTMLElement>('#detective-feedback')!;
       box.className = `finsoc-feedback ${res.correct ? 'is-correct' : 'is-retry'}`;
-      box.innerHTML = `<p><b>${res.correct ? '✅ 근거를 정확히 찾아냈어요!' : '🌱 다시 한 번 생각해 볼까요?'}</b> ${esc(res.feedback)}</p><p class="finsoc-soc-note">💡 <b>금융교육사회학 한 줄:</b> ${esc(res.sociologyNote)}</p>`;
+      box.innerHTML = `<p><b>${
+        res.correct
+          ? res.rewardBerries
+            ? `🎉 정답! 탐정 수당 🍓 +${res.rewardBerries}베리를 받았어요!`
+            : '✅ 정답이에요!'
+          : '🌱 아깝다! 다시 살펴볼까요?'
+      }</b> ${esc(res.feedback)}</p><p class="finsoc-soc-note">💡 <b>기억하기:</b> ${esc(res.tip)}</p>`;
       if (res.correct) {
         h.persist();
         h.refresh();
-        h.toast('탐정 의뢰를 해결하고 판단 근거를 기록했어요!');
+        h.toast(res.rewardBerries ? `🕵️ 사건 해결! 🍓 +${res.rewardBerries}베리를 받았어요!` : '명탐정처럼 정확히 찾아냈어요!');
       }
     };
   });
@@ -95,7 +111,7 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
   if (backBtn && h.back) backBtn.onclick = h.back;
 }
 
-/** 베리숲 아침신문 아래에 붙는 "소문일까, 근거일까?" 1분 비판적 읽기 위젯(기존 forest-newspaper.ts 무변경). */
+/** 베리숲 아침신문 아래에 붙는 1분 사실 vs 소문 퀴즈 (+20베리 보상). */
 export function mountNewspaperCriticalBox(
   container: HTMLElement,
   s: Save,
@@ -108,15 +124,15 @@ export function mountNewspaperCriticalBox(
 
   container.innerHTML = `
     <div class="finsoc-paper-check">
-      <span class="finsoc-kicker">신문과 함께하는 1분 비판적 읽기</span>
-      <h4>🔎 소문일까, 근거일까?</h4>
+      <span class="finsoc-kicker">신문 읽고 베리 받기 · 하루 1번 +${PAPER_CHECK_REWARD_BERRIES}베리</span>
+      <h4>🔎 소문일까, 확인된 사실일까?</h4>
       <blockquote>${esc(check.statement)}</blockquote>
       <div class="finsoc-inline-actions">
-        <button type="button" class="secondary" data-paper-pick="fact">📘 확인된 사실(근거)</button>
-        <button type="button" class="secondary" data-paper-pick="hype">📣 과장·추측(소문)</button>
-        <button type="button" class="secondary" data-open-detective>🔍 경제 탐정 더 풀어 보기</button>
+        <button type="button" class="secondary" data-paper-pick="fact">📘 기록으로 확인되는 사실</button>
+        <button type="button" class="secondary" data-paper-pick="hype">📣 과장된 소문·추측</button>
+        <button type="button" class="secondary" data-open-detective>🕵️ 장터 탐정단 가기</button>
       </div>
-      <p class="finsoc-paper-result" role="status" aria-live="polite">${alreadyDone ? '✅ 오늘의 비판적 읽기를 마쳤어요!' : '문장을 읽고 근거인지 과장인지 골라 보세요.'}</p>
+      <p class="finsoc-paper-result" role="status" aria-live="polite">${alreadyDone ? '✅ 오늘의 신문 퀴즈 보상을 이미 받았어요!' : '맞히면 🍓 20베리를 선물해요!'}</p>
     </div>
   `;
 
@@ -125,11 +141,14 @@ export function mountNewspaperCriticalBox(
       const picked = btn.dataset.paperPick as 'fact' | 'hype';
       const res = submitNewspaperCheck(s, dateKey, picked);
       const out = container.querySelector<HTMLElement>('.finsoc-paper-result');
-      if (out) out.textContent = (res.correct ? '✅ ' : '🌱 ') + res.feedback;
+      if (out) {
+        out.textContent =
+          (res.correct ? (res.rewardBerries ? `🎉 +${res.rewardBerries}베리! ` : '✅ ') : '🌱 ') + res.feedback;
+      }
       if (res.correct) {
         hooks.persist();
         hooks.refresh();
-        hooks.toast('아침신문 비판적 읽기 기록을 남겼어요!');
+        if (res.rewardBerries) hooks.toast(`🗞 신문 사실 구별 성공! 🍓 +${res.rewardBerries}베리!`);
       }
     };
   });

@@ -2,18 +2,17 @@ import { test, expect } from '@playwright/test';
 import { newSave } from '../src/rules.ts';
 import { marketQuote } from '../worker/market.js';
 
-test('financial education sociology hub, ledger, detective, diversify lab, coop, teacher guide and reflection report work end-to-end', async ({ page }) => {
-  test.setTimeout(120000);
+test('3D Finance Forest entered from Shop Street runs all 5 real-Berry booths and organized map cleanly', async ({ page }, info) => {
+  test.setTimeout(150000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
 
   const now = Date.parse('2026-12-04T09:00:00+09:00');
-  await page.route('**/api/market', async r => r.fulfill({ json: await marketQuote(now, 'finsoc-fixture') }));
+  await page.route('**/api/market', async r => r.fulfill({ json: await marketQuote(now, 'finsoc-3d-fixture') }));
   await page.route('**/api/donation', r => r.fulfill({ json: { total: 25_000_000, gifts: 300 } }));
 
-  const s = newSave('금융탐험가', 0, 5);
-  s.berries = 50_000;
-  s.teacherMode = true;
+  const s = newSave('숲속경제왕', 0, 4);
+  s.berries = 50; // 300베리 미만 초보 상태로 시작해 새싹 지원금부터 테스트
   s.settings.lowQuality = true;
   s.settings.music = false;
   s.settings.sound = false;
@@ -30,65 +29,88 @@ test('financial education sociology hub, ledger, detective, diversify lab, coop,
   await page.locator('#continue').click();
   await expect(page.locator('#hud')).toBeVisible({ timeout: 30000 });
 
-  // 1. 교사 모드 설정에서 4차시 프리셋 지정 및 발문 카드 확인
-  await page.locator('#settings').click();
-  await expect(page.locator('#finsoc-lesson')).toBeVisible();
-  await page.locator('#finsoc-lesson').selectOption('lesson1-budget');
-  await page.locator('#finsoc-teacher-guide').click();
-  await expect(page.locator('.finsoc-paper h2')).toContainText('교사용 4차시 수업 가이드');
+  // 1. 정리된 전체 모험 지도 확인 (3개 구역 정리 + 상점거리 진입)
+  await page.locator('#stage-map').click();
+  await expect(page.locator('.map-group-box')).toHaveCount(3);
+  await expect(page.locator('[data-nav="finSoc"]')).toHaveCount(0);
+  await page.locator('.destination-card[data-nav="shops"]').click();
+  await expect(page.locator('[data-nav="financeForest"]')).toBeVisible();
+  await page.evaluate(() => {
+    const b = window.__berry;
+    b.closeModal();
+    b.getWorld().enterMarket(b.getState());
+    b.refresh();
+  });
+  await expect(page.locator('.location-pill')).toContainText('상점거리');
 
-  // 2. 금융교육 배움터 허브 → 1차시 내 목표 장부
-  await page.locator('[data-finsoc-back]').click();
-  await expect(page.locator('.finsoc-hub h2')).toContainText('금융교육 배움터');
-  await expect(page.locator('.finsoc-lesson-banner')).toContainText('1차시');
-  await page.locator('[data-hub-go="ledger"]').click();
-  await page.locator('[data-ledger-goal="wood-desk"]').click();
-  await page.locator('#ledger-note').fill('비상금을 먼저 챙겨요');
-  await page.locator('[data-preset-id="emergency-pocket"]').click();
-  await page.locator('[data-event-mode="emergency"]').click();
-  // 사냥 베리(50,000)는 전혀 건드리지 않고 동일 실습 지갑만 사용됨
-  expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(50_000);
+  // 2. 상점거리 3D 월드 안의 금융의 숲 입구 아치문 확인 및 입장
+  const marketEntities = await page.evaluate(() => window.__berry.getWorld().entities.map(e => e.id));
+  expect(marketEntities).toContain('financeForestGate');
 
-  // 3. 2차시 비판적 경제 탐정
-  await page.locator('[data-finsoc-back]').click();
-  await page.locator('[data-hub-go="detective"]').click();
-  await page.locator('[data-choice-id="b"]').click();
-  await expect(page.locator('#detective-feedback')).toContainText('근거를 정확히 찾아냈어요');
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(18.4, 0, 4.4));
+  await expect(page.locator('#interact')).toContainText('금융의 숲');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
 
-  // 4. 3차시 동일 예산 분산투자 실험실
-  await page.locator('[data-finsoc-back]').click();
-  await page.locator('[data-hub-go="diversify"]').click();
-  await page.locator('#div-note').fill('분산하면 흔들림이 줄어들어요');
-  await page.locator('#div-record').click();
-  await expect(page.locator('#div-record')).toContainText('완료 1회');
+  await expect(page.locator('.location-pill')).toContainText('금융의 숲');
+  const forestEntities = await page.evaluate(() => window.__berry.getWorld().entities.map(e => e.id));
+  expect(forestEntities).toEqual(
+    expect.arrayContaining(['finSeedBooth', 'finGoalBooth', 'finJuiceBooth', 'finDetectiveBooth', 'finCoopBooth', 'financeForestExit']),
+  );
 
-  // 5. 4차시 마을 협동조합 숙의 투표
-  await page.locator('[data-finsoc-back]').click();
-  await page.locator('[data-hub-go="coop"]').click();
-  await page.locator('#coop-note').fill('처음 온 친구도 함께해요');
-  await page.locator('[data-coop-vote="equity"]').click();
-  await expect(page.locator('[data-coop-vote="equity"]')).toContainText('내가 고른 안건');
+  // 3. 부스 1: 새싹 지원소 (+300 실제 베리 수령 & 비상금 100베리 보관 + 돌발 소나기 +50베리)
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(0, 0, -2.5));
+  await expect(page.locator('#interact')).toContainText('새싹 지원소');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
+  await page.locator('#seed-claim-btn').click();
+  expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(350);
+  await page.locator('[data-stash="100"]').click();
+  expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(250);
+  await page.locator('#seed-umbrella-test').click();
+  await expect(page.locator('#seed-umbrella-msg')).toContainText('+50베리');
+  expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(300);
+  await page.evaluate(() => window.__berry.closeModal());
 
-  // 6. 수학 교과 연계 금융수학
-  await page.locator('[data-finsoc-back]').click();
-  await page.locator('[data-hub-go="math"]').click();
-  await page.locator('#fsmath-answer').fill('3000');
-  await page.locator('#fsmath-submit').click();
-  await expect(page.locator('#fsmath-feedback')).toContainText('정답이에요');
+  // 4. 부스 3: 곰돌이 주스 가게 (실제 100베리 재료비로 5잔 판매 정산)
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(-8.3, 0, -6.0));
+  await expect(page.locator('#interact')).toContainText('주스 가게');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
+  await page.locator('[data-juice-price="35"]').click();
+  await expect(page.locator('#juice-receipt')).toContainText('영수증');
+  await page.evaluate(() => window.__berry.closeModal());
 
-  // 7. 아침신문 1분 비판적 읽기 & 은행 안전망 비교
-  await page.locator('[data-finsoc-back]').click();
-  await page.locator('[data-hub-go="notices"]').click();
-  await expect(page.locator('#forest-newspaper-critical')).toContainText('소문일까, 근거일까?');
-  await page.evaluate(() => window.__berry.openBank());
-  await expect(page.locator('.finsoc-bank-safety')).toBeVisible();
-  expect(await page.locator('.bank-paper').evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  // 5. 부스 4: 수상한 장터 탐정단 (정답 시 실제 +80베리 수당)
+  const berriesBeforeDetective = await page.evaluate(() => window.__berry.getState().berries);
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(8.3, 0, -6.0));
+  await expect(page.locator('#interact')).toContainText('여우 탐정');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
+  await page.locator('[data-choice-id="a"]').click();
+  await expect(page.locator('#detective-feedback')).toContainText('+80베리');
+  expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(berriesBeforeDetective + 80);
+  await page.evaluate(() => window.__berry.closeModal());
 
-  // 8. 비서열 금융역량·성찰 리포트 확인
-  await page.evaluate(() => window.__berry.openReport());
-  await expect(page.locator('.finsoc-report-sheet')).toBeVisible();
-  await expect(page.locator('.finsoc-report-sheet')).toContainText('비상금을 먼저 챙겨요');
-  await expect(page.locator('.finsoc-report-sheet')).toContainText('등수 없이 성장 과정만 살펴봐요');
+  // 6. 부스 5: 모두의 나무 협동조합 (투표 즉시 3D 금융의 숲에 꽃길 벤치 표시!)
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(8.3, 0, 3.4));
+  await expect(page.locator('#interact')).toContainText('나무 협동조합');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
+  await page.locator('[data-coop-vote="flowers"]').click();
+  const flowersVisible = await page.evaluate(() => {
+    let visible = false;
+    window.__berry.getWorld().scene.traverse(o => {
+      if (o.userData?.coopKind === 'flowers') visible = o.visible;
+    });
+    return visible;
+  });
+  expect(flowersVisible).toBe(true);
+  await page.evaluate(() => window.__berry.closeModal());
+
+  // 7. 상점거리로 복귀 확인
+  await page.locator('#plaza-return').click();
+  await expect(page.locator('.location-pill')).toContainText('상점거리');
 
   expect(errors).toEqual([]);
 });

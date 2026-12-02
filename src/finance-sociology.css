@@ -1,4 +1,4 @@
-/* 학교기반 금융교육사회학 UI — Tone A 크림 종이 · 나무 테두리 · 잎사귀 잉크 팔레트 준수 */
+/* 금융의 숲 & 정리된 전체 모험 지도 UI — Tone A 스토리북 팔레트 */
 .finsoc-paper,
 .finsoc-stock-banner,
 .finsoc-bank-safety,
@@ -37,7 +37,6 @@
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--color-primary, #36774b);
-  letter-spacing: 0.01em;
 }
 
 .finsoc-wallet {
@@ -62,12 +61,12 @@
 }
 
 .finsoc-wallet strong {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   color: var(--color-text, #5a4a3a);
 }
 
 .finsoc-wallet strong small {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   margin-left: 2px;
   font-weight: 600;
 }
@@ -84,17 +83,15 @@
 }
 
 .finsoc-grid,
-.finsoc-preset-grid,
 .finsoc-coop-grid,
-.finsoc-compare-grid,
-.finsoc-badge-grid {
+.finsoc-compare-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 10px;
 }
 
 .finsoc-card-btn,
-.finsoc-preset-btn {
+.finsoc-booth-card {
   text-align: left;
   background: var(--color-surface, #fffaee);
   border: 2px solid var(--color-border, #9b8664);
@@ -102,33 +99,41 @@
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
   color: var(--color-text, #5a4a3a);
   box-shadow: var(--shadow-card, 0 2px 0 #5a4a3a18);
+}
+
+.finsoc-card-btn {
   cursor: pointer;
 }
 
-.finsoc-card-btn:hover,
-.finsoc-preset-btn:hover:not(:disabled) {
+.finsoc-card-btn:hover:not(:disabled) {
   background: var(--color-selected-bg, #dff0d6);
   border-color: var(--color-primary, #36774b);
 }
 
-.finsoc-card-icon {
-  font-size: 1.45rem;
-}
-
-.finsoc-card-btn small,
-.finsoc-preset-btn small {
-  font-size: 0.84rem;
-  color: var(--color-text-muted, #6d624f);
-  line-height: 1.4;
-}
-
-.finsoc-pill-row {
+.finsoc-booth-top {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
+}
+
+.finsoc-booth-top strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.finsoc-booth-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--color-text-muted, #6d624f);
+  flex: 1;
+}
+
+.finsoc-card-icon {
+  font-size: 1.55rem;
 }
 
 .finsoc-pill {
@@ -140,24 +145,10 @@
   border-radius: 999px;
   background: var(--color-surface-muted, #fff3d6);
   border: 1px solid var(--color-border, #9b8664);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--color-text, #5a4a3a);
 }
-
-.finsoc-tag {
-  display: inline-block;
-  width: fit-content;
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.finsoc-tag-need { background: #e3f0fb; color: #225484; }
-.finsoc-tag-want { background: var(--color-berry-soft, #f7dfe7); color: var(--color-berry, #9c5264); }
-.finsoc-tag-emergency { background: #dff0d6; color: #275b39; }
-.finsoc-tag-save { background: #fff0c2; color: #78520f; }
 
 .finsoc-progress {
   height: 11px;
@@ -174,14 +165,6 @@
   border-radius: 999px;
 }
 
-.finsoc-bar-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 0.82rem;
-  color: var(--color-text-muted, #6d624f);
-}
-
 .finsoc-reflect-bar,
 .finsoc-reflect-inline {
   background: var(--color-surface-muted, #fff3d6);
@@ -194,18 +177,21 @@
 }
 
 .finsoc-reflect-bar label,
-.finsoc-reflect-inline label {
+.finsoc-reflect-inline label,
+.finsoc-note-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 0.84rem;
   font-weight: 700;
+  margin-bottom: 6px;
 }
 
 .finsoc-reflect-bar select,
 .finsoc-reflect-bar input,
 .finsoc-reflect-inline select,
 .finsoc-reflect-inline input,
+.finsoc-note-field input,
 .finsoc-math-input input {
   padding: 8px 10px;
   border-radius: 10px;
@@ -231,7 +217,8 @@
 
 .finsoc-coop-card.is-selected,
 .finsoc-compare-card.is-highlight,
-.finsoc-lesson-card.is-selected {
+.finsoc-lesson-card.is-selected,
+button.is-selected {
   background: var(--color-selected-bg, #dff0d6);
   border-color: var(--color-primary, #36774b);
 }
@@ -324,6 +311,14 @@
   border: 1.5px solid var(--color-warning, #805815);
 }
 
+.finsoc-pos {
+  color: var(--color-success, #2f6b45);
+}
+
+.finsoc-neg {
+  color: var(--color-danger, #9c3f4b);
+}
+
 .finsoc-entry-list {
   list-style: none;
   margin: 0;
@@ -334,10 +329,6 @@
 }
 
 .finsoc-entry-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   padding: 8px 10px;
   border-radius: 10px;
   background: var(--color-surface, #fffaee);
@@ -361,38 +352,6 @@
   margin: 2px 0 0;
   font-size: 1rem;
   font-weight: 700;
-}
-
-.finsoc-badge-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1.5px dashed var(--color-border, #9b8664);
-  background: var(--color-surface, #fffaee);
-  opacity: 0.72;
-}
-
-.finsoc-badge-card.is-earned {
-  border-style: solid;
-  border-color: var(--color-primary, #36774b);
-  background: var(--color-selected-bg, #dff0d6);
-  opacity: 1;
-}
-
-.finsoc-badge-card span {
-  font-size: 1.3rem;
-}
-
-.finsoc-badge-card strong {
-  display: block;
-  font-size: 0.9rem;
-}
-
-.finsoc-badge-card small {
-  font-size: 0.78rem;
-  color: var(--color-text-muted, #6d624f);
 }
 
 .finsoc-paper-check {
@@ -489,6 +448,31 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: 10px;
+}
+
+/* 정리된 전체 모험 지도 그룹 레이아웃 */
+.map-organized-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.map-group-box {
+  background: var(--color-surface, #fffaee);
+  border: 1.5px solid var(--color-border, #9b8664);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.map-group-title {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: var(--color-primary, #36774b);
+}
+
+.map-group-box .nav-links {
+  margin-top: 0;
 }
 
 @media (max-width: 600px) {

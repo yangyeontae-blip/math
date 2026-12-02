@@ -1,105 +1,104 @@
 import type { Save } from './rules';
 import { readClassRoom } from './class-room';
-import { ensureFinanceSociology, REASON_LABELS, type ReasonTag } from './finance-sociology';
-import {
-  COOP_CYCLE_ID,
-  COOP_PROPOSALS,
-  COOP_SHARED_BUDGET,
-  castCoopVote,
-  readCoopTally,
-  type CoopOptionId,
-} from './coop-budget';
+import { ensureFinanceSociology, REASON_LABELS, type CoopBuildKind, type ReasonTag } from './finance-sociology';
+import { COOP_PROPOSALS, castCoopVote, readCoopTally } from './coop-budget';
 import type { FinSocViewHooks } from './budget-ledger-view';
 
 const esc = (v: string) =>
   v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const n = (v: number) => v.toLocaleString('ko-KR');
 
-export function showCoopBudget(s: Save, h: FinSocViewHooks): void {
+export function showCoopBudget(
+  s: Save,
+  h: FinSocViewHooks & { onCoopChanged?: (choice: CoopBuildKind) => void },
+  selectedDonate = 0,
+): void {
   const fin = ensureFinanceSociology(s);
   const storage = typeof localStorage !== 'undefined' ? localStorage : undefined;
   const classCode = (storage ? readClassRoom(storage) : '') || 'village';
-  const myVote = fin.coopVotes.find(v => v.cycleId === COOP_CYCLE_ID) ?? null;
-  const tally = readCoopTally(classCode, typeof localStorage !== 'undefined' ? localStorage : undefined);
+  const tally = readCoopTally(classCode, storage);
 
-  const reasonOptions = (['fairness', 'public-good', 'need', 'safety-net', 'other'] as const)
-    .map(tag => `<option value="${tag}" ${myVote?.reasonTag === tag ? 'selected' : ''}>${REASON_LABELS[tag]}</option>`)
+  const donateButtons = ([0, 10, 50, 100] as const)
+    .map(
+      amt =>
+        `<button type="button" class="secondary ${selectedDonate === amt ? 'is-selected' : ''}" data-coop-donate="${amt}" ${amt > s.berries ? 'disabled' : ''} aria-pressed="${selectedDonate === amt}">
+          ${amt === 0 ? '무료 1표 투표 (0베리)' : `🍓 +${amt}베리 보태며 투표`}
+        </button>`,
+    )
+    .join('');
+
+  const reasonOptions = (['public-good', 'fairness', 'need', 'other'] as const)
+    .map(tag => `<option value="${tag}">${REASON_LABELS[tag]}</option>`)
     .join('');
 
   const cardsHtml = COOP_PROPOSALS.map(p => {
     const votes = tally.votes[p.id];
     const pct = Math.round((votes / Math.max(1, tally.totalVotes)) * 100);
-    const selected = myVote?.optionId === p.id;
+    const active = fin.coopChoice === p.id;
     return `
-      <article class="finsoc-coop-card ${selected ? 'is-selected' : ''}">
+      <article class="finsoc-coop-card ${active ? 'is-selected' : ''}">
         <header>
-          <span class="finsoc-pill">${p.axisLabel}</span>
+          <span class="finsoc-pill">${p.tag}${active ? ' · 지금 내 숲에 설치됨 ✓' : ''}</span>
           <h3>${p.icon} ${p.title}</h3>
         </header>
         <p>${p.summary}</p>
-        <p class="finsoc-meta"><b>👍 가치:</b> ${p.sociologyPerspective}<br><b>⚖️ 아쉬운 점:</b> ${p.tradeoff}</p>
-        <div class="finsoc-progress" aria-label="${p.title} 득표율 ${pct}%"><i style="width:${pct}%"></i></div>
+        <p class="finsoc-soc-note">✨ ${p.worldEffect}</p>
+        <div class="finsoc-progress" aria-label="${p.title} ${pct}%"><i style="width:${pct}%"></i></div>
         <div class="finsoc-coop-foot">
-          <small>현재 의견 ${votes}표 (${pct}%)</small>
-          <button type="button" class="${selected ? 'secondary' : 'primary'}" data-coop-vote="${p.id}">${selected ? '내가 고른 안건 ✓' : '이 안건에 투표하기'}</button>
+          <small>의견 ${votes}표 (${pct}%)</small>
+          <button type="button" class="${active ? 'secondary' : 'primary'}" data-coop-vote="${p.id}">
+            ${active ? '다시 선택·꾸미기 ✓' : '이 시설 세우기!'}
+          </button>
         </div>
       </article>
     `;
   }).join('');
 
-  const reasonSummary = Object.entries(tally.reasons)
-    .filter(([, count]) => (count ?? 0) > 0)
-    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-    .map(([tag, count]) => `<span class="finsoc-pill">${REASON_LABELS[tag as ReasonTag] ?? tag}: ${count}명</span>`)
-    .join('');
-
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">학교기반 금융교육 · 4차시 · 공공성과 금융 포용</span>
-        <h2>🤝 우리 반 마을 협동조합</h2>
-        <p>마을 공동 예산은 딱 <b>${n(COOP_SHARED_BUDGET)}베리</b>뿐이에요. 세 안건 모두 좋은 일이지만, 이번 학기에는 하나만 먼저 실행할 수 있어요. ${classCode !== 'village' ? `(학급 코드: ${esc(classCode)})` : '(마을 공동 숙의)'}</p>
+        <span class="finsoc-kicker">금융의 숲 · 부엉이 의장네</span>
+        <h2>🌳 모두의 나무 협동조합</h2>
+        <p>베리가 많든 적든 <b>누구나 똑같이 소중한 1표</b>를 가져요! 우리 숲에 먼저 세우고 싶은 시설을 고르면 <b>실제 3D 금융의 숲에 바로 나타나요!</b> (내 지갑: 🍓 ${n(s.berries)}베리 · 내가 보탠 나눔: ${n(fin.coopDonated)}베리)</p>
       </header>
-      <section class="finsoc-reflect-bar">
-        <label for="coop-reason"><span>내가 가장 중요하게 생각하는 기준</span>
-          <select id="coop-reason">${reasonOptions}</select>
-        </label>
-        <label for="coop-note"><span>학급 토론에서 나누고 싶은 한 줄 의견 (선택)</span>
-          <input id="coop-note" type="text" maxlength="100" placeholder="예: 처음 온 친구도 함께 즐길 수 있어야 공정해요">
-        </label>
-      </section>
+
+      <article class="finsoc-case-detail">
+        <h3>① 함께 보탤 나눔 베리 고르기 (0베리도 투표 가능!)</h3>
+        <div class="finsoc-inline-actions">${donateButtons}</div>
+        <div class="finsoc-reflect-inline" style="margin-top:10px">
+          <label for="coop-reason"><span>고른 이유</span><select id="coop-reason">${reasonOptions}</select></label>
+          <label for="coop-note"><span>친구들에게 한 줄 의견 (선택)</span><input id="coop-note" type="text" maxlength="60" placeholder="예: 다 같이 쉴 수 있는 꽃벤치가 좋아요!"></label>
+        </div>
+      </article>
+
       <div class="finsoc-coop-grid">${cardsHtml}</div>
-      <section class="finsoc-section">
-        <h3>💬 우리 마을 친구들이 선택한 이유 분포</h3>
-        <div class="finsoc-pill-row">${reasonSummary}</div>
-        <p class="finsoc-soc-note">💡 <b>교실 토론 발문:</b> "효율(빠른 길)"과 "형평(초보 지원 안전망)", "공공성(모두의 쉼터)" 중 어느 하나가 절대 정답은 아니에요. 왜 서로 다른 기준을 선택했는지 친구의 이유를 들어 보세요.</p>
-      </section>
+
+      <p class="finsoc-equity-note">🤝 지금까지 우리 마을이 함께 모은 협동 베리: <b>🍓 ${n(tally.berriesPooled)}베리</b> · 총 <b>${tally.totalVotes}표</b> 참여</p>
+
       <div class="finsoc-footer-actions">
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 금융교육 배움터</button>' : ''}
-        <button type="button" class="secondary" data-close>닫기</button>
+        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
+        <button type="button" class="secondary" data-close>금융의 숲에서 바뀐 모습 보기</button>
       </div>
     </section>`,
     'finsoc-modal',
   );
 
+  document.querySelectorAll<HTMLButtonElement>('[data-coop-donate]').forEach(btn => {
+    btn.onclick = () => showCoopBudget(s, h, Number(btn.dataset.coopDonate));
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-coop-vote]').forEach(btn => {
     btn.onclick = () => {
-      const optionId = btn.dataset.coopVote as CoopOptionId;
-      const reason = (document.querySelector<HTMLSelectElement>('#coop-reason')?.value as ReasonTag) || 'fairness';
-      const note = document.querySelector<HTMLInputElement>('#coop-note')?.value?.trim() || undefined;
       try {
-        const res = castCoopVote(
-          s,
-          optionId,
-          reason,
-          note,
-          classCode,
-          typeof localStorage !== 'undefined' ? localStorage : undefined,
-        );
+        const optionId = btn.dataset.coopVote as CoopBuildKind;
+        const reason = (document.querySelector<HTMLSelectElement>('#coop-reason')?.value as ReasonTag) || undefined;
+        const note = document.querySelector<HTMLInputElement>('#coop-note')?.value?.trim() || undefined;
+        const res = castCoopVote(s, optionId, selectedDonate, reason, note, classCode, storage);
+        h.onCoopChanged?.(optionId);
         h.persist();
         h.refresh();
-        h.toast(`"${res.proposal.title}"에 소중한 의견과 이유를 남겼어요!`);
-        showCoopBudget(s, h);
+        h.toast(`🌳 "${res.proposal.title}" 설치 완료! 창을 닫고 금융의 숲을 둘러보세요!`);
+        showCoopBudget(s, h, 0);
       } catch (e) {
         h.toast((e as Error).message);
       }

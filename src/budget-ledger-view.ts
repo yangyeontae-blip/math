@@ -1,21 +1,16 @@
 import type { Save } from './rules';
+import { ensureFinanceSociology } from './finance-sociology';
 import {
-  ensureFinanceSociology,
-  REASON_LABELS,
-  resetPracticeWallet,
-  type ReasonTag,
-} from './finance-sociology';
-import {
-  BUDGET_GOALS,
-  BUDGET_PRESET_ITEMS,
-  LIFE_EVENTS,
-  budgetBreakdown,
-  eventCostFor,
-  goalCostFor,
-  itemAmountFor,
-  recordLedgerAction,
-  resolveLifeEvent,
-  selectBudgetGoal,
+  DREAM_GOALS,
+  canClaimSeedGrant,
+  cancelDreamGoal,
+  chooseDreamGoal,
+  claimDreamGoal,
+  claimSeedGrant,
+  saveIntoDreamGoal,
+  stashEmergencyBerries,
+  testUmbrellaEmergency,
+  withdrawEmergencyBerries,
 } from './budget-ledger';
 
 export interface FinSocViewHooks {
@@ -24,71 +19,178 @@ export interface FinSocViewHooks {
   refresh: () => void;
   toast: (msg: string) => void;
   back?: () => void;
+  goShop?: (target: 'outfit' | 'pet' | 'room' | 'potion') => void;
 }
 
 const esc = (v: string) =>
   v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const n = (v: number) => v.toLocaleString('ko-KR');
 
-const KIND_BADGE: Record<string, string> = {
-  need: '필요',
-  want: '욕구',
-  emergency: '비상금',
-  save: '목표 저축',
-  income: '수입',
-};
+/** 부스 1: 🌱 새싹 지원소 & 비상금 금고 (실제 베리 사용) */
+export function showSeedBooth(s: Save, h: FinSocViewHooks): void {
+  const fin = ensureFinanceSociology(s);
+  const seedCheck = canClaimSeedGrant(s);
 
+  h.open(
+    `<section class="finsoc-paper">
+      <header class="finsoc-head">
+        <span class="finsoc-kicker">금융의 숲 · 다람쥐 촌장네</span>
+        <h2>🌱 새싹 지원소 & 비상금 금고</h2>
+        <p>베리가 부족한 친구에게는 첫걸음 씨앗 베리를 나눠 주고, 갑작스러운 일에 쓸 <b>내 비상금 베리</b>를 안전하게 따로 보관해 줘요!</p>
+      </header>
+
+      <div class="finsoc-wallet" aria-label="내 실제 베리 지갑과 비상금">
+        <div><span>내 지갑 속 진짜 베리</span><strong>🍓 ${n(s.berries)}<small>베리</small></strong></div>
+        <div><span>🛡 비상금 주머니</span><strong>${n(fin.emergencyBerries)}<small>베리</small></strong></div>
+        <div><span>합친 내 전체 베리</span><strong>${n(s.berries + fin.emergencyBerries)}<small>베리</small></strong></div>
+      </div>
+
+      <article class="finsoc-case-detail">
+        <h3>🌱 첫걸음 씨앗 지원금 (300베리 미만 친구 전용)</h3>
+        <p>${esc(seedCheck.reason)}</p>
+        <button type="button" class="primary" id="seed-claim-btn" ${seedCheck.eligible ? '' : 'disabled'}>
+          ${seedCheck.eligible ? '🍓 씨앗 지원금 300베리 받기' : '든든한 모험가는 스스로 모은 베리로 참여해요'}
+        </button>
+      </article>
+
+      <article class="finsoc-case-detail">
+        <h3>🛡 내 비상금 주머니 (언제든 바로 꺼낼 수 있어요)</h3>
+        <p>사고 싶은 걸 다 사 버리면 갑자기 돈이 필요할 때 곤란해요! 지갑에서 조금만 떼어 비상금 주머니에 넣어 보세요.</p>
+        <label class="finsoc-note-field" for="seed-note">
+          <span>비상금을 챙기는 나만의 다짐 한 줄 (선택)</span>
+          <input id="seed-note" type="text" maxlength="60" placeholder="예: 갑자기 물약이나 수리비가 필요할 때 쓰려고요!">
+        </label>
+        <div class="finsoc-inline-actions">
+          ${[50, 100, 300]
+            .map(
+              amt =>
+                `<button type="button" class="primary" data-stash="${amt}" ${s.berries < amt ? 'disabled' : ''}>+ ${n(amt)}베리 비상금 넣기</button>`,
+            )
+            .join('')}
+          <button type="button" class="secondary" id="seed-withdraw-all" ${fin.emergencyBerries <= 0 ? 'disabled' : ''}>
+            지갑으로 모두 꺼내기 (${n(fin.emergencyBerries)}베리)
+          </button>
+        </div>
+      </article>
+
+      <section class="finsoc-event-box">
+        <h3>☔ 만약 갑자기 소나기가 내려서 우산 수리비(100베리)가 필요하다면?</h3>
+        <p>비상금 주머니에 <b>100베리 이상</b> 넣어 둔 뒤 아래 버튼을 눌러 준비성을 시험해 보세요! (첫 성공 선물 🍓 +50베리)</p>
+        <button type="button" class="secondary" id="seed-umbrella-test">☔ 돌발 소나기 시험해 보기</button>
+        <p id="seed-umbrella-msg" class="finsoc-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="finsoc-footer-actions">
+        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
+        <button type="button" class="secondary" data-close>금융의 숲으로 돌아가기</button>
+      </div>
+    </section>`,
+    'finsoc-modal',
+  );
+
+  const claimBtn = document.querySelector<HTMLButtonElement>('#seed-claim-btn');
+  if (claimBtn) {
+    claimBtn.onclick = () => {
+      try {
+        const got = claimSeedGrant(s);
+        h.persist();
+        h.refresh();
+        h.toast(`🌱 씨앗 지원금 🍓 +${got}베리를 받았어요!`);
+        showSeedBooth(s, h);
+      } catch (e) {
+        h.toast((e as Error).message);
+      }
+    };
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-stash]').forEach(btn => {
+    btn.onclick = () => {
+      try {
+        const amt = Number(btn.dataset.stash);
+        const note = document.querySelector<HTMLInputElement>('#seed-note')?.value?.trim() || undefined;
+        stashEmergencyBerries(s, amt, note);
+        h.persist();
+        h.refresh();
+        h.toast(`🛡 비상금 주머니에 ${n(amt)}베리를 안전하게 챙겼어요!`);
+        showSeedBooth(s, h);
+      } catch (e) {
+        h.toast((e as Error).message);
+      }
+    };
+  });
+
+  const withdrawBtn = document.querySelector<HTMLButtonElement>('#seed-withdraw-all');
+  if (withdrawBtn) {
+    withdrawBtn.onclick = () => {
+      try {
+        const backAmt = withdrawEmergencyBerries(s);
+        h.persist();
+        h.refresh();
+        h.toast(`🍓 ${n(backAmt)}베리를 내 지갑으로 그대로 꺼냈어요.`);
+        showSeedBooth(s, h);
+      } catch (e) {
+        h.toast((e as Error).message);
+      }
+    };
+  }
+
+  const testBtn = document.querySelector<HTMLButtonElement>('#seed-umbrella-test');
+  if (testBtn) {
+    testBtn.onclick = () => {
+      const res = testUmbrellaEmergency(s);
+      h.persist();
+      h.refresh();
+      const msgBox = document.querySelector<HTMLElement>('#seed-umbrella-msg')!;
+      msgBox.className = `finsoc-feedback ${res.prepared ? 'is-correct' : 'is-retry'}`;
+      msgBox.textContent = res.message;
+    };
+  }
+
+  const backBtn = document.querySelector<HTMLButtonElement>('[data-finsoc-back]');
+  if (backBtn && h.back) backBtn.onclick = h.back;
+}
+
+/** 부스 2: 🎯 내 꿈 저금통 · 토끼 목수 (실제 베리로 상점 목표 모으기) */
 export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
   const fin = ensureFinanceSociology(s);
-  const bd = budgetBreakdown(s);
-  const goal = fin.goal;
-  const pct = (v: number) => Math.max(0, Math.min(100, Math.round((v / Math.max(1, bd.starting)) * 100)));
-
-  const walletStrip = `
-    <div class="finsoc-wallet" aria-label="동일 출발선 실습 지갑">
-      <div><span>학급 공통 출발 예산</span><strong>${n(bd.starting)}<small>코인</small></strong></div>
-      <div><span>남은 실습 예산</span><strong>${n(bd.balance)}<small>코인</small></strong></div>
-      <div><span>🛡 비상금 안전망</span><strong>${n(bd.emergency)}<small>코인</small></strong></div>
-    </div>
-    <p class="finsoc-equity-note">이 활동은 사냥 베리와 분리된 <b>모두 같은 출발선 예산</b>으로 진행해요. 수익 경쟁이 아니라, 꼭 필요한 지출과 안전망을 지키며 이유 있게 선택하는 연습이에요.</p>
-  `;
+  const goal = fin.dreamGoal;
 
   if (!goal) {
-    const goalCards = BUDGET_GOALS.map(
-      g => `
-        <button type="button" class="finsoc-card-btn" data-ledger-goal="${g.id}">
+    const cards = DREAM_GOALS.map(g => {
+      const doneBefore = fin.completedGoals.includes(g.id);
+      return `
+        <button type="button" class="finsoc-card-btn" data-dream-goal="${g.id}">
           <span class="finsoc-card-icon" aria-hidden="true">${g.icon}</span>
           <strong>${g.name}</strong>
           <small>${g.desc}</small>
-          <span class="finsoc-pill">목표 ${n(goalCostFor(g, s.grade))}코인</span>
+          <span class="finsoc-pill">목표 🍓 ${n(g.targetBerries)}베리${doneBefore ? ' · 달성 완료 ✓' : ' · 첫 달성 +10% 보너스!'}</span>
         </button>
-      `,
-    ).join('');
+      `;
+    }).join('');
 
     h.open(
       `<section class="finsoc-paper">
         <header class="finsoc-head">
-          <span class="finsoc-kicker">학교기반 금융교육 · 1차시</span>
-          <h2>📒 내 목표 장부</h2>
-          <p>먼저 이번 수업에서 이루고 싶은 작은 목표를 하나 골라 보세요.</p>
+          <span class="finsoc-kicker">금융의 숲 · 토끼 목수네</span>
+          <h2>🎯 내 꿈 저금통</h2>
+          <p>베리의 숲에서 <b>진짜 사고 싶은 것</b>을 하나 고르고 내 베리를 차곡차곡 모아 보세요! 첫 목표를 달성하면 <b>+10% 응원 장학 베리</b>도 선물해요. (내 지갑: 🍓 ${n(s.berries)}베리)</p>
         </header>
-        ${walletStrip}
-        <div class="finsoc-grid">${goalCards}</div>
+        <div class="finsoc-grid">${cards}</div>
         <div class="finsoc-footer-actions">
-          ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 금융교육 배움터</button>' : ''}
-          <button type="button" class="secondary" data-close>닫기</button>
+          ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
+          <button type="button" class="secondary" data-close>금융의 숲으로 돌아가기</button>
         </div>
       </section>`,
       'finsoc-modal',
     );
 
-    document.querySelectorAll<HTMLButtonElement>('[data-ledger-goal]').forEach(btn => {
+    document.querySelectorAll<HTMLButtonElement>('[data-dream-goal]').forEach(btn => {
       btn.onclick = () => {
         try {
-          selectBudgetGoal(s, btn.dataset.ledgerGoal!);
+          chooseDreamGoal(s, btn.dataset.dreamGoal!);
           h.persist();
           h.refresh();
-          h.toast('목표를 정했어요! 이제 예산을 나누어 계획해 봐요.');
+          h.toast('🎯 새 꿈 저금통을 만들었어요! 조금씩 채워 볼까요?');
           showBudgetLedger(s, h);
         } catch (e) {
           h.toast((e as Error).message);
@@ -100,114 +202,76 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
     return;
   }
 
-  const goalPct = Math.min(100, Math.round((goal.saved / Math.max(1, goal.targetCost)) * 100));
-  const reasonOptions = (['need', 'future-goal', 'safety-net', 'fairness', 'evidence', 'other'] as const)
-    .map(tag => `<option value="${tag}">${REASON_LABELS[tag]}</option>`)
-    .join('');
-
-  const presetsHtml = BUDGET_PRESET_ITEMS.map(item => {
-    const amt = itemAmountFor(item, s.grade);
-    return `
-      <button type="button" class="finsoc-preset-btn" data-preset-id="${item.id}" ${amt > bd.balance ? 'disabled' : ''}>
-        <span class="finsoc-tag finsoc-tag-${item.kind}">${KIND_BADGE[item.kind]}</span>
-        <strong>${item.label}</strong>
-        <small>${item.desc}</small>
-        <b>${n(amt)}코인</b>
-      </button>
-    `;
-  }).join('');
-
-  const nextEvent = LIFE_EVENTS.find(e => !goal.eventsHandled.includes(e.id));
-  const eventCost = nextEvent ? eventCostFor(nextEvent, s.grade) : 0;
-  const eventBox = nextEvent
-    ? `
-      <section class="finsoc-event-box">
-        <span class="finsoc-kicker">예기치 않은 생활 사건</span>
-        <h3>${nextEvent.icon} ${nextEvent.title}</h3>
-        <p>${nextEvent.story} <b>(필요 금액: ${n(eventCost)}코인)</b></p>
-        <div class="finsoc-inline-actions">
-          <button type="button" class="primary" data-event-mode="emergency" ${bd.emergency < eventCost ? 'disabled' : ''}>🛡 비상금으로 해결</button>
-          <button type="button" class="secondary" data-event-mode="balance">남은 예산·저축에서 해결</button>
-          ${nextEvent.id === 'flash-snack' ? '<button type="button" class="primary" data-event-mode="skip">✋ 잠시 멈추고 사지 않기</button>' : ''}
-        </div>
-        <small class="finsoc-hint">${bd.emergency < eventCost ? '비상금이 부족해요. 평소에 비상금을 조금 남겨 두면 이런 순간에 흔들리지 않아요.' : '미리 모아 둔 비상금으로 계획이 무너지지 않게 지킬 수 있어요!'}</small>
-      </section>
-    `
-    : `<p class="finsoc-done-banner">✨ 이번 수업의 생활 사건 3가지를 모두 스스로 고민해 해결했어요!</p>`;
-
-  const entriesHtml = goal.entries.length
-    ? `<ul class="finsoc-entry-list">${goal.entries
-        .slice(0, 10)
-        .map(
-          e =>
-            `<li><span class="finsoc-tag finsoc-tag-${e.kind}">${KIND_BADGE[e.kind] ?? e.kind}</span><span>${esc(e.label)}</span><b>${n(e.amount)}코인</b></li>`,
-        )
-        .join('')}</ul>`
-    : '<p class="finsoc-empty">아직 장부에 적은 기록이 없어요. 아래 항목을 눌러 첫 계획을 적어 보세요.</p>';
+  const pct = Math.min(100, Math.round((goal.savedBerries / Math.max(1, goal.targetBerries)) * 100));
+  const reached = goal.savedBerries >= goal.targetBerries;
+  const tpl = DREAM_GOALS.find(g => g.id === goal.goalId);
+  const firstBonus = !fin.completedGoals.includes(goal.goalId) ? Math.min(200, Math.floor(goal.targetBerries * 0.1)) : 0;
 
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">학교기반 금융교육 · 내 목표 장부</span>
-        <h2>📒 목표: ${esc(goal.targetName)}</h2>
-        <p>목표 저축 <b>${n(goal.saved)} / ${n(goal.targetCost)}코인</b> (${goalPct}%)</p>
-        <div class="finsoc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${goalPct}">
-          <i style="width:${goalPct}%"></i>
+        <span class="finsoc-kicker">내 꿈 저금통 · 차곡차곡 모으는 중</span>
+        <h2>${tpl?.icon ?? '🎯'} ${esc(goal.targetName)}</h2>
+        <p>모은 베리 <b>🍓 ${n(goal.savedBerries)} / ${n(goal.targetBerries)}베리</b> (${pct}%)</p>
+        <div class="finsoc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+          <i style="width:${pct}%"></i>
         </div>
       </header>
-      ${walletStrip}
-      <div class="finsoc-bar-legend" aria-label="예산 배분 비율">
-        <span>필요 ${pct(bd.need)}%</span>
-        <span>비상금 ${pct(bd.emergency)}%</span>
-        <span>저축 ${pct(bd.saved)}%</span>
-        <span>욕구 ${pct(bd.want)}%</span>
-        <span>남음 ${pct(bd.balance)}%</span>
+
+      <div class="finsoc-wallet">
+        <div><span>내 지갑 베리</span><strong>🍓 ${n(s.berries)}<small>베리</small></strong></div>
+        <div><span>저금통에 모인 베리</span><strong>${n(goal.savedBerries)}<small>베리</small></strong></div>
+        <div><span>목표까지 남은 베리</span><strong>${n(Math.max(0, goal.targetBerries - goal.savedBerries))}<small>베리</small></strong></div>
       </div>
-      <section class="finsoc-reflect-bar">
-        <label for="ledger-reason"><span>이 선택을 하는 이유</span>
-          <select id="ledger-reason">${reasonOptions}</select>
-        </label>
-        <label for="ledger-note"><span>한 줄 생각 남기기 (선택)</span>
-          <input id="ledger-note" type="text" maxlength="100" placeholder="예: 비가 올 수 있어서 비상금을 먼저 남겼어요">
-        </label>
-      </section>
-      <section class="finsoc-section">
-        <h3>예산 나누기</h3>
-        <div class="finsoc-preset-grid">${presetsHtml}</div>
-      </section>
-      ${eventBox}
-      <section class="finsoc-section">
-        <h3>최근 장부 기록</h3>
-        ${entriesHtml}
-      </section>
+
+      ${
+        reached
+          ? `<section class="finsoc-event-box">
+              <h3>🎉 드디어 목표 금액을 다 모았어요!</h3>
+              <p>저금통을 열면 내가 모은 <b>${n(goal.savedBerries)}베리</b>${firstBonus ? `에 토끼 목수의 응원 보너스 <b>+${n(firstBonus)}베리</b>를 더해` : '를'} 내 지갑으로 돌려받아요!</p>
+              <button type="button" class="primary" id="dream-claim">🎉 저금통 열고 베리 받기!</button>
+            </section>`
+          : `<article class="finsoc-case-detail">
+              <h3>🍓 오늘 얼마를 저금할까요?</h3>
+              <label class="finsoc-note-field" for="dream-note">
+                <span>어떻게 아끼거나 모은 베리인가요? (선택)</span>
+                <input id="dream-note" type="text" maxlength="60" placeholder="예: 오늘 수학 문제 풀고 받은 베리를 아꼈어요!">
+              </label>
+              <div class="finsoc-inline-actions">
+                ${[50, 100, 300, 500]
+                  .map(
+                    amt =>
+                      `<button type="button" class="primary" data-dream-save="${amt}" ${s.berries < Math.min(amt, goal.targetBerries - goal.savedBerries) ? 'disabled' : ''}>+ ${n(amt)}베리 넣기</button>`,
+                  )
+                  .join('')}
+              </div>
+            </article>`
+      }
+
+      ${
+        goal.notes.length
+          ? `<section class="finsoc-section"><h3>✍️ 나의 저금 메모</h3><ul class="finsoc-entry-list">${goal.notes.map(memo => `<li><span>💬 ${esc(memo)}</span></li>`).join('')}</ul></section>`
+          : ''
+      }
+
       <div class="finsoc-footer-actions">
-        <button type="button" class="secondary" id="ledger-reset">🔄 동일 예산으로 새 계획 세우기</button>
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 금융교육 배움터</button>' : ''}
-        <button type="button" class="secondary" data-close>닫기</button>
+        <button type="button" class="secondary" id="dream-cancel">다른 목표로 바꾸기 (모은 베리 전부 돌려받기)</button>
+        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
+        <button type="button" class="secondary" data-close>금융의 숲으로 돌아가기</button>
       </div>
     </section>`,
     'finsoc-modal',
   );
 
-  const getReason = () => (document.querySelector<HTMLSelectElement>('#ledger-reason')?.value as ReasonTag) || 'other';
-  const getNote = () => document.querySelector<HTMLInputElement>('#ledger-note')?.value?.trim() || undefined;
-
-  document.querySelectorAll<HTMLButtonElement>('[data-preset-id]').forEach(btn => {
+  document.querySelectorAll<HTMLButtonElement>('[data-dream-save]').forEach(btn => {
     btn.onclick = () => {
-      const item = BUDGET_PRESET_ITEMS.find(p => p.id === btn.dataset.presetId);
-      if (!item) return;
       try {
-        const res = recordLedgerAction(
-          s,
-          item.kind,
-          item.label,
-          itemAmountFor(item, s.grade),
-          getReason() || item.defaultReason,
-          getNote(),
-        );
+        const amt = Number(btn.dataset.dreamSave);
+        const note = document.querySelector<HTMLInputElement>('#dream-note')?.value?.trim() || undefined;
+        const res = saveIntoDreamGoal(s, amt, note);
         h.persist();
         h.refresh();
-        h.toast(res.message);
+        h.toast(res.reached ? '🎉 목표 금액 달성! 저금통을 열어 보세요!' : `🎯 꿈 저금통에 베리를 넣었어요! (${n(res.saved)}/${n(res.target)})`);
         showBudgetLedger(s, h);
       } catch (e) {
         h.toast((e as Error).message);
@@ -215,33 +279,33 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
     };
   });
 
-  if (nextEvent) {
-    document.querySelectorAll<HTMLButtonElement>('[data-event-mode]').forEach(btn => {
-      btn.onclick = () => {
-        try {
-          const mode = btn.dataset.eventMode as 'emergency' | 'balance' | 'skip';
-          const msg = resolveLifeEvent(s, nextEvent.id, mode, getReason(), getNote());
-          h.persist();
-          h.refresh();
-          h.toast(msg);
-          showBudgetLedger(s, h);
-        } catch (e) {
-          h.toast((e as Error).message);
-        }
-      };
-    });
+  const claimBtn = document.querySelector<HTMLButtonElement>('#dream-claim');
+  if (claimBtn) {
+    claimBtn.onclick = () => {
+      try {
+        const res = claimDreamGoal(s);
+        h.persist();
+        h.refresh();
+        h.toast(`🎉 원금 ${n(res.principal)}베리${res.bonus ? ` + 응원 보너스 ${n(res.bonus)}베리` : ''}를 받았어요!`);
+        if (h.goShop) h.goShop(res.shopTarget);
+        else showBudgetLedger(s, h);
+      } catch (e) {
+        h.toast((e as Error).message);
+      }
+    };
   }
 
-  const resetBtn = document.querySelector<HTMLButtonElement>('#ledger-reset');
-  if (resetBtn) {
-    resetBtn.onclick = () => {
-      resetPracticeWallet(s);
+  const cancelBtn = document.querySelector<HTMLButtonElement>('#dream-cancel');
+  if (cancelBtn) {
+    cancelBtn.onclick = () => {
+      const refunded = cancelDreamGoal(s);
       h.persist();
       h.refresh();
-      h.toast('실습 예산을 처음 출발선으로 되돌렸어요.');
+      h.toast(refunded ? `모아 둔 ${n(refunded)}베리를 지갑으로 돌려받았어요.` : '새 목표를 골라 보세요.');
       showBudgetLedger(s, h);
     };
   }
+
   const backBtn = document.querySelector<HTMLButtonElement>('[data-finsoc-back]');
   if (backBtn && h.back) backBtn.onclick = h.back;
 }

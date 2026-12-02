@@ -717,11 +717,7 @@
     "src/finance-woodland.css": "4d3c275065d268bc2580714b9775f563bd866739b2cf9da61087a9fb2b886678",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
-    "src/world.ts": "51a7f5ac51268b1d85a1e4bc68e5b2dce82cbedbf6be8e4d5040ec6f3cb7bbb3",
-    "public/art/finance/bank-facility.png": "f4e3d1d3bbfa46f6cd3fca40a9959c657e74db06b594719814d66d1a00657176",
-    "public/art/finance/exchange-facility.png": "2bf117c54a48feea04357f900f8a8d48f8d20e9760253f5b6cf5b9d0233da8fd",
-    "public/art/finance/facility-renders.json": "a727728a917fee93a334134596611bd31414f0b22a6a9517989ad3b82b48f938",
-    "scripts/render-finance-art.mjs": "b73dad6b17422ff26da69cf7d2bffa9bcfa7a8e5c1d4bd26f7941805576f359d"
+    "src/world.ts": "589626cdf732351a000995b2444f03d01030b72d03cd8f18d064986dbdc426c2"
   },
-  "generation": "161a00c059d9202ac48308c66cf74b191e1a75bdf4631d2d1a1e8a91c7ffe135"
+  "generation": "a5d2e675b4685d663b651cc0b0ab973e9b7b0026fe69ba356b19a0237e990001"
 }

@@ -49,9 +49,10 @@ import type { AmbienceScene } from './ambience';
 import { STORYBOOK_LIGHTING, storybookMaterial, seasonalParticleAt } from './storybook-art';
 import { StorybookScene, leafMaterial } from './storybook-scene';
 import { ChristmasOverlay, SIGN_SPOT } from './christmas-overlay';
+import { buildFinanceForestScene, financeForestGateModel, FINANCE_FOREST_GATE_SPOT, FINANCE_FOREST_SPOTS } from './finance-forest-world';
 
 type Entity = { id: string; name: string; x: number; z: number; mesh: T.Group; label: HTMLDivElement };
-export type GuideKind = 'village' | 'roomExit' | 'academyExit' | 'astralQuestion' | 'astralNext' | 'astralExit' | 'world2Gate' | 'world2Beacon' | 'huntingGate' | 'huntingExit' | 'academyGate' | 'academyBook' | 'guide' | 'marketExit' | 'noticeBoard' | 'homesteadGate' | 'shopStreet' | 'homeEditor' | 'homeExit' | 'homeVisitor' | 'discovery' | 'forestWork' | 'trailSeed' | 'trailLamp' | 'berry' | 'monster' | 'shop' | 'journey' | 'next' | 'star' | 'expMonster' | 'roomExit' | 'storyClue' | 'storyPuzzle' | 'storyMailbox' | 'village' | 'villageProject0' | 'villageProject1' | 'villageProject2';
+export type GuideKind = 'village' | 'roomExit' | 'academyExit' | 'astralQuestion' | 'astralNext' | 'astralExit' | 'world2Gate' | 'world2Beacon' | 'huntingGate' | 'huntingExit' | 'academyGate' | 'academyBook' | 'guide' | 'marketExit' | 'financeForestGate' | 'financeForestExit' | 'finSeedBooth' | 'finGoalBooth' | 'finJuiceBooth' | 'finDetectiveBooth' | 'finCoopBooth' | 'finForestBoard' | 'noticeBoard' | 'homesteadGate' | 'shopStreet' | 'homeEditor' | 'homeExit' | 'homeVisitor' | 'discovery' | 'forestWork' | 'trailSeed' | 'trailLamp' | 'berry' | 'monster' | 'shop' | 'journey' | 'next' | 'star' | 'expMonster' | 'roomExit' | 'storyClue' | 'storyPuzzle' | 'storyMailbox' | 'village' | 'villageProject0' | 'villageProject1' | 'villageProject2';
 export type TrainingOptions = { job?: JobId | null; mode: 'single' | 'multi' | 'attacking'; skills: readonly SkillId[]; trialRank?: 1 | 2 | 3 | 4 | 5; skill?: SkillId | null };
 export const PLAZA_COMBAT_GATES = { hunting: { x: -18, z: -3 }, market: { x: -18, z: 5.5 } } as const;
 const mat = (color: number, roughness = .86) => new T.MeshStandardMaterial({ color, roughness });
@@ -671,7 +672,7 @@ export class World {
   onPetWalk = (_distance: number) => {};
   private shadowSweep = 0; private tempScale = new T.Vector3(); private tempSphere = new T.Sphere();
   private tempProjection = new T.Vector3(); private tempTarget = new T.Vector3(); private tempWorld = new T.Vector3(); private cameraTarget = new T.Vector3();
-  inMarket=false; private signResources:{texture:T.Texture;material:T.Material;geometry:T.BufferGeometry}[]=[];
+  inMarket=false; inFinanceForest=false; private financeCoopDecor: T.Group | null = null; private signResources:{texture:T.Texture;material:T.Material;geometry:T.BufferGeometry}[]=[];
   private signFontReady: Promise<unknown> | null = null;
   inAcademy=false; readonly skillRuntime=new SkillRuntime(); private skillModels=new Map<SkillId,T.Group>(); private skillGuide=false; private trial:{id:SkillId;started:number;distance:number;last:T.Vector3}|null=null; onAcademyTrial=(_id:SkillId)=>{};
   inAstralStudy:AstralLocation|null=null;private astralSave:Save|null=null;
@@ -843,6 +844,9 @@ export class World {
       this.sign(model,bank?'베리 은행':'숲속 주식 거래소',0,bank?3.63:4.08,2.2,bank?3.45:4.05,'#36543d',false,true);
       this.addEntity(bank?'berryBank':'stockExchange',bank?'베리 은행 · 예금과 적금':'숲속 주식 거래소 · 가게의 꿈 응원하기',spot.x,spot.doorZ,makeCharacter(bank?1:3,bank?14:15,bank?3:0));
     }
+    const finGate=financeForestGateModel();finGate.position.set(FINANCE_FOREST_GATE_SPOT.gateX,0,FINANCE_FOREST_GATE_SPOT.gateZ);this.scene.add(finGate);
+    this.sign(finGate,'금융의 숲',0,4.55,0.4,3.4,'#2d6840',true);
+    this.addEntity('financeForestGate','🌿 금융의 숲 · 베리로 배우는 장터',FINANCE_FOREST_GATE_SPOT.keeperX,FINANCE_FOREST_GATE_SPOT.keeperZ,makeCharacter(2,13,0));
     const exit=this.gate(0x91b9a1);this.addEntity('marketExit','중앙 광장 · 돌아가기',0,11,exit);this.sign(exit,'중앙 광장',0,4.6,0,4.5);
     stoneLane(this.scene,0,8,4,18);
     for(const x of [-23,23])for(const z of [-16,-5,7]){this.tree(x,z,.75,false,0x7fad78);cylinder(this.scene,0x8b6e52,x*.9,.9,z+3,.07,.09,1.8,8);ball(this.scene,0xffe9af,x*.9,1.9,z+3,.2);}
@@ -1005,7 +1009,7 @@ export class World {
     this.shadowFloor=0;
     this.storybook.clear(this.scene);
     this.inAcademy=false;this.trial=null;this.skillRuntime.clear();this.skillGuide=false;for(const id of [...this.skillModels.keys()])this.removeSkillModel(id);
-    this.inMarket=false;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];
+    this.inMarket=false;this.inFinanceForest=false;this.financeCoopDecor=null;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];
     this.endStoryActivity();
     if(this.discoveryRoot)this.disposeModel(this.discoveryRoot);this.discoveryRoot=null;this.homeTargets=[];this.homeVisitors.forEach(v=>this.disposeModel(v.entity.mesh));
     if(this.homeRoot)this.disposeModel(this.homeRoot);this.homeRoot=null;this.homeVisitors=[];this.homeSave=null;this.inHomestead=false;
@@ -1022,7 +1026,7 @@ export class World {
    * 게임이 나중에 움직이거나 숨기는 것(베리·나무·몬스터·별·애니메이션 표시가 있는 조각)은 그대로 둬요.
    */
   private mergeStaticScenery() {
-    this.storybook.prepare(this.scene,this.inRoom||this.inAcademy,this.inMarket,this.stage>0,VILLAGE_THEMES[this.forest].foliage??0x75a669);
+    this.storybook.prepare(this.scene,this.inRoom||this.inAcademy,this.inMarket||this.inFinanceForest,this.stage>0,VILLAGE_THEMES[this.forest].foliage??0x75a669);
     this.storybook.quality(this.lowQuality);
     this.trimSmallShadows();
     const keep = new Set<T.Object3D>();
@@ -1111,6 +1115,46 @@ export class World {
   get trainingStatus() { return this.inTraining ? { ...this.trainingStats } : null; }
   private placeAt(x: number, z: number) { this.chargeMotion = null; this.player.position.set(x, 0, z); this.vy = 0; this.grounded = true; this.lastSafe.copy(this.player.position); this.follow.copy(this.player.position); this.placePetNearPlayer(); this.resize(); this.renderOnce(); }
   exitMarket(s: Save) { this.loadStage(s, true); this.placeAt(PLAZA_COMBAT_GATES.market.x + 2.8, PLAZA_COMBAT_GATES.market.z); }
+  enterFinanceForest(s: Save, coopChoice: string | null = null) {
+    this.clearInput(); this.clearMap(); this.inFinanceForest = true; this.inRoom = false; s.room.inside = false; s.homestead.inside = false; this.stage = 0; this.forest = s.forest; this.platforms = [];
+    this.scene.background = new T.Color(0xd2ebdc); this.scene.fog = new T.Fog(0xd2ebdc, 50, 100);
+    const built = buildFinanceForestScene();
+    this.scene.add(built.staticGroup); this.scene.add(built.coopDecor); this.financeCoopDecor = built.coopDecor;
+    this.sign(built.booths.seed, '새싹 지원소 · 비상금', 0, 3.35, 0.6, 3.6, '#2f6a43', true);
+    this.sign(built.booths.goal, '내 꿈 저금통', 0, 3.35, 0.6, 3.2, '#8b4636', true);
+    this.sign(built.booths.juice, '곰돌이 주스 가게', 0, 3.35, 0.6, 3.4, '#925b1b', true);
+    this.sign(built.booths.detective, '수상한 장터 탐정', 0, 3.35, 0.6, 3.5, '#453f6e', true);
+    this.sign(built.booths.coop, '모두의 나무 협동조합', 0, 5.65, 0.2, 3.8, '#2f6a43', true);
+    this.sign(built.booths.board, '금융의 숲 안내', 0, 2.55, 0.1, 2.6, '#5c4631', true);
+    this.addEntity('finSeedBooth', '🌱 새싹 지원소 · 비상금 금고', FINANCE_FOREST_SPOTS.seed.npcX, FINANCE_FOREST_SPOTS.seed.npcZ, makeCharacter(0, 13, 0));
+    this.addEntity('finGoalBooth', '🎯 내 꿈 저금통 · 토끼 목수', FINANCE_FOREST_SPOTS.goal.npcX, FINANCE_FOREST_SPOTS.goal.npcZ, makeCharacter(2, 4, 2));
+    this.addEntity('finJuiceBooth', '🧃 곰돌이 주스 가게 · 직접 팔아 보기', FINANCE_FOREST_SPOTS.juice.npcX, FINANCE_FOREST_SPOTS.juice.npcZ, makeCharacter(1, 16, 12));
+    this.addEntity('finDetectiveBooth', '🕵️ 여우 탐정 · 가짜 세일 찾기', FINANCE_FOREST_SPOTS.detective.npcX, FINANCE_FOREST_SPOTS.detective.npcZ, makeCharacter(3, 15, 0));
+    this.addEntity('finCoopBooth', '🌳 모두의 나무 협동조합 · 숲 꾸미기 투표', FINANCE_FOREST_SPOTS.coop.npcX, FINANCE_FOREST_SPOTS.coop.npcZ, makeCharacter(1, 14, 3));
+    this.addEntity('finForestBoard', '📋 금융의 숲 안내판 · 5가지 체험 보기', FINANCE_FOREST_SPOTS.board.x, FINANCE_FOREST_SPOTS.board.z + 1.2, new T.Group());
+    const exit = this.gate(0x7fb48e); this.addEntity('financeForestExit', '🛍️ 상점거리 · 돌아가기', FINANCE_FOREST_SPOTS.exit.x, FINANCE_FOREST_SPOTS.exit.z, exit); this.sign(exit, '상점거리', 0, 4.6, 0, 4.2);
+    this.colliders.push(
+      { x: FINANCE_FOREST_SPOTS.seed.boothX, z: FINANCE_FOREST_SPOTS.seed.boothZ, r: FINANCE_FOREST_SPOTS.seed.r },
+      { x: FINANCE_FOREST_SPOTS.goal.boothX, z: FINANCE_FOREST_SPOTS.goal.boothZ, r: FINANCE_FOREST_SPOTS.goal.r },
+      { x: FINANCE_FOREST_SPOTS.juice.boothX, z: FINANCE_FOREST_SPOTS.juice.boothZ, r: FINANCE_FOREST_SPOTS.juice.r },
+      { x: FINANCE_FOREST_SPOTS.detective.boothX, z: FINANCE_FOREST_SPOTS.detective.boothZ, r: FINANCE_FOREST_SPOTS.detective.r },
+      { x: FINANCE_FOREST_SPOTS.coop.boothX, z: FINANCE_FOREST_SPOTS.coop.boothZ, r: FINANCE_FOREST_SPOTS.coop.r },
+      { x: FINANCE_FOREST_SPOTS.board.x, z: FINANCE_FOREST_SPOTS.board.z, r: FINANCE_FOREST_SPOTS.board.r },
+    );
+    this.refreshFinanceForestCoop(coopChoice);
+    this.mergeStaticScenery(); this.placeAt(0, 8.2); this.onStageLoaded(0);
+  }
+  exitFinanceForest(s: Save) {
+    this.enterMarket(s);
+    this.placeAt(FINANCE_FOREST_GATE_SPOT.returnX, FINANCE_FOREST_GATE_SPOT.returnZ);
+  }
+  refreshFinanceForestCoop(choice: string | null) {
+    if (!this.financeCoopDecor) return;
+    for (const child of this.financeCoopDecor.children) {
+      if (child.userData.coopKind) child.visible = child.userData.coopKind === choice;
+    }
+    this.renderOnce();
+  }
   exitHunting(s: Save) { const destination=this.inWorldTwo?WORLD_TWO_GATE:PLAZA_COMBAT_GATES.hunting;this.loadStage(s, true); this.placeAt(destination.x+(destination.x>0?-2.8:2.8),destination.z); }
   exitTraining(s: Save) { this.enterAcademy(s); }
   enterWorldTwo(s:Save,region:number,boss=false){return this.enterHunting(s,0,{region,boss});}
@@ -1369,7 +1413,7 @@ export class World {
     this.clearGuide(); this.renderOnce();
   }
   updateStoryVillage(s: Save) {
-    if (this.stage !== 0 || this.inHunting || this.inAcademy || this.inRoom || this.inMarket) return;
+    if (this.stage !== 0 || this.inHunting || this.inAcademy || this.inRoom || this.inMarket || this.inFinanceForest) return;
     if (this.inHomestead) { const position={x:this.player.position.x,z:this.player.position.z};s.homestead.position=position;this.enterHomestead(s,true);return; }
     if (this.storyScenery) { this.scene.remove(this.storyScenery); this.disposeModel(this.storyScenery); }
     this.craftAnimated = []; this.restoredBridge = s.story.completed.includes(1);
@@ -1621,7 +1665,7 @@ export class World {
     for (const e of this.entities) { if (e.id.startsWith('shadow')) { this.scene.remove(e.mesh); this.disposeShadow(e.mesh); e.label.remove(); } else keep.push(e); }
     this.entities = keep;
     if (this.selectedId?.startsWith('shadow')) { this.selectedId = null; this.onNear(null, null); }
-    if (this.inHunting || this.inAcademy || this.inRoom || this.inHomestead || this.inMarket || this.stage !== 0) return;
+    if (this.inHunting || this.inAcademy || this.inRoom || this.inHomestead || this.inMarket || this.inFinanceForest || this.stage !== 0) return;
     const spots = [[-6.5, 7.5], [3.5, 10.5], [-12, 2.5]] as const, dark = new T.Color(0x3b2f5c);
     shadows.slice(0, spots.length).forEach((shadow, i) => {
       const model = makeMonster(shadow.type);
@@ -1765,7 +1809,7 @@ export class World {
     mesh.instanceMatrix.needsUpdate = true;
   }
   forestPresenceOnline=false;
-  get isPublicForest(){return this.active&&this.stage>0&&!this.inRoom&&!this.inHomestead&&!this.inMarket&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
+  get isPublicForest(){return this.active&&this.stage>0&&!this.inRoom&&!this.inHomestead&&!this.inMarket&&!this.inFinanceForest&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
   partyScene=false;
   private fishingDock: T.Group | null = null;
   /** 수학자 카드를 다 모으면 낚시터에 황금 낚싯대와 명패를 보여 줘요. */
@@ -1776,8 +1820,8 @@ export class World {
   setDonationGoals(n: number) { this.donationGoals = n; this.applyDonationGoals(); }
   private applyDonationGoals() { this.donationBox?.traverse(o => { if (typeof o.userData.goal === 'number') o.visible = o.userData.goal < this.donationGoals; }); }
   setFishingTrophy(on: boolean) { this.fishingTrophyOn = on; this.fishingDock?.traverse(o => { if (o.userData.goldenRod) o.visible = on; }); }
-  get isPublicMarket(){return this.active&&this.inMarket&&!this.inRoom&&!this.inHomestead&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
-  get isPublicPlaza(){return this.active&&this.stage===0&&!this.inRoom&&!this.inHomestead&&!this.inMarket&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
+  get isPublicMarket(){return this.active&&this.inMarket&&!this.inFinanceForest&&!this.inRoom&&!this.inHomestead&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
+  get isPublicPlaza(){return this.active&&this.stage===0&&!this.inRoom&&!this.inHomestead&&!this.inMarket&&!this.inFinanceForest&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
   setPlazaIdentity(profile:PlazaProfile|null,role='player'){this.plazaVisual.setSelf(profile,this.player,role);}
   upsertPlazaPlayer(player:PlazaPlayer){if(this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene)this.plazaVisual.upsert(player);}
   removePlazaPlayer(id:string){this.plazaVisual.remove(id);}
@@ -1856,11 +1900,11 @@ export class World {
   defeat(id: string) { const e = this.entities.find(e => e.id === id); if (e) { const type = id.startsWith('expMonster') ? Number(e.mesh.userData.monsterType) : stageMonsters(this.stage)[Number(id.slice(7))].type; this.burst(e.mesh.position, MONSTERS[type].color); this.combatVfx ??= new CombatVfx({lowQuality:this.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});if(!this.combatVfx.root.parent)this.scene.add(this.combatVfx.root);this.combatVfx.defeat(e.mesh.position,MONSTERS[type].color); e.mesh.visible = false; } }
   celebrate() { this.burst(this.player.position, 0xffd371, 10); }
   private burst(pos: T.Vector3, color: number, count = 14) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const available = Math.max(0, 48 - this.particles.length); for (let i = 0; i < Math.min(count, available); i++) { const m = mesh(particleGeometry, color, pos.x, pos.y + .9, pos.z, this.scene); this.particles.push({ mesh: m, v: new T.Vector3((Math.random() - .5) * 3.5, 1.5 + Math.random() * 2, (Math.random() - .5) * 3.5), life: .75 }); } }
-  private water(x: number, z: number) { return !this.inAstralStudy && !this.inHunting && !this.inTraining && !this.inAcademy && !this.inMarket && !this.inHomestead && !this.inRoom && !(this.stage === 0 && this.restoredBridge && x > 14 && x < 24 && Math.abs(z - 8) < 1) && isVillagePond(this.stage, x, z); }
+  private water(x: number, z: number) { return !this.inAstralStudy && !this.inHunting && !this.inTraining && !this.inAcademy && !this.inMarket && !this.inFinanceForest && !this.inHomestead && !this.inRoom && !(this.stage === 0 && this.restoredBridge && x > 14 && x < 24 && Math.abs(z - 8) < 1) && isVillagePond(this.stage, x, z); }
   private viewScale=1;
   setViewScale(scale:number){if(![.82,1,1.25].includes(scale)||this.viewScale===scale)return;this.viewScale=scale;this.resize();this.renderOnce();}
   private groundValid(x:number,z:number){
-    const bounds=this.inAstralStudy?{x:20.5,z:20.5}:this.inHunting?{x:21,z:21}:this.inAcademy?{x:8.5,z:this.inTraining?9.5:6.6}:this.inHomestead?{x:13.4,z:29.4}:this.inRoom?{x:6.8,z:5.2}:stageSize(this.stage);
+    const bounds=this.inAstralStudy?{x:20.5,z:20.5}:this.inHunting?{x:21,z:21}:this.inFinanceForest?{x:20,z:18}:this.inAcademy?{x:8.5,z:this.inTraining?9.5:6.6}:this.inHomestead?{x:13.4,z:29.4}:this.inRoom?{x:6.8,z:5.2}:stageSize(this.stage);
     return Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<bounds.x-1.6&&Math.abs(z)<bounds.z-1.6&&(!this.inHomestead||z>=-12.8)&&!this.water(x,z)&&!this.colliders.some(c=>(!c.id||this.entities.find(e=>e.id===c.id)?.mesh.visible)&&Math.hypot(x-c.x,z-c.z)<c.r+.4)&&!this.platforms.some(t=>Math.abs(x-t.x)<t.w/2+.3&&Math.abs(z-t.z)<t.d/2+.3);
   }
   private landSafely(){const p=safeLanding(this.player.position,this.lastSafe,(x,z)=>this.groundValid(x,z));this.player.position.set(p.x,0,p.z);this.lastSafe.copy(this.player.position);this.follow.copy(this.player.position);this.vy=0;this.grounded=true;this.placePetNearPlayer();}
@@ -1919,7 +1963,7 @@ export class World {
       const platform = flying ? undefined : this.platforms.find(t => Math.abs(p.x - t.x) < t.w / 2 + .15 && Math.abs(p.z - t.z) < t.d / 2 + .15); const floor = flying ? 1.65 + Math.sin(this.time * 2.2) * .08 : platform?.h ?? 0;
       this.shadowFloor = flying?0:floor;
       this.vy -= 18 * dt; p.y += this.vy * dt; if (p.y <= floor && this.vy <= 0) { const landed=!this.grounded&&this.vy< -3;p.y = floor; this.vy = 0; this.grounded = true;if(landed&&!reduced)this.burst(p,0xd5c5a1,3); } else this.grounded = false;
-      const bounds = this.inAstralStudy ? {x:20.5,z:20.5} : this.inHunting ? { x: 21, z: 21 } : this.inAcademy ? {x:8.5,z:this.inTraining?9.5:6.6} : this.inHomestead ? { x: 13.4, z: 29.4 } : this.inRoom ? { x: 6.8, z: 5.2 } : stageSize(this.stage);
+      const bounds = this.inAstralStudy ? {x:20.5,z:20.5} : this.inHunting ? { x: 21, z: 21 } : this.inFinanceForest ? { x: 20, z: 18 } : this.inAcademy ? {x:8.5,z:this.inTraining?9.5:6.6} : this.inHomestead ? { x: 13.4, z: 29.4 } : this.inRoom ? { x: 6.8, z: 5.2 } : stageSize(this.stage);
       // 가장자리에서는 순간이동 대신 덤불 앞에서 멈춰요. 물에 빠질 때만 안전한 곳으로 돌아가요.
       const edge = this.inHomestead || this.inRoom ? .5 : 1.6; p.x = T.MathUtils.clamp(p.x, -bounds.x + edge, bounds.x - edge); p.z = T.MathUtils.clamp(p.z, -bounds.z + edge, bounds.z - edge);
       if ((this.inHomestead && p.z < -12.9) || Math.abs(p.x) > bounds.x - .5 || Math.abs(p.z) > bounds.z - .5 || (!flying && this.water(p.x, p.z) && p.y <= .2)) { this.landSafely(); this.onRescue(); }

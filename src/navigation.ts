@@ -41,7 +41,7 @@ export function adventureFocus(s: Save): FocusKind {
 export const HUB_DESTINATIONS = [
   { id: 'explore', icon: '🌳', title: '수학숲으로 모험하기', detail: '메인 모험 · 내 학년의 수학숲과 숨은 장소' },
   { id: 'home', icon: '🏡', title: '나의 집', detail: '방 · 정원 · 주민' },
-  { id: 'shops', icon: '🛍️', title: '상점거리', detail: '옷과 얼굴, 펫과 무기를 골라요' },
+  { id: 'shops', icon: '🛍️', title: '상점거리', detail: '옷·펫·무기 가게 · 은행 · 주식 · 금융의 숲' },
 ] as const;
 
 /** Only the closest actionable name floats above the world. Directions live in the map. */

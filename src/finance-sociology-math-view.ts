@@ -1,11 +1,12 @@
 import type { Save } from './rules';
 import { curriculumVisualHtml } from './curriculum-visual';
 import { ensureFinanceSociology } from './finance-sociology';
-import { checkFinSocMathAnswer, mathItemsForGrade } from './finance-sociology-math';
+import { FIN_MATH_REWARD_BERRIES, checkFinSocMathAnswer, mathItemsForGrade } from './finance-sociology-math';
 import type { FinSocViewHooks } from './budget-ledger-view';
 
 const esc = (v: string) =>
   v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const n = (v: number) => v.toLocaleString('ko-KR');
 
 export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string): void {
   const fin = ensureFinanceSociology(s);
@@ -18,7 +19,7 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
       const current = i.id === active.id;
       return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-fsmath-id="${i.id}" aria-pressed="${current}">
         <span>📐 ${esc(i.question.skill)}</span>
-        <small>${esc(i.curriculumLink)}${done ? ' · 해결 ✓' : ''}</small>
+        <small>${esc(i.curriculumLink)} · ${done ? '완료 ✓' : `+${FIN_MATH_REWARD_BERRIES}베리`}</small>
       </button>`;
     })
     .join('');
@@ -28,9 +29,9 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">수학 교과 연계 · 학교기반 금융교육</span>
-        <h2>📐 수학으로 읽는 생활 금융</h2>
-        <p>교과서 수학(덧셈·나눗셈·그래프·백분율)을 우리 생활 예산과 공공 예산에 바로 써 봐요. (해결 ${fin.mathSolved.length}/${items.length})</p>
+        <span class="finsoc-kicker">금융의 숲 · 보너스 수학 퀴즈</span>
+        <h2>📐 수학으로 푸는 장터 퀴즈</h2>
+        <p>단위가격·주스 가게 이익·마을 예산 그래프를 풀면 <b>문제당 🍓 +${FIN_MATH_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 해결 ${fin.mathSolved.length}/${items.length})</p>
       </header>
       <div class="finsoc-case-list" role="list">${pills}</div>
       <article class="finsoc-case-detail">
@@ -39,15 +40,15 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
         ${visual ? `<div class="finsoc-math-visual">${visual}</div>` : ''}
         <p class="finsoc-question"><b>${esc(active.question.prompt)}</b></p>
         <div class="finsoc-math-input">
-          <input id="fsmath-answer" type="number" inputmode="numeric" placeholder="답을 숫자로 적어 주세요" aria-label="금융수학 정답 입력">
+          <input id="fsmath-answer" type="number" inputmode="numeric" placeholder="숫자로 답을 적어 보세요" aria-label="장터 수학 정답 입력">
           <button type="button" class="primary" id="fsmath-submit">확인하기</button>
         </div>
         <details class="finsoc-clue"><summary>💡 힌트 보기</summary><ol>${active.question.hints.slice(0, 2).map(hint => `<li>${esc(hint)}</li>`).join('')}</ol></details>
         <div id="fsmath-feedback" class="finsoc-feedback" role="status" aria-live="polite"></div>
       </article>
       <div class="finsoc-footer-actions">
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 금융교육 배움터</button>' : ''}
-        <button type="button" class="secondary" data-close>닫기</button>
+        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
+        <button type="button" class="secondary" data-close>금융의 숲으로 돌아가기</button>
       </div>
     </section>`,
     'finsoc-modal',
@@ -71,7 +72,7 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
     if (res.correct) {
       h.persist();
       h.refresh();
-      h.toast('금융수학 문제를 해결했어요!');
+      h.toast(res.rewardBerries ? `📐 정답! 🍓 +${res.rewardBerries}베리를 받았어요!` : '정답이에요!');
     }
   };
 

@@ -11,7 +11,6 @@ const esc = (v: string) =>
   v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const n = (v: number) => v.toLocaleString('ko-KR');
 
-/** 기존 src/report.ts를 수정하지 않고 학습 리포트 화면·인쇄물에 추가하는 비서열형 금융교육사회학 성찰 리포트. */
 export function financeSociologyReportHtml(s: Save): string {
   const fin = ensureFinanceSociology(s);
   const summary = summarizeCompetencies(fin);
@@ -24,7 +23,7 @@ export function financeSociologyReportHtml(s: Save): string {
       return `<tr>
         <td>${info.icon} ${info.label}</td>
         <td><b>${count}회</b></td>
-        <td>${count >= 2 ? '고르게 실천 중' : count === 1 ? '첫 경험 시작' : '다음 수업에서 체험해 봐요'}</td>
+        <td>${count >= 2 ? '고르게 참여 중' : count === 1 ? '첫 체험 완료' : '금융의 숲에서 체험해 봐요'}</td>
       </tr>`;
     })
     .join('');
@@ -43,57 +42,56 @@ export function financeSociologyReportHtml(s: Save): string {
           entry => `<li>
             <b>${esc(entry.choiceLabel)}</b>
             <span>(${REASON_LABELS[entry.reasonTag]})</span>
-            <small>${esc(entry.outcomeSummary)}${entry.note ? ` · 학생 한 줄: "${esc(entry.note)}"` : ''}</small>
+            <small>${esc(entry.outcomeSummary)}${entry.note ? ` · 나의 메모: "${esc(entry.note)}"` : ''}</small>
           </li>`,
         )
         .join('')}</ul>`
-    : '<p class="report-empty">아직 금융교육 배움터에서 남긴 성찰 기록이 없어요. 상점거리나 지도의 "금융교육 배움터"에서 첫 활동을 시작해 보세요.</p>';
+    : '<p class="report-empty">아직 금융의 숲 체험 기록이 없어요. 상점거리 오른편의 "🌿 금융의 숲" 아치문으로 들어가 첫 체험을 시작해 보세요.</p>';
 
   const coaching =
     summary.earnedCount >= 4
-      ? '지식·계획·위험 성찰·공동체 참여를 균형 있게 실천하고 있어요. 다음에는 친구와 선택 이유의 차이를 이야기로 나누어 보세요.'
-      : fin.wallet.emergencyReserve > 0
-        ? '비상금 안전망을 스스로 챙긴 점이 훌륭해요. 이제 비판적 경제 탐정이나 마을 협동조합 활동으로 시야를 넓혀 보세요.'
-        : '수익 크기보다 "왜 그렇게 결정했는지"를 말로 표현하는 연습이 중요해요. 내 목표 장부에서 비상금을 남겨 보는 활동부터 추천해요.';
+      ? '비상금 챙기기·목표 모으기·광고 분별·협동조합 투표를 고르게 경험했어요. 어떤 선택이 가장 기억에 남았는지 함께 이야기 나눠 보세요.'
+      : fin.emergencyBerries > 0
+        ? '비상금 주머니에 베리를 따로 챙겨 둔 점이 아주 멋져요! 이제 주스 가게나 수상한 장터 탐정단도 체험해 보세요.'
+        : '누가 베리를 많이 가졌는지보다 "왜 그렇게 결정했는지" 이유를 말해 보는 것이 중요해요. 새싹 지원소와 내 꿈 저금통부터 시작해 보세요.';
 
   return `
     <article class="report-sheet finsoc-report-sheet">
       <header class="report-head">
         <div>
-          <p class="report-kicker">학교기반 금융교육사회학 · 비서열 성찰 기록</p>
-          <h2>${esc(s.nickname)}의 금융역량과 선택의 이유</h2>
-          <p>${s.grade}학년 · 동일 실습 예산 ${n(fin.wallet.startingCoins)}코인 (남은 예산 ${n(fin.wallet.balance)} · 비상금 ${n(fin.wallet.emergencyReserve)})</p>
+          <p class="report-kicker">🌿 금융의 숲 경제 체험 · 등수 없는 성장 기록</p>
+          <h2>${esc(s.nickname)}의 베리 생활과 선택 기록</h2>
+          <p>${s.grade}학년 · 비상금 주머니 ${n(fin.emergencyBerries)}베리 · 꿈 저금통 달성 ${fin.completedGoals.length}회 · 주스 가게 ${fin.juiceReceipts.length}회</p>
         </div>
         <div class="report-score">
           <strong>${summary.earnedCount}/${summary.badges.length}</strong>
-          <span>금융역량 발자국</span>
+          <span>금융의 숲 배지</span>
         </div>
       </header>
       <div class="report-summary">
-        <div><small>탐정·신문 읽기</small><strong>${fin.solvedCases.length + fin.paperChecks.length}건</strong></div>
-        <div><small>분산·안전망 성찰</small><strong>${fin.diversifyRuns + (fin.bankSafetyChecked ? 1 : 0)}회</strong></div>
-        <div><small>협동조합 참여</small><strong>${fin.coopVotes.length}회</strong></div>
-        <div><small>선택 이유 기록</small><strong>${summary.totalReflections}건</strong></div>
+        <div><small>장터 탐정·신문</small><strong>${fin.solvedCases.length + fin.paperChecks.length}건</strong></div>
+        <div><small>꿈 저금·주스 가게</small><strong>${fin.completedGoals.length + fin.juiceReceipts.length}회</strong></div>
+        <div><small>비상금·분산 실험</small><strong>${(fin.emergencyBerries > 0 ? 1 : 0) + fin.diversifyRuns}회</strong></div>
+        <div><small>나무 협동조합</small><strong>${fin.coopVotes.length}회</strong></div>
       </div>
       <section class="report-section">
-        <h3>4대 금융역량 균형 (등수 없이 성장 과정만 살펴봐요)</h3>
+        <h3>4가지 경제 습관 발자국 (수익 등수 없이 과정만 살펴봐요)</h3>
         <table class="report-table">
-          <thead><tr><th>역량 영역</th><th>참여 기록</th><th>안내</th></tr></thead>
+          <thead><tr><th>영역</th><th>체험 기록</th><th>안내</th></tr></thead>
           <tbody>${domainRows}</tbody>
         </table>
       </section>
       <section class="report-section">
-        <h3>금융역량 발자국</h3>
+        <h3>모은 배지</h3>
         <div class="finsoc-report-badges">${badgesHtml}</div>
       </section>
       <section class="report-section">
-        <h3>최근 선택과 이유 기록</h3>
+        <h3>나의 선택과 이유 기록</h3>
         ${journalRows}
       </section>
       <section class="report-section">
-        <h3>선생님·보호자 함께 이야기하기</h3>
+        <h3>선생님·보호자와 함께 이야기해요</h3>
         <p>${coaching}</p>
-        <p><small>이 기록은 수익 순위나 등수를 매기지 않으며, 브라우저에만 저장되고 외부로 전송되지 않아요.</small></p>
       </section>
     </article>
   `;

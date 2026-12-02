@@ -1,12 +1,16 @@
 import type { Save } from './rules';
 import { STOCKS, type MarketHistory } from './stock-market';
 import { bankPrincipal } from './bank';
-import { ensureFinanceSociology, recordDecision, type ReasonTag } from './finance-sociology';
+import {
+  ensureFinanceSociology,
+  MAX_WALLET_BERRIES,
+  recordDecision,
+  type ReasonTag,
+} from './finance-sociology';
 import type { FinSocViewHooks } from './budget-ledger-view';
 
 const n = (v: number) => v.toLocaleString('ko-KR');
 
-/** 오프라인이거나 시세 서버 미연결 시에도 수업이 끊기지 않도록 제공하는 교육용 10회차 가격 흐름 예시. */
 export const SAMPLE_MARKET_HISTORY: readonly MarketHistory[] = [
   { at: 1, prices: [100, 100, 100] },
   { at: 2, prices: [102, 112, 130] },
@@ -38,12 +42,10 @@ export function simulateDiversification(
   const shopIdx = Math.max(0, Math.min(STOCKS.length - 1, Math.floor(focusShop)));
   const first = rows[0].prices;
 
-  // 전략 A: 한 가게 집중
   const singleQty = Math.floor(budget / Math.max(1, first[shopIdx]));
   const singleCash = budget - singleQty * first[shopIdx];
   const singleSeries = rows.map(r => singleCash + singleQty * r.prices[shopIdx]);
 
-  // 전략 B: 세 가게 골고루 분산
   const eachBudget = Math.floor(budget / STOCKS.length);
   const divQty = STOCKS.map((_, i) => Math.floor(eachBudget / Math.max(1, first[i])));
   const divSpent = divQty.reduce((sum, q, i) => sum + q * first[i], 0);
@@ -71,8 +73,8 @@ export function simulateDiversification(
   };
 
   return {
-    concentrated: summarize(`${STOCKS[shopIdx].name} 한 곳에 집중`, singleSeries),
-    diversified: summarize('세 가게에 골고루 분산', divSeries),
+    concentrated: summarize(`${STOCKS[shopIdx].name} 한 곳만 사기`, singleSeries),
+    diversified: summarize('세 가게에 나누어 사기', divSeries),
   };
 }
 
@@ -84,50 +86,53 @@ export function showDiversifyLab(
 ): void {
   const fin = ensureFinanceSociology(s);
   const sim = simulateDiversification(history, focusShop, 1_000);
+  const firstBonus = fin.diversifyRuns === 0 ? 40 : 0;
   const shopButtons = STOCKS.map(
     (shop, i) =>
-      `<button type="button" class="secondary ${i === focusShop ? 'is-selected' : ''}" data-div-shop="${i}" aria-pressed="${i === focusShop}">${shop.name} (${shop.min}~${shop.max})</button>`,
+      `<button type="button" class="secondary ${i === focusShop ? 'is-selected' : ''}" data-div-shop="${i}" aria-pressed="${i === focusShop}">${shop.name} (${shop.min}~${shop.max}베리)</button>`,
   ).join('');
 
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">학교기반 금융교육 · 3차시 · 위험과 분산</span>
-        <h2>⚖️ 동일 예산 분산투자 실험실</h2>
-        <p>모든 학생에게 똑같이 주어진 <b>1,000 실습 코인</b>으로 "한 가게 집중"과 "세 가게 골고루 분산"의 흔들림을 비교해요. 실제 베리는 쓰지 않아요.</p>
+        <span class="finsoc-kicker">숲속 주식 거래소 · 나누어 담기 비교</span>
+        <h2>⚖️ 한 곳 몰아 사기 vs 나누어 사기</h2>
+        <p>만약 똑같이 <b>1,000베리</b>를 가지고 있었다면, 한 가게만 샀을 때와 세 가게에 나누어 샀을 때 얼마나 크게 흔들렸을까요? (내 베리는 줄어들지 않아요!)</p>
       </header>
-      <div class="finsoc-inline-actions" role="group" aria-label="집중 비교할 가게 고르기">${shopButtons}</div>
+      <div class="finsoc-inline-actions" role="group" aria-label="비교할 가게 고르기">${shopButtons}</div>
       <div class="finsoc-compare-grid">
         <article class="finsoc-compare-card">
-          <span class="finsoc-pill">전략 A · 집중</span>
+          <span class="finsoc-pill">방법 A · 한 곳만</span>
           <h3>${sim.concentrated.label}</h3>
           <dl>
-            <div><dt>출발 예산</dt><dd>${n(sim.concentrated.startValue)}코인</dd></div>
-            <div><dt>마지막 평가액</dt><dd>${n(sim.concentrated.endValue)}코인</dd></div>
-            <div><dt>가장 낮았을 때</dt><dd>${n(sim.concentrated.minValue)}코인</dd></div>
-            <div><dt>최대 낙폭(흔들림)</dt><dd><b>-${sim.concentrated.maxDrawdownPct}%</b></dd></div>
+            <div><dt>출발 금액</dt><dd>${n(sim.concentrated.startValue)}베리</dd></div>
+            <div><dt>마지막 금액</dt><dd>${n(sim.concentrated.endValue)}베리</dd></div>
+            <div><dt>제일 떨어졌을 때</dt><dd>${n(sim.concentrated.minValue)}베리</dd></div>
+            <div><dt>제일 크게 떨어진 폭</dt><dd><b>-${sim.concentrated.maxDrawdownPct}%</b></dd></div>
           </dl>
         </article>
         <article class="finsoc-compare-card is-highlight">
-          <span class="finsoc-pill">전략 B · 분산</span>
+          <span class="finsoc-pill">방법 B · 나누어 담기</span>
           <h3>${sim.diversified.label}</h3>
           <dl>
-            <div><dt>출발 예산</dt><dd>${n(sim.diversified.startValue)}코인</dd></div>
-            <div><dt>마지막 평가액</dt><dd>${n(sim.diversified.endValue)}코인</dd></div>
-            <div><dt>가장 낮았을 때</dt><dd>${n(sim.diversified.minValue)}코인</dd></div>
-            <div><dt>최대 낙폭(흔들림)</dt><dd><b>-${sim.diversified.maxDrawdownPct}%</b></dd></div>
+            <div><dt>출발 금액</dt><dd>${n(sim.diversified.startValue)}베리</dd></div>
+            <div><dt>마지막 금액</dt><dd>${n(sim.diversified.endValue)}베리</dd></div>
+            <div><dt>제일 떨어졌을 때</dt><dd>${n(sim.diversified.minValue)}베리</dd></div>
+            <div><dt>제일 크게 떨어진 폭</dt><dd><b>-${sim.diversified.maxDrawdownPct}%</b></dd></div>
           </dl>
         </article>
       </div>
       <section class="finsoc-reflect-bar">
-        <p><b>🧭 성찰 질문:</b> 최종 숫자보다 <b>"가장 크게 떨어졌을 때(-${sim.concentrated.maxDrawdownPct}% vs -${sim.diversified.maxDrawdownPct}%) 내 마음이 버틸 수 있었는지"</b> 생각해 보고 기록해 보세요.</p>
-        <label for="div-note"><span>실험을 보고 느낀 점 한 줄</span>
-          <input id="div-note" type="text" maxlength="100" placeholder="예: 나누어 담으니 크게 떨어질 때 덜 불안해요">
+        <p><b>🧭 생각해 보기:</b> 한 곳에 다 걸면 <b>-${sim.concentrated.maxDrawdownPct}%</b>까지 뚝 떨어질 수 있지만, 나누어 담으면 <b>-${sim.diversified.maxDrawdownPct}%</b>로 흔들림이 훨씬 줄어들어요!</p>
+        <label for="div-note"><span>느낀 점 한 줄 적기 (선택)</span>
+          <input id="div-note" type="text" maxlength="80" placeholder="예: 나누어 담으니까 덜 불안해요!">
         </label>
-        <button type="button" class="primary" id="div-record">✍️ 위험 성찰 기록 남기기 (완료 ${fin.diversifyRuns}회)</button>
+        <button type="button" class="primary" id="div-record">
+          ${firstBonus ? `✍️ 느낀 점 남기고 연구 장학금 🍓 +${firstBonus}베리 받기` : `✍️ 느낀 점 기록하기 (완료 ${fin.diversifyRuns}회)`}
+        </button>
       </section>
       <div class="finsoc-footer-actions">
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 금융교육 배움터</button>' : ''}
+        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
         <button type="button" class="secondary" data-close>닫기</button>
       </div>
     </section>`,
@@ -142,18 +147,21 @@ export function showDiversifyLab(
   if (recordBtn) {
     recordBtn.onclick = () => {
       const note = document.querySelector<HTMLInputElement>('#div-note')?.value?.trim() || undefined;
+      if (fin.diversifyRuns === 0) {
+        s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + 40);
+      }
       fin.diversifyRuns += 1;
       recordDecision(s, {
         activity: 'diversify',
         domain: 'attitude',
-        choiceLabel: `분산 실험: ${STOCKS[focusShop].name} vs 3곳 분산`,
+        choiceLabel: `나누어 담기 비교: ${STOCKS[focusShop].name} vs 3곳 분산`,
         reasonTag: 'safety-net' as ReasonTag,
         note,
-        outcomeSummary: `최대 낙폭 비교: 집중 -${sim.concentrated.maxDrawdownPct}% / 분산 -${sim.diversified.maxDrawdownPct}%`,
+        outcomeSummary: `최대 하락폭 비교: 한 곳 -${sim.concentrated.maxDrawdownPct}% / 세 곳 분산 -${sim.diversified.maxDrawdownPct}%`,
       });
       h.persist();
       h.refresh();
-      h.toast('위험과 분산에 대한 성찰을 기록했어요!');
+      h.toast(firstBonus ? '⚖️ 연구 장학금 🍓 +40베리를 받았어요!' : '느낀 점을 기록했어요!');
       showDiversifyLab(s, h, history, focusShop);
     };
   }
@@ -162,31 +170,30 @@ export function showDiversifyLab(
   if (backBtn && h.back) backBtn.onclick = h.back;
 }
 
-/** 기존 bank-view.ts를 수정하지 않고 은행 모달 안에 "비상금 vs 장기저축 안전망 비교" 안내를 덧씌웁니다. */
 export function attachBankSafetyGuide(
   s: Save,
-  hooks: { persist: () => void; refresh: () => void; toast: (m: string) => void; openLedger: () => void },
+  hooks: { persist: () => void; refresh: () => void; toast: (m: string) => void; openSeedBooth: () => void },
 ): void {
   const host = document.querySelector('.bank-paper .finance-content');
   if (!host || host.querySelector('.finsoc-bank-safety')) return;
   const fin = ensureFinanceSociology(s);
-  const totalAssets = s.berries + bankPrincipal(s.bank);
-  const liquidPct = totalAssets > 0 ? Math.round((s.berries / totalAssets) * 100) : 100;
+  const totalAssets = s.berries + fin.emergencyBerries + bankPrincipal(s.bank);
+  const readyBerries = s.berries + fin.emergencyBerries;
+  const liquidPct = totalAssets > 0 ? Math.round((readyBerries / totalAssets) * 100) : 100;
 
   const box = document.createElement('details');
   box.className = 'finsoc-bank-safety finance-fold';
   box.innerHTML = `
-    <summary>🛡 비상금 vs 장기저축 안전망 비교 <span>${fin.bankSafetyChecked ? '확인 완료 ✓' : '펼쳐서 살펴보기'}</span></summary>
+    <summary>🛡 바로 쓸 비상금 vs 기다리는 예·적금 <span>${fin.bankSafetyChecked ? '확인 완료 ✓' : '펼쳐서 보기'}</span></summary>
     <div class="finsoc-bank-safety-body">
-      <p>지금 바로 꺼내 쓸 수 있는 베리는 전체의 <b>${liquidPct}%</b> (${n(s.berries)}베리), 은행에 맡긴 원금은 <b>${n(bankPrincipal(s.bank))}베리</b>예요.</p>
+      <p>지금 바로 꺼내 쓸 수 있는 베리(지갑+비상금)는 전체의 <b>${liquidPct}%</b> (${n(readyBerries)}베리), 은행에 맡긴 원금은 <b>${n(bankPrincipal(s.bank))}베리</b>예요.</p>
       <ul>
-        <li><b>비상금(바로 쓸 수 있는 돈):</b> 갑작스러운 우산 수리·준비물처럼 당장 필요한 일에 안전망이 돼요.</li>
-        <li><b>예금·적금(기다리는 저축):</b> 만기까지 기다리면 이자가 붙지만, 중간에 깨면 이자가 없어요.</li>
+        <li><b>비상금 주머니(금융의 숲 새싹 지원소):</b> 이자는 없지만 갑자기 필요할 때 손해 없이 바로 꺼내 써요.</li>
+        <li><b>은행 예금·적금:</b> 7일을 기다리면 이자가 붙지만, 중간에 해지하면 이자를 못 받아요.</li>
       </ul>
-      <p class="finsoc-soc-note">💡 모든 돈을 한꺼번에 묶어 두기보다, 생활에 필요한 비상금을 남긴 뒤 계획적으로 저축하는 습관이 중요해요.</p>
       <div class="finsoc-inline-actions">
-        <button type="button" class="primary" data-bank-safety-ok>${fin.bankSafetyChecked ? '안전망 다짐 다시 기록하기' : '🛡 비상금을 먼저 챙기기로 다짐하기'}</button>
-        <button type="button" class="secondary" data-bank-open-ledger>📒 내 목표 장부 열기</button>
+        <button type="button" class="primary" data-bank-safety-ok>${fin.bankSafetyChecked ? '다짐 완료 ✓' : '🛡 비상금을 먼저 남기기로 약속하기'}</button>
+        <button type="button" class="secondary" data-bank-open-seed>🌱 비상금 금고 열기</button>
       </div>
     </div>
   `;
@@ -201,35 +208,32 @@ export function attachBankSafetyGuide(
       recordDecision(s, {
         activity: 'bank-safety',
         domain: 'attitude',
-        choiceLabel: '은행 안전망: 비상금과 장기저축 비교',
+        choiceLabel: '은행에서 비상금과 예·적금 차이 익히기',
         reasonTag: 'safety-net',
-        outcomeSummary: `가용 베리 비중 ${liquidPct}%를 확인하고 유동성 안전망의 의미를 정리했어요.`,
+        outcomeSummary: `바로 쓸 수 있는 베리 비중(${liquidPct}%)을 확인했어요.`,
       });
       hooks.persist();
       hooks.refresh();
-      hooks.toast('비상금 안전망 성찰을 기록했어요!');
-      okBtn.textContent = '안전망 다짐 기록됨 ✓';
+      hooks.toast('비상금 습관 약속을 기록했어요!');
+      okBtn.textContent = '다짐 완료 ✓';
     };
   }
-  const ledgerBtn = box.querySelector<HTMLButtonElement>('[data-bank-open-ledger]');
-  if (ledgerBtn) ledgerBtn.onclick = hooks.openLedger;
+  const seedBtn = box.querySelector<HTMLButtonElement>('[data-bank-open-seed]');
+  if (seedBtn) seedBtn.onclick = hooks.openSeedBooth;
 }
 
-/** 기존 stock-market-view.ts를 수정하지 않고 주식 거래소 모달 안에 "동일 예산 분산투자 실험실" 진입 버튼을 덧붙입니다. */
-export function attachStockDiversifyBanner(
-  openDiversifyLab: () => void,
-): void {
+export function attachStockDiversifyBanner(openDiversifyLab: () => void): void {
   const host = document.querySelector('.stock-paper .finance-content');
   if (!host || host.querySelector('.finsoc-stock-banner')) return;
   const banner = document.createElement('aside');
   banner.className = 'finsoc-stock-banner';
   banner.innerHTML = `
     <div>
-      <span class="finsoc-kicker">학교기반 금융교육 실험</span>
-      <strong>⚖️ 베리를 쓰지 않고 "집중 vs 분산" 흔들림 비교해 보기</strong>
-      <small>모두 똑같은 1,000 실습 코인으로 세 가게 분산 효과를 실험해요.</small>
+      <span class="finsoc-kicker">주식이 처음이라면 먼저 해 보세요!</span>
+      <strong>⚖️ 한 가게 몰아 사기 vs 세 가게 나누어 사기 비교</strong>
+      <small>내 베리를 쓰지 않고 흔들림 차이를 눈으로 확인해요 (+40베리 연구 장학금)</small>
     </div>
-    <button type="button" class="secondary" data-open-diversify>실험실 열기</button>
+    <button type="button" class="secondary" data-open-diversify>비교 실험 열기</button>
   `;
   const leaveBtn = host.querySelector('.finance-leave');
   if (leaveBtn) leaveBtn.before(banner);

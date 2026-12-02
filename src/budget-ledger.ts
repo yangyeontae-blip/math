@@ -1,293 +1,242 @@
-import type { Save, SchoolGrade } from './rules';
+import type { Save } from './rules';
 import {
   ensureFinanceSociology,
-  gradeBandFor,
-  MAX_LEDGER_ENTRIES,
+  kstDayNumber,
+  MAX_EMERGENCY_BERRIES,
+  MAX_WALLET_BERRIES,
   recordDecision,
-  type GradeBand,
-  type ReasonTag,
+  SEED_GRANT_AMOUNT,
+  SEED_GRANT_THRESHOLD,
 } from './finance-sociology';
 
-export interface BudgetGoalTemplate {
+export interface DreamGoalTemplate {
   id: string;
   icon: string;
   name: string;
   desc: string;
-  /** 학년군별 목표 금액 (동일 실습 코인 기준) */
-  costByBand: Record<GradeBand, number>;
+  targetBerries: number;
+  shopTarget: 'outfit' | 'pet' | 'room' | 'potion';
+  shopLabel: string;
 }
 
-export interface BudgetPresetItem {
-  id: string;
-  kind: 'need' | 'want' | 'emergency' | 'save';
-  label: string;
-  desc: string;
-  amountByBand: Record<GradeBand, number>;
-  defaultReason: ReasonTag;
-}
-
-export interface LifeEventCard {
-  id: string;
-  icon: string;
-  title: string;
-  story: string;
-  costByBand: Record<GradeBand, number>;
-  lesson: string;
-}
-
-export const BUDGET_GOALS: readonly BudgetGoalTemplate[] = [
+export const DREAM_GOALS: readonly DreamGoalTemplate[] = [
   {
-    id: 'wood-desk',
+    id: 'goal-potion',
+    icon: '🧪',
+    name: '든든한 모험 물약 장만하기',
+    desc: '모험 전에 필요한 회복·도움 물약을 내 힘으로 준비해요.',
+    targetBerries: 300,
+    shopTarget: 'potion',
+    shopLabel: '물약 가게 구경하기',
+  },
+  {
+    id: 'goal-outfit',
+    icon: '👗',
+    name: '멋진 새 옷 사 입기',
+    desc: '상점거리 옷가게에서 마음에 드는 옷을 사기 위해 모아요.',
+    targetBerries: 500,
+    shopTarget: 'outfit',
+    shopLabel: '옷가게 구경하기',
+  },
+  {
+    id: 'goal-room',
     icon: '🪑',
-    name: '따뜻한 원목 책상',
-    desc: '내 방에서 책을 읽고 계획을 적는 작은 책상이에요.',
-    costByBand: { low: 40, mid: 400, high: 4_000 },
+    name: '내 방 아늑한 가구 모으기',
+    desc: '나의 집 방에 놓을 책상·의자·화분을 장만해요.',
+    targetBerries: 1_000,
+    shopTarget: 'room',
+    shopLabel: '내 방 꾸미기 열기',
   },
   {
-    id: 'star-lamp',
-    icon: '🪔',
-    name: '별빛 독서 스탠드',
-    desc: '저녁에도 눈이 편안하게 공부할 수 있는 등불이에요.',
-    costByBand: { low: 50, mid: 500, high: 5_000 },
-  },
-  {
-    id: 'class-planter',
-    icon: '🪴',
-    name: '우리 반 나눔 화분',
-    desc: '친구들과 함께 물을 주며 가꾸는 교실 화분이에요.',
-    costByBand: { low: 35, mid: 350, high: 3_500 },
+    id: 'goal-pet',
+    icon: '🐾',
+    name: '귀여운 펫 친구 맞이하기',
+    desc: '함께 숲을 달리는 동물 친구를 만나기 위해 차곡차곡 모아요.',
+    targetBerries: 1_500,
+    shopTarget: 'pet',
+    shopLabel: '펫 오두막 구경하기',
   },
 ];
 
-export const BUDGET_PRESET_ITEMS: readonly BudgetPresetItem[] = [
-  {
-    id: 'need-supplies',
-    kind: 'need',
-    label: '수업 준비물·공책',
-    desc: '학교 생활에 꼭 필요한 물건이에요.',
-    amountByBand: { low: 20, mid: 200, high: 2_000 },
-    defaultReason: 'need',
-  },
-  {
-    id: 'need-lunch',
-    kind: 'need',
-    label: '건강한 숲속 도시락',
-    desc: '하루를 든든하게 보내기 위한 필수 먹거리예요.',
-    amountByBand: { low: 15, mid: 150, high: 1_500 },
-    defaultReason: 'need',
-  },
-  {
-    id: 'emergency-pocket',
-    kind: 'emergency',
-    label: '비상금 주머니에 남겨 두기',
-    desc: '갑작스러운 일에 대비하는 나의 안전망이에요.',
-    amountByBand: { low: 20, mid: 200, high: 2_000 },
-    defaultReason: 'safety-net',
-  },
-  {
-    id: 'save-goal',
-    kind: 'save',
-    label: '목표 저축통에 모으기',
-    desc: '정한 목표를 이루기 위해 차곡차곡 모아요.',
-    amountByBand: { low: 25, mid: 250, high: 2_500 },
-    defaultReason: 'future-goal',
-  },
-  {
-    id: 'want-sticker',
-    kind: 'want',
-    label: '반짝이 유행 스티커',
-    desc: '지금 당장 갖고 싶지만 꼭 필요하진 않은 물건이에요.',
-    amountByBand: { low: 20, mid: 200, high: 2_000 },
-    defaultReason: 'other',
-  },
-];
-
-export const LIFE_EVENTS: readonly LifeEventCard[] = [
-  {
-    id: 'rain-umbrella',
-    icon: '☔',
-    title: '갑작스러운 소나기 · 우산 수리',
-    story: '하교길에 바람이 세게 불어 우산살이 부러졌어요. 내일 비 소식이 있어 꼭 고쳐야 해요.',
-    costByBand: { low: 15, mid: 150, high: 1_500 },
-    lesson: '예상치 못한 지출은 누구에게나 생겨요. 미리 남겨 둔 비상금이 생활을 지켜 주는 안전망이 돼요.',
-  },
-  {
-    id: 'group-materials',
-    icon: '🎨',
-    title: '모둠 프로젝트 공동 준비물',
-    story: '우리 모둠이 함께 쓸 도화지와 색연필 비용을 공평하게 나누어 내기로 했어요.',
-    costByBand: { low: 10, mid: 100, high: 1_000 },
-    lesson: '혼자 다 사는 것보다 함께 나누면 부담이 줄어들고, 모두가 참여할 수 있어요.',
-  },
-  {
-    id: 'flash-snack',
-    icon: '🍭',
-    title: '"오늘만 한정!" 반짝 간식 유혹',
-    story: '상점 앞에서 "지금 안 사면 품절!"이라고 외치고 있어요. 배는 고프지 않지만 친구들이 구경하고 있어요.',
-    costByBand: { low: 20, mid: 200, high: 2_000 },
-    lesson: '시간을 재촉하는 광고를 볼 때는 잠시 멈추고, 내 목표와 꼭 필요한 지출을 먼저 떠올려 봐요.',
-  },
-];
-
-export function goalCostFor(template: BudgetGoalTemplate, grade: SchoolGrade): number {
-  return template.costByBand[gradeBandFor(grade)];
-}
-
-export function itemAmountFor(item: BudgetPresetItem, grade: SchoolGrade): number {
-  return item.amountByBand[gradeBandFor(grade)];
-}
-
-export function eventCostFor(event: LifeEventCard, grade: SchoolGrade): number {
-  return event.costByBand[gradeBandFor(grade)];
-}
-
-export function selectBudgetGoal(s: Save, goalId: string): void {
+export function canClaimSeedGrant(s: Save, now = Date.now()): { eligible: boolean; reason: string } {
   const fin = ensureFinanceSociology(s);
-  const template = BUDGET_GOALS.find(g => g.id === goalId);
-  if (!template) throw new Error('목표를 찾지 못했어요.');
-  const cost = goalCostFor(template, s.grade);
-  fin.goal = {
-    goalId: template.id,
-    targetName: template.name,
-    targetCost: cost,
-    saved: 0,
-    entries: [],
-    eventsHandled: [],
+  const today = kstDayNumber(now);
+  const totalBerries = s.berries + fin.emergencyBerries + (fin.dreamGoal?.savedBerries ?? 0);
+  if (fin.lastSeedGrantDay >= today) {
+    return { eligible: false, reason: '오늘은 이미 새싹 씨앗 베리를 받았어요. 내일 다시 들러 주세요!' };
+  }
+  if (totalBerries >= SEED_GRANT_THRESHOLD) {
+    return {
+      eligible: false,
+      reason: `지금 가진 베리(${totalBerries.toLocaleString('ko-KR')}베리)가 이미 든든해요! 새싹 지원금은 300베리보다 적은 친구가 처음 시작할 수 있도록 돕는 마을 약속이에요.`,
+    };
+  }
+  return { eligible: true, reason: '베리가 아직 부족하네요! 금융의 숲 체험을 바로 시작할 수 있도록 300베리를 응원해 줄게요.' };
+}
+
+export function claimSeedGrant(s: Save, now = Date.now()): number {
+  const check = canClaimSeedGrant(s, now);
+  if (!check.eligible) throw new Error(check.reason);
+  const fin = ensureFinanceSociology(s);
+  fin.lastSeedGrantDay = kstDayNumber(now);
+  s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + SEED_GRANT_AMOUNT);
+  recordDecision(s, {
+    activity: 'seed',
+    domain: 'civic',
+    choiceLabel: '새싹 지원소: 첫걸음 씨앗 300베리 받기',
+    reasonTag: 'fairness',
+    outcomeSummary: `누구나 금융의 숲 체험을 시작할 수 있도록 씨앗 ${SEED_GRANT_AMOUNT}베리를 지원받았어요.`,
+  });
+  return SEED_GRANT_AMOUNT;
+}
+
+export function stashEmergencyBerries(s: Save, amount: number, note?: string): void {
+  const fin = ensureFinanceSociology(s);
+  if (!Number.isSafeInteger(amount) || amount < 10) throw new Error('비상금은 10베리 이상으로 넣어 주세요.');
+  if (amount > s.berries) throw new Error('지갑에 있는 베리보다 많아요.');
+  if (fin.emergencyBerries + amount > MAX_EMERGENCY_BERRIES) {
+    throw new Error(`비상금 주머니에는 ${MAX_EMERGENCY_BERRIES.toLocaleString('ko-KR')}베리까지 보관할 수 있어요.`);
+  }
+  s.berries -= amount;
+  fin.emergencyBerries += amount;
+  recordDecision(s, {
+    activity: 'seed',
+    domain: 'attitude',
+    choiceLabel: `비상금 주머니에 ${amount.toLocaleString('ko-KR')}베리 따로 챙기기`,
+    reasonTag: 'safety-net',
+    note,
+    outcomeSummary: `비상금 주머니 ${fin.emergencyBerries.toLocaleString('ko-KR')}베리 확보 · 언제든 수수료 없이 꺼낼 수 있어요.`,
+  });
+}
+
+export function withdrawEmergencyBerries(s: Save, amount?: number): number {
+  const fin = ensureFinanceSociology(s);
+  const target = amount ?? fin.emergencyBerries;
+  if (!Number.isSafeInteger(target) || target < 1 || target > fin.emergencyBerries) {
+    throw new Error('꺼낼 비상금이 없어요.');
+  }
+  fin.emergencyBerries -= target;
+  s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + target);
+  return target;
+}
+
+export function testUmbrellaEmergency(s: Save): { prepared: boolean; message: string } {
+  const fin = ensureFinanceSociology(s);
+  const prepared = fin.emergencyBerries >= 100;
+  if (!fin.emergencyTested && prepared) {
+    fin.emergencyTested = true;
+    s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + 50);
+    recordDecision(s, {
+      activity: 'seed',
+      domain: 'attitude',
+      choiceLabel: '돌발 소나기 대비: 비상금 덕분에 든든하게 해결!',
+      reasonTag: 'safety-net',
+      outcomeSummary: '비상금 100베리 이상을 미리 챙겨 둔 덕분에 당황하지 않고 칭찬 보너스 +50베리를 받았어요.',
+    });
+    return {
+      prepared: true,
+      message: '☔ 갑자기 소나기가 내렸지만 비상금 주머니에 100베리 이상 모아 둔 덕분에 계획이 흔들리지 않았어요! 다람쥐 촌장이 준비성 칭찬 선물 🍓 +50베리를 주었어요!',
+    };
+  }
+  if (prepared) {
+    return {
+      prepared: true,
+      message: '☔ 비상금 주머니가 든든해서 갑작스러운 일에도 전혀 걱정 없어요!',
+    };
+  }
+  return {
+    prepared: false,
+    message: '☔ 앗! 갑자기 우산 수리비 100베리가 필요한데 비상금 주머니가 비어 있어요. 위에서 비상금 주머니에 100베리를 먼저 넣어 둔 뒤 다시 눌러 보세요!',
+  };
+}
+
+export function chooseDreamGoal(s: Save, goalId: string): void {
+  const fin = ensureFinanceSociology(s);
+  if (fin.dreamGoal && fin.dreamGoal.savedBerries > 0) {
+    s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + fin.dreamGoal.savedBerries);
+  }
+  const tpl = DREAM_GOALS.find(g => g.id === goalId);
+  if (!tpl) throw new Error('목표를 찾지 못했어요.');
+  fin.dreamGoal = {
+    goalId: tpl.id,
+    targetName: tpl.name,
+    targetBerries: tpl.targetBerries,
+    savedBerries: 0,
+    shopTarget: tpl.shopTarget,
+    notes: [],
   };
   recordDecision(s, {
     activity: 'ledger',
     domain: 'practice',
-    choiceLabel: `목표 정하기: ${template.name}`,
+    choiceLabel: `꿈 저금통 목표: ${tpl.name}`,
     reasonTag: 'future-goal',
-    outcomeSummary: `동일 실습 예산 ${fin.wallet.startingCoins.toLocaleString('ko-KR')}코인 안에서 ${cost.toLocaleString('ko-KR')}코인 목표를 세웠어요.`,
+    outcomeSummary: `목표 금액 ${tpl.targetBerries.toLocaleString('ko-KR')}베리를 향해 진짜 베리 모으기를 시작했어요.`,
   });
 }
 
-export function recordLedgerAction(
-  s: Save,
-  kind: 'need' | 'want' | 'emergency' | 'save',
-  label: string,
-  amount: number,
-  reasonTag: ReasonTag,
-  note?: string,
-): { message: string; goalReached: boolean } {
+export function saveIntoDreamGoal(s: Save, amount: number, note?: string): { reached: boolean; saved: number; target: number } {
   const fin = ensureFinanceSociology(s);
-  if (!fin.goal) throw new Error('먼저 내 목표 장부에서 목표를 골라 주세요.');
-  if (!Number.isSafeInteger(amount) || amount < 1) throw new Error('금액은 1 이상의 정수로 적어 주세요.');
-  if (amount > fin.wallet.balance) throw new Error('남은 실습 예산보다 큰 금액이에요. 계획을 다시 조정해 봐요.');
-  const cleanLabel = label.trim().slice(0, 60);
-  if (!cleanLabel) throw new Error('항목 이름을 적어 주세요.');
+  const g = fin.dreamGoal;
+  if (!g) throw new Error('먼저 이루고 싶은 목표를 골라 주세요.');
+  if (!Number.isSafeInteger(amount) || amount < 10) throw new Error('10베리 이상부터 저금할 수 있어요.');
+  const needed = Math.max(0, g.targetBerries - g.savedBerries);
+  const actual = Math.min(amount, needed > 0 ? needed : amount);
+  if (actual > s.berries) throw new Error('지갑에 있는 베리가 부족해요. 수학 문제를 풀거나 나무를 흔들어 베리를 모아 봐요!');
 
-  fin.wallet.balance -= amount;
-  if (kind === 'emergency') fin.wallet.emergencyReserve += amount;
-  if (kind === 'save') fin.goal.saved += amount;
-
-  fin.goal.entries.unshift({ at: Date.now(), kind, amount, label: cleanLabel });
-  if (fin.goal.entries.length > MAX_LEDGER_ENTRIES) fin.goal.entries.length = MAX_LEDGER_ENTRIES;
-
-  const goalReached = fin.goal.saved >= fin.goal.targetCost;
-  const kindText =
-    kind === 'need'
-      ? '필요 지출'
-      : kind === 'want'
-        ? '욕구 지출'
-        : kind === 'emergency'
-          ? '비상금 안전망'
-          : '목표 저축';
-  const outcomeSummary = `${kindText} ${amount.toLocaleString('ko-KR')}코인 · 남은 예산 ${fin.wallet.balance.toLocaleString('ko-KR')}코인 · 비상금 ${fin.wallet.emergencyReserve.toLocaleString('ko-KR')}코인`;
-
-  recordDecision(s, {
-    activity: 'ledger',
-    domain: kind === 'emergency' ? 'attitude' : 'practice',
-    choiceLabel: `${kindText}: ${cleanLabel}`,
-    reasonTag,
-    note,
-    outcomeSummary,
-  });
-
-  return {
-    message: goalReached
-      ? `🎉 목표 금액(${fin.goal.targetCost.toLocaleString('ko-KR')}코인)을 채웠어요! 계획을 지킨 점이 멋져요.`
-      : `${kindText} ${amount.toLocaleString('ko-KR')}코인을 장부에 적었어요.`,
-    goalReached,
-  };
-}
-
-export function resolveLifeEvent(
-  s: Save,
-  eventId: string,
-  mode: 'emergency' | 'balance' | 'skip',
-  reasonTag: ReasonTag,
-  note?: string,
-): string {
-  const fin = ensureFinanceSociology(s);
-  if (!fin.goal) throw new Error('먼저 내 목표 장부에서 목표를 골라 주세요.');
-  const card = LIFE_EVENTS.find(e => e.id === eventId);
-  if (!card) throw new Error('생활 사건을 찾지 못했어요.');
-  if (fin.goal.eventsHandled.includes(eventId)) throw new Error('이미 해결한 생활 사건이에요.');
-
-  const cost = eventCostFor(card, s.grade);
-  let outcome = '';
-
-  if (mode === 'skip') {
-    if (eventId !== 'flash-snack') {
-      throw new Error('이 일은 꼭 해결해야 해요. 비상금이나 남은 예산에서 지출 방법을 골라 주세요.');
-    }
-    outcome = '유혹을 잠시 멈추고 사지 않기로 결정해 예산을 지켰어요.';
-  } else if (mode === 'emergency') {
-    if (fin.wallet.emergencyReserve < cost) {
-      throw new Error('비상금 주머니가 부족해요. 남은 예산으로 해결하거나 비상금을 먼저 모아 두는 연습을 해 봐요.');
-    }
-    fin.wallet.emergencyReserve -= cost;
-    fin.goal.entries.unshift({ at: Date.now(), kind: 'need', amount: cost, label: `${card.title} (비상금)` });
-    if (fin.goal.entries.length > MAX_LEDGER_ENTRIES) fin.goal.entries.length = MAX_LEDGER_ENTRIES;
-    outcome = `비상금 ${cost.toLocaleString('ko-KR')}코인으로 생활을 흔들리지 않게 지켜 냈어요.`;
-  } else {
-    if (fin.wallet.balance < cost) {
-      if (fin.goal.saved >= cost) {
-        fin.goal.saved -= cost;
-        outcome = `남은 예산과 비상금이 부족해 목표 저축에서 ${cost.toLocaleString('ko-KR')}코인을 꺼냈어요. 비상금의 역할을 체감했어요.`;
-      } else {
-        throw new Error('예산과 저축이 모두 부족해요. 실습 예산을 초기화하고 비상금을 먼저 남기는 계획을 세워 봐요.');
-      }
-    } else {
-      fin.wallet.balance -= cost;
-      outcome = `남은 예산에서 ${cost.toLocaleString('ko-KR')}코인을 썼어요.`;
-    }
-    fin.goal.entries.unshift({ at: Date.now(), kind: 'need', amount: cost, label: card.title });
-    if (fin.goal.entries.length > MAX_LEDGER_ENTRIES) fin.goal.entries.length = MAX_LEDGER_ENTRIES;
+  s.berries -= actual;
+  g.savedBerries += actual;
+  const cleanNote = note?.trim().slice(0, 60);
+  if (cleanNote) {
+    g.notes.unshift(cleanNote);
+    if (g.notes.length > 15) g.notes.length = 15;
   }
 
-  fin.goal.eventsHandled.push(eventId);
   recordDecision(s, {
     activity: 'ledger',
-    domain: 'attitude',
-    choiceLabel: `생활 사건: ${card.title}`,
-    reasonTag,
-    note,
-    outcomeSummary: outcome,
+    domain: 'practice',
+    choiceLabel: `꿈 저금통 +${actual.toLocaleString('ko-KR')}베리`,
+    reasonTag: 'future-goal',
+    note: cleanNote,
+    outcomeSummary: `${g.targetName}: ${g.savedBerries.toLocaleString('ko-KR')} / ${g.targetBerries.toLocaleString('ko-KR')}베리 모음`,
   });
 
-  return `${outcome} ${card.lesson}`;
+  return { reached: g.savedBerries >= g.targetBerries, saved: g.savedBerries, target: g.targetBerries };
 }
 
-export function budgetBreakdown(s: Save): {
-  starting: number;
-  need: number;
-  want: number;
-  emergency: number;
-  saved: number;
-  balance: number;
-} {
+export function claimDreamGoal(s: Save): { principal: number; bonus: number; shopTarget: DreamGoalState['shopTarget'] } {
   const fin = ensureFinanceSociology(s);
-  const entries = fin.goal?.entries ?? [];
-  const sum = (k: 'need' | 'want') => entries.filter(e => e.kind === k).reduce((a, b) => a + b.amount, 0);
-  return {
-    starting: fin.wallet.startingCoins,
-    need: sum('need'),
-    want: sum('want'),
-    emergency: fin.wallet.emergencyReserve,
-    saved: fin.goal?.saved ?? 0,
-    balance: fin.wallet.balance,
-  };
+  const g = fin.dreamGoal;
+  if (!g) throw new Error('진행 중인 꿈 저금통이 없어요.');
+  if (g.savedBerries < g.targetBerries) throw new Error('아직 목표 금액을 다 채우지 못했어요!');
+
+  const firstTime = !fin.completedGoals.includes(g.goalId);
+  const bonus = firstTime ? Math.min(200, Math.floor(g.targetBerries * 0.1)) : 0;
+  if (firstTime) fin.completedGoals.push(g.goalId);
+
+  const principal = g.savedBerries;
+  const shopTarget = g.shopTarget;
+  s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + principal + bonus);
+  fin.dreamGoal = null;
+
+  recordDecision(s, {
+    activity: 'ledger',
+    domain: 'practice',
+    choiceLabel: `꿈 저금통 달성! (${g.targetName})`,
+    reasonTag: 'future-goal',
+    outcomeSummary: `모은 원금 ${principal.toLocaleString('ko-KR')}베리${bonus ? ` + 응원 장학금 ${bonus}베리` : ''}를 지갑으로 받았어요!`,
+  });
+
+  return { principal, bonus, shopTarget };
 }
+
+export function cancelDreamGoal(s: Save): number {
+  const fin = ensureFinanceSociology(s);
+  const g = fin.dreamGoal;
+  if (!g) return 0;
+  const refund = g.savedBerries;
+  s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + refund);
+  fin.dreamGoal = null;
+  return refund;
+}
+
+type DreamGoalState = NonNullable<ReturnType<typeof ensureFinanceSociology>['dreamGoal']>;

@@ -17,13 +17,17 @@ export type ReasonTag =
   | 'public-good'
   | 'other';
 export type DecisionActivity =
+  | 'seed'
   | 'ledger'
+  | 'juice'
   | 'detective'
   | 'newspaper'
   | 'diversify'
   | 'bank-safety'
   | 'coop'
   | 'math';
+
+export type CoopBuildKind = 'flowers' | 'starter' | 'lanterns';
 
 export interface DecisionEntry {
   id: string;
@@ -36,80 +40,95 @@ export interface DecisionEntry {
   outcomeSummary: string;
 }
 
-export interface PracticeWallet {
-  sessionId: string;
-  startingCoins: number;
-  balance: number;
-  emergencyReserve: number;
-}
-
-export interface BudgetLedgerEntry {
-  at: number;
-  kind: 'income' | 'need' | 'want' | 'emergency' | 'save';
-  amount: number;
-  label: string;
-}
-
-export interface BudgetGoalState {
+export interface DreamGoalState {
   goalId: string;
   targetName: string;
-  targetCost: number;
-  saved: number;
-  entries: BudgetLedgerEntry[];
-  eventsHandled: string[];
+  targetBerries: number;
+  savedBerries: number;
+  shopTarget: 'outfit' | 'pet' | 'room' | 'potion';
+  notes: string[];
+}
+
+export interface JuiceReceipt {
+  at: number;
+  weatherLabel: string;
+  price: number;
+  sold: number;
+  revenue: number;
+  cost: number;
+  profit: number;
 }
 
 export interface CoopVoteRecord {
   cycleId: string;
-  optionId: 'efficiency' | 'equity' | 'public-good';
+  optionId: CoopBuildKind;
   reasonTag: ReasonTag;
+  donated: number;
   at: number;
 }
 
 export interface FinanceSociologySave {
   lessonId: FinSocLessonId;
-  wallet: PracticeWallet;
-  goal: BudgetGoalState | null;
+  /** 언제든 수수료 없이 꺼내 쓸 수 있는 내 진짜 비상금 베리 */
+  emergencyBerries: number;
+  /** 새싹 지원금을 마지막으로 받은 KST 날짜 번호 */
+  lastSeedGrantDay: number;
+  /** 돌발 상황 체험 완료 여부 */
+  emergencyTested: boolean;
+  /** 실제 상점 목표와 연결된 내 꿈 저금통 */
+  dreamGoal: DreamGoalState | null;
+  completedGoals: string[];
+  /** 곰돌이 주스 가게 일일 운영 기록 */
+  juiceDay: number;
+  juiceRunsToday: number;
+  juiceReceipts: JuiceReceipt[];
+  /** 수상한 장터 탐정 해결 기록 */
   solvedCases: string[];
   paperChecks: string[];
+  /** 주식 분산 실험 및 은행 안전망 비교 */
   diversifyRuns: number;
   bankSafetyChecked: boolean;
+  /** 모두의 나무 협동조합 투표 및 나눔 베리 */
+  coopChoice: CoopBuildKind | null;
+  coopDonated: number;
   coopVotes: CoopVoteRecord[];
+  /** 수학 연계 문제 해결 기록 */
   mathSolved: string[];
+  /** 비서열 선택 이유 기록 */
   journal: DecisionEntry[];
 }
 
 export const FIN_SOC_DOMAINS: Record<FinSocDomain, { label: string; icon: string; desc: string }> = {
   knowledge: {
-    label: '금융 지식·문해력',
-    icon: '📘',
-    desc: '단위가격, 근거와 소문 구분, 위험과 안전망의 원리를 이해해요.',
+    label: '똑똑한 가격·정보 읽기',
+    icon: '🔍',
+    desc: '단위가격과 숨은 비용을 계산하고 과장 광고를 가려내요.',
   },
   practice: {
-    label: '합리적 금융 행위',
-    icon: '📒',
-    desc: '같은 출발선 예산 안에서 필요·욕구·비상금·목표 저축을 계획해요.',
+    label: '차곡차곡 베리 계획',
+    icon: '🎯',
+    desc: '내 베리로 꿈 저금통을 채우고 주스 가게를 알뜰하게 운영해요.',
   },
   attitude: {
-    label: '성찰적 태도',
-    icon: '🧭',
-    desc: '선택 이유를 스스로 말하고, 흔들림과 불확실성을 차분히 돌아봐요.',
+    label: '든든한 안전망 습관',
+    icon: '🛡',
+    desc: '갑작스러운 일에 대비해 비상금을 남기고 위험을 나누어요.',
   },
   civic: {
-    label: '공공성·시민 참여',
-    icon: '🤝',
-    desc: '효율과 형평, 공동의 안전망을 함께 고민하며 학급 예산에 참여해요.',
+    label: '함께 가꾸는 우리 숲',
+    icon: '🌳',
+    desc: '모두를 위한 쉼터와 초보 친구 응원 시설을 함께 골라요.',
   },
 };
 
 export const REASON_LABELS: Record<ReasonTag, string> = {
-  need: '꼭 필요한 지출이라서',
-  'future-goal': '미래 목표를 이루기 위해',
+  need: '꼭 필요한 곳이라서',
+  'future-goal': '사고 싶은 목표를 이루려고',
   'safety-net': '갑작스러운 일에 대비하려고',
-  fairness: '모두에게 공정한 기회를 주려고',
-  evidence: '소문이 아니라 근거를 확인해서',
-  'public-good': '우리 모두가 함께 쓰기 좋아서',
-  other: '내 생각으로 결정했어요',
+  fairness: '처음 온 친구도 함께 즐기길 바라서',
+  evidence: '가격과 조건을 직접 비교해 봐서',
+  'public-good': '우리 모두가 같이 쓰면 좋아서',
+  other: '내 생각으로 골랐어요',
 };
 
 export const VALID_LESSONS: readonly FinSocLessonId[] = [
@@ -131,7 +150,9 @@ const VALID_REASONS: readonly ReasonTag[] = [
   'other',
 ];
 const VALID_ACTIVITIES: readonly DecisionActivity[] = [
+  'seed',
   'ledger',
+  'juice',
   'detective',
   'newspaper',
   'diversify',
@@ -139,12 +160,18 @@ const VALID_ACTIVITIES: readonly DecisionActivity[] = [
   'coop',
   'math',
 ];
-const VALID_LEDGER_KINDS = ['income', 'need', 'want', 'emergency', 'save'] as const;
-const VALID_COOP_OPTIONS = ['efficiency', 'equity', 'public-good'] as const;
+const VALID_COOP_KINDS: readonly CoopBuildKind[] = ['flowers', 'starter', 'lanterns'];
+const VALID_SHOP_TARGETS = ['outfit', 'pet', 'room', 'potion'] as const;
 
 export const MAX_JOURNAL_ENTRIES = 60;
-export const MAX_LEDGER_ENTRIES = 40;
-export const MAX_PRACTICE_COINS = 1_000_000;
+export const MAX_EMERGENCY_BERRIES = 100_000;
+export const MAX_WALLET_BERRIES = 1_000_000_000;
+export const SEED_GRANT_AMOUNT = 300;
+export const SEED_GRANT_THRESHOLD = 300;
+
+export function kstDayNumber(now = Date.now()): number {
+  return Math.floor((now + 9 * 3_600_000) / 86_400_000);
+}
 
 export function gradeBandFor(grade: SchoolGrade): GradeBand {
   if (grade <= 2) return 'low';
@@ -152,52 +179,57 @@ export function gradeBandFor(grade: SchoolGrade): GradeBand {
   return 'high';
 }
 
-export function startingCoinsFor(grade: SchoolGrade): number {
-  const band = gradeBandFor(grade);
-  return band === 'low' ? 100 : band === 'mid' ? 1_000 : 10_000;
-}
-
-export function createPracticeWallet(grade: SchoolGrade = 3, sessionId = 'class-default'): PracticeWallet {
-  const startingCoins = startingCoinsFor(grade);
-  return {
-    sessionId,
-    startingCoins,
-    balance: startingCoins,
-    emergencyReserve: 0,
-  };
-}
-
-export function emptyFinanceSociology(grade: SchoolGrade = 3): FinanceSociologySave {
+export function emptyFinanceSociology(_grade: SchoolGrade = 3): FinanceSociologySave {
   return {
     lessonId: 'none',
-    wallet: createPracticeWallet(grade),
-    goal: null,
+    emergencyBerries: 0,
+    lastSeedGrantDay: 0,
+    emergencyTested: false,
+    dreamGoal: null,
+    completedGoals: [],
+    juiceDay: 0,
+    juiceRunsToday: 0,
+    juiceReceipts: [],
     solvedCases: [],
     paperChecks: [],
     diversifyRuns: 0,
     bankSafetyChecked: false,
+    coopChoice: null,
+    coopDonated: 0,
     coopVotes: [],
     mathSolved: [],
     journal: [],
   };
 }
 
-export function ensureFinanceSociology(target: { grade: SchoolGrade; finSoc?: FinanceSociologySave }): FinanceSociologySave {
-  if (!target.finSoc) {
-    target.finSoc = emptyFinanceSociology(target.grade);
+/** 이전 버전의 실습 지갑 형태가 남아 있는 세이브도 안전하게 현재 구조로 정규화합니다. */
+export function normalizeFinanceSociology(raw: unknown, grade: SchoolGrade = 3): FinanceSociologySave {
+  if (validFinanceSociology(raw)) return raw;
+  const base = emptyFinanceSociology(grade);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+  const r = raw as Record<string, unknown>;
+  if (VALID_LESSONS.includes(r.lessonId as FinSocLessonId)) base.lessonId = r.lessonId as FinSocLessonId;
+  if (Array.isArray(r.solvedCases)) {
+    base.solvedCases = [...new Set(r.solvedCases.filter((x): x is string => typeof x === 'string' && x.length >= 1 && x.length <= 40))].slice(0, 100);
   }
-  return target.finSoc;
+  if (Array.isArray(r.paperChecks)) {
+    base.paperChecks = [...new Set(r.paperChecks.filter((x): x is string => typeof x === 'string' && x.length >= 1 && x.length <= 40))].slice(0, 60);
+  }
+  if (typeof r.diversifyRuns === 'number' && Number.isSafeInteger(r.diversifyRuns) && r.diversifyRuns >= 0 && r.diversifyRuns <= 10_000) {
+    base.diversifyRuns = r.diversifyRuns;
+  }
+  if (typeof r.bankSafetyChecked === 'boolean') base.bankSafetyChecked = r.bankSafetyChecked;
+  if (Array.isArray(r.mathSolved)) {
+    base.mathSolved = [...new Set(r.mathSolved.filter((x): x is string => typeof x === 'string' && x.length >= 1 && x.length <= 40))].slice(0, 100);
+  }
+  return base;
 }
 
-export function resetPracticeWallet(
-  target: { grade: SchoolGrade; finSoc?: FinanceSociologySave },
-  sessionId?: string,
-): PracticeWallet {
-  const fin = ensureFinanceSociology(target);
-  const nextSession = (sessionId?.trim() || `session-${Date.now()}`).slice(0, 40);
-  fin.wallet = createPracticeWallet(target.grade, nextSession);
-  fin.goal = null;
-  return fin.wallet;
+export function ensureFinanceSociology(target: { grade: SchoolGrade; finSoc?: FinanceSociologySave }): FinanceSociologySave {
+  if (!target.finSoc || !validFinanceSociology(target.finSoc)) {
+    target.finSoc = normalizeFinanceSociology(target.finSoc, target.grade);
+  }
+  return target.finSoc;
 }
 
 export function recordDecision(
@@ -241,55 +273,52 @@ export interface CompetencySummary {
 export function summarizeCompetencies(fin: FinanceSociologySave): CompetencySummary {
   const counts: Record<FinSocDomain, number> = {
     knowledge: fin.solvedCases.length + fin.paperChecks.length + fin.mathSolved.length,
-    practice: (fin.goal?.entries.length ?? 0) + (fin.wallet.emergencyReserve > 0 ? 1 : 0),
-    attitude: fin.diversifyRuns + (fin.bankSafetyChecked ? 1 : 0) + fin.journal.filter(j => Boolean(j.note)).length,
+    practice: fin.completedGoals.length + fin.juiceReceipts.length + (fin.dreamGoal ? 1 : 0),
+    attitude: (fin.emergencyBerries > 0 ? 1 : 0) + (fin.emergencyTested ? 1 : 0) + fin.diversifyRuns + (fin.bankSafetyChecked ? 1 : 0),
     civic: fin.coopVotes.length,
   };
-  for (const entry of fin.journal) {
-    counts[entry.domain] += 1;
-  }
   const badges: CompetencyBadge[] = [
-    {
-      id: 'planner',
-      icon: '📒',
-      title: '계획하는 생활자',
-      desc: '동일 실습 예산으로 내 목표 장부를 세우고 기록했어요.',
-      earned: Boolean(fin.goal && fin.goal.entries.length >= 2),
-    },
     {
       id: 'safety-keeper',
       icon: '🛡',
-      title: '안전망 지킴이',
-      desc: '비상금을 남겨 두거나 은행 안전망 비교를 마쳤어요.',
-      earned: fin.wallet.emergencyReserve > 0 || fin.bankSafetyChecked,
+      title: '든든한 비상금 지킴이',
+      desc: '새싹 지원소에서 비상금 주머니를 챙기거나 돌발 상황을 대비했어요.',
+      earned: fin.emergencyBerries > 0 || fin.emergencyTested || fin.bankSafetyChecked,
     },
     {
-      id: 'critical-reader',
-      icon: '🔍',
-      title: '근거 찾는 탐정',
-      desc: '광고·소문·정보 비대칭 사례를 근거로 판별했어요.',
-      earned: fin.solvedCases.length >= 2 || fin.paperChecks.length >= 1,
+      id: 'dream-saver',
+      icon: '🎯',
+      title: '꿈 저금통 실천가',
+      desc: '사고 싶은 목표를 정하고 내 베리를 차곡차곡 모았어요.',
+      earned: fin.completedGoals.length >= 1 || (fin.dreamGoal?.savedBerries ?? 0) >= 50,
+    },
+    {
+      id: 'juice-maker',
+      icon: '🧃',
+      title: '슬기로운 주스 사장님',
+      desc: '재료비(원가)와 손님 반응을 살펴 주스 가게를 직접 운영했어요.',
+      earned: fin.juiceReceipts.length >= 1,
+    },
+    {
+      id: 'critical-detective',
+      icon: '🕵️',
+      title: '수상한 장터 명탐정',
+      desc: '가짜 세일·확률 상자·숨은 비용 함정을 근거로 찾아냈어요.',
+      earned: fin.solvedCases.length >= 1 || fin.paperChecks.length >= 1,
     },
     {
       id: 'risk-thinker',
       icon: '⚖️',
-      title: '위험을 살피는 실험가',
-      desc: '한 곳 집중과 분산투자의 흔들림 차이를 직접 비교했어요.',
+      title: '흔들림을 살피는 실험가',
+      desc: '한 곳 집중과 나누어 담기의 흔들림 차이를 비교했어요.',
       earned: fin.diversifyRuns >= 1,
     },
     {
-      id: 'civic-voter',
-      icon: '🤝',
-      title: '마을 협동 시민',
-      desc: '효율·형평·공공재를 고민하며 학급 공동 예산에 참여했어요.',
-      earned: fin.coopVotes.length >= 1,
-    },
-    {
-      id: 'reflective-writer',
-      icon: '✍️',
-      title: '이유를 말하는 학생',
-      desc: '내 선택의 이유를 3번 이상 차분히 남겼어요.',
-      earned: fin.journal.length >= 3,
+      id: 'coop-builder',
+      icon: '🌳',
+      title: '금융의 숲 협동 시민',
+      desc: '모두의 나무 협동조합에서 우리 숲에 필요한 시설에 투표했어요.',
+      earned: fin.coopChoice !== null,
     },
   ];
   return {
@@ -310,70 +339,85 @@ export function validFinanceSociology(value: unknown): value is FinanceSociology
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const f = value as Partial<FinanceSociologySave>;
   if (!VALID_LESSONS.includes(f.lessonId as FinSocLessonId)) return false;
-
-  const w = f.wallet;
   if (
-    !w ||
-    typeof w !== 'object' ||
-    !isShortString(w.sessionId, 1, 40) ||
-    !isInt(w.startingCoins, 10, MAX_PRACTICE_COINS) ||
-    !isInt(w.balance, 0, MAX_PRACTICE_COINS) ||
-    !isInt(w.emergencyReserve, 0, MAX_PRACTICE_COINS)
+    !isInt(f.emergencyBerries, 0, MAX_EMERGENCY_BERRIES) ||
+    !isInt(f.lastSeedGrantDay, 0, 1_000_000) ||
+    typeof f.emergencyTested !== 'boolean'
   ) {
     return false;
   }
 
-  if (f.goal !== null) {
-    const g = f.goal;
+  if (f.dreamGoal !== null) {
+    const g = f.dreamGoal;
     if (
       !g ||
       typeof g !== 'object' ||
       !isShortString(g.goalId, 1, 40) ||
       !isShortString(g.targetName, 1, 40) ||
-      !isInt(g.targetCost, 1, MAX_PRACTICE_COINS) ||
-      !isInt(g.saved, 0, MAX_PRACTICE_COINS) ||
-      !Array.isArray(g.entries) ||
-      g.entries.length > MAX_LEDGER_ENTRIES ||
-      !Array.isArray(g.eventsHandled) ||
-      g.eventsHandled.length > 20 ||
-      g.eventsHandled.some(id => !isShortString(id, 1, 40))
+      !isInt(g.targetBerries, 50, 1_000_000) ||
+      !isInt(g.savedBerries, 0, 1_000_000) ||
+      !(VALID_SHOP_TARGETS as readonly string[]).includes(g.shopTarget) ||
+      !Array.isArray(g.notes) ||
+      g.notes.length > 30 ||
+      g.notes.some(n => !isShortString(n, 1, 80))
     ) {
       return false;
-    }
-    for (const e of g.entries) {
-      if (
-        !e ||
-        typeof e !== 'object' ||
-        !isInt(e.at, 0, Number.MAX_SAFE_INTEGER) ||
-        !(VALID_LEDGER_KINDS as readonly string[]).includes(e.kind) ||
-        !isInt(e.amount, 0, MAX_PRACTICE_COINS) ||
-        !isShortString(e.label, 1, 60)
-      ) {
-        return false;
-      }
     }
   }
 
   if (
-    !Array.isArray(f.solvedCases) ||
-    f.solvedCases.length > 100 ||
-    f.solvedCases.some(id => !isShortString(id, 1, 40)) ||
-    new Set(f.solvedCases).size !== f.solvedCases.length
+    !Array.isArray(f.completedGoals) ||
+    f.completedGoals.length > 50 ||
+    f.completedGoals.some(id => !isShortString(id, 1, 40)) ||
+    new Set(f.completedGoals).size !== f.completedGoals.length
   ) {
     return false;
   }
+
   if (
-    !Array.isArray(f.paperChecks) ||
-    f.paperChecks.length > 60 ||
-    f.paperChecks.some(id => !isShortString(id, 1, 40)) ||
-    new Set(f.paperChecks).size !== f.paperChecks.length
+    !isInt(f.juiceDay, 0, 1_000_000) ||
+    !isInt(f.juiceRunsToday, 0, 10) ||
+    !Array.isArray(f.juiceReceipts) ||
+    f.juiceReceipts.length > 30 ||
+    f.juiceReceipts.some(
+      r =>
+        !r ||
+        typeof r !== 'object' ||
+        !isInt(r.at, 0, Number.MAX_SAFE_INTEGER) ||
+        !isShortString(r.weatherLabel, 1, 40) ||
+        !isInt(r.price, 1, 10_000) ||
+        !isInt(r.sold, 0, 50) ||
+        !isInt(r.revenue, 0, 100_000) ||
+        !isInt(r.cost, 0, 100_000) ||
+        !isInt(r.profit, -100_000, 100_000),
+    )
   ) {
     return false;
   }
+
+  for (const [arr, limit] of [
+    [f.solvedCases, 100],
+    [f.paperChecks, 60],
+    [f.mathSolved, 100],
+  ] as const) {
+    if (
+      !Array.isArray(arr) ||
+      arr.length > limit ||
+      arr.some(id => !isShortString(id, 1, 40)) ||
+      new Set(arr).size !== arr.length
+    ) {
+      return false;
+    }
+  }
+
   if (!isInt(f.diversifyRuns, 0, 10_000) || typeof f.bankSafetyChecked !== 'boolean') {
     return false;
   }
+  if (f.coopChoice !== null && !VALID_COOP_KINDS.includes(f.coopChoice as CoopBuildKind)) {
+    return false;
+  }
   if (
+    !isInt(f.coopDonated, 0, 10_000_000) ||
     !Array.isArray(f.coopVotes) ||
     f.coopVotes.length > 40 ||
     f.coopVotes.some(
@@ -381,21 +425,15 @@ export function validFinanceSociology(value: unknown): value is FinanceSociology
         !v ||
         typeof v !== 'object' ||
         !isShortString(v.cycleId, 1, 40) ||
-        !(VALID_COOP_OPTIONS as readonly string[]).includes(v.optionId) ||
+        !VALID_COOP_KINDS.includes(v.optionId) ||
         !VALID_REASONS.includes(v.reasonTag) ||
+        !isInt(v.donated, 0, 100_000) ||
         !isInt(v.at, 0, Number.MAX_SAFE_INTEGER),
     )
   ) {
     return false;
   }
-  if (
-    !Array.isArray(f.mathSolved) ||
-    f.mathSolved.length > 100 ||
-    f.mathSolved.some(id => !isShortString(id, 1, 40)) ||
-    new Set(f.mathSolved).size !== f.mathSolved.length
-  ) {
-    return false;
-  }
+
   if (!Array.isArray(f.journal) || f.journal.length > MAX_JOURNAL_ENTRIES) return false;
   for (const j of f.journal) {
     if (

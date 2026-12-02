@@ -1,11 +1,11 @@
 import type { Save } from './rules';
 import {
   ensureFinanceSociology,
-  FIN_SOC_DOMAINS,
   summarizeCompetencies,
-  type FinSocDomain,
+  type CoopBuildKind,
 } from './finance-sociology';
-import { showBudgetLedger, type FinSocViewHooks } from './budget-ledger-view';
+import { showBudgetLedger, showSeedBooth, type FinSocViewHooks } from './budget-ledger-view';
+import { showJuiceShop } from './juice-shop-view';
 import { showCriticalDetective } from './critical-finance-view';
 import { showCoopBudget } from './coop-budget-view';
 import { showDiversifyLab } from './finance-labs-view';
@@ -13,142 +13,153 @@ import { showFinSocMath } from './finance-sociology-math-view';
 import { lessonById, showTeacherFinanceGuide } from './teacher-finance';
 
 export interface FinanceHubHooks extends FinSocViewHooks {
-  openBank: () => void;
-  openStocks: () => void;
-  openNotices: () => void;
+  inFinanceForest: () => boolean;
+  enterForest: () => void;
+  guideBooth: (booth: 'seed' | 'goal' | 'juice' | 'detective' | 'coop') => void;
+  onCoopChanged: (choice: CoopBuildKind) => void;
   openReport: () => void;
 }
 
 const n = (v: number) => v.toLocaleString('ko-KR');
 
+/** 금융의 숲 중앙 표지판 — 5개 체험 부스를 아이 눈높이에서 한눈에 안내합니다. */
 export function showFinanceSociologyHub(s: Save, h: FinanceHubHooks): void {
   const fin = ensureFinanceSociology(s);
   const summary = summarizeCompetencies(fin);
   const activeLesson = lessonById(fin.lessonId);
+  const inside = h.inFinanceForest();
+
   const subHooks: FinSocViewHooks = {
     open: h.open,
     persist: h.persist,
     refresh: h.refresh,
     toast: h.toast,
+    goShop: h.goShop,
     back: () => showFinanceSociologyHub(s, h),
   };
 
-  const openByKind = (kind: 'ledger' | 'detective' | 'diversify' | 'coop') => {
-    if (kind === 'ledger') showBudgetLedger(s, subHooks);
-    else if (kind === 'detective') showCriticalDetective(s, subHooks);
-    else if (kind === 'diversify') showDiversifyLab(s, subHooks);
-    else showCoopBudget(s, subHooks);
+  const openBooth = (booth: 'seed' | 'goal' | 'juice' | 'detective' | 'coop') => {
+    if (booth === 'seed') showSeedBooth(s, subHooks);
+    else if (booth === 'goal') showBudgetLedger(s, subHooks);
+    else if (booth === 'juice') showJuiceShop(s, subHooks);
+    else if (booth === 'detective') showCriticalDetective(s, subHooks);
+    else showCoopBudget(s, { ...subHooks, onCoopChanged: h.onCoopChanged });
   };
-
-  const domainPills = (['knowledge', 'practice', 'attitude', 'civic'] as readonly FinSocDomain[])
-    .map(d => `<span class="finsoc-pill">${FIN_SOC_DOMAINS[d].icon} ${FIN_SOC_DOMAINS[d].label} · ${summary.counts[d]}</span>`)
-    .join('');
 
   const lessonBanner = activeLesson
     ? `<aside class="finsoc-lesson-banner">
         <div>
-          <span class="finsoc-kicker">선생님이 지정한 오늘의 수업</span>
-          <strong>${activeLesson.title} (${activeLesson.duration})</strong>
+          <span class="finsoc-kicker">오늘 선생님이 추천한 체험</span>
+          <strong>${activeLesson.title}</strong>
           <small>${activeLesson.objective}</small>
         </div>
-        <button type="button" class="primary" data-hub-launch-lesson>바로 시작하기</button>
+        <button type="button" class="primary" data-hub-open-booth="${activeLesson.targetBooth}">바로 해 보기</button>
       </aside>`
     : '';
 
-  const badgesHtml = summary.badges
+  const booths = [
+    {
+      id: 'seed' as const,
+      icon: '🌱',
+      title: '새싹 지원소 · 비상금 금고',
+      desc: '베리가 부족하면 씨앗 300베리를 받고, 비상금 주머니를 챙겨요!',
+      status: `비상금 ${n(fin.emergencyBerries)}베리`,
+    },
+    {
+      id: 'goal' as const,
+      icon: '🎯',
+      title: '내 꿈 저금통',
+      desc: '사고 싶은 옷·펫·가구를 골라 내 베리를 모으면 +10% 응원 보너스!',
+      status: fin.dreamGoal ? `${n(fin.dreamGoal.savedBerries)}/${n(fin.dreamGoal.targetBerries)}베리` : `달성 ${fin.completedGoals.length}회`,
+    },
+    {
+      id: 'juice' as const,
+      icon: '🧃',
+      title: '곰돌이 주스 가게',
+      desc: '100베리로 과일 재료를 사서 오늘 날씨에 맞는 값으로 직접 팔아 봐요!',
+      status: `운영 ${fin.juiceReceipts.length}회`,
+    },
+    {
+      id: 'detective' as const,
+      icon: '🕵️',
+      title: '수상한 장터 탐정단',
+      desc: '가짜 세일·10초 뽑기 상자 함정을 찾으면 사건마다 +80베리 수당!',
+      status: `해결 ${fin.solvedCases.length}건`,
+    },
+    {
+      id: 'coop' as const,
+      icon: '🌳',
+      title: '모두의 나무 협동조합',
+      desc: '꽃길 벤치 · 초보 응원 상자 · 가로등 중 투표하면 실제 3D 숲이 꾸며져요!',
+      status: fin.coopChoice ? '내 숲 꾸미기 완료 ✓' : '투표 참여하기',
+    },
+  ];
+
+  const cardsHtml = booths
     .map(
-      b => `<div class="finsoc-badge-card ${b.earned ? 'is-earned' : ''}">
-        <span aria-hidden="true">${b.icon}</span>
-        <div><strong>${b.title}</strong><small>${b.desc}</small></div>
-      </div>`,
+      b => `
+        <article class="finsoc-booth-card">
+          <div class="finsoc-booth-top">
+            <span class="finsoc-card-icon" aria-hidden="true">${b.icon}</span>
+            <div>
+              <strong>${b.title}</strong>
+              <span class="finsoc-pill">${b.status}</span>
+            </div>
+          </div>
+          <p>${b.desc}</p>
+          <div class="finsoc-inline-actions">
+            ${inside ? `<button type="button" class="secondary" data-hub-walk="${b.id}">🧭 화살표 길 안내</button>` : ''}
+            <button type="button" class="primary" data-hub-open-booth="${b.id}">바로 열기</button>
+          </div>
+        </article>
+      `,
     )
     .join('');
 
   h.open(
     `<section class="finsoc-paper finsoc-hub">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">학교기반 금융교육사회학 · 함께 배우는 숲속 경제</span>
-        <h2>🏫 금융교육 배움터</h2>
-        <p>누가 돈을 가장 많이 버는지 겨루는 곳이 아니에요. <b>모두 같은 출발선 예산</b>으로 계획·근거·안전망·공공성을 함께 배우고 선택의 이유를 기록해요.</p>
+        <span class="finsoc-kicker">상점거리 옆 살아있는 경제 체험 숲</span>
+        <h2>🌿 금융의 숲 안내판</h2>
+        <p>내 진짜 <b>🍓 베리(${n(s.berries)}베리)</b>로 저금하고, 주스 가게를 열고, 가짜 할인을 찾아내며 우리 숲을 함께 가꾸어요!</p>
       </header>
       ${lessonBanner}
-      <div class="finsoc-wallet">
-        <div><span>학급 공통 실습 예산</span><strong>${n(fin.wallet.startingCoins)}<small>코인</small></strong></div>
-        <div><span>남은 실습 예산</span><strong>${n(fin.wallet.balance)}<small>코인</small></strong></div>
-        <div><span>🛡 비상금 안전망</span><strong>${n(fin.wallet.emergencyReserve)}<small>코인</small></strong></div>
-      </div>
-      <div class="finsoc-pill-row">${domainPills}</div>
-      <div class="finsoc-grid">
-        <button type="button" class="finsoc-card-btn" data-hub-go="ledger">
-          <span class="finsoc-card-icon" aria-hidden="true">📒</span>
-          <strong>1차시 · 내 목표 장부</strong>
-          <small>필요·욕구·비상금·저축을 나누고 생활 사건에 대비해요.</small>
-          <span class="finsoc-pill">${fin.goal ? `목표 진행 중 (${n(fin.goal.saved)}/${n(fin.goal.targetCost)})` : '새 계획 세우기'}</span>
-        </button>
-        <button type="button" class="finsoc-card-btn" data-hub-go="detective">
-          <span class="finsoc-card-icon" aria-hidden="true">🔍</span>
-          <strong>2차시 · 비판적 경제 탐정</strong>
-          <small>단위가격·과장광고·정보 비대칭·다크패턴을 근거로 판별해요.</small>
-          <span class="finsoc-pill">해결 ${fin.solvedCases.length}건</span>
-        </button>
-        <button type="button" class="finsoc-card-btn" data-hub-go="diversify">
-          <span class="finsoc-card-icon" aria-hidden="true">⚖️</span>
-          <strong>3차시 · 분산투자 실험실</strong>
-          <small>동일 예산으로 한 곳 집중 vs 세 곳 분산의 흔들림을 비교해요.</small>
-          <span class="finsoc-pill">성찰 ${fin.diversifyRuns}회</span>
-        </button>
-        <button type="button" class="finsoc-card-btn" data-hub-go="coop">
-          <span class="finsoc-card-icon" aria-hidden="true">🤝</span>
-          <strong>4차시 · 마을 협동조합</strong>
-          <small>공동 예산에서 효율·형평(안전망)·공공재를 숙의 투표해요.</small>
-          <span class="finsoc-pill">${fin.coopVotes.length ? '투표 참여 완료 ✓' : '학급 숙의 참여'}</span>
-        </button>
-        <button type="button" class="finsoc-card-btn" data-hub-go="math">
-          <span class="finsoc-card-icon" aria-hidden="true">📐</span>
-          <strong>수학으로 읽는 생활 금융</strong>
-          <small>${s.grade}학년 교과서 수학으로 단위가격·예산 그래프를 풀어요.</small>
-          <span class="finsoc-pill">해결 ${fin.mathSolved.length}문제</span>
-        </button>
-        <button type="button" class="finsoc-card-btn" data-hub-go="guide">
-          <span class="finsoc-card-icon" aria-hidden="true">🧑‍🏫</span>
-          <strong>교사용 4차시 발문 가이드</strong>
-          <small>40분 수업 목표, 교육사회학 포인트, 3단계 토론 발문 카드.</small>
-          <span class="finsoc-pill">${s.teacherMode ? '교사 모드 활성' : '수업 안내 보기'}</span>
-        </button>
-      </div>
-      <section class="finsoc-section">
-        <h3>🌱 금융역량 발자국 (${summary.earnedCount}/${summary.badges.length})</h3>
-        <div class="finsoc-badge-grid">${badgesHtml}</div>
-      </section>
+      ${
+        !inside
+          ? `<div class="finsoc-lesson-banner">
+              <div><strong>🌿 3D 금융의 숲으로 직접 걸어 들어가 볼까요?</strong><small>다섯 동물 친구들의 부스를 직접 돌아다니며 체험할 수 있어요!</small></div>
+              <button type="button" class="primary" id="hub-enter-forest">🌿 금융의 숲 입장하기</button>
+            </div>`
+          : ''
+      }
+      <div class="finsoc-grid">${cardsHtml}</div>
       <div class="finsoc-footer-actions">
-        <button type="button" class="secondary" data-hub-go="bank">🏦 베리 은행 (비상금 비교)</button>
-        <button type="button" class="secondary" data-hub-go="stocks">🏡 숲속 주식 거래소</button>
-        <button type="button" class="secondary" data-hub-go="notices">🗞 아침신문 읽기</button>
-        <button type="button" class="secondary" data-hub-go="report">📄 성찰 리포트 보기</button>
+        <button type="button" class="secondary" id="hub-open-math">📐 장터 수학 퀴즈 (+50베리)</button>
+        <button type="button" class="secondary" id="hub-open-div">⚖️ 주식 나누어 담기 비교 (+40베리)</button>
+        <button type="button" class="secondary" id="hub-open-report">📄 내 배지·기록 보기 (${summary.earnedCount}/${summary.badges.length})</button>
+        ${s.teacherMode ? '<button type="button" class="secondary" id="hub-open-teacher">🧑‍🏫 교사용 4차시 가이드</button>' : ''}
         <button type="button" class="secondary" data-close>닫기</button>
       </div>
     </section>`,
     'finsoc-modal',
   );
 
-  const launchLesson = document.querySelector<HTMLButtonElement>('[data-hub-launch-lesson]');
-  if (launchLesson && activeLesson) {
-    launchLesson.onclick = () => openByKind(activeLesson.targetActivity);
-  }
+  const enterBtn = document.querySelector<HTMLButtonElement>('#hub-enter-forest');
+  if (enterBtn) enterBtn.onclick = h.enterForest;
 
-  document.querySelectorAll<HTMLButtonElement>('[data-hub-go]').forEach(btn => {
-    btn.onclick = () => {
-      const target = btn.dataset.hubGo;
-      if (target === 'ledger') showBudgetLedger(s, subHooks);
-      else if (target === 'detective') showCriticalDetective(s, subHooks);
-      else if (target === 'diversify') showDiversifyLab(s, subHooks);
-      else if (target === 'coop') showCoopBudget(s, subHooks);
-      else if (target === 'math') showFinSocMath(s, subHooks);
-      else if (target === 'guide') showTeacherFinanceGuide(s, { ...subHooks, openActivity: openByKind });
-      else if (target === 'bank') h.openBank();
-      else if (target === 'stocks') h.openStocks();
-      else if (target === 'notices') h.openNotices();
-      else if (target === 'report') h.openReport();
-    };
+  document.querySelectorAll<HTMLButtonElement>('[data-hub-walk]').forEach(btn => {
+    btn.onclick = () => h.guideBooth(btn.dataset.hubWalk as 'seed' | 'goal' | 'juice' | 'detective' | 'coop');
   });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-hub-open-booth]').forEach(btn => {
+    btn.onclick = () => openBooth(btn.dataset.hubOpenBooth as 'seed' | 'goal' | 'juice' | 'detective' | 'coop');
+  });
+
+  document.querySelector<HTMLButtonElement>('#hub-open-math')!.onclick = () => showFinSocMath(s, subHooks);
+  document.querySelector<HTMLButtonElement>('#hub-open-div')!.onclick = () => showDiversifyLab(s, subHooks);
+  document.querySelector<HTMLButtonElement>('#hub-open-report')!.onclick = h.openReport;
+  const teacherBtn = document.querySelector<HTMLButtonElement>('#hub-open-teacher');
+  if (teacherBtn) {
+    teacherBtn.onclick = () => showTeacherFinanceGuide(s, { ...subHooks, openBooth });
+  }
 }
