@@ -1,0 +1,498 @@
+/* 학교기반 금융교육사회학 UI — Tone A 크림 종이 · 나무 테두리 · 잎사귀 잉크 팔레트 준수 */
+.finsoc-paper,
+.finsoc-stock-banner,
+.finsoc-bank-safety,
+.finsoc-paper-check {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.finsoc-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--color-text, #5a4a3a);
+}
+
+.finsoc-head {
+  background: var(--color-surface-muted, #fff3d6);
+  border: 2px solid var(--color-border, #9b8664);
+  border-radius: var(--radius-card, 16px);
+  padding: 14px 16px;
+}
+
+.finsoc-head h2 {
+  margin: 4px 0 6px;
+  font-size: 1.32rem;
+}
+
+.finsoc-head p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.finsoc-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary, #36774b);
+  letter-spacing: 0.01em;
+}
+
+.finsoc-wallet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.finsoc-wallet > div {
+  background: var(--color-surface, #fffaee);
+  border: 1.5px solid var(--color-border, #9b8664);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finsoc-wallet span {
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #6d624f);
+}
+
+.finsoc-wallet strong {
+  font-size: 1.15rem;
+  color: var(--color-text, #5a4a3a);
+}
+
+.finsoc-wallet strong small {
+  font-size: 0.78rem;
+  margin-left: 2px;
+  font-weight: 600;
+}
+
+.finsoc-equity-note,
+.finsoc-soc-note {
+  margin: 0;
+  background: #eff7ec;
+  border-left: 4px solid var(--color-primary, #36774b);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.finsoc-grid,
+.finsoc-preset-grid,
+.finsoc-coop-grid,
+.finsoc-compare-grid,
+.finsoc-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.finsoc-card-btn,
+.finsoc-preset-btn {
+  text-align: left;
+  background: var(--color-surface, #fffaee);
+  border: 2px solid var(--color-border, #9b8664);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--color-text, #5a4a3a);
+  box-shadow: var(--shadow-card, 0 2px 0 #5a4a3a18);
+  cursor: pointer;
+}
+
+.finsoc-card-btn:hover,
+.finsoc-preset-btn:hover:not(:disabled) {
+  background: var(--color-selected-bg, #dff0d6);
+  border-color: var(--color-primary, #36774b);
+}
+
+.finsoc-card-icon {
+  font-size: 1.45rem;
+}
+
+.finsoc-card-btn small,
+.finsoc-preset-btn small {
+  font-size: 0.84rem;
+  color: var(--color-text-muted, #6d624f);
+  line-height: 1.4;
+}
+
+.finsoc-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.finsoc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-surface-muted, #fff3d6);
+  border: 1px solid var(--color-border, #9b8664);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text, #5a4a3a);
+}
+
+.finsoc-tag {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.finsoc-tag-need { background: #e3f0fb; color: #225484; }
+.finsoc-tag-want { background: var(--color-berry-soft, #f7dfe7); color: var(--color-berry, #9c5264); }
+.finsoc-tag-emergency { background: #dff0d6; color: #275b39; }
+.finsoc-tag-save { background: #fff0c2; color: #78520f; }
+
+.finsoc-progress {
+  height: 11px;
+  background: #e9e1cc;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.finsoc-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--color-primary, #36774b);
+  border-radius: 999px;
+}
+
+.finsoc-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted, #6d624f);
+}
+
+.finsoc-reflect-bar,
+.finsoc-reflect-inline {
+  background: var(--color-surface-muted, #fff3d6);
+  border: 1.5px solid var(--color-border, #9b8664);
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.finsoc-reflect-bar label,
+.finsoc-reflect-inline label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.finsoc-reflect-bar select,
+.finsoc-reflect-bar input,
+.finsoc-reflect-inline select,
+.finsoc-reflect-inline input,
+.finsoc-math-input input {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-border, #9b8664);
+  background: #fffdf7;
+  color: var(--color-text, #5a4a3a);
+  font-size: 0.92rem;
+}
+
+.finsoc-event-box,
+.finsoc-case-detail,
+.finsoc-coop-card,
+.finsoc-compare-card,
+.finsoc-lesson-card,
+.finsoc-lesson-banner,
+.finsoc-stock-banner,
+.finsoc-paper-check {
+  background: var(--color-surface, #fffaee);
+  border: 2px solid var(--color-border, #9b8664);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.finsoc-coop-card.is-selected,
+.finsoc-compare-card.is-highlight,
+.finsoc-lesson-card.is-selected {
+  background: var(--color-selected-bg, #dff0d6);
+  border-color: var(--color-primary, #36774b);
+}
+
+.finsoc-lesson-banner,
+.finsoc-stock-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--color-surface-muted, #fff3d6);
+}
+
+.finsoc-lesson-banner strong,
+.finsoc-stock-banner strong {
+  display: block;
+  margin-top: 2px;
+}
+
+.finsoc-inline-actions,
+.finsoc-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.finsoc-case-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.finsoc-case-pill {
+  text-align: left;
+  background: var(--color-surface, #fffaee);
+  border: 1.5px solid var(--color-border, #9b8664);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+  color: var(--color-text, #5a4a3a);
+  cursor: pointer;
+}
+
+.finsoc-case-pill.is-selected {
+  background: var(--color-selected-bg, #dff0d6);
+  border-color: var(--color-primary, #36774b);
+  font-weight: 700;
+}
+
+.finsoc-case-pill.is-done {
+  border-style: dashed;
+}
+
+.finsoc-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.finsoc-choice-btn {
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.finsoc-feedback {
+  margin-top: 10px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+
+.finsoc-feedback:empty {
+  display: none;
+}
+
+.finsoc-feedback.is-correct {
+  background: #e4f3e0;
+  border: 1.5px solid var(--color-primary, #36774b);
+}
+
+.finsoc-feedback.is-retry {
+  background: #fff1db;
+  border: 1.5px solid var(--color-warning, #805815);
+}
+
+.finsoc-entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.finsoc-entry-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-surface, #fffaee);
+  border: 1px solid #d9cbb0;
+  font-size: 0.88rem;
+}
+
+.finsoc-compare-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.finsoc-compare-card dt {
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #6d624f);
+}
+
+.finsoc-compare-card dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.finsoc-badge-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--color-border, #9b8664);
+  background: var(--color-surface, #fffaee);
+  opacity: 0.72;
+}
+
+.finsoc-badge-card.is-earned {
+  border-style: solid;
+  border-color: var(--color-primary, #36774b);
+  background: var(--color-selected-bg, #dff0d6);
+  opacity: 1;
+}
+
+.finsoc-badge-card span {
+  font-size: 1.3rem;
+}
+
+.finsoc-badge-card strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.finsoc-badge-card small {
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #6d624f);
+}
+
+.finsoc-paper-check {
+  margin-top: 12px;
+}
+
+.finsoc-paper-check blockquote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--color-surface-muted, #fff3d6);
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.finsoc-math-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.finsoc-math-input input {
+  flex: 1;
+}
+
+.finsoc-math-visual {
+  margin: 10px 0;
+}
+
+.finsoc-lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.finsoc-clue {
+  margin: 8px 0;
+  font-size: 0.88rem;
+}
+
+.finsoc-report-sheet {
+  margin-top: 18px;
+}
+
+.finsoc-report-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.finsoc-report-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px dashed #9b8664;
+  color: #6d624f;
+}
+
+.finsoc-report-badge.is-earned {
+  border-style: solid;
+  border-color: #36774b;
+  background: #dff0d6;
+  color: #275b39;
+  font-weight: 700;
+}
+
+.finsoc-report-journal {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.finsoc-report-journal small {
+  display: block;
+  color: #6d624f;
+}
+
+.finsoc-bank-safety {
+  margin-top: 12px;
+}
+
+.finsoc-bank-safety-body ul {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.finsoc-coop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .finsoc-wallet {
+    grid-template-columns: 1fr;
+  }
+}

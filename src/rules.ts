@@ -225,6 +225,7 @@ import { emptyStory, type StoryProgress } from './story';
 import { validActivity } from './story-activities';
 import { validPetFriends, type PetFriends } from './pet-care';
 import { emptyAdventure, defaultDesign, validAdventure, type AdventureProgress } from './adventure';
+import { emptyFinanceSociology, validFinanceSociology, type FinanceSociologySave } from './finance-sociology';
 export const ROOM_GRID_COLUMNS = 5;
 export const ROOM_GRID_ROWS = 4;
 export interface Save {
@@ -243,6 +244,8 @@ export interface Save {
   /** 광장 작은 기부함에 내가 낸 베리(2026-11-26). 합계는 서버에만 있어요. */
   donation?: { given: number; gifts: number };
   workshop?: PotionWorkshop;
+  /** 학교기반 금융교육사회학 실습 기록(2026-12). 게임 베리와 분리된 동일 출발선 실습 지갑과 비서열 성찰 기록을 담아요. */
+  finSoc?: FinanceSociologySave;
   daily?: DailyState;
   expedition: ExpeditionProgress;
   homestead: Homestead;
@@ -288,7 +291,7 @@ export const STAGE_DIVISION_DIFFICULTY = [
 export function newSave(nickname: string, character: number, grade: SchoolGrade = 3): Save {
   if (!nickname.trim() || [...nickname.trim()].length > 10 || !Number.isInteger(character) || character < 0 || character > 3 || !Number.isInteger(grade) || grade < 1 || grade > 6) throw new Error('이름은 1~10자, 학년과 캐릭터를 골라 주세요.');
   const hairstyle = CHARACTERS[character].style;
-  return { version: 28, bank: emptyBank(), market: emptyMarket(), donationClaims: [], fishing: emptyFishing(), donation: { given: 0, gifts: 0 }, workshop: emptyPotionWorkshop(), profileId:crypto.randomUUID(), partyClaims:[], selectedTitleId:null, astralStudy:emptyAstralStudy(), world2: emptyWorldTwo(), career: emptyCareer(), grade, nickname: nickname.trim(), character, berries: 0, level: 1, xp: 0, weapon: 0, outfit: 0, weapons: { 0: 0 }, outfits: { 0: 0 }, ride: -1, rides: {}, pet: -1, pets: {}, hairstyle, hairstyles: { 0: true, [hairstyle]: true }, face: 0, faces: { 0: true }, teacherMode: false, best: 0, position: { x: 0, z: 8 }, tutorial: { collected: false, battle: false, shop: false }, settings: { music: true, sound: true, lowQuality: false, maxDividend: 0, multiplicationRange: 'stage', sessionMinutes: 0, focusUnit: 'all', spiralReview: true, practice: { operation: 'auto', tier: 1, skipPicker: false } }, learning: { elapsedSeconds: 0, correct: 0, wrong: 0, wrongQuestions: [] }, discoveries: { monsters: [], pets: [], outfits: [0] }, room: { furniture: [], inside: false, positions: {} }, forest: grade <= 2 ? 'addition' : 'division', journey: emptyJourney(), multiplicationJourney: emptyJourney(), multiplicationFinal: null, multiplicationCompleted: false, multiplicationRewardClaimed: false, additionJourney: emptyJourney(), subtractionJourney: emptyJourney(), additionCompleted: false, subtractionCompleted: false, curriculum: emptyCurriculumProgress(), potions: { stock: POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 }, garden: { rescued: 0, flowers: [-1, -1, -1] }, expedition: emptyExpedition(), story: emptyStory(), homestead: emptyHomestead(), exploration: emptyExploration(), forestTrail: emptyForestTrail(), forestActivities: emptyForestActivities(), petFriends: {}, adventure: emptyAdventure(grade) };
+  return { version: 28, bank: emptyBank(), market: emptyMarket(), donationClaims: [], fishing: emptyFishing(), donation: { given: 0, gifts: 0 }, workshop: emptyPotionWorkshop(), finSoc: emptyFinanceSociology(grade), profileId:crypto.randomUUID(), partyClaims:[], selectedTitleId:null, astralStudy:emptyAstralStudy(), world2: emptyWorldTwo(), career: emptyCareer(), grade, nickname: nickname.trim(), character, berries: 0, level: 1, xp: 0, weapon: 0, outfit: 0, weapons: { 0: 0 }, outfits: { 0: 0 }, ride: -1, rides: {}, pet: -1, pets: {}, hairstyle, hairstyles: { 0: true, [hairstyle]: true }, face: 0, faces: { 0: true }, teacherMode: false, best: 0, position: { x: 0, z: 8 }, tutorial: { collected: false, battle: false, shop: false }, settings: { music: true, sound: true, lowQuality: false, maxDividend: 0, multiplicationRange: 'stage', sessionMinutes: 0, focusUnit: 'all', spiralReview: true, practice: { operation: 'auto', tier: 1, skipPicker: false } }, learning: { elapsedSeconds: 0, correct: 0, wrong: 0, wrongQuestions: [] }, discoveries: { monsters: [], pets: [], outfits: [0] }, room: { furniture: [], inside: false, positions: {} }, forest: grade <= 2 ? 'addition' : 'division', journey: emptyJourney(), multiplicationJourney: emptyJourney(), multiplicationFinal: null, multiplicationCompleted: false, multiplicationRewardClaimed: false, additionJourney: emptyJourney(), subtractionJourney: emptyJourney(), additionCompleted: false, subtractionCompleted: false, curriculum: emptyCurriculumProgress(), potions: { stock: POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 }, garden: { rescued: 0, flowers: [-1, -1, -1] }, expedition: emptyExpedition(), story: emptyStory(), homestead: emptyHomestead(), exploration: emptyExploration(), forestTrail: emptyForestTrail(), forestActivities: emptyForestActivities(), petFriends: {}, adventure: emptyAdventure(grade) };
 }
 
 export function defaultRoomFurniturePosition(index: number): RoomFurniturePosition {
@@ -1002,6 +1005,7 @@ export function validateSave(value: unknown): Save {
   if (s.fishing === undefined) s.fishing = emptyFishing();
   if (s.donation === undefined) s.donation = { given: 0, gifts: 0 };
   if (s.workshop === undefined) s.workshop = emptyPotionWorkshop();
+  if (s.finSoc === undefined) s.finSoc = emptyFinanceSociology(typeof s.grade === 'number' && Number.isInteger(s.grade) && s.grade >= 1 && s.grade <= 6 ? s.grade : 3);
   // 4학년 '각도와 삼각형길'을 각도·삼각형 두 지역으로 나눴어요. 예전 진행은 삼각형 지역에도 그대로 이어 줘요(저장 구조 버전은 그대로예요).
   if (s.curriculum?.units && !s.curriculum.units.triangle) { const angle = s.curriculum.units.lengthTime; s.curriculum.units.triangle = s.grade === 4 && angle ? structuredClone(angle) : emptyCurriculumUnit(); }
   if (s.potions === undefined) s.potions = { stock: s.teacherMode ? POTIONS.map(() => 9) : POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 };
@@ -1020,6 +1024,7 @@ export function validateSave(value: unknown): Save {
   if (!validFishing(s.fishing)) return fail();
   if (!s.donation || !integer(s.donation.given, 0, 1e12) || !integer(s.donation.gifts, 0, 1e9)) return fail();
   if (!validPotionWorkshop(s.workshop)) return fail();
+  if (!validFinanceSociology(s.finSoc)) return fail();
   if (!s.garden || !integer(s.garden.rescued, 0, 3) || !Array.isArray(s.garden.flowers) || s.garden.flowers.length !== 3 || s.garden.flowers.some(f => !integer(f, -1, 2)) || s.garden.flowers.filter(f => f >= 0).length > s.garden.rescued) return fail();
   if (s.version !== 28 || !validBank(s.bank) || !validMarket(s.market) || !Array.isArray(s.donationClaims) || s.donationClaims.some(n=>![20000000,30000000].includes(n)) || new Set(s.donationClaims).size!==s.donationClaims.length || typeof s.profileId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s.profileId) || !Array.isArray(s.partyClaims)||s.partyClaims.length>4096||s.partyClaims.some(r=>!r||typeof r.id!=='string'||!/^[a-f0-9-]{36}:\d$/.test(r.id)||!Number.isSafeInteger(r.expiresAt)||r.expiresAt<0)||new Set(s.partyClaims.map(r=>r.id)).size!==s.partyClaims.length || (s.selectedTitleId!==null&&!titleDefinition(s.selectedTitleId)) || !validAstralStudy(s.astralStudy,s.grade,s.level) || s.astralStudy.location!==null&&(s.world2.location!==null||s.career?.location!==null||s.room?.inside||s.homestead?.inside) || !validWorldTwo(s.world2) || s.world2.location!==null&&(s.career?.location!==null||s.room?.inside||s.homestead?.inside) || !validCareer(s.career) || !integer(s.grade, 1, 6) || !OPERATIONS.includes(s.forest) || typeof s.teacherMode !== 'boolean' || typeof s.nickname !== 'string' || !s.nickname.trim() || [...s.nickname].length > 10 || !integer(s.character, 0, 3) || !integer(s.berries, 0, 1e9) || !integer(s.level, 1, 100000) || !integer(s.xp, 0, s.level * 40 - 1) || !integer(s.best, 0, 1e9)) return fail();
   if (!validHomestead(s.homestead) || !validExploration(s.exploration) || s.homestead.inside && s.room?.inside || !validForestActivities(s.forestActivities, s.grade) || !validForestTrail(s.forestTrail) || !validAdventure(s.adventure) || !s.pets || !validPetFriends(s.petFriends, s.pets)) return fail();
