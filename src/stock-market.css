@@ -1,5 +1,55 @@
-.stock-paper{padding:20px;color:#365440;background:#fff9e8;border:3px solid #b39a69;border-radius:18px;line-height:1.7}.stock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.stock-grid article{padding:16px;background:#f4f0da;border-radius:14px;border:1px solid #d4c69c}.stock-grid svg{width:100%;height:auto}.stock-grid input{width:100%;min-height:44px;font:inherit}.stock-actions{display:flex;gap:8px;margin-top:10px}.stock-actions button{flex:1;min-height:44px}.stock-balance,#stock-confirm:not(:empty){background:#e4edd6;padding:14px;border-radius:12px}.stock-paper details{font-size:.85rem}.stock-paper button{margin:4px}.stock-paper h2{font-size:1.35rem}
-
-#modal.stock-modal{width:min(1120px,calc(100% - 28px));max-width:1120px}.stock-grid article{min-width:0}.stock-grid label{display:block}@media(max-width:600px){.stock-paper{padding:12px}.stock-grid{grid-template-columns:minmax(0,1fr)}}
-
-.stock-shop-art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px}.stock-vision{background:#fff7df;border-left:3px solid #94aa6b;padding:10px}.stock-vision small{font-weight:bold}.stock-learning{padding:14px;background:#edf1dd;border-radius:14px;margin:12px 0}.stock-learning h3{margin:0}.stock-learning summary{cursor:pointer;min-height:44px;font-weight:bold}.stock-story{padding:10px;background:#e5ecd7;border-radius:10px}.stock-grid svg a{cursor:pointer}.stock-grid details p:target{background:#fce8a6;padding:6px;border-radius:6px}
+/* Picture postcards from the three woodland shops. */
+.stock-paper .stock-clock{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 2px 12px;color:#6a765c;font-size:12px}
+.stock-clock small{font-size:11px}
+.stock-paper .stock-learning{margin:0 0 22px}
+.stock-learning h3{margin:4px 0 8px;font-size:18px}
+.stock-learning p+p{margin-top:8px}
+.stock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.stock-grid article{--shop-accent:#8d6e48;min-width:0;border:1px solid #d6cdb5;border-radius:20px;background:#fffdf6;box-shadow:0 4px 0 #d9d3bc55,0 9px 20px #676d4a09;overflow:hidden}
+.stock-grid article[data-shop="1"]{--shop-accent:#9a7076}
+.stock-grid article[data-shop="2"]{--shop-accent:#5d7f83}
+.stock-cover{position:relative;margin:0;padding:6px 6px 0;background:#fffdf4}
+.stock-shop-art{display:block;width:100%;height:auto;aspect-ratio:1.75;object-fit:cover;object-position:center 52%;border-radius:15px 15px 4px 4px}
+.stock-cover figcaption{position:absolute;left:18px;bottom:10px;padding:3px 9px;border:1px solid #fffce2b3;border-radius:20px;background:#fff9e3e8;color:#685e42;font:12px var(--font-control);box-shadow:0 1px 4px #535c3222}
+.stock-card-body{padding:16px}
+.stock-paper .stock-grid h3{margin:0;color:var(--shop-accent);font-size:21px;line-height:1.35}
+.stock-character{min-height:2.8em;margin:4px 0 10px!important;color:#72755d;font-size:12px;line-height:1.5}
+.stock-price{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:12px}
+.stock-price strong{font:700 25px/1.3 var(--font-body);color:#3b5d41;letter-spacing:-.04em}
+.stock-price>span{padding:2px 8px;border-radius:7px;background:#eef1e5;color:#647057;font-size:11px}
+.stock-price [data-direction=rise]{background:#eaf2e3;color:#3c673e}
+.stock-price [data-direction=fall]{background:#f9ece3;color:#9b5b3f}
+.stock-holding{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px;margin:0 0 14px;padding:12px 10px;border:1px solid #e4dfcb;border-radius:12px;background:#f8f6eb}
+.stock-holding dt{font-size:11px;color:#717861}
+.stock-holding dd{margin:2px 0 0;color:#47634a;font-size:14px;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stock-holding dd small{font-size:10px;margin-left:3px;font-weight:400}
+.stock-trade{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center}
+.stock-trade label{color:#506546;font:15px var(--font-control)}
+.stock-trade label span{display:block;font:11px/1.5 var(--font-body);color:#778068;margin-top:3px}
+.stock-paper .stock-trade input{padding:8px 10px;font-size:18px;min-height:48px}
+.stock-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1}
+.stock-paper .stock-actions button{min-width:0;padding:10px 6px}
+.stock-chart{margin:20px 0 0;padding-top:14px;border-top:1px dashed #d7d8c3;color:var(--shop-accent)}
+.stock-chart svg{display:block;width:100%;height:auto;overflow:visible;margin-top:3px}
+.stock-chart svg a{cursor:pointer;outline-offset:2px}
+.stock-chart svg a:focus-visible circle{stroke:#6b4b2c;stroke-width:3}
+.stock-chart-axis{display:flex;justify-content:space-between;font-size:10px;color:#7d8168;margin-top:-4px}
+.stock-chart details{margin-top:6px;font-size:12px;color:#65735b}
+.stock-chart summary{display:flex;align-items:center;min-height:48px;color:#65735b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.stock-chart details p{padding:8px;margin-top:4px;background:#f2f3e5;border-radius:6px}
+.stock-chart details p:target{background:#fae8ad}
+.stock-range{margin-top:0!important;font-size:10px;color:#7e826b}
+.stock-vision{position:relative;margin-top:16px;padding:12px;border:1px solid #e1d7b8;border-radius:3px 13px 13px 13px;background:#fbf5e4}
+.stock-vision::before{content:'';position:absolute;top:-5px;left:14px;width:30px;height:10px;background:#bccb9b80;transform:rotate(-5deg)}
+.stock-vision small,.stock-story small{display:block;margin-bottom:5px;color:#857856;font:12px var(--font-control)}
+.stock-vision p{font-size:12px;line-height:1.65;color:#6e7058}
+.stock-story{margin-top:12px;padding:12px;border-top:1px dashed #d9d8c2;background:#f5f7ec;border-radius:12px}
+.stock-story b{display:block;color:#5b7456;font-size:12px;line-height:1.5}
+.stock-story p{margin-top:6px;color:#6e775f;font-size:12px;line-height:1.65}
+.stock-offline{display:grid;gap:10px;margin-top:16px}
+.stock-offline p{padding:12px 16px;background:#f2f4e6;border:1px solid #d6dabb;border-radius:12px}
+.stock-offline b,.stock-offline span{display:block}
+.stock-offline span{font-size:13px;margin-top:4px}
+@media(min-width:701px) and (max-width:950px){.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-grid article:last-child{grid-column:1/-1;max-width:420px;justify-self:center;width:100%}}
+@media(max-width:700px){.stock-grid{grid-template-columns:minmax(0,1fr);gap:20px}.stock-card-body{padding:16px 18px}.stock-shop-art{aspect-ratio:1.85}.stock-paper .stock-grid h3{font-size:23px}.stock-character{min-height:0;margin-bottom:12px!important}.stock-price{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.stock-price strong{font-size:26px}.stock-holding{gap:10px 16px;padding:14px}.stock-holding dt{font-size:12px}.stock-holding dd{font-size:16px}.stock-chart{margin-top:22px}.stock-vision p,.stock-story p,.stock-story b{font-size:13px}.stock-paper .stock-clock{font-size:11px;gap:3px;display:grid}.stock-clock small{font-size:10px}}
+@media(max-width:360px){.stock-card-body{padding:14px}.stock-price strong{font-size:23px}.stock-price>span{font-size:10px}}

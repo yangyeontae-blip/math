@@ -1,0 +1,9 @@
+{
+  "bank-v1.webp": {
+    "generated": "2026-12-02",
+    "tool": "built-in image_gen",
+    "source": "bank-v1.png retained in the task checkout .tmp and generated_images",
+    "prompt": "Create one finished landscape illustration for the header of a Korean children's cozy forest RPG bank interface. Use case: illustration-story. The picture itself contains NO TEXT, NO LETTERS, NO NUMBERS, NO UI, no borders, no watermark. Warm hand-painted Japanese animated storybook atmosphere, watercolor and gouache on textured ivory paper, soft afternoon light, moss-green foliage, warm honey wood, pale mint and cream palette. Scene: a tiny woodland savings bank inside a hollow tree cottage, arched window with warm sunshine, a friendly small squirrel clerk behind a curved wooden counter, a closed mint savings passbook, an acorn-shaped ceramic savings jar, a small stack of copper berry coins, potted leafy branches. Gentle charming craftsmanship rather than shiny 3D or photorealism. Wide landscape 3:2 composition, important subjects concentrated in the right two-thirds, left edge quiet with pale paper and foliage. All items comfortably within frame. Clear readable silhouettes at thumbnail size, calm uncluttered background. Original characters; do not include any existing film character. This will be used as decorative artwork next to real HTML text, not a mockup of an interface.",
+    "delivery": "Original composition preserved; WebP compression for the web."
+  }
+}

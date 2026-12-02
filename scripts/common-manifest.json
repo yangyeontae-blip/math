@@ -702,17 +702,21 @@
     "public/fonts/location/License-Dongdong.pdf": "7f5a431f1d65fb91b780ce77209b593c4828b5c45229530449258d6330ad985a",
     "public/fonts/location/README.txt": "92f28a12ff351149059d2651788570dc47b0f89216cf35d210203799c6c8441b",
     "src/stock-market.ts": "590184cb40f095f8b066bd38dfbfb1dcdd88527557d7bb82347abfc17889b605",
-    "src/stock-market-view.ts": "6b9059639b07e3551298d6a662b5b30d3944d0546592bbb092dfdbabf2660b60",
-    "src/stock-market.css": "9deb82c109a7f367ee055950b4c021985936743f4f86d0b65753f6481a662cdc",
+    "src/stock-market-view.ts": "fca3f1f1324c7451e325384fd9c39d5aea14aa9f683e194ef40be29f6c6a2b24",
+    "src/stock-market.css": "2110db15cae808c4eda7ae3c7d14807cad99b39a7f904c21b7c38cca81b2b826",
     "src/bank.ts": "44ceaa3a7ef8ba65d66a8ae57451ea6651c24e08c8efc10264a871f82dd4bdf8",
-    "src/bank-view.ts": "4656c808556e0958b0945456c7ad09c17a172032b87fe733874b5aa5a134811f",
+    "src/bank-view.ts": "4d891cfc5e6919970230669bf942824d22640d46bbdf46fc9917e55ac28a3d59",
     "src/market-news.ts": "2870005458f53cbf0d148a9c6d456a19e0a596ca2a862998fc4b6bd5b12e6eef",
     "src/market-client.ts": "4d90ab40792c810287298262f4370b05a28fd3725ca8afe3f7400c249794a970",
     "src/forest-newspaper.ts": "2cd75166ec1a6dd897d3ef4f791dc5e0be55baa337a4bd3718d387468cb6b787",
-    "src/forest-finance.css": "7b758fb580bca3d9214203de1b3a1be0e0e25928e9f5f084e7f97b6d80203c27",
+    "src/forest-finance.css": "3036d2bd0737569620eb8a81a7e27f4e2aae6c1e89bb3b3e457a3ec3c4149765",
     "public/art/stock-market/bakery-v1.webp": "e9c21238a16ea58e8065df2d12f720c5b0cb00cf4ea484ff225ab52cf8ddce18",
     "public/art/stock-market/flowers-v1.webp": "bf696e1544a74343a9adb717b537af397f646faeb8ec4e4edc76ce426fd29a42",
-    "public/art/stock-market/adventure-v1.webp": "5802f359341fe7c7d81a4401517649cc0ed356beff38419299434310bc724949"
+    "public/art/stock-market/adventure-v1.webp": "5802f359341fe7c7d81a4401517649cc0ed356beff38419299434310bc724949",
+    "src/finance-ui.ts": "6c5a01cd2bfb8ccde58eeb6f92f692c25c21020a48ad1c820d9ae905b0fd0679",
+    "src/finance-woodland.css": "199240e6384b6f719f66bfe7a1fd35866c5f7d6edf930d1630c38a3a0272c654",
+    "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
+    "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48"
   },
-  "generation": "4693639df89cda58bc1dd3db2addf725345293e210b4339f2ca357db63edc15e"
+  "generation": "477b235ac3a7bc3c6f3b6dafac0c3cf426236211aa286ed1c1dd46b0529e2b98"
 }

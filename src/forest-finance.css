@@ -1,1 +1,49 @@
-#modal.bank-modal{width:min(900px,calc(100% - 24px))}.bank-paper,.forest-paper{padding:20px;background:#fff9e9;border:2px solid #c2a675;border-radius:18px;line-height:1.75;color:#36513f}.bank-paper h2,.forest-paper h3{margin-top:0}.bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.bank-grid article{background:#f3efda;padding:18px;border:1px solid #dacda3;border-radius:14px}.bank-grid input{display:block;width:100%;min-height:44px;font:inherit}.bank-grid button,.bank-paper>button{min-height:44px;margin:6px 4px 0 0}.finance-note,#bank-confirm:not(:empty){padding:14px;background:#e5edd9;border-radius:12px}.forest-paper{margin:12px 0}.forest-paper article{border-top:1px solid #dacda3;padding:12px 0}.forest-paper h4{margin:4px 0}.forest-paper p{margin:6px 0}.forest-paper small{color:#626d52}.forest-paper summary{cursor:pointer;min-height:44px;font-weight:bold}.forest-lesson{background:#edf1dc;padding:12px;border-radius:12px}@media(max-width:600px){.bank-grid{grid-template-columns:1fr}.bank-paper,.forest-paper{padding:13px}}
+/* Savings passbooks, with the newspaper rules kept independent below. */
+.bank-paper .finance-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bank-intro{text-align:center;margin:18px 0!important;color:#6b7559;font-size:13px}
+.bank-mobile-break{display:none}
+.bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.bank-grid article{--bank-accent:#997649;min-width:0;padding:22px 20px 20px;border:1px solid #d5c9a7;border-top:5px solid #c5aa78;border-radius:8px 20px 20px 8px;background:linear-gradient(90deg,#e9e0c34d 0 7px,transparent 7px),#fffdf4;box-shadow:3px 4px 0 #e3ddc6,0 8px 20px #7b715312}
+.bank-grid article[data-bank-kind=savings]{--bank-accent:#5f7c58;border-top-color:#9eb48a}
+.bank-product-head{display:flex;gap:10px;align-items:center;padding-bottom:16px;border-bottom:1px dashed #dbd7bd}
+.finance-product-icon{width:54px;height:54px;flex-shrink:0}
+.bank-product-head .finance-caption{font-size:11px;color:var(--bank-accent)}
+.bank-paper .bank-grid h3{font-size:22px;color:#4e6545;margin:4px 0 0;line-height:1.25}
+.bank-rate{margin-left:auto;text-align:right;flex-shrink:0;color:var(--bank-accent)}
+.bank-rate small{display:block;font-size:10px;white-space:nowrap}
+.bank-rate b{font:700 34px/1.2 var(--font-body);letter-spacing:-.04em}
+.bank-rate b span{font-size:18px;margin-left:2px}
+.bank-product-intro{margin:15px 0!important;color:#647459;font-size:13px;line-height:1.75}
+.bank-product-intro small{display:block;color:#80846c;font-size:10px;margin-top:4px}
+.bank-start-form label{display:block;margin-bottom:7px;color:#576c4f;font:15px var(--font-control)}
+.bank-input-wrap{position:relative}
+.bank-paper .bank-input-wrap input{padding-right:58px;min-height:52px}
+.bank-input-wrap>span{position:absolute;right:15px;top:13px;color:#80836b;font-size:13px;pointer-events:none}
+.bank-paper .bank-estimate{display:grid;gap:4px;align-content:center;min-height:72px;margin:14px 0;padding:12px;border:1px solid #dfd8b9;border-radius:12px;background:linear-gradient(120deg,#f9f2d7,#f1f1df);font-size:12px;color:#756b4f;line-height:1.7}
+.bank-estimate>span{font-size:11px}
+.bank-estimate>strong{font:700 23px var(--font-body);color:#526e4b}
+.bank-estimate strong small{font-size:12px;margin-left:5px;font-weight:400}
+.bank-start-form>button{width:100%}
+.bank-passbook{padding:13px 14px;border:1px solid #d7dbc2;border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 28px,#d8ddc324 28px 29px),#f4f6e9}
+.bank-account-state{display:inline-block;padding:2px 8px;border-radius:6px;background:#dce6cc;color:#5c7750;font:11px var(--font-control)}
+.bank-passbook dl{margin:12px 0 4px}
+.bank-passbook dl>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bank-passbook dt{font-size:12px;color:#6a775c}
+.bank-passbook dd{margin:0;font-weight:700;color:#496441;font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bank-passbook dd small{font-size:11px;font-weight:400;margin-left:4px}
+.bank-stamp-label{margin:12px 0 8px!important;color:#6f795e;font-size:11px}
+.bank-stamps{display:flex;gap:6px;justify-content:space-between}
+.bank-stamps span{display:grid;place-items:center;flex:1;aspect-ratio:1;border:1px dashed #b9c5a3;border-radius:50%;color:#9aab87;background:#fffdf1;font:12px var(--font-control)}
+.bank-stamps .is-filled{border:2px solid #87a079;color:#f9fbec;background:#89a77c;box-shadow:inset 0 0 0 2px #b9c9a7;transform:rotate(-6deg)}
+.bank-maturity{margin-top:12px!important;font-size:11px;color:#758167;line-height:1.7}
+.bank-payout-note{margin:0 0 14px!important;font-size:12px;color:#738063;line-height:1.7}
+.bank-actions{display:grid;gap:10px}
+.bank-footnote{position:relative;margin-top:24px;padding:16px 20px 16px 48px;border:1px dashed #c8cfaf;border-radius:14px;background:#eef3df}
+.bank-footnote::before{content:'';position:absolute;top:17px;left:15px;width:22px;height:28px;background:url('/art/hud/forest-sprig.svg') center/contain no-repeat}
+.bank-footnote p{margin-top:4px;font-size:12px;color:#68785a;line-height:1.7}
+.bank-status{margin:12px 0 0!important;text-align:center;color:#7b826d;font-size:11px}
+@media(max-width:700px){.bank-grid{grid-template-columns:minmax(0,1fr);gap:20px}.bank-grid article{padding:20px 18px 18px}.bank-product-head{gap:10px}.bank-product-head .finance-caption{font-size:10px}.bank-paper .bank-grid h3{font-size:22px}.bank-rate b{font-size:32px}.finance-product-icon{width:46px;height:46px}.bank-intro{font-size:12px;margin:17px 0!important}.bank-mobile-break{display:block}.bank-stamps{gap:8px}.bank-stamp-label{font-size:12px}.bank-footnote{padding-right:16px}.bank-footnote p{font-size:12px}}
+@media(max-width:360px){.bank-paper .bank-grid h3{font-size:20px}.finance-product-icon{width:36px;height:36px}.bank-rate b{font-size:28px}.bank-product-head{gap:7px}.bank-grid article{padding:18px 14px}}
+
+/* Morning newspaper, used outside the banking modal. */
+.forest-paper{padding:20px;background:#fff9e9;border:2px solid #c2a675;border-radius:18px;line-height:1.75;color:#36513f;margin:12px 0}.forest-paper h3{margin-top:0}.forest-paper article{border-top:1px solid #dacda3;padding:12px 0}.forest-paper h4{margin:4px 0}.forest-paper p{margin:6px 0}.forest-paper small{color:#626d52}.forest-paper summary{cursor:pointer;min-height:44px;font-weight:bold}.forest-lesson{background:#edf1dc;padding:12px;border-radius:12px}@media(max-width:600px){.forest-paper{padding:13px}}
