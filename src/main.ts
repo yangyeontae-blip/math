@@ -126,7 +126,7 @@ import './battle-skin.css';
 import './forest-hud.css';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 
-const CLIENT_BUILD = '2026-12-02.forest-finance.1';
+const CLIENT_BUILD = '2026-12-02.stock-board.1';
 document.documentElement.dataset.clientBuild = CLIENT_BUILD;
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;

@@ -6,7 +6,7 @@ export function financeHero(kind: 'market' | 'bank') {
   return `<header class="finance-hero ${bank ? 'finance-hero-bank' : 'finance-hero-market'}">
     <div class="finance-hero-copy"><span class="finance-eyebrow">${bank ? '상점거리 · 차곡차곡 베리 은행' : '상점거리 · 작은 가게들의 큰 꿈'}</span>
     <h2>${bank ? '작은 습관이<br>목돈이 돼요' : '숲속 주식 거래소'}</h2>
-    <p>${bank ? '오늘의 베리를 차곡차곡.<br>나만의 통장에 작은 약속을 담아요.' : '가게의 꿈을 읽고, 내일을 응원해요.<br>세 가게의 소식과 가격을 만나 보세요.'}</p></div>
+    <p>${bank ? '오늘의 베리를 차곡차곡.<br>나만의 통장에 작은 약속을 담아요.' : '가게를 고르고, 가격을 살펴봐요.'}</p></div>
     <img class="finance-hero-art" src="${import.meta.env.BASE_URL}art/${bank ? 'finance/bank-v1.webp' : 'plaza-guide/place-shops.webp'}" alt="" aria-hidden="true" ${bank ? 'width="1536" height="1024"' : 'width="200" height="207"'}>
   </header>`;
 }
