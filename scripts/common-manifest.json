@@ -69,8 +69,8 @@
     "src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
     "src/world-map.css": "31b7708b738c91d0de2ad31f932fedcf0b50743272d347817204f93e01afb6b4",
     "tests/common-improvements.test.ts": "286913f4d472b5681846483b39c6899e7986f6e25c6237c6b2b632a3940e37ee",
-    "src/village-art.ts": "a627979de1a2393ab60ceaf95ac14eef2b5dd0db91273feeb95c1c9d6acdedf6",
-    "tests/village-art.test.ts": "91e520c6457801ea865a7b8118d56da22ed9d6d6ed24477087ba05982897ea87",
+    "src/village-art.ts": "71c0f61a50c30678c2e1211fbe8bb2b82d5013de1cb23dca7b906a2e8374e75d",
+    "tests/village-art.test.ts": "d606d65e0afd7596a4f1725a0d29bedb2468a914a8fdf8acd8cc7c492f94dbb9",
     "src/academy.ts": "5206e1a2afd48d78115fc02a350d5d31feba2f854fa809fb6ce2169aa30f4c43",
     "src/academy.css": "3f836bd201252c287ca5dc6b9704e4cad306da5fe65ad7b10029412f5df6ca43",
     "tests/academy.test.ts": "818e1e04f72d8342c450cd9be56e17d1475a436843d89acbfc05b1369d74434e",
@@ -83,7 +83,7 @@
     "src/career-controller.ts": "3af9aa4f78018a90662ee993e1cc9ba9dee2eac61e63bcdecd663ad090b22e7f",
     "src/career-ui.ts": "1d46853cfe77a6c68502ad0a5e6d0fd7b7fdbe13c920bcd8d54266dfc201c39c",
     "src/career.css": "0ec9d372ce844876fdbae317ce3a6a9105e485ecaef8e768cae1c4e51fab0275",
-    "src/village-layout.ts": "e52d41cdc7e251cafdbb3354406e6f050e40447e095fc46e0ccb6ab44b618a21",
+    "src/village-layout.ts": "cafece125c4859adc7781189e59133ebc825725ddcb1831410a089c8594b25dd",
     "tests/hunting.test.ts": "b1c85039c64fb98c11eef513aeaf75f8caae21278dc018200dfafca8e7b107a1",
     "tests/hunting-world.test.ts": "e3042142c4134835628f0018ecde0e4891ee1d62234199e6ec85af7edf9e0adc",
     "e2e/hunting.spec.mjs": "bdb03fa81a250c8a3a19d8da076017f46ea43224140be01e176016bcc04ed303",
@@ -716,7 +716,8 @@
     "src/finance-ui.ts": "48fb84a67044aae526e0684e48d00388a0e0856750541856a15eafbe7a7f27d8",
     "src/finance-woodland.css": "520b34607b72ab4152f1ddb8d45739b1e73e3eed1116b528d1cb722b184c25ff",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
-    "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48"
+    "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
+    "src/world.ts": "679031481526c0a462303f5c51bd93891793a51b80a5d140287fe467077d3f1a"
   },
-  "generation": "7402fac752f03eb12b93f571585bb0a339fa0e7e211dc72c7741a8677278f771"
+  "generation": "34651bee0b2223fa80772122e29c04c4d7530fbe68bb9c9763d4e7fc83a32a65"
 }

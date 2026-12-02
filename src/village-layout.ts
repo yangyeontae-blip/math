@@ -51,5 +51,5 @@ export const MARKET_SHOPS = [
  {id:'ride',x:-12,z:-13,kind:3}, {id:'beauty',x:0,z:-13,kind:4}, {id:'potion',x:12,z:-13,kind:5},
 ] as const;
 
-/** Entrance-side kiosks, clear of benches, central gate and the six original shops. */
-export const FINANCE_STALLS={exchange:{x:7.8,z:12.7,r:1.9,doorZ:15.1},bank:{x:15.8,z:10.5,r:1.9,doorZ:13.1}} as const;
+/** Finance houses: enclosing wall colliders, with clerks and approaches in the entrance lane. */
+export const FINANCE_STALLS={exchange:{x:7.8,z:12.7,r:2.6,doorZ:16.5},bank:{x:15.8,z:10.5,r:2.6,doorZ:14.3}} as const;

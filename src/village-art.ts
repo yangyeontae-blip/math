@@ -383,15 +383,76 @@ export function donationBoxModel(){
  return g;
 }
 
-/** Small wooden finance kiosks at the entrance of the shopping street. */
+/** Permanent woodland finance houses, facing the entrance lane (+z). No animated lights. */
 export function financeStallModel(bank=false){
- const g=new T.Group(),wood=0x956944,cream=0xf6e5bc,green=bank?0x779a85:0x90a36b;
- block(g,wood,0,.65,0,3.6,1.3,2);block(g,cream,0,1.4,.2,3.8,.18,2.2);
- for(const x of [-1.65,1.65])post(g,wood,x,1.7,-.75,.12,3.4);
- const roof=piece(g,green,new T.CylinderGeometry(2.45,2.65,.35,8),0,3.25,0);roof.scale.z=.65;
- for(let i=0;i<7;i++)block(g,i%2?cream:green,(i-3)*.6,3.02,.75,.6,.2,1.2);
- block(g,wood,0,2.65,-.5,3.1,.65,.14);orb(g,0xf1c876,-1.5,2.8,1,.16);orb(g,0xf1c876,1.5,2.8,1,.16);
- if(bank){block(g,0xb78043,0,1.75,.3,1.3,.65,.75);block(g,0xe8bd65,0,1.8,.71,.16,.2,.08);for(const x of [-.65,.65])orb(g,0xf1c876,x,1.6,.5,.12);}
- else{for(const [i,c]of [0xd29b67,0x9daf7d,0xc1a5ce].entries())block(g,c,(i-1)*.8,1.55,.3,.55,.12,.6);post(g,green,-2.1,.5,.7,.2,1);orb(g,0x9eb875,-2.1,1.15,.7,.55);}
+ const g=new T.Group(),wood=VILLAGE_ART.wood,beam=0x79583f,cream=0xf6e8ca,stone=0xb3ad97,gold=0xe4bd72;
+ const roof=bank?0x709582:0xa67c60,roofLight=bank?0x9db39a:0xc3a078,leaf=0x8da977;
+ g.name=bank?'berry-bank-cottage':'forest-exchange-house';
+ const group=(name:string)=>{const a=new T.Group();a.name=name;g.add(a);return a;};
+ const between=(parent:T.Object3D,c:number,a:T.Vector3,b:T.Vector3,r=.055)=>{const v=b.clone().sub(a),m=piece(parent,c,new T.CylinderGeometry(r,r,v.length(),6),0,0,0);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return m;};
+ const glow=new T.MeshStandardMaterial({color:0xffe7aa,roughness:.7,emissive:0x9e7035,emissiveIntensity:.17});
+ const roundWindow=(parent:T.Group,x:number,y:number,z:number,r:number)=>{
+  const pane=piece(parent,0xffe7aa,new T.CircleGeometry(r,20),x,y,z);pane.material=glow;
+  piece(parent,cream,new T.TorusGeometry(r+.035,.065,6,24),x,y,z+.025);
+  block(parent,beam,x,y,z+.06,r*2,.055,.06);block(parent,beam,x,y,z+.06,.055,r*2,.06);
+ };
+ const foundation=group('stone-foundation');
+ block(foundation,stone,0,.16,0,4.65,.32,3.5);block(foundation,cream,0,.34,0,4.4,.13,3.22);
+ for(let i=0;i<6;i++)block(foundation,i%2?0xc6bda5:0xa8a38e,(i-2.5)*.72,.22,1.77,.65,.24,.12);
+ const house=group('enclosed-house');
+ block(house,cream,0,1.73,0,4.2,2.75,3);block(house,0xe2d0ac,0,.58,0,4.27,.22,3.07);
+ for(const x of [-2.04,2.04])for(const z of [-1.44,1.44])block(house,wood,x,1.78,z,.18,2.95,.18);
+ for(const y of [1.1,3.05])block(house,wood,0,y,1.56,4.35,.15,.16);
+ const triangle=new T.Shape();triangle.moveTo(-2.1,0);triangle.lineTo(2.1,0);triangle.lineTo(0,1.45);triangle.closePath();
+ const gable=new T.ExtrudeGeometry(triangle,{depth:.12,bevelEnabled:false});gable.translate(0,0,-.06);
+ for(const z of [-1.48,1.48])piece(house,cream,gable,0,3.04,z);
+ const top=group('tiled-roof');
+ for(const side of [-1,1]){
+  const half=block(top,roof,side*1.19,3.84,0,2.85,.2,3.85);half.rotation.z=-side*.51;
+  for(let i=0;i<5;i++)block(top,i%2?roofLight:roof,side*(.22+i*.47),4.47-i*.263,0,.065,.065,3.94);
+  between(top,beam,new T.Vector3(side*2.43,3.15,1.96),new T.Vector3(0,4.55,1.96),.085);
+ }
+ const ridge=piece(top,roofLight,new T.CylinderGeometry(.11,.11,4,8),0,4.56,0);ridge.rotation.x=Math.PI/2;
+ // Arched door, round windows and planted sills make both buildings recognisable at game scale.
+ const front=group('front-porch'),door=new T.Shape();door.moveTo(-.48,0);door.lineTo(.48,0);door.lineTo(.48,1.46);door.absarc(0,1.46,.48,0,Math.PI,false);door.closePath();
+ piece(front,bank?0x709582:0x9f7855,new T.ExtrudeGeometry(door,{depth:.08,bevelEnabled:false}),0,.36,1.55);
+ for(const x of [-.55,.55])block(front,beam,x,1.08,1.65,.12,1.5,.14);
+ piece(front,beam,new T.TorusGeometry(.55,.065,6,20,Math.PI),0,1.82,1.65);
+ for(const x of [-.29,0,.29])block(front,roofLight,x,.83,1.65,.035,.82,.035);
+ roundWindow(front,0,1.85,1.68,.235);orb(front,gold,.29,1.12,1.74,.065);
+ for(const x of [-1.38,1.38]){
+  roundWindow(front,x,1.98,1.58,.43);block(front,wood,x,1.43,1.67,1.08,.14,.28);
+  for(const side of [-1,1]){block(front,roof,x+side*.55,1.98,1.6,.16,.98,.1);block(front,roofLight,x+side*.55,1.77,1.67,.18,.055,.035);}
+ }
+ for(let i=0;i<3;i++)block(front,i%2?0xcfc2a5:stone,0,.06+i*.1,2.32-i*.21,1.72,.12,.72);
+ // A short porch roof and lanterns are modeled scenery, not extra point lights.
+ for(const side of [-1,1]){const cap=block(front,roof,side*.45,2.88,1.93,1.04,.12,.84);cap.rotation.z=-side*.27;between(front,wood,new T.Vector3(side*.8,2.5,1.65),new T.Vector3(side*.8,2.82,2.15),.04);}
+ for(const x of [-.86,.86]){block(front,beam,x,2.25,1.81,.07,.32,.08);const lamp=orb(front,gold,x,2.08,1.86,.105,1.35);lamp.material=glow;block(front,beam,x,2.23,1.86,.2,.055,.19);}
+ for(const x of [-1.87,1.87]){
+  piece(front,0xb48662,new T.CylinderGeometry(.23,.17,.36,10),x,.51,1.98);
+  orb(front,leaf,x,.83,1.98,.28,.7);for(const d of [-.13,.13])orb(front,bank?0xf4dfad:0xe8b1a6,x+d,.91,2.02,.09);
+ }
+ const sideWindows=group('side-windows');
+ for(const side of [-1,1]){const frame=new T.Group();frame.position.set(side*2.12,1.96,-.32);frame.rotation.y=side*Math.PI/2;sideWindows.add(frame);roundWindow(frame,0,0,0,.46);}
+ const sign=group(bank?'acorn-sign':'market-news-sign');
+ block(sign,wood,-2.28,2.95,1.34,.7,.1,.12);for(const x of [-2.52,-2.18])block(sign,beam,x,2.69,1.35,.025,.35,.025);
+ const plaque=piece(sign,gold,new T.CylinderGeometry(.43,.43,.12,20),-2.35,2.38,1.35);plaque.rotation.x=Math.PI/2;
+ const face=piece(sign,cream,new T.CylinderGeometry(.37,.37,.13,20),-2.35,2.38,1.38);face.rotation.x=Math.PI/2;
+ if(bank){
+  const nut=orb(sign,0xbf925a,-2.35,2.33,1.49,.2,1.1);nut.scale.z=.35;
+  const cap=orb(sign,beam,-2.35,2.48,1.5,.23,.48);cap.scale.z=.4;block(sign,beam,-2.35,2.65,1.49,.045,.14,.05);
+  const crown=group('acorn-roof-crest');orb(crown,gold,0,4.92,0,.26,1.1);orb(crown,beam,0,5.1,0,.3,.45);block(crown,beam,0,5.3,0,.065,.22,.065);
+  for(const side of [-1,1]){const l=orb(crown,leaf,side*.3,5.19,0,.22,.4);l.rotation.z=side*.5;}
+  roundWindow(house,0,3.6,1.6,.35);
+ }else{
+  for(const [i,c]of [0xc69a60,0x7f9b77,0xb1a0bf].entries()){block(sign,c,-2.54+i*.19,2.34+i*.04,1.5,.12,.25+i*.06,.045);}
+  const turret=group('exchange-clock-tower');block(turret,cream,0,4.95,-.26,1.05,.96,1.05);
+  for(const x of [-.49,.49])block(turret,wood,x,4.96,.3,.09,.96,.1);
+  const cap=piece(turret,roof,new T.ConeGeometry(.98,.72,4),0,5.78,-.26);cap.rotation.y=Math.PI/4;
+  const clock=piece(turret,cream,new T.CircleGeometry(.29,20),0,5.05,.29);clock.material=glow;
+  piece(turret,gold,new T.TorusGeometry(.31,.04,6,20),0,5.05,.31);block(turret,beam,0,5.12,.34,.035,.18,.03);const hand=block(turret,beam,.075,5.04,.35,.17,.035,.03);hand.rotation.z=.2;
+  const news=group('exchange-bulletin');news.position.set(2.14,1.87,-.2);news.rotation.y=Math.PI/2;block(news,wood,0,0,0,1,.95,.1);block(news,0xf9f0d6,0,0,.07,.85,.79,.04);
+  for(const [i,c]of [0xd0dcb4,0xedd4a5,0xd6d9e0].entries())block(news,c,(i-1)*.23,(i%2)*.15-.08,.11,.2,.4,.025);
+ }
  return g;
 }

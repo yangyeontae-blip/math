@@ -840,7 +840,7 @@ export class World {
     this.addEntity('potionWorkshop','물약 공방 · 이슬이',POTION_WORKSHOP_SPOT.keeper.x,POTION_WORKSHOP_SPOT.keeper.z,makeCharacter(1, 14, 3));
     for(const [kind,spot] of Object.entries(FINANCE_STALLS)){
       const bank=kind==='bank',model=financeStallModel(bank);model.position.set(spot.x,0,spot.z);this.scene.add(model);this.colliders.push({x:spot.x,z:spot.z,r:spot.r});
-      this.sign(model,bank?'차곡차곡 베리 은행':'숲속 주식 거래소',0,3.9,.1,4.7,'#36543d',true);
+      this.sign(model,bank?'차곡차곡 베리 은행':'숲속 주식 거래소',0,6.65,1.65,4.7,'#36543d',true);
       this.addEntity(bank?'berryBank':'stockExchange',bank?'베리 은행 · 예금과 적금':'숲속 주식 거래소 · 가게의 꿈 응원하기',spot.x,spot.doorZ,makeCharacter(bank?1:3,bank?14:15,bank?3:0));
     }
     const exit=this.gate(0x91b9a1);this.addEntity('marketExit','중앙 광장 · 돌아가기',0,11,exit);this.sign(exit,'중앙 광장',0,4.6,0,4.5);
