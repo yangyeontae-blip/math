@@ -724,7 +724,7 @@ export class World {
     this.renderer.domElement.addEventListener('pointerup', e => { const from = combatPointer; combatPointer = null; if (!from || from.id !== e.pointerId || Math.hypot(from.x - e.clientX, from.y - e.clientY) > 12 || !this.combatWorld || this.paused) return; const rect = this.renderer.domElement.getBoundingClientRect(); this.selectHuntTarget(this.combatWorld.pick(new T.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), this.camera)); });
     this.renderOnce();
   }
-  private sign(parent:T.Object3D,text:string,x:number,y:number,z:number,width=3.4,color='#416e62',foreground=false) {
+  private sign(parent:T.Object3D,text:string,x:number,y:number,z:number,width=3.4,color='#416e62',foreground=false,mounted=false) {
     const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=288;
     const ctx=canvas.getContext('2d')!;
     const paint=()=>{
@@ -748,7 +748,7 @@ export class World {
     const parentRotation=new T.Quaternion();
     // 멀리 있는 간판은 흐리게 해서 첫 화면이 이름표로 가득 차지 않게 해요. 가까이 가면(13칸 안) 또렷해져요.
     const signAt=new T.Vector3();
-    plaque.onBeforeRender=()=>{parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);};
+    plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);};
     if(document.fonts){
       // 주아 글꼴은 글자 묶음별로 나눠 받아요. 이 간판에 쓰인 글자 묶음을 모두 받은 뒤 다시 그려야 글꼴이 섞이지 않아요.
       void document.fonts.load('700 116px "Maplestory"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});
@@ -840,7 +840,7 @@ export class World {
     this.addEntity('potionWorkshop','물약 공방 · 이슬이',POTION_WORKSHOP_SPOT.keeper.x,POTION_WORKSHOP_SPOT.keeper.z,makeCharacter(1, 14, 3));
     for(const [kind,spot] of Object.entries(FINANCE_STALLS)){
       const bank=kind==='bank',model=financeStallModel(bank);model.position.set(spot.x,0,spot.z);this.scene.add(model);this.colliders.push({x:spot.x,z:spot.z,r:spot.r});
-      this.sign(model,bank?'차곡차곡 베리 은행':'숲속 주식 거래소',0,6.65,1.65,4.7,'#36543d',true);
+      this.sign(model,bank?'베리 은행':'숲속 주식 거래소',0,bank?3.63:4.08,2.2,bank?3.45:4.05,'#36543d',false,true);
       this.addEntity(bank?'berryBank':'stockExchange',bank?'베리 은행 · 예금과 적금':'숲속 주식 거래소 · 가게의 꿈 응원하기',spot.x,spot.doorZ,makeCharacter(bank?1:3,bank?14:15,bank?3:0));
     }
     const exit=this.gate(0x91b9a1);this.addEntity('marketExit','중앙 광장 · 돌아가기',0,11,exit);this.sign(exit,'중앙 광장',0,4.6,0,4.5);
