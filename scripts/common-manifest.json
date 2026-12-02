@@ -714,9 +714,9 @@
     "public/art/stock-market/flowers-v1.webp": "bf696e1544a74343a9adb717b537af397f646faeb8ec4e4edc76ce426fd29a42",
     "public/art/stock-market/adventure-v1.webp": "5802f359341fe7c7d81a4401517649cc0ed356beff38419299434310bc724949",
     "src/finance-ui.ts": "6c5a01cd2bfb8ccde58eeb6f92f692c25c21020a48ad1c820d9ae905b0fd0679",
-    "src/finance-woodland.css": "199240e6384b6f719f66bfe7a1fd35866c5f7d6edf930d1630c38a3a0272c654",
+    "src/finance-woodland.css": "520b34607b72ab4152f1ddb8d45739b1e73e3eed1116b528d1cb722b184c25ff",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48"
   },
-  "generation": "477b235ac3a7bc3c6f3b6dafac0c3cf426236211aa286ed1c1dd46b0529e2b98"
+  "generation": "6761a809d1a93912db2e087f61d8f1350e3c4f925e7f9c620ca43612c17f59bd"
 }
