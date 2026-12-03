@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt } from './finance-sociology-art';
 import { ensureFinanceSociology } from './finance-sociology';
 import {
   DETECTIVE_REWARD_BERRIES,
@@ -53,8 +54,9 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
     : '';
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-detective">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeArt('detective')}</div>
         <span class="finsoc-kicker">금융의 숲 · 여우 탐정네 (${s.grade}학년 맞춤)</span>
         <h2>🕵️ 수상한 장터 탐정단</h2>
         <p>장터에 수상한 일이 생겼어요! 단서를 보고 범인 같은 함정을 찾으면 <b>사건마다 상금 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeCases.length})</p>

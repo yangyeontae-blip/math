@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt } from './finance-sociology-art';
 import { readClassRoom } from './class-room';
 import { ensureFinanceSociology, REASON_LABELS, type CoopBuildKind, type ReasonTag } from './finance-sociology';
 import { COOP_PROPOSALS, COOP_RESIDENT_SAMPLE_OPINIONS, castCoopVote, readCoopTally } from './coop-budget';
@@ -57,8 +58,9 @@ export function showCoopBudget(
   ).join('');
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-coop">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeArt('coop')}</div>
         <span class="finsoc-kicker">금융의 숲 · 내 숲 꾸미기 체험 (부엉이 의장네)</span>
         <h2>🌳 내 숲 꾸미기 체험 · 모두의 나무</h2>
         <p>모두가 함께 쓰면 좋은 시설을 하나 골라요. 고르면 <b>내 3D 금융의 숲</b>에 바로 생겨요! (내 지갑: 🍓 ${n(s.berries)}베리 · 지금까지 보탠 베리: ${n(fin.coopDonated)}베리)</p>

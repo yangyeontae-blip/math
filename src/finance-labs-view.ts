@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt } from './finance-sociology-art';
 import { STOCKS, type MarketHistory } from './stock-market';
 import { bankPrincipal } from './bank';
 import {
@@ -148,8 +149,9 @@ export function showDiversifyLab(
     : '<p class="finsoc-soc-note" data-div-source="live">📊 <b>숲속 주식 거래소의 지난 가격</b>으로 해 봤어요. 내일 가격은 아무도 몰라요.</p>';
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-lab">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeArt('lab')}</div>
         <span class="finsoc-kicker">숲속 주식 거래소 · 실험실</span>
         <h2>⚖️ 한 가게만 살까, 나눠 살까?</h2>
         <p><b>1,000베리</b>가 있다고 생각하고 실험해요. 한 가게만 사면 어떻게 되고, 세 가게에 나눠 사면 어떻게 될까요? (진짜 내 베리는 안 줄어요!)</p>

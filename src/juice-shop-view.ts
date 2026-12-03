@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt, financeWeather } from './finance-sociology-art';
 import { ensureFinanceSociology } from './finance-sociology';
 import {
   JUICE_BATCH_CUPS,
@@ -116,8 +117,9 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
     : '';
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-juice">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeArt('juice')}</div>
         <span class="finsoc-kicker">금융의 숲 · 곰돌이 마스터네</span>
         <h2>🧃 곰돌이 주스 가게</h2>
         <p>오늘 날씨를 보고 주스 값을 정해요. <b>100베리</b>로 5잔을 만들어 팔아 봐요. 얼마에 팔아야 많이 남을까요?</p>
@@ -133,6 +135,7 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
         <span class="finsoc-pill">① 오늘 날씨 보기</span>
         <h3>${mood.icon} ${mood.title}</h3>
         <div class="finsoc-juice-scene">
+          ${financeWeather(mood.id)}
           <div class="finsoc-visitors" aria-hidden="true">${cue.visitors}</div>
           <p><b>${cue.bubble}</b><br><small>${mood.hint}</small></p>
         </div>
