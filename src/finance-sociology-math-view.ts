@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt } from './finance-sociology-art';
 import { curriculumVisualHtml } from './curriculum-visual';
 import { ensureFinanceSociology } from './finance-sociology';
 import {
@@ -48,8 +49,9 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
   const visual = curriculumVisualHtml(active.question.visual);
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-math">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeArt('math')}</div>
         <span class="finsoc-kicker">금융의 숲 · ${s.grade}학년 맞춤 장터 수학</span>
         <h2>📐 수학으로 푸는 장터 퀴즈</h2>
         <p>${s.grade}학년 수준에 맞는 생활 경제 수학을 풀면 <b>문제당 🍓 +${FIN_MATH_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeItems.length})</p>

@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt } from './finance-sociology-art';
 import { STOCKS, type MarketHistory } from './stock-market';
 import { bankPrincipal } from './bank';
 import {
@@ -148,8 +149,9 @@ export function showDiversifyLab(
     : '<p class="finsoc-soc-note" data-div-source="live">📊 <b>최근 숲속 주식 거래소 기록</b>으로 계산한 결과예요. 과거 기록이며, 앞으로의 가격을 보장하지 않아요.</p>';
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-lab">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeArt('lab')}</div>
         <span class="finsoc-kicker">숲속 주식 거래소 · 나누어 담기 비교</span>
         <h2>⚖️ 한 곳 몰아 사기 vs 나누어 사기</h2>
         <p>똑같이 <b>1,000베리</b>로 가상 비교를 해 보며, 선택한 가게에 따라 흔들림이 어떻게 달라지는지 직접 확인해요. (내 베리는 줄어들지 않아요.)</p>

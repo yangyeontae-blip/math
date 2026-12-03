@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt, financeResident } from './finance-sociology-art';
 import { ensureFinanceSociology } from './finance-sociology';
 import {
   DREAM_GOALS,
@@ -40,8 +41,9 @@ export function showSeedBooth(s: Save, h: FinSocViewHooks): void {
   const investedTotal = assets.bank + assets.stocksCost;
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-seed">
       <header class="finsoc-head">
+        <div class="finsoc-header-art">${financeResident('seed')}</div>
         <span class="finsoc-kicker">금융의 숲 · 다람쥐 촌장네</span>
         <h2>🌱 새싹 지원소 & 비상금 금고</h2>
         <p>갑작스러운 일에 쓸 <b>내 비상금 베리</b>를 수수료 없이 따로 챙겨 두는 곳이에요.</p>
@@ -194,8 +196,9 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
     }).join('');
 
     h.open(
-      `<section class="finsoc-paper">
+      `<section class="finsoc-paper finsoc-goals">
         <header class="finsoc-head">
+          <div class="finsoc-header-art">${financeResident('goal')}</div>
           <span class="finsoc-kicker">금융의 숲 · 토끼 목수네</span>
           <h2>🎯 갖고 싶은 실제 물건 정하기</h2>
           <p>상점거리에서 실제로 살 수 있는 탈것·펫·옷 중 하나를 고르고, 장사와 모험으로 번 베리를 차곡차곡 모아 보세요! (내 지갑: 🍓 ${n(s.berries)}베리)</p>
@@ -238,8 +241,9 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
     : `<span class="finsoc-card-icon" aria-hidden="true">${tpl?.icon ?? '🎯'}</span>`;
 
   h.open(
-    `<section class="finsoc-paper">
+    `<section class="finsoc-paper finsoc-saving">
       <header class="finsoc-head finsoc-goal-hero">
+        <div class="finsoc-saving-art">${financeArt('goal', pct, 'saving')}</div>
         ${thumb}
         <div class="finsoc-goal-hero-body">
           <span class="finsoc-kicker">내 꿈 저금통 · 실제 구매 목표</span>

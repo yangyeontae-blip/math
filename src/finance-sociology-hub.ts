@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt, financeResident } from './finance-sociology-art';
 import {
   ensureFinanceSociology,
   summarizeCompetencies,
@@ -34,6 +35,8 @@ export function showFinanceSociologyHub(s: Save, h: FinanceHubHooks): void {
   const inside = h.inFinanceForest();
   const seedEligible = canClaimSeedGrant(s).eligible;
   const juiceLeft = juiceRunsRemaining(s);
+  const goalPercent = fin.dreamGoal ? Math.min(100, Math.round(fin.dreamGoal.savedBerries / Math.max(1, fin.dreamGoal.targetBerries) * 100)) : 0;
+  const questPercent = fin.dreamGoal ? goalPercent : Math.round(summary.earnedCount / Math.max(1, summary.badges.length) * 100);
 
   const subHooks: FinSocViewHooks = {
     open: h.open,
@@ -150,9 +153,10 @@ export function showFinanceSociologyHub(s: Save, h: FinanceHubHooks): void {
   const cardsHtml = booths
     .map(
       b => `
-        <article class="finsoc-booth-card is-compact">
+        <article class="finsoc-booth-card is-compact finsoc-tile finsoc-tile-${b.id}">
+          <div class="finsoc-tile-art">${financeResident(b.id)}</div>
           <div class="finsoc-booth-top">
-            <span class="finsoc-card-icon" aria-hidden="true">${b.icon}</span>
+            <span class="finsoc-card-icon finsoc-tile-icon" aria-hidden="true">${b.icon}</span>
             <div class="finsoc-booth-meta">
               <strong>${b.title}</strong>
               <small>${b.short}</small>
@@ -174,17 +178,19 @@ export function showFinanceSociologyHub(s: Save, h: FinanceHubHooks): void {
         <span class="finsoc-kicker">상점거리 옆 생활 경제 마을</span>
         <h2>🌿 금융의 숲</h2>
         <div class="finsoc-wallet is-tight">
-          <div><span>내 지갑</span><strong>🍓 ${n(s.berries)}</strong></div>
-          <div><span>비상금</span><strong>🛡 ${n(fin.emergencyBerries)}</strong></div>
-          <div><span>꿈 저금통</span><strong>${fin.dreamGoal ? `${n(fin.dreamGoal.savedBerries)}/${n(fin.dreamGoal.targetBerries)}` : '목표 없음'}</strong></div>
+          <div>${financeArt('wallet')}<span>내 지갑</span><strong>🍓 ${n(s.berries)}</strong></div>
+          <div>${financeArt('emergency')}<span>비상금</span><strong>🛡 ${n(fin.emergencyBerries)}</strong></div>
+          <div>${financeArt('goal', goalPercent, 'hub-wallet')}<span>꿈 저금통</span><strong>${fin.dreamGoal ? `${n(fin.dreamGoal.savedBerries)}/${n(fin.dreamGoal.targetBerries)}` : '목표 없음'}</strong></div>
         </div>
       </header>
 
       <aside class="finsoc-lesson-banner is-spotlight">
-        <div>
+        <div class="finsoc-quest-art">${financeArt(nextAction.booth, goalPercent, 'hub-quest')}</div>
+        <div class="finsoc-quest-body">
           <span class="finsoc-kicker">${esc(nextAction.kicker)}</span>
           <strong>${esc(nextAction.title)}</strong>
           <small>${esc(nextAction.desc)}</small>
+          <div class="finsoc-quest-progress"><div class="finsoc-progress" role="progressbar" aria-label="${esc(fin.dreamGoal?.targetName ?? '금융의 숲 배지')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${questPercent}"><i style="width:${questPercent}%"></i></div><span aria-hidden="true">${questPercent}%</span></div>
         </div>
         <button type="button" class="primary" data-hub-open-booth="${nextAction.booth}">${nextAction.cta}</button>
       </aside>

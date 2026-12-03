@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { financeArt } from './finance-sociology-art';
 import {
   ensureFinanceSociology,
   FIN_SOC_DOMAINS,
@@ -58,6 +59,7 @@ export function financeSociologyReportHtml(s: Save): string {
   return `
     <article class="report-sheet finsoc-report-sheet">
       <header class="report-head">
+        <div class="finsoc-report-art">${financeArt('report')}</div>
         <div>
           <p class="report-kicker">🌿 금융의 숲 경제 체험 · 등수 없는 성장 기록</p>
           <h2>${esc(s.nickname)}의 베리 생활과 선택 기록</h2>
