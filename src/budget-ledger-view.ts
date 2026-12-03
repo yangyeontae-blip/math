@@ -44,31 +44,31 @@ export function showSeedBooth(s: Save, h: FinSocViewHooks): void {
       <header class="finsoc-head">
         <span class="finsoc-kicker">금융의 숲 · 다람쥐 촌장네</span>
         <h2>🌱 새싹 지원소 & 비상금 금고</h2>
-        <p>갑작스러운 일에 쓸 <b>내 비상금 베리</b>를 수수료 없이 따로 챙겨 두는 곳이에요.</p>
+        <p>갑자기 베리가 필요할 때를 위해 <b>비상금</b>을 따로 넣어 두는 곳이에요. 넣고 빼도 줄지 않아요!</p>
       </header>
 
       <div class="finsoc-wallet" aria-label="내 실제 베리 지갑과 자산">
         <div><span>내 지갑 베리</span><strong>🍓 ${n(s.berries)}<small>베리</small></strong></div>
         <div><span>🛡 비상금 주머니</span><strong>${n(fin.emergencyBerries)}<small>베리</small></strong></div>
-        <div><span>전체 보유 자산</span><strong>${n(assets.total)}<small>베리</small></strong></div>
+        <div><span>내 베리 전부</span><strong>${n(assets.total)}<small>베리</small></strong></div>
       </div>
       ${
         investedTotal > 0
-          ? `<p class="finsoc-soc-note">🏦 은행 원금 <b>${n(assets.bank)}베리</b> · 📈 주식 매수 원금 <b>${n(assets.stocksCost)}베리</b>도 전체 자산에 함께 계산돼요.</p>`
+          ? `<p class="finsoc-soc-note">🏦 은행에 맡긴 <b>${n(assets.bank)}베리</b>와 📈 주식 사는 데 쓴 <b>${n(assets.stocksCost)}베리</b>도 함께 세었어요.</p>`
           : ''
       }
 
       <article class="finsoc-case-detail">
-        <h3>🌱 첫걸음 씨앗 지원금 (전체 보유 자산 300베리 미만 친구)</h3>
+        <h3>🌱 씨앗 선물 (내 베리가 모두 300베리보다 적은 친구)</h3>
         <p>${esc(seedCheck.reason)}</p>
         <button type="button" class="primary" id="seed-claim-btn" ${seedCheck.eligible ? '' : 'disabled'}>
-          ${seedCheck.eligible ? '🍓 씨앗 지원금 300베리 받기' : '보유 자산이 든든해요 (자격 기준: 전체 300베리 미만)'}
+          ${seedCheck.eligible ? '🍓 씨앗 선물 300베리 받기' : '베리가 넉넉해요! (300베리보다 적을 때만 받아요)'}
         </button>
       </article>
 
       <article class="finsoc-case-detail">
         <h3>🛡 내 비상금 주머니</h3>
-        <p>지갑에서 조금만 떼어 비상금 주머니에 보관해 보세요. 필요할 때 언제든 100% 그대로 꺼낼 수 있어요.</p>
+        <p>지갑에서 조금 떼어 넣어 봐요. 언제든 넣은 만큼 그대로 꺼낼 수 있어요.</p>
         <div class="finsoc-inline-actions">
           ${[50, 100, 300]
             .map(
@@ -81,18 +81,18 @@ export function showSeedBooth(s: Save, h: FinSocViewHooks): void {
           </button>
         </div>
         <details class="finsoc-clue">
-          <summary>✍️ 나만의 비상금 다짐 메모 적기 (선택)</summary>
+          <summary>✍️ 비상금 약속 한 줄 (안 써도 돼요)</summary>
           <label class="finsoc-note-field" for="seed-note">
-            <span>비상금을 왜 따로 챙기나요?</span>
+            <span>비상금은 언제 쓰고 싶어요?</span>
             <input id="seed-note" type="text" maxlength="60" placeholder="예: 갑자기 물약이나 수리비가 필요할 때 쓰려고요!">
           </label>
         </details>
       </article>
 
       <section class="finsoc-event-box">
-        <h3>☔ 돌발 소나기 대비 시험 (우산 수리비 100베리)</h3>
-        <p>비상금 주머니에 <b>100베리 이상</b> 넣어 둔 뒤 준비성을 확인해 보세요. (첫 준비 성공 +50베리)</p>
-        <button type="button" class="secondary" id="seed-umbrella-test">☔ 돌발 소나기 시험해 보기</button>
+        <h3>☔ 갑자기 소나기! (우산 고치는 값 100베리)</h3>
+        <p>비상금에 <b>100베리</b> 넘게 넣어 두었나요? 소나기가 와도 괜찮은지 해 봐요. (처음 성공하면 +50베리)</p>
+        <button type="button" class="secondary" id="seed-umbrella-test">☔ 소나기 오게 하기</button>
         <p id="seed-umbrella-msg" class="finsoc-feedback" role="status" aria-live="polite"></p>
       </section>
 
@@ -111,7 +111,7 @@ export function showSeedBooth(s: Save, h: FinSocViewHooks): void {
         const got = claimSeedGrant(s);
         h.persist();
         h.refresh();
-        h.toast(`🌱 씨앗 지원금 🍓 +${got}베리를 받았어요!`);
+        h.toast(`🌱 씨앗 선물 🍓 +${got}베리를 받았어요!`);
         showSeedBooth(s, h);
       } catch (e) {
         h.toast((e as Error).message);
@@ -127,7 +127,7 @@ export function showSeedBooth(s: Save, h: FinSocViewHooks): void {
         stashEmergencyBerries(s, amt, note);
         h.persist();
         h.refresh();
-        h.toast(`🛡 비상금 주머니에 ${n(amt)}베리를 안전하게 챙겼어요!`);
+        h.toast(`🛡 비상금 주머니에 ${n(amt)}베리를 넣었어요!`);
         showSeedBooth(s, h);
       } catch (e) {
         h.toast((e as Error).message);
@@ -184,11 +184,11 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
             ${thumb}
             <div>
               <strong>${esc(g.name)}</strong>
-              <span class="finsoc-pill">실제 상점가 🍓 ${n(g.targetBerries)}베리</span>
+              <span class="finsoc-pill">상점 값 🍓 ${n(g.targetBerries)}베리</span>
             </div>
           </div>
           <small>${esc(g.desc)}</small>
-          <span class="finsoc-goal-tag">${owned ? '✓ 이미 보유한 물건' : doneBefore ? '목표 달성 기록 있음 ✓' : '첫 달성 +10% 응원 보너스'}</span>
+          <span class="finsoc-goal-tag">${owned ? '✓ 이미 보유한 물건' : doneBefore ? '목표 달성 기록 있음 ✓' : '처음 모으면 응원 선물 +10%'}</span>
         </button>
       `;
     }).join('');
@@ -198,7 +198,7 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
         <header class="finsoc-head">
           <span class="finsoc-kicker">금융의 숲 · 토끼 목수네</span>
           <h2>🎯 갖고 싶은 실제 물건 정하기</h2>
-          <p>상점거리에서 실제로 살 수 있는 탈것·펫·옷 중 하나를 고르고, 장사와 모험으로 번 베리를 차곡차곡 모아 보세요! (내 지갑: 🍓 ${n(s.berries)}베리)</p>
+          <p>상점에서 진짜 살 수 있는 탈것·펫·옷 중에 갖고 싶은 걸 하나 골라요. 장사와 모험으로 베리를 모아서 사러 가요! (내 지갑: 🍓 ${n(s.berries)}베리)</p>
         </header>
         <div class="finsoc-grid">${cards}</div>
         <div class="finsoc-footer-actions">
@@ -215,7 +215,7 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
           chooseDreamGoal(s, btn.dataset.dreamGoal!);
           h.persist();
           h.refresh();
-          h.toast('🎯 새 꿈 저금통을 만들었어요! 주스 가게나 모험으로 베리를 모아 채워 볼까요?');
+          h.toast('🎯 꿈 저금통을 만들었어요! 이제 베리를 모아 볼까요?');
           showBudgetLedger(s, h);
         } catch (e) {
           h.toast((e as Error).message);
@@ -242,9 +242,9 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
       <header class="finsoc-head finsoc-goal-hero">
         ${thumb}
         <div class="finsoc-goal-hero-body">
-          <span class="finsoc-kicker">내 꿈 저금통 · 실제 구매 목표</span>
+          <span class="finsoc-kicker">내 꿈 저금통</span>
           <h2>${esc(goal.targetName)}</h2>
-          <p>모은 금액 <b>🍓 ${n(goal.savedBerries)} / ${n(goal.targetBerries)}베리</b> (${pct}%) · 남은 금액 <b>${n(remaining)}베리</b></p>
+          <p><b>🍓 ${n(goal.savedBerries)} / ${n(goal.targetBerries)}베리</b> 모았어요 (${pct}%) · <b>${n(remaining)}베리</b>만 더!</p>
           <div class="finsoc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
             <i style="width:${pct}%"></i>
           </div>
@@ -254,15 +254,15 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
       <div class="finsoc-wallet">
         <div><span>내 지갑 베리</span><strong>🍓 ${n(s.berries)}<small>베리</small></strong></div>
         <div><span>저금통에 모은 베리</span><strong>${n(goal.savedBerries)}<small>베리</small></strong></div>
-        <div><span>구매까지 남은 베리</span><strong>${n(remaining)}<small>베리</small></strong></div>
+        <div><span>앞으로 모을 베리</span><strong>${n(remaining)}<small>베리</small></strong></div>
       </div>
 
       ${
         reached
           ? `<section class="finsoc-event-box">
               <h3>🎉 드디어 ${esc(goal.targetName)} 가격을 다 모았어요!</h3>
-              <p>저금통을 열면 내가 모은 <b>${n(goal.savedBerries)}베리</b>${firstBonus ? ` + 첫 달성 응원 보너스 <b>${n(firstBonus)}베리</b>` : ''}를 받아 바로 상점으로 이동해요!</p>
-              <button type="button" class="primary" id="dream-claim">🎉 저금통 열고 실제 물건 사러 가기!</button>
+              <p>저금통을 열면 모은 <b>${n(goal.savedBerries)}베리</b>${firstBonus ? `에 응원 선물 <b>${n(firstBonus)}베리</b>까지` : ''} 받고 바로 상점으로 가요!</p>
+              <button type="button" class="primary" id="dream-claim">🎉 저금통 열고 사러 가기!</button>
             </section>`
           : `<article class="finsoc-case-detail">
               <h3>🍓 오늘 얼마를 저금할까요?</h3>
@@ -280,7 +280,7 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
                 }
               </div>
               <details class="finsoc-clue">
-                <summary>✍️ 어떻게 모은 베리인지 한 줄 적기 (선택)</summary>
+                <summary>✍️ 어떻게 모았는지 한 줄 (안 써도 돼요)</summary>
                 <label class="finsoc-note-field" for="dream-note">
                   <span>저금 메모</span>
                   <input id="dream-note" type="text" maxlength="60" placeholder="예: 주스 가게 이익을 바로 저금했어요!">
@@ -296,8 +296,8 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
       }
 
       <div class="finsoc-footer-actions">
-        ${h.goShop ? `<button type="button" class="secondary" id="dream-preview-shop">🛍️ 상점에서 실제 물건 미리 보기</button>` : ''}
-        <button type="button" class="secondary" id="dream-cancel">다른 물건으로 바꾸기 (원금 100% 반환)</button>
+        ${h.goShop ? `<button type="button" class="secondary" id="dream-preview-shop">🛍️ 상점에서 미리 구경하기</button>` : ''}
+        <button type="button" class="secondary" id="dream-cancel">다른 물건으로 바꾸기 (모은 베리는 다 돌려받아요)</button>
         ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
         <button type="button" class="secondary" data-close>닫기</button>
       </div>
@@ -313,7 +313,7 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
         const res = saveIntoDreamGoal(s, amt, note);
         h.persist();
         h.refresh();
-        h.toast(res.reached ? '🎉 목표 금액 달성! 저금통을 열어 바로 사러 가 보세요!' : `🎯 꿈 저금통에 베리를 넣었어요! (${n(res.saved)}/${n(res.target)})`);
+        h.toast(res.reached ? '🎉 다 모았어요! 저금통을 열고 사러 가요!' : `🎯 꿈 저금통에 베리를 넣었어요! (${n(res.saved)}/${n(res.target)})`);
         showBudgetLedger(s, h);
       } catch (e) {
         h.toast((e as Error).message);
@@ -334,7 +334,7 @@ export function showBudgetLedger(s: Save, h: FinSocViewHooks): void {
         const res = claimDreamGoal(s);
         h.persist();
         h.refresh();
-        h.toast(`🎉 원금 ${n(res.principal)}베리${res.bonus ? ` + 응원 보너스 ${n(res.bonus)}베리` : ''}를 받았어요! 이제 직접 구매해 보세요!`);
+        h.toast(`🎉 모은 ${n(res.principal)}베리${res.bonus ? ` + 응원 선물 ${n(res.bonus)}베리` : ''}를 받았어요! 이제 사러 가요!`);
         if (h.goShop) h.goShop(res.shopTarget, res.itemId);
         else showBudgetLedger(s, h);
       } catch (e) {

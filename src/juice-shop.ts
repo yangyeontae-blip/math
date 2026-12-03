@@ -27,21 +27,21 @@ export const JUICE_MOODS: readonly JuiceWeatherMood[] = [
     id: 'hot',
     icon: '☀️',
     title: '햇살 쨍쨍 더운 날!',
-    hint: '목마른 모험가들이 줄을 섰어요! 적당한 가격이나 조금 높은 가격에도 잘 팔려요.',
+    hint: '목마른 손님이 줄을 섰어요! 조금 비싸도 잘 팔려요.',
     soldByPrice: { 25: 5, 35: 5, 55: 3 },
   },
   {
     id: 'breezy',
     icon: '🌤',
     title: '산들바람 평화로운 날',
-    hint: '산책 나온 손님들이 가격표를 꼼꼼히 비교해요. 너무 비싸면 발길을 돌려요!',
+    hint: '손님들이 값을 꼼꼼히 봐요. 너무 비싸면 그냥 가요!',
     soldByPrice: { 25: 5, 35: 4, 55: 1 },
   },
   {
     id: 'rainy',
     icon: '🌧',
     title: '보슬비 내리는 조용한 날',
-    hint: '오늘은 지나가는 손님이 적어요. 알뜰한 가격으로 단골 손님을 모아 볼까요?',
+    hint: '손님이 적어요. 값을 싸게 하면 더 팔릴까요?',
     soldByPrice: { 25: 5, 35: 3, 55: 1 },
   },
 ];
@@ -78,7 +78,7 @@ export function runJuiceShopBatch(
     throw new Error('오늘 준비한 과일이 모두 끝났어요! 내일 다시 가게를 열어 봐요.');
   }
   if (s.berries < JUICE_INGREDIENT_COST) {
-    throw new Error(`과일·컵 재료비 ${JUICE_INGREDIENT_COST}베리가 필요해요! 새싹 지원소에 들르거나 수학 문제를 풀어 베리를 모아 봐요.`);
+    throw new Error(`재료값 ${JUICE_INGREDIENT_COST}베리가 있어야 해요! 새싹 지원소에 가 보거나 수학 문제를 풀어 베리를 모아 와요.`);
   }
 
   const mood = currentJuiceMood(s, now);
@@ -109,7 +109,7 @@ export function runJuiceShopBatch(
     choiceLabel: `주스 가게: 1잔 ${price}베리 판매 (${mood.title})`,
     reasonTag,
     note,
-    outcomeSummary: `5잔 중 ${sold}잔 판매 · 매출 ${salesRevenue} - 재료비 ${JUICE_INGREDIENT_COST} = 순이익 ${profit >= 0 ? '+' : ''}${profit}베리`,
+    outcomeSummary: `5잔 중 ${sold}잔 팔림 · 판 돈 ${salesRevenue} - 재료값 ${JUICE_INGREDIENT_COST} = 남은 돈 ${profit >= 0 ? '+' : ''}${profit}베리`,
   });
 
   return {

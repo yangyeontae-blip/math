@@ -20,7 +20,7 @@ export function showCoopBudget(
     .map(
       amt =>
         `<button type="button" class="secondary ${selectedDonate === amt ? 'is-selected' : ''}" data-coop-donate="${amt}" ${amt > s.berries ? 'disabled' : ''} aria-pressed="${selectedDonate === amt}">
-          ${amt === 0 ? '무료 선택 (0베리)' : `🍓 +${amt}베리 나눔 기록 보태기`}
+          ${amt === 0 ? '무료 선택 (0베리)' : `🍓 ${amt}베리 보태기`}
         </button>`,
     )
     .join('');
@@ -61,17 +61,17 @@ export function showCoopBudget(
       <header class="finsoc-head">
         <span class="finsoc-kicker">금융의 숲 · 내 숲 꾸미기 체험 (부엉이 의장네)</span>
         <h2>🌳 내 숲 꾸미기 체험 · 모두의 나무</h2>
-        <p>우리 숲에 어떤 공공 시설이 필요할지 직접 고르고, <b>지금 이 기기의 3D 금융의 숲</b>에 바로 꾸며 보는 개인 체험이에요. (내 지갑: 🍓 ${n(s.berries)}베리 · 내가 보탠 나눔 기록: ${n(fin.coopDonated)}베리)</p>
+        <p>모두가 함께 쓰면 좋은 시설을 하나 골라요. 고르면 <b>내 3D 금융의 숲</b>에 바로 생겨요! (내 지갑: 🍓 ${n(s.berries)}베리 · 지금까지 보탠 베리: ${n(fin.coopDonated)}베리)</p>
       </header>
 
-      <p class="finsoc-soc-note">ℹ️ <b>안내:</b> 이 선택은 다른 친구 기기와 합산되는 서버 투표가 아니라, <b>내 기기에서 내 금융의 숲을 꾸미며 이유를 생각해 보는 개인 체험</b>이에요. 선택을 바꾸면 이전 표는 빠지고 새 시설로 바뀌어요.</p>
+      <p class="finsoc-soc-note">ℹ️ 이건 <b>내 숲에서만</b> 하는 선택이에요. 친구 표와 합치지 않아요. 다시 고르면 새 시설로 바뀌어요.</p>
 
       <div class="finsoc-coop-grid">${cardsHtml}</div>
 
       <article class="finsoc-case-detail">
-        <h3>고른 이유와 자발적 나눔 베리 (선택 사항)</h3>
+        <h3>왜 골랐어요? 베리도 보탤래요? (안 해도 돼요)</h3>
         <div class="finsoc-inline-actions">${donateButtons}</div>
-        <p class="finsoc-hint-small">💡 <b>0베리 무료 선택</b>과 <b>나눔 베리(10·50·100베리)</b> 모두 설치되는 시설과 1표의 무게는 똑같아요. 나눔 베리는 내 지갑에서 차감되어 내 숲 가꾸기 나눔 기록에 남는 자발적 참여 체험이에요.</p>
+        <p class="finsoc-hint-small">💡 <b>공짜로 골라도</b>, <b>베리를 보태도(10·50·100)</b> 똑같이 1표예요. 보탠 베리는 내 지갑에서 빠지고, 내가 숲을 위해 보탠 기록으로 남아요.</p>
         <div class="finsoc-reflect-inline" style="margin-top:8px">
           <label for="coop-reason"><span>고른 이유</span><select id="coop-reason">${reasonOptions}</select></label>
           <label for="coop-note"><span>내 생각 한 줄 (선택)</span><input id="coop-note" type="text" maxlength="60" placeholder="예: 누구나 무료로 쉴 수 있는 꽃벤치가 좋아요!"></label>
@@ -79,12 +79,12 @@ export function showCoopBudget(
       </article>
 
       <details class="finsoc-clue">
-        <summary>💬 가상 숲속 주민들의 의견 예시 보기 (실제 친구 투표 아님)</summary>
-        <p><small>아래는 수업에서 함께 이야기해 보기 위한 가상 주민 예시이며, 이 기기 선택 집계에는 들어가지 않아요.</small></p>
+        <summary>💬 숲속 주민들은 뭐라고 할까? (이야기 예시)</summary>
+        <p><small>수업 시간에 같이 이야기해 보려고 만든 예시예요. 표에는 안 들어가요.</small></p>
         <ul class="finsoc-entry-list">${sampleOpinionsHtml}</ul>
       </details>
 
-      <p class="finsoc-equity-note">📝 이 기기 체험 기록: 선택 <b>${tally.totalVotes}표</b> · 내가 보탠 나눔 기록 <b>🍓 ${n(tally.berriesPooled)}베리</b></p>
+      <p class="finsoc-equity-note">📝 내 숲 기록: 선택 <b>${tally.totalVotes}표</b> · 내가 보탠 베리 <b>🍓 ${n(tally.berriesPooled)}베리</b></p>
 
       <div class="finsoc-footer-actions">
         ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}

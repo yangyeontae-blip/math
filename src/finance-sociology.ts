@@ -105,24 +105,24 @@ export interface FinanceSociologySave {
 
 export const FIN_SOC_DOMAINS: Record<FinSocDomain, { label: string; icon: string; desc: string }> = {
   knowledge: {
-    label: '똑똑한 가격·정보 읽기',
+    label: '값 똑똑하게 보기',
     icon: '🔍',
-    desc: '단위가격과 숨은 비용을 계산하고 과장 광고를 가려내요.',
+    desc: '1개 값을 계산하고 뻥 광고를 찾아내요.',
   },
   practice: {
-    label: '차곡차곡 베리 계획',
+    label: '차곡차곡 모으기',
     icon: '🎯',
-    desc: '내 베리로 꿈 저금통을 채우고 주스 가게를 알뜰하게 운영해요.',
+    desc: '꿈 저금통을 채우고 주스 가게로 베리를 벌어요.',
   },
   attitude: {
-    label: '든든한 안전망 습관',
+    label: '든든한 비상금',
     icon: '🛡',
-    desc: '갑작스러운 일에 대비해 비상금을 남기고 위험을 나누어요.',
+    desc: '급한 일에 쓸 베리를 남겨 두고, 한 곳에 다 걸지 않아요.',
   },
   civic: {
     label: '함께 가꾸는 우리 숲',
     icon: '🌳',
-    desc: '모두를 위한 쉼터와 초보 친구 응원 시설을 함께 골라요.',
+    desc: '모두가 쓰는 벤치·가로등·응원 상자를 골라요.',
   },
 };
 
@@ -131,8 +131,8 @@ export const REASON_LABELS: Record<ReasonTag, string> = {
   'future-goal': '사고 싶은 목표를 이루려고',
   'safety-net': '갑작스러운 일에 대비하려고',
   fairness: '처음 온 친구도 함께 즐기길 바라서',
-  evidence: '가격과 조건을 직접 비교해 봐서',
-  'public-good': '우리 모두가 같이 쓰면 좋아서',
+  evidence: '값을 직접 비교해 봐서',
+  'public-good': '다 같이 쓰면 좋아서',
   other: '내 생각으로 골랐어요',
 };
 
@@ -614,7 +614,7 @@ export function summarizeCompetencies(fin: FinanceSociologySave): CompetencySumm
       id: 'safety-keeper',
       icon: '🛡',
       title: '든든한 비상금 지킴이',
-      desc: '새싹 지원소에서 비상금 주머니를 챙기거나 돌발 상황을 대비했어요.',
+      desc: '비상금 주머니를 채우고 소나기에 대비했어요.',
       earned: fin.emergencyBerries > 0 || fin.emergencyTested || fin.bankSafetyChecked,
     },
     {
@@ -628,28 +628,28 @@ export function summarizeCompetencies(fin: FinanceSociologySave): CompetencySumm
       id: 'juice-maker',
       icon: '🧃',
       title: '슬기로운 주스 사장님',
-      desc: '재료비(원가)와 손님 반응을 살펴 주스 가게를 직접 운영했어요.',
+      desc: '재료값과 손님을 보고 주스를 팔아 봤어요.',
       earned: fin.juiceReceipts.length >= 1,
     },
     {
       id: 'critical-detective',
       icon: '🕵️',
       title: '수상한 장터 명탐정',
-      desc: '가짜 세일·확률 상자·숨은 비용 함정을 근거로 찾아냈어요.',
+      desc: '가짜 세일, 뽑기 상자, 숨은 값을 찾아냈어요.',
       earned: fin.solvedCases.length >= 1 || fin.paperChecks.length >= 1,
     },
     {
       id: 'risk-thinker',
       icon: '⚖️',
-      title: '흔들림을 살피는 실험가',
-      desc: '한 곳 집중과 나누어 담기의 흔들림 차이를 비교했어요.',
+      title: '나눠 사기 실험가',
+      desc: '한 가게만 살 때와 나눠 살 때를 비교했어요.',
       earned: fin.diversifyRuns >= 1,
     },
     {
       id: 'coop-builder',
       icon: '🌳',
-      title: '금융의 숲 협동 시민',
-      desc: '모두의 나무 협동조합에서 우리 숲에 필요한 시설에 투표했어요.',
+      title: '숲 꾸미기 시민',
+      desc: '모두를 위한 시설을 골라 숲을 꾸몄어요.',
       earned: fin.coopChoice !== null,
     },
   ];

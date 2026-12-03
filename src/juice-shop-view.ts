@@ -41,9 +41,9 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
 
   const priceButtons = (
     [
-      [25, '25베리 · 알뜰가', '1잔 이익 +5베리 · 손님이 적은 날에도 안정적'],
-      [35, '35베리 · 적정가', '1잔 이익 +15베리 · 가격과 손님 균형'],
-      [55, '55베리 · 높은 값', '1잔 이익 +35베리 · 안 팔리면 재고 위험'],
+      [25, '25베리 · 알뜰가', '1잔에 5베리 남아요 · 잘 팔려요'],
+      [35, '35베리 · 적정가', '1잔에 15베리 남아요 · 딱 알맞아요'],
+      [55, '55베리 · 높은 값', '1잔에 35베리 남아요 · 안 팔리면 남아요'],
     ] as const
   )
     .map(
@@ -52,7 +52,7 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
           <span class="finsoc-card-icon" aria-hidden="true">${flavor.icon}</span>
           <strong>1잔 ${label}</strong>
           <small>${desc}</small>
-          <span class="finsoc-pill">진열하고 가게 열기 (재료비 100베리)</span>
+          <span class="finsoc-pill">이 값으로 팔기! (재료값 100베리)</span>
         </button>
       `,
     )
@@ -72,10 +72,10 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
         const comparisonRows =
           fin.juiceReceipts.length >= 2
             ? `<details class="finsoc-clue" open>
-                <summary>📊 이전 장사 영수증 비교하기 (${Math.min(fin.juiceReceipts.length, 5)}건)</summary>
+                <summary>📊 지난 장사 영수증 보기 (${Math.min(fin.juiceReceipts.length, 5)}건)</summary>
                 <div class="finsoc-receipt-table-wrap">
                   <table class="finsoc-receipt-table">
-                    <thead><tr><th>날씨</th><th>가격</th><th>판매/남음</th><th>순이익</th></tr></thead>
+                    <thead><tr><th>날씨</th><th>가격</th><th>팔림/남음</th><th>남은 돈</th></tr></thead>
                     <tbody>${fin.juiceReceipts
                       .slice(0, 5)
                       .map(
@@ -93,20 +93,20 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
             : '';
 
         return `<section class="finsoc-event-box" id="juice-receipt">
-          <span class="finsoc-kicker">방금 정산한 영수증 · ${esc(latest.weatherLabel)}</span>
+          <span class="finsoc-kicker">방금 장사 영수증 · ${esc(latest.weatherLabel)}</span>
           <h3>🧾 5잔 중 <b>${latest.sold}잔</b> 팔리고 <b>${unsold}잔</b> 남았어요! (1잔 ${n(latest.price)}베리)</h3>
           <div class="finsoc-cup-tray" aria-label="판매 ${latest.sold}잔, 남음 ${unsold}잔">${visualCups}</div>
           <dl class="finsoc-receipt-calc">
-            <div><dt>손님 판매 매출 (${latest.sold}잔 × ${n(latest.price)})</dt><dd>${n(directSales)}베리</dd></div>
-            <div><dt>남은 주스 나눔 (${unsold}잔 × ${JUICE_LEFTOVER_VALUE})</dt><dd>+${n(leftoverRecovery)}베리</dd></div>
-            <div><dt>총 받은 돈 (매출 합계)</dt><dd><b>${n(latest.revenue)}베리</b></dd></div>
-            <div><dt>과일·컵 재료비 (원가)</dt><dd class="finsoc-neg">-${n(latest.cost)}베리</dd></div>
-            <div class="is-total"><dt>👉 내 지갑에 진짜 남은 순이익</dt><dd class="${latest.profit >= 0 ? 'finsoc-pos' : 'finsoc-neg'}"><b>${latest.profit >= 0 ? '+' : ''}${n(latest.profit)}베리</b></dd></div>
+            <div><dt>손님에게 판 돈 (${latest.sold}잔 × ${n(latest.price)})</dt><dd>${n(directSales)}베리</dd></div>
+            <div><dt>남은 주스 나눠 주고 받은 돈 (${unsold}잔 × ${JUICE_LEFTOVER_VALUE})</dt><dd>+${n(leftoverRecovery)}베리</dd></div>
+            <div><dt>받은 돈 모두</dt><dd><b>${n(latest.revenue)}베리</b></dd></div>
+            <div><dt>과일·컵 재료값</dt><dd class="finsoc-neg">-${n(latest.cost)}베리</dd></div>
+            <div class="is-total"><dt>👉 내 지갑에 진짜 남은 돈 (이익)</dt><dd class="${latest.profit >= 0 ? 'finsoc-pos' : 'finsoc-neg'}"><b>${latest.profit >= 0 ? '+' : ''}${n(latest.profit)}베리</b></dd></div>
           </dl>
           ${
             fin.dreamGoal && latest.profit > 0 && h.openGoal
               ? `<div class="finsoc-inline-actions" style="margin-top:8px">
-                  <button type="button" class="primary" id="juice-save-to-goal">🎯 방금 번 이익을 "${esc(fin.dreamGoal.targetName)}" 저금통에 넣으러 가기</button>
+                  <button type="button" class="primary" id="juice-save-to-goal">🎯 번 베리를 "${esc(fin.dreamGoal.targetName)}" 저금통에 넣기</button>
                 </div>`
               : ''
           }
@@ -120,17 +120,17 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
       <header class="finsoc-head">
         <span class="finsoc-kicker">금융의 숲 · 곰돌이 마스터네</span>
         <h2>🧃 곰돌이 주스 가게</h2>
-        <p>날씨와 손님을 살펴보고, <b>100베리</b>로 5잔을 준비해 가격표를 걸어 팔아 봐요.</p>
+        <p>오늘 날씨를 보고 주스 값을 정해요. <b>100베리</b>로 5잔을 만들어 팔아 봐요. 얼마에 팔아야 많이 남을까요?</p>
       </header>
 
       <div class="finsoc-wallet">
         <div><span>내 지갑 베리</span><strong>🍓 ${n(s.berries)}<small>베리</small></strong></div>
         <div><span>오늘 남은 장사</span><strong>${left}<small> / 3번</small></strong></div>
-        <div><span>5잔 재료비(원가)</span><strong>100<small>베리 (1잔 20)</small></strong></div>
+        <div><span>5잔 재료값</span><strong>100<small>베리 (1잔 20)</small></strong></div>
       </div>
 
       <article class="finsoc-case-detail">
-        <span class="finsoc-pill">① 오늘의 날씨와 손님 살펴보기</span>
+        <span class="finsoc-pill">① 오늘 날씨 보기</span>
         <h3>${mood.icon} ${mood.title}</h3>
         <div class="finsoc-juice-scene">
           <div class="finsoc-visitors" aria-hidden="true">${cue.visitors}</div>
@@ -138,22 +138,22 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
         </div>
 
         <div class="finsoc-juice-prep">
-          <span class="finsoc-pill">② 오늘의 주스 5잔 준비 (원가 100베리)</span>
+          <span class="finsoc-pill">② 주스 5잔 만들기 (재료값 100베리)</span>
           <div class="finsoc-inline-actions">${flavorButtons}</div>
           <div class="finsoc-cup-tray" aria-label="${flavor.name} 5잔 진열됨">${cupShelf}<small>${flavor.name} 5잔 준비 완료</small></div>
         </div>
 
-        <span class="finsoc-pill">③ 가격표 걸고 판매 시작!</span>
+        <span class="finsoc-pill">③ 값 정하고 팔기!</span>
         <div class="finsoc-grid">${priceButtons}</div>
 
         <details class="finsoc-clue">
-          <summary>✍️ 왜 이 가격으로 정했나요? 한 줄 메모 (선택)</summary>
+          <summary>✍️ 왜 이 값으로 정했어요? (안 써도 돼요)</summary>
           <label class="finsoc-note-field" for="juice-note">
-            <span>가격 결정 이유</span>
+            <span>이 값으로 정한 까닭</span>
             <input id="juice-note" type="text" maxlength="60" placeholder="예: 비가 와서 알뜰한 가격으로 다 팔기로 했어요">
           </label>
         </details>
-        ${s.berries < JUICE_INGREDIENT_COST ? '<p class="finsoc-soc-note">💡 재료비 100베리가 부족하면 입구의 <b>🌱 새싹 지원소</b>에 들르거나 모험에서 베리를 모아 보세요!</p>' : ''}
+        ${s.berries < JUICE_INGREDIENT_COST ? '<p class="finsoc-soc-note">💡 재료값 100베리가 없나요? 입구의 <b>🌱 새싹 지원소</b>에 가 보거나 모험에서 베리를 모아 와요!</p>' : ''}
       </article>
 
       ${receiptHtml}
@@ -179,7 +179,7 @@ export function showJuiceShop(s: Save, h: FinSocViewHooks, flavorId: 'berry' | '
         h.persist();
         h.refresh();
         const sign = res.receipt.profit >= 0 ? '+' : '';
-        h.toast(`🧃 ${flavor.name} ${res.receipt.sold}잔 판매! 순이익 ${sign}${res.receipt.profit}베리 정산 완료!`);
+        h.toast(`🧃 ${flavor.name} ${res.receipt.sold}잔 팔았어요! 남은 돈 ${sign}${res.receipt.profit}베리!`);
         showJuiceShop(s, h, flavor.id);
       } catch (e) {
         h.toast((e as Error).message);

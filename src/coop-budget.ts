@@ -31,7 +31,7 @@ export const COOP_PROPOSALS: readonly CoopProposal[] = [
     icon: '🌼',
     tag: '모두의 쉼터',
     title: '꽃길 나무 벤치 만들기',
-    summary: '베리가 많든 적든 누구나 무료로 앉아 쉴 수 있는 꽃밭 벤치를 내 숲 광장에 놓아요.',
+    summary: '베리가 없어도 누구나 앉아 쉬는 꽃밭 벤치예요.',
     worldEffect: '내 3D 금융의 숲 가운데에 알록달록 꽃밭과 나무 벤치가 바로 놓여요.',
     defaultReason: 'public-good',
   },
@@ -40,7 +40,7 @@ export const COOP_PROPOSALS: readonly CoopProposal[] = [
     icon: '🎒',
     tag: '새싹 친구 응원',
     title: '초보 모험가 응원 상자 놓기',
-    summary: '처음 와서 베리가 부족한 친구들을 응원하는 선물 상자를 새싹 지원소 앞에 세워요.',
+    summary: '처음 온 친구를 응원하는 선물 상자예요.',
     worldEffect: '내 3D 금융의 숲 새싹 지원소 양옆에 응원 선물 상자가 바로 놓여요.',
     defaultReason: 'fairness',
   },
@@ -49,7 +49,7 @@ export const COOP_PROPOSALS: readonly CoopProposal[] = [
     icon: '🏮',
     tag: '밝고 편한 길',
     title: '반짝이는 숲속 가로등 세우기',
-    summary: '부스들을 찾아가는 산책길이 훤하게 보이도록 따뜻한 가로등을 밝혀요.',
+    summary: '밤에도 길이 잘 보이게 가로등을 켜요.',
     worldEffect: '내 3D 금융의 숲 산책길 곳곳에 따뜻한 노란 가로등이 바로 켜져요.',
     defaultReason: 'need',
   },
@@ -156,12 +156,12 @@ export function castCoopVote(
   storage?: Pick<Storage, 'getItem' | 'setItem'>,
 ): { proposal: CoopProposal; tally: CoopTally; changedOption: boolean } {
   const proposal = COOP_PROPOSALS.find(p => p.id === optionId);
-  if (!proposal) throw new Error('안건을 찾지 못했어요.');
+  if (!proposal) throw new Error('고른 시설을 찾지 못했어요.');
   if (![0, 10, 50, 100].includes(donateBerries)) {
-    throw new Error('나눔 베리는 0, 10, 50, 100베리 중에서 골라 주세요.');
+    throw new Error('보탤 베리는 0, 10, 50, 100 중에서 골라요.');
   }
   if (donateBerries > s.berries) {
-    throw new Error('지갑에 있는 베리보다 많아요! 0베리 무료 선택으로도 똑같이 내 숲을 꾸밀 수 있어요.');
+    throw new Error('지갑에 그만큼 베리가 없어요! 공짜로 골라도 똑같이 꾸밀 수 있어요.');
   }
 
   const fin = ensureFinanceSociology(s);
@@ -238,7 +238,7 @@ export function castCoopVote(
     choiceLabel: `내 숲 꾸미기 체험: ${proposal.title}`,
     reasonTag: chosenReason,
     note,
-    outcomeSummary: `${proposal.tag} 시설을 내 금융의 숲에 설치했어요${donateBerries ? ` (나눔 기록 +${donateBerries}베리)` : ' (무료 0베리 선택)'}.`,
+    outcomeSummary: `${proposal.tag} 시설을 내 금융의 숲에 설치했어요${donateBerries ? ` (${donateBerries}베리 보탬)` : ' (공짜로 고름)'}.`,
   });
 
   return { proposal, tally: nextTally, changedOption };

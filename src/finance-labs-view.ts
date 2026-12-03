@@ -96,14 +96,14 @@ export function describeDiversificationComparison(
   const div = sim.diversified.maxDrawdownPct;
   const diff = Math.abs(conc - div);
   const principle =
-    '어떤 가게들을 어떻게 나누어 담았는지에 따라 결과가 달라질 수 있어요. 나누어 담는다고 항상 손실이나 흔들림이 줄어드는 것은 아니에요.';
+    '어떤 가게를 섞느냐에 따라 결과가 달라져요. 나눠 산다고 늘 덜 떨어지는 건 아니에요.';
 
   if (div < conc) {
     return {
       direction: 'smaller',
       diffPctPoints: diff,
-      headline: `이번 예시에서는 나누어 담았을 때 최대 하락폭이 ${diff}%p 더 작았어요.`,
-      explanation: `${shopName} 한 곳만 샀을 때(-${conc}%)보다 세 가게에 나누어 담았을 때(-${div}%) 크게 떨어진 폭이 줄었어요. 변동이 큰 가게의 흔들림을 다른 가게가 어느 정도 덜어 주었어요.`,
+      headline: `이번엔 나눠 샀을 때 떨어진 만큼이 ${diff}% 더 작았어요. 덜 흔들렸네요!`,
+      explanation: `${shopName}만 샀을 때는 가장 많이 ${conc}% 떨어졌고, 세 가게에 나눠 샀을 때는 ${div}%만 떨어졌어요. 많이 흔들리는 가게를 다른 가게가 받쳐 줬어요.`,
       principle,
     };
   }
@@ -111,16 +111,16 @@ export function describeDiversificationComparison(
     return {
       direction: 'equal',
       diffPctPoints: 0,
-      headline: `이번 예시에서는 두 방법의 최대 하락폭이 -${div}%로 같았어요.`,
-      explanation: `${shopName} 한 곳만 샀을 때(-${conc}%)와 세 가게에 나누어 담았을 때(-${div}%)의 최대 하락폭에 차이가 없었어요.`,
+      headline: `이번엔 두 방법 모두 가장 많이 ${div}% 떨어져서 결과가 같았어요.`,
+      explanation: `${shopName}만 샀을 때(${conc}%)와 나눠 샀을 때(${div}%) 떨어진 만큼이 똑같았어요.`,
       principle,
     };
   }
   return {
     direction: 'larger',
     diffPctPoints: diff,
-    headline: `이번 예시에서는 나누어 담았을 때 최대 하락폭이 오히려 ${diff}%p 더 컸어요!`,
-    explanation: `${shopName} 한 곳만 샀을 때(-${conc}%)보다 세 가게에 나누어 담았을 때(-${div}%) 더 크게 떨어졌어요. 움직임이 작은 가게에 변동이 큰 가게를 섞으면 전체 흔들림이 커질 수도 있어요.`,
+    headline: `어라? 이번엔 나눠 샀을 때 떨어진 만큼이 오히려 ${diff}% 더 컸어요!`,
+    explanation: `${shopName}만 샀을 때(${conc}%)보다 나눠 샀을 때(${div}%) 더 떨어졌어요. 얌전한 가게에 많이 흔들리는 가게를 섞으면 더 흔들릴 수도 있어요.`,
     principle,
   };
 }
@@ -144,51 +144,51 @@ export function showDiversifyLab(
   ).join('');
 
   const dataSourceBadge = usingSample
-    ? '<p class="finsoc-soc-note" data-div-source="sample">📘 <b>학습용 가상 시세 예시</b>로 계산한 결과예요. 실제 거래소의 현재 시세나 미래 수익을 뜻하지 않아요.</p>'
-    : '<p class="finsoc-soc-note" data-div-source="live">📊 <b>최근 숲속 주식 거래소 기록</b>으로 계산한 결과예요. 과거 기록이며, 앞으로의 가격을 보장하지 않아요.</p>';
+    ? '<p class="finsoc-soc-note" data-div-source="sample">📘 <b>연습용 가짜 가격</b>으로 해 본 거예요. 진짜 가격이 아니에요.</p>'
+    : '<p class="finsoc-soc-note" data-div-source="live">📊 <b>숲속 주식 거래소의 지난 가격</b>으로 해 봤어요. 내일 가격은 아무도 몰라요.</p>';
 
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">숲속 주식 거래소 · 나누어 담기 비교</span>
-        <h2>⚖️ 한 곳 몰아 사기 vs 나누어 사기</h2>
-        <p>똑같이 <b>1,000베리</b>로 가상 비교를 해 보며, 선택한 가게에 따라 흔들림이 어떻게 달라지는지 직접 확인해요. (내 베리는 줄어들지 않아요.)</p>
+        <span class="finsoc-kicker">숲속 주식 거래소 · 실험실</span>
+        <h2>⚖️ 한 가게만 살까, 나눠 살까?</h2>
+        <p><b>1,000베리</b>가 있다고 생각하고 실험해요. 한 가게만 사면 어떻게 되고, 세 가게에 나눠 사면 어떻게 될까요? (진짜 내 베리는 안 줄어요!)</p>
       </header>
       ${dataSourceBadge}
       <div class="finsoc-inline-actions" role="group" aria-label="비교할 가게 고르기">${shopButtons}</div>
       <div class="finsoc-compare-grid">
         <article class="finsoc-compare-card ${comparison.direction === 'larger' ? 'is-highlight' : ''}">
-          <span class="finsoc-pill">방법 A · 한 곳만</span>
+          <span class="finsoc-pill">방법 A · 한 가게만</span>
           <h3>${sim.concentrated.label}</h3>
           <dl>
-            <div><dt>출발 금액</dt><dd>${n(sim.concentrated.startValue)}베리</dd></div>
-            <div><dt>마지막 금액</dt><dd>${n(sim.concentrated.endValue)}베리</dd></div>
-            <div><dt>제일 떨어졌을 때</dt><dd>${n(sim.concentrated.minValue)}베리</dd></div>
-            <div><dt>제일 크게 떨어진 폭</dt><dd><b>-${sim.concentrated.maxDrawdownPct}%</b></dd></div>
+            <div><dt>처음</dt><dd>${n(sim.concentrated.startValue)}베리</dd></div>
+            <div><dt>마지막</dt><dd>${n(sim.concentrated.endValue)}베리</dd></div>
+            <div><dt>가장 낮을 때</dt><dd>${n(sim.concentrated.minValue)}베리</dd></div>
+            <div><dt>가장 많이 떨어진 만큼</dt><dd><b>-${sim.concentrated.maxDrawdownPct}%</b></dd></div>
           </dl>
         </article>
         <article class="finsoc-compare-card ${comparison.direction === 'smaller' ? 'is-highlight' : ''}">
-          <span class="finsoc-pill">방법 B · 나누어 담기</span>
+          <span class="finsoc-pill">방법 B · 세 가게에 나눠서</span>
           <h3>${sim.diversified.label}</h3>
           <dl>
-            <div><dt>출발 금액</dt><dd>${n(sim.diversified.startValue)}베리</dd></div>
-            <div><dt>마지막 금액</dt><dd>${n(sim.diversified.endValue)}베리</dd></div>
-            <div><dt>제일 떨어졌을 때</dt><dd>${n(sim.diversified.minValue)}베리</dd></div>
-            <div><dt>제일 크게 떨어진 폭</dt><dd><b>-${sim.diversified.maxDrawdownPct}%</b></dd></div>
+            <div><dt>처음</dt><dd>${n(sim.diversified.startValue)}베리</dd></div>
+            <div><dt>마지막</dt><dd>${n(sim.diversified.endValue)}베리</dd></div>
+            <div><dt>가장 낮을 때</dt><dd>${n(sim.diversified.minValue)}베리</dd></div>
+            <div><dt>가장 많이 떨어진 만큼</dt><dd><b>-${sim.diversified.maxDrawdownPct}%</b></dd></div>
           </dl>
         </article>
       </div>
       <section class="finsoc-reflect-bar" data-div-direction="${comparison.direction}">
         <div>
-          <p><b>🧭 숫자 결과 살펴보기:</b> ${comparison.headline}</p>
+          <p><b>🧭 결과는?</b> ${comparison.headline}</p>
           <p>${comparison.explanation}</p>
           <p><small>💡 ${comparison.principle}</small></p>
         </div>
-        <label for="div-note"><span>느낀 점 한 줄 적기 (선택)</span>
-          <input id="div-note" type="text" maxlength="80" placeholder="예: 섞어 담는 가게에 따라 흔들림이 달라져요!">
+        <label for="div-note"><span>알게 된 점 한 줄 (안 써도 돼요)</span>
+          <input id="div-note" type="text" maxlength="80" placeholder="예: 나눠 사니까 덜 떨어졌어요!">
         </label>
         <button type="button" class="primary" id="div-record">
-          ${firstBonus ? `✍️ 느낀 점 남기고 연구 장학금 🍓 +${firstBonus}베리 받기` : `✍️ 느낀 점 기록하기 (완료 ${fin.diversifyRuns}회)`}
+          ${firstBonus ? `✍️ 한 줄 쓰고 실험 상 🍓 +${firstBonus}베리 받기` : `✍️ 한 줄 남기기 (${fin.diversifyRuns}번 했어요)`}
         </button>
       </section>
       <div class="finsoc-footer-actions">
@@ -214,14 +214,14 @@ export function showDiversifyLab(
       recordDecision(s, {
         activity: 'diversify',
         domain: 'attitude',
-        choiceLabel: `나누어 담기 비교: ${shopName} vs 3곳 분산`,
+        choiceLabel: `나눠 사기 실험: ${shopName}만 vs 세 가게`,
         reasonTag: 'safety-net' as ReasonTag,
         note,
-        outcomeSummary: `최대 하락폭 비교: 한 곳 -${sim.concentrated.maxDrawdownPct}% / 세 곳 분산 -${sim.diversified.maxDrawdownPct}%`,
+        outcomeSummary: `가장 많이 떨어진 만큼: 한 가게 ${sim.concentrated.maxDrawdownPct}% / 세 가게 ${sim.diversified.maxDrawdownPct}%`,
       });
       h.persist();
       h.refresh();
-      h.toast(firstBonus ? '⚖️ 연구 장학금 🍓 +40베리를 받았어요!' : '느낀 점을 기록했어요!');
+      h.toast(firstBonus ? '⚖️ 실험 상 🍓 +40베리를 받았어요!' : '한 줄을 남겼어요!');
       showDiversifyLab(s, h, history, focusShop, source);
     };
   }
@@ -244,15 +244,15 @@ export function attachBankSafetyGuide(
   const box = document.createElement('details');
   box.className = 'finsoc-bank-safety finance-fold';
   box.innerHTML = `
-    <summary>🛡 바로 쓸 비상금 vs 기다리는 예·적금 <span>${fin.bankSafetyChecked ? '확인 완료 ✓' : '펼쳐서 보기'}</span></summary>
+    <summary>🛡 바로 꺼내는 비상금 vs 기다리면 늘어나는 은행 <span>${fin.bankSafetyChecked ? '확인 완료 ✓' : '펼쳐서 보기'}</span></summary>
     <div class="finsoc-bank-safety-body">
-      <p>지금 바로 꺼내 쓸 수 있는 베리(지갑+비상금)는 전체의 <b>${liquidPct}%</b> (${n(readyBerries)}베리), 은행에 맡긴 원금은 <b>${n(bankPrincipal(s.bank))}베리</b>예요.</p>
+      <p>지금 바로 쓸 수 있는 베리(지갑+비상금)는 <b>${n(readyBerries)}베리</b>예요. 내 베리 전부 중 <b>${liquidPct}%</b>예요. 은행에 맡긴 베리는 <b>${n(bankPrincipal(s.bank))}베리</b>예요.</p>
       <ul>
-        <li><b>비상금 주머니(금융의 숲 새싹 지원소):</b> 이자는 없지만 갑자기 필요할 때 손해 없이 바로 꺼내 써요.</li>
-        <li><b>은행 예금·적금:</b> 7일을 기다리면 이자가 붙지만, 중간에 해지하면 이자를 못 받아요.</li>
+        <li><b>비상금 주머니:</b> 늘어나지는 않지만, 급할 때 바로 꺼내 쓸 수 있어요.</li>
+        <li><b>은행에 맡기기:</b> 7일 기다리면 베리가 조금 늘어나요(이자). 중간에 찾으면 늘어난 만큼은 못 받아요.</li>
       </ul>
       <div class="finsoc-inline-actions">
-        <button type="button" class="primary" data-bank-safety-ok>${fin.bankSafetyChecked ? '다짐 완료 ✓' : '🛡 비상금을 먼저 남기기로 약속하기'}</button>
+        <button type="button" class="primary" data-bank-safety-ok>${fin.bankSafetyChecked ? '다짐 완료 ✓' : '🛡 비상금부터 남기기로 약속!'}</button>
         <button type="button" class="secondary" data-bank-open-seed>🌱 비상금 금고 열기</button>
       </div>
     </div>
@@ -268,13 +268,13 @@ export function attachBankSafetyGuide(
       recordDecision(s, {
         activity: 'bank-safety',
         domain: 'attitude',
-        choiceLabel: '은행에서 비상금과 예·적금 차이 익히기',
+        choiceLabel: '비상금과 은행 맡기기 차이 알기',
         reasonTag: 'safety-net',
-        outcomeSummary: `바로 쓸 수 있는 베리 비중(${liquidPct}%)을 확인했어요.`,
+        outcomeSummary: `바로 쓸 수 있는 베리가 ${liquidPct}%인 걸 확인했어요.`,
       });
       hooks.persist();
       hooks.refresh();
-      hooks.toast('비상금 습관 약속을 기록했어요!');
+      hooks.toast('비상금 약속을 남겼어요!');
       okBtn.textContent = '다짐 완료 ✓';
     };
   }
@@ -289,11 +289,11 @@ export function attachStockDiversifyBanner(openDiversifyLab: () => void): void {
   banner.className = 'finsoc-stock-banner';
   banner.innerHTML = `
     <div>
-      <span class="finsoc-kicker">주식이 처음이라면 먼저 해 보세요!</span>
-      <strong>⚖️ 한 가게 몰아 사기 vs 세 가게 나누어 사기 비교</strong>
-      <small>내 베리를 쓰지 않고 흔들림 차이를 눈으로 확인해요 (+40베리 연구 장학금)</small>
+      <span class="finsoc-kicker">주식이 처음이면 여기부터!</span>
+      <strong>⚖️ 한 가게만 살까, 나눠 살까? 실험</strong>
+      <small>내 베리는 그대로! 실험만 해도 +40베리</small>
     </div>
-    <button type="button" class="secondary" data-open-diversify>비교 실험 열기</button>
+    <button type="button" class="secondary" data-open-diversify>실험하러 가기</button>
   `;
   const leaveBtn = host.querySelector('.finance-leave');
   if (leaveBtn) leaveBtn.before(banner);

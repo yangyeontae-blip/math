@@ -50,16 +50,16 @@ export function financeSociologyReportHtml(s: Save): string {
 
   const coaching =
     summary.earnedCount >= 4
-      ? '비상금 챙기기·목표 모으기·광고 분별·협동조합 투표를 고르게 경험했어요. 어떤 선택이 가장 기억에 남았는지 함께 이야기 나눠 보세요.'
+      ? '비상금, 저금통, 탐정, 숲 꾸미기를 골고루 해 봤어요! 어떤 게 제일 기억에 남았나요?'
       : fin.emergencyBerries > 0
-        ? '비상금 주머니에 베리를 따로 챙겨 둔 점이 아주 멋져요! 이제 주스 가게나 수상한 장터 탐정단도 체험해 보세요.'
-        : '누가 베리를 많이 가졌는지보다 "왜 그렇게 결정했는지" 이유를 말해 보는 것이 중요해요. 새싹 지원소와 내 꿈 저금통부터 시작해 보세요.';
+        ? '비상금을 챙겨 둔 거 정말 멋져요! 이제 주스 가게나 탐정단도 해 봐요.'
+        : '베리가 많은 것보다 "왜 그렇게 골랐는지" 말할 수 있는 게 더 멋져요. 새싹 지원소와 꿈 저금통부터 해 봐요.';
 
   return `
     <article class="report-sheet finsoc-report-sheet">
       <header class="report-head">
         <div>
-          <p class="report-kicker">🌿 금융의 숲 경제 체험 · 등수 없는 성장 기록</p>
+          <p class="report-kicker">🌿 금융의 숲 · 나의 기록 (등수 없어요)</p>
           <h2>${esc(s.nickname)}의 베리 생활과 선택 기록</h2>
           <p>${s.grade}학년 · 비상금 주머니 ${n(fin.emergencyBerries)}베리 · 꿈 저금통 달성 ${fin.completedGoals.length}회 · 주스 가게 ${fin.juiceReceipts.length}회</p>
         </div>
@@ -71,11 +71,11 @@ export function financeSociologyReportHtml(s: Save): string {
       <div class="report-summary">
         <div><small>장터 탐정·신문</small><strong>${fin.solvedCases.length + fin.paperChecks.length}건</strong></div>
         <div><small>꿈 저금·주스 가게</small><strong>${fin.completedGoals.length + fin.juiceReceipts.length}회</strong></div>
-        <div><small>비상금·분산 실험</small><strong>${(fin.emergencyBerries > 0 ? 1 : 0) + fin.diversifyRuns}회</strong></div>
+        <div><small>비상금·나눠 사기 실험</small><strong>${(fin.emergencyBerries > 0 ? 1 : 0) + fin.diversifyRuns}회</strong></div>
         <div><small>나무 협동조합</small><strong>${fin.coopVotes.length}회</strong></div>
       </div>
       <section class="report-section">
-        <h3>4가지 경제 습관 발자국 (수익 등수 없이 과정만 살펴봐요)</h3>
+        <h3>4가지 돈 습관 발자국</h3>
         <table class="report-table">
           <thead><tr><th>영역</th><th>체험 기록</th><th>안내</th></tr></thead>
           <tbody>${domainRows}</tbody>

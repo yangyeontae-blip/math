@@ -39,8 +39,8 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
 
   const challengeSection = challengeItems.length
     ? `<details class="finsoc-clue" ${isChallengeSelected ? 'open' : ''}>
-        <summary>🌟 더 도전하기 (상위 학년 문제 ${challengeItems.length}개 · 선택 활동)</summary>
-        <p><small>${s.grade}학년 기본 목록에는 섞이지 않아요. 더 높은 학년 문제를 미리 구경하고 싶을 때만 열어 보세요.</small></p>
+        <summary>🌟 더 어려운 문제 도전! (${challengeItems.length}개)</summary>
+        <p><small>형님 언니 학년 문제예요. 풀고 싶을 때만 열어 봐요.</small></p>
         <div class="finsoc-case-list" role="list" data-challenge-math>${renderPills(challengeItems)}</div>
       </details>`
     : '';
@@ -50,9 +50,9 @@ export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string)
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">금융의 숲 · ${s.grade}학년 맞춤 장터 수학</span>
+        <span class="finsoc-kicker">금융의 숲 · 장터 수학</span>
         <h2>📐 수학으로 푸는 장터 퀴즈</h2>
-        <p>${s.grade}학년 수준에 맞는 생활 경제 수학을 풀면 <b>문제당 🍓 +${FIN_MATH_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeItems.length})</p>
+        <p>장터에서 생긴 수학 문제를 풀어요! <b>맞히면 🍓 +${FIN_MATH_REWARD_BERRIES}베리</b>! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeItems.length})</p>
       </header>
       <div class="finsoc-case-list" role="list" data-grade-math>${renderPills(gradeItems)}</div>
       ${challengeSection}

@@ -159,18 +159,18 @@ export function canClaimSeedGrant(s: Save, now = Date.now()): { eligible: boolea
     if (assets.wallet > 0) parts.push(`지갑 ${assets.wallet.toLocaleString('ko-KR')}`);
     if (assets.emergency > 0) parts.push(`비상금 ${assets.emergency.toLocaleString('ko-KR')}`);
     if (assets.dreamSaved > 0) parts.push(`저금통 ${assets.dreamSaved.toLocaleString('ko-KR')}`);
-    if (assets.bank > 0) parts.push(`은행 원금 ${assets.bank.toLocaleString('ko-KR')}`);
-    if (assets.stocksCost > 0) parts.push(`주식 매수 원금 ${assets.stocksCost.toLocaleString('ko-KR')}`);
+    if (assets.bank > 0) parts.push(`은행 ${assets.bank.toLocaleString('ko-KR')}`);
+    if (assets.stocksCost > 0) parts.push(`주식 ${assets.stocksCost.toLocaleString('ko-KR')}`);
     const detail = parts.length ? ` (${parts.join(' · ')})` : '';
     return {
       eligible: false,
-      reason: `전체 보유 자산이 ${assets.total.toLocaleString('ko-KR')}베리${detail}로 이미 든든해요! 새싹 지원금은 은행·주식(매수 원금 기준)·저금통을 모두 합쳐 300베리 미만인 친구의 첫 시작을 돕는 약속이에요.`,
+      reason: `내 베리가 모두 ${assets.total.toLocaleString('ko-KR')}베리${detail}라 넉넉해요! 씨앗 선물은 베리가 모두 합쳐 300보다 적은 친구만 받아요.`,
       assets,
     };
   }
   return {
     eligible: true,
-    reason: '지갑·저금통·은행·주식을 합친 전체 보유 자산이 300베리 미만이에요! 첫 시작을 응원하며 300베리를 드릴게요.',
+    reason: '지갑·저금통·은행·주식을 다 합쳐도 300베리가 안 되네요! 씨앗 선물 300베리를 줄게요.',
     assets,
   };
 }
@@ -230,24 +230,24 @@ export function testUmbrellaEmergency(s: Save): { prepared: boolean; message: st
     recordDecision(s, {
       activity: 'seed',
       domain: 'attitude',
-      choiceLabel: '돌발 소나기 대비: 비상금 덕분에 든든하게 해결!',
+      choiceLabel: '갑자기 소나기: 비상금으로 해결!',
       reasonTag: 'safety-net',
-      outcomeSummary: '비상금 100베리 이상을 미리 챙겨 둔 덕분에 당황하지 않고 칭찬 보너스 +50베리를 받았어요.',
+      outcomeSummary: '비상금을 미리 넣어 둔 덕분에 칭찬 선물 +50베리를 받았어요.',
     });
     return {
       prepared: true,
-      message: '☔ 갑자기 소나기가 내렸지만 비상금 주머니에 100베리 이상 모아 둔 덕분에 계획이 흔들리지 않았어요! 다람쥐 촌장이 준비성 칭찬 선물 🍓 +50베리를 주었어요!',
+      message: '☔ 갑자기 소나기! 그래도 비상금이 있어서 우산을 바로 고쳤어요. 다람쥐 촌장이 칭찬 선물 🍓 +50베리를 줬어요!',
     };
   }
   if (prepared) {
     return {
       prepared: true,
-      message: '☔ 비상금 주머니가 든든해서 갑작스러운 일에도 전혀 걱정 없어요!',
+      message: '☔ 비상금이 든든해서 걱정 없어요!',
     };
   }
   return {
     prepared: false,
-    message: '☔ 앗! 갑자기 우산 수리비 100베리가 필요한데 비상금 주머니가 비어 있어요. 위에서 비상금 주머니에 100베리를 먼저 넣어 둔 뒤 다시 눌러 보세요!',
+    message: '☔ 앗! 우산 고치는 데 100베리가 필요한데 비상금이 모자라요. 위에서 100베리를 먼저 넣고 다시 눌러 봐요!',
   };
 }
 

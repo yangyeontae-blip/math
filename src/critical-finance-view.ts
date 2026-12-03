@@ -39,15 +39,15 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
         const current = c.id === active.id;
         return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-case-id="${c.id}" aria-pressed="${current}">
           <span>${c.icon} ${esc(c.title)}</span>
-          <small>${BAND_LABEL[c.band]} · ${done ? '해결 완료 ✓' : `수당 +${DETECTIVE_REWARD_BERRIES}베리`}</small>
+          <small>${BAND_LABEL[c.band]} · ${done ? '해결 완료 ✓' : `상금 +${DETECTIVE_REWARD_BERRIES}베리`}</small>
         </button>`;
       })
       .join('');
 
   const challengeSection = challengeCases.length
     ? `<details class="finsoc-clue" ${isChallengeSelected ? 'open' : ''}>
-        <summary>🌟 더 도전하기 (상위 학년 사건 ${challengeCases.length}건 · 선택 활동)</summary>
-        <p><small>${s.grade}학년 기본 진도에는 포함되지 않으며, 더 어려운 장터 사건을 풀어 보고 싶을 때만 열어 볼 수 있어요.</small></p>
+        <summary>🌟 더 어려운 사건 도전! (${challengeCases.length}건)</summary>
+        <p><small>형님 언니 학년 사건이에요. 풀고 싶을 때만 열어 봐요.</small></p>
         <div class="finsoc-case-list" role="list" data-challenge-cases>${renderCasePills(challengeCases)}</div>
       </details>`
     : '';
@@ -57,7 +57,7 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
       <header class="finsoc-head">
         <span class="finsoc-kicker">금융의 숲 · 여우 탐정네 (${s.grade}학년 맞춤)</span>
         <h2>🕵️ 수상한 장터 탐정단</h2>
-        <p>${s.grade}학년에 알맞은 장터 사건을 살펴보고 똑똑한 선택을 찾으면 <b>사건마다 탐정 수당 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeCases.length})</p>
+        <p>장터에 수상한 일이 생겼어요! 단서를 보고 범인 같은 함정을 찾으면 <b>사건마다 상금 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeCases.length})</p>
       </header>
 
       <div class="finsoc-case-list" role="list" data-grade-cases>${renderCasePills(gradeCases)}</div>
@@ -65,7 +65,7 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
 
       <article class="finsoc-case-detail">
         <header>
-          <span class="finsoc-pill">${BAND_LABEL[active.band]} · ${esc(active.theme)} · ${alreadySolved ? '수당 수령 완료 ✓' : `첫 해결 수당 🍓 +${DETECTIVE_REWARD_BERRIES}베리`}</span>
+          <span class="finsoc-pill">${BAND_LABEL[active.band]} · ${esc(active.theme)} · ${alreadySolved ? '상금 받음 ✓' : `처음 풀면 🍓 +${DETECTIVE_REWARD_BERRIES}베리`}</span>
           <h3>${active.icon} ${esc(active.title)}</h3>
         </header>
 
@@ -114,7 +114,7 @@ export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: 
       box.innerHTML = `<p><b>${
         res.correct
           ? res.rewardBerries
-            ? `🎉 정답! 탐정 수당 🍓 +${res.rewardBerries}베리를 받았어요!`
+            ? `🎉 정답! 상금 🍓 +${res.rewardBerries}베리를 받았어요!`
             : '✅ 정답이에요!'
           : '🌱 아깝다! 다시 살펴볼까요?'
       }</b> ${esc(res.feedback)}</p><p class="finsoc-soc-note">💡 <b>기억하기:</b> ${esc(res.tip)}</p>`;
@@ -143,12 +143,12 @@ export function mountNewspaperCriticalBox(
 
   container.innerHTML = `
     <div class="finsoc-paper-check">
-      <span class="finsoc-kicker">신문 읽고 베리 받기 · 하루 1번 +${PAPER_CHECK_REWARD_BERRIES}베리</span>
-      <h4>🔎 소문일까, 확인된 사실일까?</h4>
+      <span class="finsoc-kicker">신문 퀴즈 · 하루 1번 +${PAPER_CHECK_REWARD_BERRIES}베리</span>
+      <h4>🔎 진짜일까, 뻥일까?</h4>
       <blockquote>${esc(check.statement)}</blockquote>
       <div class="finsoc-inline-actions">
-        <button type="button" class="secondary" data-paper-pick="fact">📘 기록으로 확인되는 사실</button>
-        <button type="button" class="secondary" data-paper-pick="hype">📣 과장된 소문·추측</button>
+        <button type="button" class="secondary" data-paper-pick="fact">📘 진짜 (확인할 수 있어요)</button>
+        <button type="button" class="secondary" data-paper-pick="hype">📣 뻥 (부풀린 말)</button>
         <button type="button" class="secondary" data-open-detective>🕵️ 장터 탐정단 가기</button>
       </div>
       <p class="finsoc-paper-result" role="status" aria-live="polite">${alreadyDone ? '✅ 오늘의 신문 퀴즈 보상을 이미 받았어요!' : '맞히면 🍓 20베리를 선물해요!'}</p>
