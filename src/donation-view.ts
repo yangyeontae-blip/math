@@ -33,13 +33,13 @@ export function showDonation(s: Save, h: Hooks, message = '') {
     <p class="sb-note donation-mine">내 베리 <b>${n(s.berries)}</b> · 내가 낸 베리 <b>${n(mine.given)}</b>(${n(mine.gifts)}번)</p>
     ${message}
     ${open ? `<div class="donation-presets">${presets}</div>
-    <label class="donation-custom"><span>직접 쓰기</span><input id="donation-amount" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="1~${n(Math.min(DONATION_MAX, Math.max(1, s.berries)))}"><button class="primary" id="donation-send" ${pending.busy ? 'disabled' : ''}>${pending.busy ? '넣는 중…' : '넣기'}</button></label>` : ''}
+    <label class="donation-custom"><span>직접 쓰기</span><input id="donation-amount" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="1~${n(Math.min(DONATION_MAX, Math.max(1, s.berries)))}"><button class="primary" id="donation-send" ${pending.busy ? 'disabled' : ''}>${pending.busy ? '넣는 중…' : '넣기'}</button></label>` : ''}
     <p class="donation-small">한 번에 ${n(DONATION_MAX)}베리까지 낼 수 있어요. 낸 베리는 돌려받을 수 없어요. 이름은 기록하지 않아요.</p>
     <button class="sb-back" data-close>기부함 떠나기</button>
   </section>`, 'donation-modal');
   document.querySelectorAll<HTMLButtonElement>('[data-donation-claim]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const t=await fetchDonationTotal();lastTotal=t;const amount=claimDonation(s,t.total,Number(b.dataset.donationClaim));h.persist();h.refresh();h.total(t);h.toast(amount.toLocaleString()+'베리 선물을 받았어요!');showDonation(s,h);}catch(e){h.toast((e as Error).message);showDonation(s,h);}});
   const input = document.querySelector<HTMLInputElement>('#donation-amount');
-  if (input) input.oninput = () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); };
+  if (input) input.oninput = () => { input.value = input.value.replace(/\D/g, '').slice(0, 7); };
   const give = async (amount: number) => {
     if (pending.busy) return;
     const error = donationError(s, amount);

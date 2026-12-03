@@ -30,12 +30,15 @@ test('donation box starts at zero and adds each gift once', async () => {
 });
 
 test('donation box rejects bad amounts, other sites, floods and a missing database', async () => {
+  assert.equal(DONATION_MAX, 1_000_000);
   const env = { DB: fakeDb() };
   for (const body of [{ amount: 0, requestId: id(3) }, { amount: 1.5, requestId: id(3) }, { amount: DONATION_MAX + 1, requestId: id(3) }, { amount: '10', requestId: id(3) }, { amount: 10, requestId: 'x' }]) assert.equal((await handleDonation(post(body), env, tools())).status, 400);
   assert.equal((await handleDonation(post({ amount: 10, requestId: id(4) }, 'https://other.example'), env, tools())).status, 403);
   assert.equal((await handleDonation(post({ amount: 10, requestId: id(4) }), env, tools(true))).status, 429);
   assert.equal((await handleDonation(get(), {}, tools())).status, 503);
   assert.equal(env.DB.box.total, 0);
+  assert.equal((await handleDonation(post({ amount: DONATION_MAX, requestId: id(5) }), env, tools())).status, 200);
+  assert.equal(env.DB.box.total, 1_000_000);
 });
 
 test('donation box stops taking berries after Christmas but still shows the total', async () => {

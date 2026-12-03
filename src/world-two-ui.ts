@@ -30,7 +30,7 @@ function bossCard(s:Save,region:2|5|12) {
   </article>`;
 }
 export function renderWorldTwo(s:Save) {
-  const collection='<details class="world-two-collection"><summary>세계 2 장비 도감 · 12종</summary><div class="career-supply-list">'+[...WEAPONS.slice(27,36).map((w,i)=>({name:w.name,id:27+i,kind:'weapon' as const,owned:s.weapons[27+i]!==undefined})),...OUTFITS.slice(26,29).map((w,i)=>({name:w.name,id:26+i,kind:'outfit' as const,owned:s.outfits[26+i]!==undefined}))].map(w=>'<article><h4>'+w.name+'</h4><small>'+worldTwoEquipmentSource(w.kind,w.id)+'</small><p>'+(w.owned?'✓ 보유 중':'아직 발견하지 않았어요')+'</p><button data-career-action="world2-equipment" data-kind="'+w.kind+'" data-item="'+w.id+'">미리보기'+(w.owned?' · 장착':'')+'</button></article>').join('')+'</div></details>';
+  const collection='<details class="world-two-collection"><summary>세계 2 장비 도감 · 12종 (지역 완수 보상)</summary><div class="career-supply-list">'+[...WEAPONS.slice(27,36).map((w,i)=>({name:w.name,id:27+i,kind:'weapon' as const,owned:s.weapons[27+i]!==undefined})),...OUTFITS.slice(26,29).map((w,i)=>({name:w.name,id:26+i,kind:'outfit' as const,owned:s.outfits[26+i]!==undefined}))].map(w=>'<article><h4>'+w.name+'</h4><small>'+worldTwoEquipmentSource(w.kind,w.id)+'</small><p>'+(w.owned?'✓ 보유 중':'미발견 · 상점 구매 불가(지역 완수 보상)')+'</p><button data-career-action="world2-equipment" data-kind="'+w.kind+'" data-item="'+w.id+'">미리보기'+(w.owned?' · 장착':'')+'</button></article>').join('')+'</div></details>';
   return `<section class="career-sheet world-two-sheet"><header class="career-heading">
     <small>WORLD 02 · 솔로 탐험</small><h2>${WORLD_TWO_NAME}</h2>
     <p>열 지역을 탐험하고 두 보스에게 도전해요. 지역마다 별등불 3개와 정령을 찾아 완수해야 다음 지역이 열려요.</p>
@@ -42,7 +42,7 @@ export function renderWorldTwo(s:Save) {
   <div class="world-two-regions">${regionCards(s,0,WORLD_TWO_CORE_REGIONS)}</div>${bossCard(s,2)}
   <h3 class="world-two-section">외곽 군도 · 레벨 120–500</h3>
   <div class="world-two-regions">${regionCards(s,WORLD_TWO_CORE_REGIONS,WORLD_THREE_START)}</div>${bossCard(s,5)}
-  <button class="career-primary" data-career-action="open-world3">🌈 세계 3 · 새벽의 세계수</button>${collection}<p class="career-note">안쪽 군도 무기·의상은 가방과 상점 미리보기에서 장착·강화해요. 진행과 보상은 저장 파일에 담겨요.</p>
+  <button class="career-primary" data-career-action="open-world3">🌈 세계 3 · 새벽의 세계수</button>${collection}<p class="career-note">안쪽 군도 무기·의상은 상점 구매나 기부가 아니라 각 지역 별등불 3개와 정령 처치 완수 보상으로 받아요. 얻은 뒤 가방과 상점 미리보기에서 장착·강화해요.</p>
   <button class="career-return" data-career-action="close">게임으로 돌아가기</button></section>`;
 }
 // 세계 3으로 가는 길을 맨 위에서 바로 보여 줘요. 열렸으면 첫 지역으로 바로 들어가는 버튼, 아직이면 남은 조건을 알려 줘요.

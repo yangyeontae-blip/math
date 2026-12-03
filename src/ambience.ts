@@ -14,12 +14,12 @@ export function setAmbience(on: boolean) { try { localStorage.setItem(KEY, on ? 
 /** 테스트할 수 있도록 난수만 받아 한 장면을 만들어요. 실제 날짜·시각은 읽지 않아요. */
 export function createAmbienceScene(random: () => number = Math.random): AmbienceScene {
   const seasonRoll = random();
-  const season: Season = seasonRoll < .62 ? 'green' : seasonRoll < .84 ? 'autumn' : 'winter';
+  const season: Season = seasonRoll < .5 ? 'green' : seasonRoll < .72 ? 'autumn' : 'winter';
   const moodRoll = random();
   const mood: Mood = moodRoll < .7 ? 'day' : 'night';
   const weatherRoll = random();
   const weather: Weather = season === 'winter'
-    ? (weatherRoll < .58 ? 'snow' : 'clear')
+    ? (weatherRoll < .78 ? 'snow' : 'clear')
     : (weatherRoll < (season === 'autumn' ? .08 : .12) ? 'rain' : 'clear');
   return { mood, season, weather };
 }

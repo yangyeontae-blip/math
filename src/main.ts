@@ -136,7 +136,7 @@ import './battle-skin.css';
 import './forest-hud.css';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 
-const CLIENT_BUILD = '2026-12-03.finance-fix.1';
+const CLIENT_BUILD = '2026-12-03.feedback-fixes.1';
 document.documentElement.dataset.clientBuild = CLIENT_BUILD;
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -550,7 +550,7 @@ function syncShadows() {
   if (shadowList.length && world.stage === 0 && !world.inRoom && !shadowToastShown) { shadowToastShown = true; setTimeout(() => toast('🌑 마을에 그림자 몬스터가 나타났어요! 다시 풀면 사라져요.'), 2200); }
 }
 let combo = 0; // 처음에 바로 맞힌 문제가 이어진 수(표시와 소리만 바뀌고 보상은 그대로예요)
-let storageError = false, sessionExpired = false, sessionElapsed = 0, sessionCorrect = 0, sessionWrong = 0;
+let storageError = false, staleSaveError = false, sessionExpired = false, sessionElapsed = 0, sessionCorrect = 0, sessionWrong = 0;
 const OUTFIT_ICONS = ['🌿', '🌈', '🍃', '☁️', '🌸', '🌟', '🌙', '👑', '🍓', '🐥', '🐰', '🌰', '🐱', '🐑', '🐸', '🧚', '🌻', '🐝', '🍑', '✴️', '🛡️', '🫖', '🧑‍🚀', '🍰', '🐇', '👑', '🛡️', '🔮', '🪶', '🛡️', '🌠', '🧭'];
 type CurriculumRegion = GradeRegion;
 const GRADE3_SEMESTER1: CurriculumRegion[] = [
@@ -585,11 +585,14 @@ const FOREST_INFO: Record<ForestKind, { name: string; icon: string; op: string; 
 };
 const curriculumName = (unit: CurriculumUnitId) => curriculumRegions().find(region => region.id === unit)?.name ?? unit;
 const loadCurriculum = () => curriculumModulePromise ??= import('./curriculum');
-const saveStore = new SafeSaveStore<Save>(() => localStorage, STORAGE, validateSave);
+const isStaleSaveProgress = (incoming: Save, existing: Save) =>
+  incoming.profileId === existing.profileId &&
+  (incoming.level < existing.level || (incoming.level === existing.level && incoming.xp < existing.xp));
+const saveStore = new SafeSaveStore<Save>(() => localStorage, STORAGE, validateSave, isStaleSaveProgress);
 saved = saveStore.load(); storageError = saveStore.status === 'error';
 function renderSaveStatus() {
   const el = document.querySelector<HTMLElement>('#save-status'); if (!el) return;
-  const label = saveStore.status === 'error' ? '⚠ 저장 실패 · 설정에서 파일 보관' : saveStore.status === 'recovered' ? '↩ 정상 기록 복구됨' : '✓ 저장됨';
+  const label = saveStore.status === 'error' ? '⚠ 저장 실패 · 설정에서 파일 보관' : saveStore.status === 'stale' ? '⚠ 다른 창에 더 높은 기록 있음 · 새로고침' : saveStore.status === 'recovered' ? '↩ 정상 기록 복구됨' : '✓ 저장됨';
   if (el.textContent !== label) el.textContent = label;
   el.dataset.state = saveStore.status;
 }
@@ -598,7 +601,7 @@ function currentLearningRecords() { try { return readLearningRecords(localStorag
 renderSaveStatus();
 selectedGrade = saved?.grade ?? 3;
 const account=mountAdventureAccount({current:()=>state??saved,open:openModal,close:closeModal,persist,export:exportSave,toast,
- replace:incoming=>{const previous=state??saved;if(!saveStore.write(incoming)&&saveStore.status==='error')throw Error('기기에 저장하지 못했어요. 기존 기록은 그대로예요.');
+ replace:incoming=>{const previous=state??saved;if(!saveStore.write(incoming,Date.now(),{force:true})&&saveStore.status==='error')throw Error('기기에 저장하지 못했어요. 기존 기록은 그대로예요.');
   if(previous&&previous.profileId!==incoming.profileId){try{const key='berry-forest-learning-resolutions-v1',prefix='berry-forest-account-learning-v1:';localStorage.setItem(prefix+previous.profileId,localStorage.getItem(key)||'{"version":1,"units":{}}');localStorage.setItem(key,localStorage.getItem(prefix+incoming.profileId)||'{"version":1,"units":{}}');}catch{/* Archive already retains the previous local report. */}}
   saved=structuredClone(incoming);state=null;battle=null;audio.music=false;showStart();}
 
@@ -625,18 +628,20 @@ function petEffectBadges(id: number) { const item = PETS[id]; if(id===PPOJJAK_PE
 function decorateCatalogUI(root:HTMLElement){const entries:CatalogEntry[]=[];const add=(kind:CatalogEntry['kind'],items:readonly {name:string;price:number}[])=>items.forEach((item,id)=>entries.push({kind,id,name:item.name,price:item.price}));add('weapon',WEAPONS);add('outfit',OUTFITS);add('ride',RIDES);add('pet',PETS);add('potion',POTIONS);add('hairstyle',HAIRSTYLES);add('face',FACES);add('garden',HOME_ITEMS);FURNITURE.forEach((_,id)=>entries.push({kind:'furniture',id,name:furnitureName(id),price:0}));decorateItemCatalog(root,entries);}
 function itemColor(color: number) { return `#${color.toString(16).padStart(6, '0')}`; }
 function toast(message: string) { $('#toast').innerHTML = uiLabel(escape(message)); $('#toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2400); }
-function persist() {
+function persist() { persistState(false); }
+function persistState(force: boolean) {
   if (!state) return;
   if (world.inHomestead) { const p = world.player.position; state.homestead.position = savedGardenPosition(p.x, p.z); }
   if (!world.inRoom && !world.inHomestead && !world.inMarket && !world.inFinanceForest && !world.inAcademy && !world.inHunting && !world.inAstralStudy && !world.trainingStatus) { const p = world.player.position; state.position = { x: p.x, z: p.z }; }
-  const written = saveStore.write(operatorCheckpoint(state));
+  const written = saveStore.write(operatorCheckpoint(state), Date.now(), force ? { force: true } : undefined);
   if (written) {
     saved = structuredClone(state);
     if (!state.teacherMode) { try { const raw = JSON.stringify(updateLocalRanks(parseLocalRanks(localStorage.getItem(RANKING_STORAGE)), state.nickname, state.expedition.completed)); if (localStorage.getItem(RANKING_STORAGE) !== raw) localStorage.setItem(RANKING_STORAGE, raw); } catch { /* Rank storage cannot invalidate the game save. */ } }
   }
   if (saveStore.status === 'error' && !storageError) toast('자동 저장에 실패했어요. 설정에서 저장 파일을 내려받아 주세요.');
-  storageError = saveStore.status === 'error'; renderSaveStatus();
-  if(!storageError)account.changed(operatorCheckpoint(state));
+  if (saveStore.status === 'stale' && !staleSaveError) toast('다른 창에 더 높은 레벨 기록이 있어 덮어쓰지 않았어요. 새로고침해 이어서 해 주세요!');
+  storageError = saveStore.status === 'error'; staleSaveError = saveStore.status === 'stale'; renderSaveStatus();
+  if(!storageError && !staleSaveError)account.changed(operatorCheckpoint(state));
 }
 function refresh() {
   if (!state) return; syncDiscoveries(state); const s = state, journey = journeyFor(s), forestName = FOREST_INFO[s.forest].name;
@@ -850,7 +855,7 @@ async function begin(s: Save, fresh: boolean, imported = false) {
   sessionExpired = false; sessionElapsed = 0; sessionCorrect = 0; sessionWrong = 0;
   closeModal(); disposeStartPreviews(); state = s; preview?.dispose(); preview = null; $('#start-screen').hidden = true; $('#hud').hidden = false;
   world.resetSkills();career.begin(fresh);
-  world.setFishingTrophy(!!s.fishing?.completed);void loadDonationTotal().then(t=>{if(t)world.setDonationGoals(goalsReached(t.total));});world.restore(s);display.apply(); if(saveStore.status==='recovered')toast('직전 정상 사본에서 모험 기록을 복구했어요.'); world.dressPet(s.pet >= 0 && !!s.petFriends[s.pet]?.accessory); world.setActive(true);if(s.world2.location){const l={...s.world2.location};career.enterWorldTwo(l.region,l.boss);}else if(s.career.location?.kind==='hunting')career.enterHunting(s.career.location.zone); audio.music = s.settings.music; audio.effects = s.settings.sound; startAmbienceCycle(); audio.start(); refresh(); persist();
+  world.setFishingTrophy(!!s.fishing?.completed);void loadDonationTotal().then(t=>{if(t)world.setDonationGoals(goalsReached(t.total));});world.restore(s);display.apply(); if(saveStore.status==='recovered')toast('직전 정상 사본에서 모험 기록을 복구했어요.'); world.dressPet(s.pet >= 0 && !!s.petFriends[s.pet]?.accessory); world.setActive(true);if(s.world2.location){const l={...s.world2.location};career.enterWorldTwo(l.region,l.boss);}else if(s.career.location?.kind==='hunting')career.enterHunting(s.career.location.zone); audio.music = s.settings.music; audio.effects = s.settings.sound; startAmbienceCycle(); audio.start(); refresh(); persistState(fresh || imported);
   if (fresh) {
     try { localStorage.setItem('berry-forest-navigation-intro','2026-10'); } catch { /* Optional guide preference only. */ }
     switchStage(0); world.guideTo('guide'); toast('중앙 광장에 왔어요! 선생님을 만나고, 왼쪽 상점거리 · 오른쪽 나의 집 · 아래쪽 모험 길을 골라요.');
@@ -1929,7 +1934,8 @@ function openRoom() {
     return `<button class="room-layout-cell ${occupant === undefined ? 'empty' : 'filled'} ${selected ? 'selected' : ''}" data-room-column="${column}" data-room-row="${row}" ${occupant === undefined ? '' : `data-room-occupant="${occupant}" draggable="true"`} aria-label="${occupant === undefined ? `${row + 1}번째 줄 ${column + 1}번째 빈 자리` : `${FURNITURE[occupant]}${selected ? ', 선택됨' : ''}`}">${occupant === undefined ? '<span class="room-empty-dot">＋</span>' : `<span class="room-cell-icon">${furnitureIcon(occupant)}</span><small>${furnitureName(occupant)}</small>`}</button>`;
   }).join('');
   const chosen = selectedRoomFurniture === null ? '먼저 아래에서 가구를 골라요' : `${FURNITURE[selectedRoomFurniture]} · 원하는 칸을 눌러요`;
-  openModal(title('① 가구 고르기 → ② 빈칸 누르기', '내 방 꾸미기') + `<p class="note">놓은 버섯 의자와 모험 책장 가까이에서 E 또는 대화 버튼으로 앉거나 책을 읽어요. 꾸미기를 마치고 방에서 걸어 보세요.</p><section class="room-placement"><div class="room-layout-header"><strong role="status">${chosen}</strong></div><div class="room-layout-board" role="grid" aria-label="내 방 가구 배치판">${cells}</div><p class="room-save-note">✓ 바로 저장돼요 · 놓인 가구를 눌러 선택할 수도 있어요.</p><h3>내 가구 ${unlockedFurniture}개</h3><div class="room-easy-catalog">${furnitureCards || '<p>모험에서 친구를 만나면 가구를 발견해요.</p>'}</div><button id="room-store-selected" class="secondary wide" ${selectedRoomFurniture!==null&&placed.includes(selectedRoomFurniture)?'':'disabled'}>선택한 가구 보관하기</button></section><details class="room-furniture-drawer"><summary>더 세밀하게 옮기기 · 자동 정리</summary><p>다른 가구가 있는 칸으로 옮기면 두 가구의 자리가 바뀌어요.</p><div class="room-move-pad"><button data-room-move="up">▲ 위</button><button data-room-move="left">◀ 왼쪽</button><button data-room-move="down">▼ 아래</button><button data-room-move="right">▶ 오른쪽</button></div><button class="text-button wide" id="room-auto-arrange" ${placed.length?'':'disabled'}>가구 자동 정리</button></details><button class="primary wide" data-close>완성! 방 둘러보기</button>`, 'room-modal');
+  const canRemoveSelected = selectedRoomFurniture !== null && placed.includes(selectedRoomFurniture);
+  openModal(title('① 가구 고르기 → ② 빈칸 누르기', '내 방 꾸미기') + `<p class="note">놓은 버섯 의자와 모험 책장 가까이에서 E 또는 대화 버튼으로 앉거나 책을 읽어요. 놓인 가구를 누르면 바로 뺄 수도 있어요.</p><section class="room-placement"><div class="room-layout-header"><strong role="status">${chosen}</strong>${canRemoveSelected ? '<button type="button" id="room-store-top" class="secondary">📦 이 가구 빼기</button>' : ''}</div><div class="room-layout-board" role="grid" aria-label="내 방 가구 배치판">${cells}</div><p class="room-save-note">✓ 바로 저장돼요 · 놓인 가구를 누르면 바로 빼거나 다른 칸으로 옮길 수 있어요.</p><h3>내 가구 ${unlockedFurniture}개</h3><div class="room-easy-catalog">${furnitureCards || '<p>모험에서 친구를 만나면 가구를 발견해요.</p>'}</div><button id="room-store-selected" class="secondary wide" ${canRemoveSelected ? '' : 'disabled'}>📦 선택한 가구 방에서 빼기 (보관함으로)</button></section><details class="room-furniture-drawer"><summary>더 세밀하게 옮기기 · 자동 정리</summary><p>다른 가구가 있는 칸으로 옮기면 두 가구의 자리가 바뀌어요.</p><div class="room-move-pad"><button data-room-move="up">▲ 위</button><button data-room-move="left">◀ 왼쪽</button><button data-room-move="down">▼ 아래</button><button data-room-move="right">▶ 오른쪽</button></div><button class="text-button wide" id="room-auto-arrange" ${placed.length?'':'disabled'}>가구 자동 정리</button></details><button class="primary wide" data-close>완성! 방 둘러보기</button>`, 'room-modal');
   const moveFurniture = (id: number, column: number, row: number, message = '새 자리로 옮겼어요!') => {
     if(!placed.includes(id)){
       if(placed.some(other=>{const p=roomFurniturePosition(state!,other);return p.column===column&&p.row===row;})){toast('＋가 있는 빈자리를 눌러 주세요.');return;}
@@ -1960,7 +1966,10 @@ function openRoom() {
     const id = Number(button.dataset.furniture); if (!furnitureUnlocked(state!, id)) return;
     selectedRoomFurniture = id; openRoom();
   });
-  $('#room-store-selected').onclick=()=>{if(selectedRoomFurniture===null)return;removeRoomFurniture(state!,selectedRoomFurniture);selectedRoomFurniture=null;world.updateRoomFurniture(state!);persist();openRoom();toast('가구를 보관했어요. 다시 골라 놓을 수 있어요.');};
+  const storeSelectedFurniture = () => { if (selectedRoomFurniture === null) return; removeRoomFurniture(state!, selectedRoomFurniture); selectedRoomFurniture = null; world.updateRoomFurniture(state!); persist(); openRoom(); toast('가구를 방에서 빼서 보관했어요. 언제든 다시 놓을 수 있어요.'); };
+  $('#room-store-selected').onclick = storeSelectedFurniture;
+  const topStoreBtn = document.querySelector<HTMLButtonElement>('#room-store-top');
+  if (topStoreBtn) topStoreBtn.onclick = storeSelectedFurniture;
 }
 function openNotebook() { openAdventureBook('learning'); }
 function renderLearningNotebook() {

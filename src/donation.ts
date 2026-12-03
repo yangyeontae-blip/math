@@ -4,8 +4,8 @@ import type { Save } from './rules';
 
 const API_ORIGIN = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_RANKING_API || 'https://berry-forest.yangyeontae.workers.dev').replace(/\/+$/, '');
 export const DONATION_URL = API_ORIGIN + '/api/donation';
-export const DONATION_MAX = 100_000;
-export const DONATION_PRESETS = [10, 100, 1_000, 10_000];
+export const DONATION_MAX = 1_000_000;
+export const DONATION_PRESETS = [10, 100, 1_000, 10_000, 100_000, 1_000_000];
 /** 기부함은 크리스마스(2026-12-25, 한국 시간)까지 열려요. 서버(worker/donation.js)도 같은 날짜로 막아요. */
 export const DONATION_END = Date.parse('2026-12-26T00:00:00+09:00');
 export const donationOpen = (now = Date.now()) => now < DONATION_END;

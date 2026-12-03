@@ -13,13 +13,25 @@ test('normal checkpoints recover corruption without replacing a good backup',()=
  assert.equal(reopened.load()!.berries,0);assert.equal(reopened.status,'recovered');
  assert.ok(reopened.write(save,300));assert.equal(reopened.checkpoint()!.berries,0);
 });
-test('unchanged saves avoid writes and a quota failure leaves the last good save intact',()=>{
+ test('unchanged saves avoid writes and a quota failure leaves the last good save intact',()=>{
  const st=memory(),save=newSave('탐험가',0),store=new SafeSaveStore(()=>st,'game',validateSave);
  store.write(save);const writes=st.writes;store.write(save);assert.equal(st.writes,writes);
  const previous=st.getItem('game');const blocked={getItem:st.getItem,setItem:()=>{throw Error('quota');}};
  const failing=new SafeSaveStore(()=>blocked,'game',validateSave);failing.load();save.berries++;
  assert.equal(failing.write(save),false);assert.equal(failing.status,'error');assert.equal(st.getItem('game'),previous);
  assert.equal(new SafeSaveStore(()=>{throw Error('blocked');},'game',validateSave).load(),null);
+});
+test('a stale tab cannot overwrite a higher-level save for the same profile unless forced',()=>{
+ const st=memory(),older=(a:ReturnType<typeof newSave>,b:ReturnType<typeof newSave>)=>a.profileId===b.profileId&&(a.level<b.level||(a.level===b.level&&a.xp<b.xp));
+ const tabA=new SafeSaveStore(()=>st,'game',validateSave,older),tabB=new SafeSaveStore(()=>st,'game',validateSave,older);
+ const base=newSave('탐험가',0);base.level=5;base.xp=20;
+ tabA.write(base,100);
+ const fromA=tabA.load()!,fromB=tabB.load()!;
+ fromB.level=12;fromB.xp=40;assert.equal(tabB.write(fromB,200),true);
+ fromA.berries+=5;assert.equal(tabA.write(fromA,300),false);assert.equal(tabA.status,'stale');
+ assert.equal(validateSave(JSON.parse(st.getItem('game')!)).level,12);
+ assert.equal(tabA.write(fromA,400,{force:true}),true);assert.equal(tabA.status,'saved');
+ assert.equal(validateSave(JSON.parse(st.getItem('game')!)).level,5);
 });
 test('resolutions are mutually exclusive and reset separately from the v21 game and purchases',()=>{
  const st=memory();st.setItem('berry-forest-entitlements-v1','keep');

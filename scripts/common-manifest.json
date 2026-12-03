@@ -60,7 +60,7 @@
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
     "src/salon.css": "295f3db6077d31fe6c60e4bcc98d20641a4d54c1cd06003da8d15eeb1f959124",
     "src/save-status.css": "fc1b79a480aa4e4f1eb0ceb0a6d76d1d38716a86ffc0e234d7195b4ea9ca5f58",
-    "src/save-storage.ts": "8bd4c865d9966d37f530f5e2bd390f734cafd3c3b7ef9c484d73ddafb7aad800",
+    "src/save-storage.ts": "00c00eeea06af6c8abbd00b5d447c25e22d61eb2a19b16ef734798388b5d5782",
     "src/sha256.ts": "79f565d7ae6cf8dfaf121a9e354e54a3dc1ab4d017b747739a7b9b705ff1032d",
     "src/shop-signs.ts": "45f55d426cf48f7d0156fd346de9ac47cbf482694afb8161d81701c9dd26324d",
     "src/stages.ts": "910f4f0fb8815746ea2d69aa0a68d1262233f9d36ae3f7f8d40e1751eb82447d",
@@ -68,7 +68,7 @@
     "src/villages.ts": "ac1adfbdbf2afc45303d83e281adeece50411fea2e71c4da52223ffd661fa88b",
     "src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
     "src/world-map.css": "31b7708b738c91d0de2ad31f932fedcf0b50743272d347817204f93e01afb6b4",
-    "tests/common-improvements.test.ts": "286913f4d472b5681846483b39c6899e7986f6e25c6237c6b2b632a3940e37ee",
+    "tests/common-improvements.test.ts": "66e53d6fd075196b6e1c58874b415a2ee544389b949200b2c5dfdb1f1e4e7df9",
     "src/village-art.ts": "71193d921e3686369974c801890c5774d0cb05e0126522e8c50e262e3c4d5580",
     "tests/village-art.test.ts": "d606d65e0afd7596a4f1725a0d29bedb2468a914a8fdf8acd8cc7c492f94dbb9",
     "src/academy.ts": "5206e1a2afd48d78115fc02a350d5d31feba2f854fa809fb6ce2169aa30f4c43",
@@ -78,13 +78,13 @@
     "tests/common-line-endings.test.mjs": "a26a99e5f73e489d088fd03eebdf2582aa148ff378b8c094e142fb570e2e82bf",
     "src/home-exit.ts": "055824644f9cc9bba4ba9f4166170b636f6e3849a7288e2ace60ebdbb4b9e0ad",
     "tests/home-exit.test.ts": "55615d3f051ce152b5d39ebd346777997051e6fa71344602999a10962db4efc3",
-    "src/hunting.ts": "edbc8e067a4388886d04b9cf686414f19a266bbe1ba311d35e57b344da84ca00",
+    "src/hunting.ts": "5f09f955292023d3b24d69e5fa21e126a3eee635e312063a00f11002f1b9a29c",
     "src/hunting-world.ts": "f5c5c96478a8279bac0e911154d4fe6a4f1dd21825cd5906b0a52b171999ec15",
     "src/career-controller.ts": "3af9aa4f78018a90662ee993e1cc9ba9dee2eac61e63bcdecd663ad090b22e7f",
     "src/career-ui.ts": "1d46853cfe77a6c68502ad0a5e6d0fd7b7fdbe13c920bcd8d54266dfc201c39c",
     "src/career.css": "0ec9d372ce844876fdbae317ce3a6a9105e485ecaef8e768cae1c4e51fab0275",
     "src/village-layout.ts": "cafece125c4859adc7781189e59133ebc825725ddcb1831410a089c8594b25dd",
-    "tests/hunting.test.ts": "b1c85039c64fb98c11eef513aeaf75f8caae21278dc018200dfafca8e7b107a1",
+    "tests/hunting.test.ts": "d17f0b593b14e07f692755ebcb5bbad2c4f38da30dc9f079ec3d53d591dc2f9d",
     "tests/hunting-world.test.ts": "e3042142c4134835628f0018ecde0e4891ee1d62234199e6ec85af7edf9e0adc",
     "e2e/hunting.spec.mjs": "bdb03fa81a250c8a3a19d8da076017f46ea43224140be01e176016bcc04ed303",
     "src/item-rarity.ts": "8f061ff5da236ee8ab53afd0c62ba58a50ff07ac2fa24ead0b6a4d8ba7d075a7",
@@ -103,7 +103,7 @@
     "tests/room-life.test.ts": "82da63ebe7d5cd2e9e9d4ee9fa5717834bd2a2a2bb521d1926ca2abf55d1ef94",
     "src/world-two.ts": "47db02652f53cef73bfac4aa96a0f656ea57ddedce0a38569ee9480ff920f0ed",
     "src/world-two-rules.ts": "78df70734cd53ee0af6143204f3d98e2a3feef81a82e438139cf3fe6d9b44fa6",
-    "src/world-two-ui.ts": "f05a27d1fbd683c742dc26b56f32205d02004770407ef987bdadff9030a8e996",
+    "src/world-two-ui.ts": "b0ab1b20c630c8150520d1d1f0697cbc59d187bfd4daf47c91eeb8a6bfeb2465",
     "src/world-two-models.ts": "1556cdc00a679e8e4565fb1f351db4037f00be9c0084544e1d7a69bea282e5cf",
     "tests/world-two.test.ts": "f0eacb73776649a840e04524836e0c36a636f396fd16a96b55e689e7b67adef1",
     "e2e/world-two.spec.mjs": "c30d46ff13815fd358c38542d3772d6770c0f879c560ab5c8a2fb9203ef50da8",
@@ -717,7 +717,7 @@
     "src/finance-woodland.css": "4d3c275065d268bc2580714b9775f563bd866739b2cf9da61087a9fb2b886678",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
-    "src/world.ts": "589626cdf732351a000995b2444f03d01030b72d03cd8f18d064986dbdc426c2"
+    "src/world.ts": "b50bcc1abb781e57274cf6e07631af5dc01739f2450a1d1556147ddfbab2d4d6"
   },
-  "generation": "729dc6f5ef4ebaf37b5d6be71ac6c65fb57dcd3804f3a854652c02b6f2684d7b"
+  "generation": "60766a1144fc"
 }

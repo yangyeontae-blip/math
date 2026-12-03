@@ -152,3 +152,16 @@ test('level 50 zone 30 deposits 90 berries and 54 XP, then 22 and 13 after daily
  restored.potions.berryMultiplier=3;restored.potions.berryUntil=now+10000;restored.potions.xpMultiplier=4;restored.potions.xpUntil=now+10000;
  assert.equal(huntingRewardFor(restored,2,now).berries,67);assert.equal(huntingRewardFor(restored,2,now).xp,54);
 });
+
+test('hunting re-entry preserves active skill cooldowns and ignores them in practice mode',()=>{
+ const live=new HuntingRuntime({zone:0,level:60,power:2,job:'mage',learned:['comet'],initialCooldowns:{comet:6.5}});
+ assert.ok((live.snapshot().cooldowns.comet??0)>6);
+ assert.deepEqual(live.cast('comet',{x:0,z:0}),[]);
+ live.step(4,{x:0,z:0});live.step(3,{x:0,z:0});
+ assert.equal(live.snapshot().cooldowns.comet,0);
+ const cometCd=ACADEMY_SKILLS.find(s=>s.id==='comet')!.cooldown;
+ const clamped=new HuntingRuntime({zone:0,level:60,power:2,job:'mage',learned:['comet'],initialCooldowns:{comet:999}});
+ assert.equal(clamped.snapshot().cooldowns.comet,cometCd);
+ const practice=new HuntingRuntime({zone:0,level:60,power:2,job:'mage',learned:['comet'],practice:true,initialCooldowns:{comet:6.5}});
+ assert.equal(practice.snapshot().cooldowns.comet,undefined);
+});

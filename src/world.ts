@@ -17,7 +17,7 @@ import {WORLD_TWO_REGIONS,WORLD_TWO_BEACONS,WORLD_TWO_GATE,worldTwoBoss,canEnter
 import {roomAction,ROOM_BOOK_PAGES,type RoomActionKind} from './room-life';
 import {type SupplyUseResult,huntingSupply} from './hunt-supplies';
 import { HOME_PLAZA_EXIT, homeExitInReach } from './home-exit';
-import { SkillRuntime, trialComplete, type SkillId, type JobId } from './academy';
+import { SkillRuntime, trialComplete, isSkill, type SkillId, type JobId } from './academy';
 import { HuntingRuntime, type HuntEvent, type HuntSnapshot } from './hunting';
 import { advanceHuntCharge, autoHuntTarget, HuntingWorld, HUNT_THEMES, huntingScenery } from './hunting-world';
 import { huntingPower, huntingCompanionStats, PPOJJAK_PET_ID } from './rules';
@@ -678,6 +678,7 @@ export class World {
   inAstralStudy:AstralLocation|null=null;private astralSave:Save|null=null;
   inHunting=false; inTraining=false; inWorldTwo:WorldTwoLocation|null=null;
   private combatRuntime: HuntingRuntime | null = null; private combatWorld: HuntingWorld | null = null;
+  private huntCooldownUntil: Partial<Record<SkillId, number>> = {};
   private combatProfile: { job: JobId | null; learned: readonly SkillId[]; loadout: readonly (SkillId | null)[];upgrades?:Partial<Record<SkillId,number>> } = { job: null, learned: [], loadout: [] };
   private huntTarget: string | null = null; private combatSave: Save | null = null;
   private combatAimUntil = 0; private combatAimAngle = 0;
@@ -1004,6 +1005,7 @@ export class World {
     this.stopRoomActivity();
     this.chargeMotion = null;
     const combatAvatar = this.combatSave;
+    this.syncPersistentHuntCooldowns();
     this.combatWorld?.dispose(); this.combatWorld = null; this.combatRuntime = null; this.inHunting = this.inTraining = false; this.inWorldTwo=null; this.huntTarget = null; this.combatSave = null; this.trainingOptions = null;
     if (combatAvatar) this.setAvatar(combatAvatar.character, combatAvatar.outfit, combatAvatar.weapon, combatAvatar.outfits[combatAvatar.outfit], combatAvatar.weapons[combatAvatar.weapon], combatAvatar.ride, combatAvatar.pet, combatAvatar.hairstyle, combatAvatar.face);
     this.shadowFloor=0;
@@ -1178,7 +1180,7 @@ export class World {
     if(world2){this.addEntity('world2Board','군도 지도 · 다음 모험',-7,8,new T.Group());this.sign(this.scene,'군도 지도 · 다음 모험',-7,2.5,8,4.5,'#365842',true);if(!world2.boss)for(let i=0;i<3;i++){const p=WORLD_TWO_BEACONS[i],lantern=new T.Group();cylinder(lantern,0xb8a378,0,.6,0,.28,.4,1.2,8);lantern.userData.worldTwoLight=ball(lantern,0x718c9f,0,1.35,0,.48,.6,.48);const ring=mesh(new T.TorusGeometry(.7,.065,6,24),0xffe5a2,0,.08,0,lantern);ring.rotation.x=-Math.PI/2;this.addEntity('world2Beacon'+i,'꺼진 등불 '+(i+1),p.x,p.z,lantern);}}
     else for (const area of HUNT_ZONES) { const x = -12 + area.id * 8; this.addEntity(`huntingZone${area.id}`, `${area.name} · 레벨 ${area.level}`, x, 5.5, new T.Group()); this.sign(this.scene, `${area.name} Lv.${area.level}`, x, 2.4, 5.5, 4.5, s.level >= area.level ? '#365842' : '#8b7866', true); }
     this.sign(this.scene, world2?(world2.boss?worldTwoBoss(world2.region)!.name:WORLD_TWO_REGIONS[world2.region].name):HUNT_ZONES[zone].name, 0,world2?5:3.2,world2?-23:-17,6, '#365842', true);
-    this.combatRuntime = new HuntingRuntime({ ...(world2?{encounter:{id:'world2-'+world2.region+(world2.boss?'-boss':''),hp:world2.boss?worldTwoBoss(world2.region)!.hp:WORLD_TWO_REGIONS[world2.region].hp,damage:world2.boss?worldTwoBoss(world2.region)!.damage:WORLD_TWO_REGIONS[world2.region].damage,boss:world2.boss}}:{}),zone, level: s.level, power: huntingPower(s), ...huntingCompanionStats(s), ...this.combatProfile });
+    this.combatRuntime = new HuntingRuntime({ ...(world2?{encounter:{id:'world2-'+world2.region+(world2.boss?'-boss':''),hp:world2.boss?worldTwoBoss(world2.region)!.hp:WORLD_TWO_REGIONS[world2.region].hp,damage:world2.boss?worldTwoBoss(world2.region)!.damage:WORLD_TWO_REGIONS[world2.region].damage,boss:world2.boss}}:{}),zone, level: s.level, power: huntingPower(s), ...huntingCompanionStats(s), ...this.combatProfile, initialCooldowns: this.activePersistentHuntCooldowns() });
     this.combatWorld = new HuntingWorld(false, visualZone, {lowQuality:s.settings.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,boss:!!world2?.boss}); this.scene.add(this.combatWorld.root); this.mergeStaticScenery();
     this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], -1, s.pet, s.hairstyle, s.face); this.placeAt(HUNT_CAMP.x, HUNT_CAMP.z); this.refreshWorldTwoBeacons(s);this.onStageLoaded(0); return true;
   }
@@ -1208,7 +1210,7 @@ export class World {
   private combatFacing(range = 12) { const target = autoHuntTarget(this.combatRuntime?.snapshot().enemies ?? [], this.player.position, range, this.huntTarget); this.huntTarget = target?.id ?? null; if (!target) return { x: Math.sin(this.player.rotation.y), z: Math.cos(this.player.rotation.y) }; const facing = { x: target.x - this.player.position.x, z: target.z - this.player.position.z }; if (Math.hypot(facing.x, facing.z) < .001) { facing.x = Math.sin(this.player.rotation.y); facing.z = Math.cos(this.player.rotation.y); } this.combatAimUntil = this.time + .35; this.combatAimAngle = Math.atan2(facing.x, facing.z); return facing; }
   useHuntSupply(id:number):SupplyUseResult{if(!this.combatRuntime||!this.inHunting||this.inTraining||!this.active||this.paused)return {used:false,reason:'location'};const result=this.combatRuntime.consumeSupply(id);if(result.used)this.burst(this.player.position,huntingSupply(id)?.kind==='food'?0xf0bf70:0x81d7a0);return result;}
   huntAttack() { if (!this.combatRuntime || this.paused || !this.active) return false; const job = this.trainingOptions?.job ?? this.combatProfile.job, range = job === 'mage' || job === 'bard' ? 8 : job === 'ranger' ? 10 : 2.8; const events = this.combatRuntime.attack(this.player.position, this.combatFacing(range), this.huntTarget); if (events.length) this.beginAttack(); this.handleHuntEvents(events); return events.length > 0; }
-  useHuntSkill(id: SkillId) { if (!this.combatRuntime || this.paused || !this.active) return false; const range = id==='moonArrow'?14:id==='vinePull'?8:id==='dawnSlash'?7:['starbolt','arrow','pierce','lantern','leafOrb','thunderChain','comet','galeShot','tripleShot','vortex','starfall','storm'].includes(id)?12:id==='charge'?7:id==='trap'?8:6, facing = this.combatFacing(range); const events = this.combatRuntime.cast(id, this.player.position, facing); this.handleHuntEvents(events); const cast = events.some(event => event.type === 'cast'); if (cast) this.beginAttack(id); if (cast && id === 'charge') { this.chargeMotion = { remaining: .2, direction: facing }; } if (cast && id === 'lantern') { const enemy = this.combatRuntime.snapshot().enemies.filter(enemy => enemy.hp > 0).sort((a, b) => Math.hypot(a.x - this.player.position.x, a.z - this.player.position.z) - Math.hypot(b.x - this.player.position.x, b.z - this.player.position.z))[0]; const object = enemy && this.combatWorld?.targetObject(enemy.id); if (object) { this.guideTarget = { object, name: this.inTraining ? '수련 허수아비' : '다음 사냥 대상', arrivalDistance: 2.5 }; this.guideElement.querySelector('b')!.textContent = this.guideTarget.name; this.guideElement.hidden = false; } } return cast; }
+  useHuntSkill(id: SkillId) { if (!this.combatRuntime || this.paused || !this.active) return false; const range = id==='moonArrow'?14:id==='vinePull'?8:id==='dawnSlash'?7:['starbolt','arrow','pierce','lantern','leafOrb','thunderChain','comet','galeShot','tripleShot','vortex','starfall','storm'].includes(id)?12:id==='charge'?7:id==='trap'?8:6, facing = this.combatFacing(range); const events = this.combatRuntime.cast(id, this.player.position, facing); this.handleHuntEvents(events); const cast = events.some(event => event.type === 'cast'); if (cast) { this.syncPersistentHuntCooldowns(); this.beginAttack(id); } if (cast && id === 'charge') { this.chargeMotion = { remaining: .2, direction: facing }; } if (cast && id === 'lantern') { const enemy = this.combatRuntime.snapshot().enemies.filter(enemy => enemy.hp > 0).sort((a, b) => Math.hypot(a.x - this.player.position.x, a.z - this.player.position.z) - Math.hypot(b.x - this.player.position.x, b.z - this.player.position.z))[0]; const object = enemy && this.combatWorld?.targetObject(enemy.id); if (object) { this.guideTarget = { object, name: this.inTraining ? '수련 허수아비' : '다음 사냥 대상', arrivalDistance: 2.5 }; this.guideElement.querySelector('b')!.textContent = this.guideTarget.name; this.guideElement.hidden = false; } } return cast; }
   private handleHuntEvents(events: HuntEvent[]) {
     if (!this.combatRuntime) return; const snapshot = this.combatRuntime.snapshot();
     for (const event of events) {
@@ -1238,7 +1240,26 @@ export class World {
       this.trainingStats.complete ||= complete;
     }
   }
-  resetSkills(){this.skillRuntime.reset();this.trial=null;for(const id of [...this.skillModels.keys()])this.removeSkillModel(id);}
+  private syncPersistentHuntCooldowns(now = Date.now()) {
+    if (!this.combatRuntime || this.inTraining) return;
+    const snap = this.combatRuntime.snapshot();
+    for (const [id, remaining] of Object.entries(snap.cooldowns)) {
+      if (!isSkill(id) || typeof remaining !== 'number') continue;
+      if (remaining > 0.05) this.huntCooldownUntil[id] = Math.max(this.huntCooldownUntil[id] ?? 0, now + remaining * 1000);
+      else if ((this.huntCooldownUntil[id] ?? 0) <= now) delete this.huntCooldownUntil[id];
+    }
+  }
+  private activePersistentHuntCooldowns(now = Date.now()): Partial<Record<SkillId, number>> {
+    const out: Partial<Record<SkillId, number>> = {};
+    for (const [id, until] of Object.entries(this.huntCooldownUntil)) {
+      if (!isSkill(id) || typeof until !== 'number') continue;
+      const rem = (until - now) / 1000;
+      if (rem > 0.05) out[id] = rem;
+      else delete this.huntCooldownUntil[id];
+    }
+    return out;
+  }
+  resetSkills(){this.skillRuntime.reset();this.huntCooldownUntil={};this.trial=null;for(const id of [...this.skillModels.keys()])this.removeSkillModel(id);}
   skillState(id:SkillId){const status=this.combatRuntime?.snapshot();return status?{active:status.effects.some(effect=>effect.skill===id),cooldown:Math.ceil(status.cooldowns[id]??0)}:{active:this.skillRuntime.active(id,this.time),cooldown:Math.ceil(this.skillRuntime.remaining(id,this.time))};}
   get trialSkill(){return this.trial?.id??null;}
   useSkill(id:SkillId,learned:readonly SkillId[]){

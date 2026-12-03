@@ -20,7 +20,7 @@ export type HuntEffect={id:string;skill:SkillId;x:number;z:number;radius:number;
 export type HuntDefeatEvent={type:'defeat';id:string;enemyId:string;enemyType:'melee'|'charge'|'ranged';zone:number;practice:boolean;encounter?:string};
 export type HuntEvent=HuntDefeatEvent|{type:'hit';enemyId:string;damage:number;skill:SkillId|'basic'}|{type:'playerHit';damage:number;hp:number}|{type:'retreat';x:number;z:number}|{type:'cast';skill:SkillId}|{type:'respawn';enemyId:string}|{type:'practiceEffect';skill:SkillId;kind:'block'|'root'|'escape'|'reveal'|'hit';enemyIds?:string[]};
 export type HuntEncounter={id:string;hp:number;damage:number;boss:boolean};
-export type HuntingOptions={upgrades?:Partial<Record<SkillId,number>>;encounter?:HuntEncounter;zone:number;level:number;power:number;job?:JobId|null;learned?:readonly SkillId[];loadout?:readonly(SkillId|null)[];practice?:boolean;practiceMode?:PracticeMode;maxHpMultiplier?:number;damageReduction?:number};
+export type HuntingOptions={upgrades?:Partial<Record<SkillId,number>>;encounter?:HuntEncounter;zone:number;level:number;power:number;job?:JobId|null;learned?:readonly SkillId[];loadout?:readonly(SkillId|null)[];practice?:boolean;practiceMode?:PracticeMode;maxHpMultiplier?:number;damageReduction?:number;initialCooldowns?:Partial<Record<SkillId,number>>};
 export type HuntSnapshot={bossPhase?:number;bossFightSeconds?:number;time:number;zone:number;playerHp:number;maxHp:number;invulnerable:number;enemies:HuntEnemy[];cooldowns:Partial<Record<SkillId,number>>;effects:HuntEffect[];speedMultiplier:number;supplies:{food:number;health:number;mealRemaining:number}};
 type EnemyRuntime=HuntEnemy&{spawn:HuntPoint;ready:number;rootUntil:number;pattern:number};
 type Area=HuntEffect&{damage:number;root:number;trigger:boolean;hit:boolean};
@@ -41,6 +41,13 @@ export class HuntingRuntime{
   this.maxHp=this.profileMaxHp(options);this.hp=this.maxHp;
   this.session=`hunt-${globalThis.crypto?.randomUUID?.()??++runtimeSerial}`;
   this.reset();
+  if(!options.practice&&options.initialCooldowns){
+   for(const [id,remaining] of Object.entries(options.initialCooldowns)){
+    if(isSkill(id)&&typeof remaining==='number'&&Number.isFinite(remaining)&&remaining>0){
+     this.cooldowns[id]=this.time+Math.min(remaining,skillInfo(id).cooldown);
+    }
+   }
+  }
  }
  private profileMaxHp(profile:HuntingOptions){return huntingMaxHp(profile.level,profile.practice?1:profile.maxHpMultiplier??1);}
  updateProfile(profile:Pick<HuntingOptions,'level'|'power'>&Partial<Pick<HuntingOptions,'job'|'learned'|'loadout'|'upgrades'|'maxHpMultiplier'|'damageReduction'>>){if(!Number.isFinite(profile.level)||profile.level<1||!Number.isFinite(profile.power)||profile.power<=0||!validCompanionOptions(profile))return false;const maxHp=this.profileMaxHp({...this.options,...profile});this.hp=Math.min(maxHp,this.hp+Math.max(0,maxHp-this.maxHp));this.maxHp=maxHp;Object.assign(this.options,profile);return true;}
