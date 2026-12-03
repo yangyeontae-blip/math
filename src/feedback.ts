@@ -12,7 +12,8 @@ export function feedbackError(category: string, message: string, consent: boolea
   return '';
 }
 
-export async function sendFeedback(payload: FeedbackPayload, fetcher: typeof fetch = fetch): Promise<void> {
+/** stored: 서버에 메일 설정이 없어 메일 대신 서버 우체통에 보관한 경우(2026-12-03, 메일이 안 와도 '전달'로 보이던 문제). */
+export async function sendFeedback(payload: FeedbackPayload, fetcher: typeof fetch = fetch): Promise<{ stored: boolean }> {
   const error = feedbackError(payload.category, payload.message, payload.consent);
   if (error) throw new Error(error);
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15_000);
@@ -27,6 +28,7 @@ export async function sendFeedback(payload: FeedbackPayload, fetcher: typeof fet
         : response.status === 503 || response.status === 404 ? '의견 받기를 준비 중이에요. 작성한 글은 이 화면에서 유지돼요.'
         : '전송을 확인하지 못했어요. 작성한 글을 유지했으니 다시 시도해 주세요.');
     }
+    return { stored: result.stored === true };
   } catch (error) {
     if (error instanceof TypeError || (error as Error).name === 'AbortError') throw new Error('연결이 불안정해 전송을 확인하지 못했어요. 같은 글로 다시 시도해 주세요.');
     throw error;
