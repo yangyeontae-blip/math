@@ -28,3 +28,7 @@ test('feedback treats missing service, invalid success, provider errors and offl
   }
   await assert.rejects(sendFeedback(payload, (async () => { throw new TypeError('offline'); }) as typeof fetch), /接続|연결/);
 });
+test('메일 설정이 없어 서버 우체통에 보관만 되면 stored로 알려 화면이 "전달"이라고 하지 않게 한다', async () => {
+  assert.deepEqual(await sendFeedback(payload, (async () => Response.json({ ok: true, stored: true })) as typeof fetch), { stored: true });
+  assert.deepEqual(await sendFeedback(payload, (async () => Response.json({ ok: true })) as typeof fetch), { stored: false });
+});

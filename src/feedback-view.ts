@@ -44,8 +44,8 @@ export function showFeedback(open: (html: string, cls?: string) => void, heading
     if (error) { draft.result = error; render(); return; }
     draft.requestId ||= crypto.randomUUID(); draft.busy = true; draft.result = ''; render();
     try {
-      await sendFeedback({ category: draft.category, message: draft.message, consent: draft.consent, requestId: draft.requestId });
-      draft.sent = true; draft.message = ''; draft.consent = false; draft.result = '고맙습니다! 의견을 메일 발송 서비스에 전달했어요.';
+      const { stored } = await sendFeedback({ category: draft.category, message: draft.message, consent: draft.consent, requestId: draft.requestId });
+      draft.sent = true; draft.message = ''; draft.consent = false; draft.result = stored ? '고맙습니다! 의견을 베리숲 우체통에 잘 보관했어요. 운영자가 확인할게요.' : '고맙습니다! 의견을 메일 발송 서비스에 전달했어요.';
     } catch (error) { draft.result = (error as Error).message; }
     finally { draft.busy = false; refreshActive(); }
   };
