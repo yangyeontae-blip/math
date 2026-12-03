@@ -29,21 +29,29 @@ const SPEECH_MS=7000;
 type Speech={id:string;senderId:string;expires:number;width:number;height:number;viewport:number};
 /** soft: 채팅창처럼 가능하면 피하지만, 빈자리가 없으면 말하는 친구 이름표가 위에 겹쳐도 되는 영역이에요. */
 type LabelRect={x:number;top:number;bottom:number;width:number;soft?:boolean};
-/** Prefer above the avatar; use a nearby free column when stacked greetings reach the top of a short screen. */
+/** Prefer above the avatar; stay strictly near the character so crowded plazas never fling nameplates into empty space. */
 export function placePlazaLabel(x:number,y:number,width:number,height:number,viewportWidth:number,viewportHeight:number,occupied:readonly LabelRect[]){
  const minX=8+width/2,maxX=viewportWidth-8-width/2;if(minX>maxX||height>viewportHeight-33)return null;
  const clamp=(v:number)=>Math.max(minX,Math.min(maxX,v));
- const columns=[...new Set([clamp(x),...occupied.flatMap(r=>[clamp(r.x+(r.width+width)/2+6),clamp(r.x-(r.width+width)/2-6)])])].sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
+ const anchorX=clamp(x);
+ const maxDx=Math.min(165,Math.max(Math.round(width*.85)+12,140));
+ const maxUp=height+48;
+ const maxDown=height+55;
+ const nearbySide=[clamp(anchorX+width/2+28),clamp(anchorX-width/2-28)];
+ const columns=[...new Set([anchorX,...nearbySide,...occupied.flatMap(r=>[clamp(r.x+(r.width+width)/2+6),clamp(r.x-(r.width+width)/2-6)])])]
+  .filter(candidate=>Math.abs(candidate-anchorX)<=maxDx)
+  .sort((a,b)=>Math.abs(a-anchorX)-Math.abs(b-anchorX));
  for(const candidate of columns){let bottom=Math.min(y,viewportHeight-8);
   for(let attempt=0;attempt<=occupied.length;attempt++){const overlap=occupied.filter(r=>Math.abs(r.x-candidate)<(r.width+width)/2+4&&bottom>r.top-4&&bottom-height<r.bottom+4);if(!overlap.length)break;bottom=Math.min(...overlap.map(r=>r.top))-5;}
-  if(bottom-height>=25)return {x:candidate,y:bottom};
+  if(bottom-height>=25&&y-bottom<=maxUp)return {x:candidate,y:bottom};
  }
- // Prefer a side column below the toolbar. On narrow phones, use the nearest free vertical slot.
- const fallbackColumns=[...columns].sort((a,b)=>Number(Math.abs(a-x)<width/2+24)-Number(Math.abs(b-x)<width/2+24));
+ // Prefer a side column below the toolbar. On narrow phones, use the nearest free vertical slot close to the avatar.
+ const fallbackColumns=[...columns].sort((a,b)=>Number(Math.abs(a-anchorX)<width/2+24)-Number(Math.abs(b-anchorX)<width/2+24)||Math.abs(a-anchorX)-Math.abs(b-anchorX));
  for(const candidate of fallbackColumns){
-  const bottoms=[Math.max(y,25+height),...occupied.map(r=>r.bottom+5+height)].sort((a,b)=>a-b);
+  const bottoms=[Math.max(y,25+height),...occupied.map(r=>r.bottom+5+height)]
+   .filter(bottom=>bottom-height>=25&&bottom<=viewportHeight-8&&bottom-y<=maxDown&&y-bottom<=maxUp)
+   .sort((a,b)=>Math.abs(a-y)-Math.abs(b-y));
   for(const bottom of bottoms){
-   if(bottom-height<25||bottom>viewportHeight-8)continue;
    if(occupied.some(r=>Math.abs(r.x-candidate)<(r.width+width)/2+4&&bottom>r.top-4&&bottom-height<r.bottom+4))continue;
    return {x:candidate,y:bottom};
   }
@@ -62,7 +70,7 @@ export class PlazaWorld {
   this.hudDirty=false;this.hudKey=key;
   if(!this.hudObserver&&typeof ResizeObserver!=='undefined')this.hudObserver=new ResizeObserver(()=>{this.hudDirty=true;});
   this.hudBoxes=[];
-  for(const node of document.querySelectorAll<HTMLElement>('#hud .player-card,#hud .top-actions,#hud .brand-mini,#hud .display-controls,#hud .plaza-tools,#hud .plaza-chat')){
+  for(const node of document.querySelectorAll<HTMLElement>('#hud .player-card,#hud .top-actions,#hud .brand-mini,#hud .display-controls,#hud .plaza-tools,#hud .plaza-chat,#hud .location-pill')){
    if(!this.observedHud.has(node)){this.hudObserver?.observe(node);this.observedHud.add(node);}
    const r=node.getBoundingClientRect();if(r.width>0&&r.height>0)this.hudBoxes.push({x:r.x+r.width/2,top:r.top-6,bottom:r.bottom+6,width:r.width+12,soft:node.classList.contains('plaza-chat')});
   }
@@ -166,6 +174,16 @@ export class PlazaWorld {
    if(!detail){for(const part of this.far){const offset=this.partPosition.copy(part.offset);if(p.ride>=0)offset.y+=.7;offset.applyAxisAngle(T.Object3D.DEFAULT_UP,actor.angle).add(actor.position);this.quaternion.setFromAxisAngle(T.Object3D.DEFAULT_UP,actor.angle);this.matrix.compose(offset,this.quaternion,part.scale);part.mesh.setMatrixAt(farCount,this.matrix);part.mesh.setColorAt(farCount,this.partColor.setHex(part.color(p)));}farCount++;}
    actor.bubble.hidden=this.clock>actor.emoteUntil;
    const effect=active&&!low&&!reduced&&effectCount<3&&actor.position.distanceToSquared(player.position)<225&&!!profileTitles(p).definition;if(effect)effectCount++;this.updateTitleAura('peer:'+actor.state.id,profileTitles(p).definition,actor.position,effect,moving,p.ride>=0);if(actor.label.classList.contains('has-title-effects')!==effect)actor.label.classList.toggle('has-title-effects',effect);
+  }
+  // Place speaking or emoting peers first, then nearest peers, so crowded plazas keep active labels anchored above their owners.
+  const labelOrder=[...sorted].sort((a,b)=>{
+   const aActive=Number(this.speeches.has(a.label)||!a.bubble.hidden);
+   const bActive=Number(this.speeches.has(b.label)||!b.bubble.hidden);
+   if(aActive!==bActive)return bActive-aActive;
+   return a.position.distanceToSquared(player.position)-b.position.distanceToSquared(player.position);
+  });
+  for(const actor of labelOrder){
+   const p=actor.state.profile;
    this.place(actor.label,actor.position,p.ride>=0?4.4:3,camera,width,height,active,occupied);
   }
   const cached=sorted.filter(a=>a.model&&!a.model.root.visible).reverse();let total=sorted.filter(a=>a.model).length;for(const a of cached){if(total<=(low?8:14))break;a.model!.root.removeFromParent();a.model!.dispose();a.model=null;total--;}

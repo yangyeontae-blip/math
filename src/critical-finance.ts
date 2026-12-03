@@ -1,9 +1,12 @@
 import type { Save, SchoolGrade } from './rules';
 import {
   ensureFinanceSociology,
+  extractPaperCheckDate,
   gradeBandFor,
   MAX_WALLET_BERRIES,
+  prunePaperChecks,
   recordDecision,
+  type FinanceSociologySave,
   type GradeBand,
   type ReasonTag,
 } from './finance-sociology';
@@ -250,12 +253,17 @@ export const NEWSPAPER_CRITICAL_CHECKS: readonly NewspaperCriticalCheck[] = [
   },
 ];
 
+/** 선택 학년에 맞는 기본 사건 목록만 반환합니다. */
 export function casesForGrade(grade: SchoolGrade): CriticalCase[] {
   const band = gradeBandFor(grade);
-  return [
-    ...CRITICAL_CASES.filter(c => c.band === band),
-    ...CRITICAL_CASES.filter(c => c.band !== band),
-  ];
+  return CRITICAL_CASES.filter(c => c.band === band);
+}
+
+/** 더 도전하기(다른 학년군) 사건 목록을 별도로 반환합니다. */
+export function challengeCasesForGrade(grade: SchoolGrade): CriticalCase[] {
+  const band = gradeBandFor(grade);
+  const rank: Record<GradeBand, number> = { low: 0, mid: 1, high: 2 };
+  return CRITICAL_CASES.filter(c => rank[c.band] > rank[band]);
 }
 
 export function dailyNewspaperCheck(dateKey: string): NewspaperCriticalCheck {
@@ -299,6 +307,15 @@ export function submitCriticalCase(
   };
 }
 
+export function hasClaimedNewspaperCheck(fin: FinanceSociologySave, dateKey: string, checkId?: string): boolean {
+  const key = checkId ? `${dateKey}:${checkId}` : null;
+  if (key && fin.paperChecks.includes(key)) return true;
+  if (fin.paperChecks.some(entry => entry.startsWith(`${dateKey}:`))) return true;
+  const isoDate = extractPaperCheckDate(dateKey);
+  if (isoDate && fin.paperCheckWatermark && isoDate <= fin.paperCheckWatermark) return true;
+  return false;
+}
+
 export function submitNewspaperCheck(
   s: Save,
   dateKey: string,
@@ -309,8 +326,13 @@ export function submitNewspaperCheck(
   const correct = picked === check.kind;
   const key = `${dateKey}:${check.id}`;
   let rewardBerries = 0;
-  if (correct && !fin.paperChecks.includes(key)) {
-    fin.paperChecks.push(key);
+  if (correct && !hasClaimedNewspaperCheck(fin, dateKey, check.id)) {
+    const nextTotal = Math.max(fin.paperChecksTotal ?? fin.paperChecks.length, fin.paperChecks.length) + 1;
+    const pruned = prunePaperChecks([...fin.paperChecks, key], fin.paperCheckWatermark, nextTotal);
+    fin.paperChecks = pruned.paperChecks;
+    if (pruned.paperCheckWatermark) fin.paperCheckWatermark = pruned.paperCheckWatermark;
+    if (pruned.paperChecksTotal !== undefined) fin.paperChecksTotal = pruned.paperChecksTotal;
+
     rewardBerries = PAPER_CHECK_REWARD_BERRIES;
     s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + rewardBerries);
     recordDecision(s, {

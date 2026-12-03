@@ -225,7 +225,7 @@ import { emptyStory, type StoryProgress } from './story';
 import { validActivity } from './story-activities';
 import { validPetFriends, type PetFriends } from './pet-care';
 import { emptyAdventure, defaultDesign, validAdventure, type AdventureProgress } from './adventure';
-import { emptyFinanceSociology, normalizeFinanceSociology, validFinanceSociology, type FinanceSociologySave } from './finance-sociology';
+import { emptyFinanceSociology, repairFinanceSociology, validFinanceSociology, type FinanceSociologySave } from './finance-sociology';
 export const ROOM_GRID_COLUMNS = 5;
 export const ROOM_GRID_ROWS = 4;
 export interface Save {
@@ -1005,7 +1005,11 @@ export function validateSave(value: unknown): Save {
   if (s.fishing === undefined) s.fishing = emptyFishing();
   if (s.donation === undefined) s.donation = { given: 0, gifts: 0 };
   if (s.workshop === undefined) s.workshop = emptyPotionWorkshop();
-  if (s.finSoc === undefined || (typeof s.finSoc === 'object' && s.finSoc !== null && 'wallet' in s.finSoc)) s.finSoc = normalizeFinanceSociology(s.finSoc, typeof s.grade === 'number' && Number.isInteger(s.grade) && s.grade >= 1 && s.grade <= 6 ? s.grade : 3);
+  if (s.finSoc === undefined || !validFinanceSociology(s.finSoc)) {
+    const finGrade = typeof s.grade === 'number' && Number.isInteger(s.grade) && s.grade >= 1 && s.grade <= 6 ? s.grade as SchoolGrade : 3;
+    const repaired = repairFinanceSociology(s.finSoc, finGrade);
+    if (repaired.state) s.finSoc = repaired.state;
+  }
   // 4학년 '각도와 삼각형길'을 각도·삼각형 두 지역으로 나눴어요. 예전 진행은 삼각형 지역에도 그대로 이어 줘요(저장 구조 버전은 그대로예요).
   if (s.curriculum?.units && !s.curriculum.units.triangle) { const angle = s.curriculum.units.lengthTime; s.curriculum.units.triangle = s.grade === 4 && angle ? structuredClone(angle) : emptyCurriculumUnit(); }
   if (s.potions === undefined) s.potions = { stock: s.teacherMode ? POTIONS.map(() => 9) : POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 };

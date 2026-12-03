@@ -4,7 +4,9 @@ import {
   DETECTIVE_REWARD_BERRIES,
   PAPER_CHECK_REWARD_BERRIES,
   casesForGrade,
+  challengeCasesForGrade,
   dailyNewspaperCheck,
+  hasClaimedNewspaperCheck,
   submitCriticalCase,
   submitNewspaperCheck,
 } from './critical-finance';
@@ -14,39 +16,56 @@ const esc = (v: string) =>
   v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const n = (v: number) => v.toLocaleString('ko-KR');
 
-const BAND_LABEL = { low: '쉬움', mid: '보통', high: '도전' } as const;
+const BAND_LABEL = { low: '1~2학년', mid: '3~4학년', high: '5~6학년' } as const;
 
-/** 부스 4: 🕵️ 수상한 장터 탐정단 (두 가판대 비교 & 실제 +80베리 탐정 수당) */
+/** 부스 4: 🕵️ 수상한 장터 탐정단 (학년 맞춤 사건 + 별도 '더 도전하기') */
 export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: string): void {
   const fin = ensureFinanceSociology(s);
-  const all = casesForGrade(s.grade);
-  const active = all.find(c => c.id === selectedId) ?? all.find(c => !fin.solvedCases.includes(c.id)) ?? all[0];
+  const gradeCases = casesForGrade(s.grade);
+  const challengeCases = challengeCasesForGrade(s.grade);
+  const allSelectable = [...gradeCases, ...challengeCases];
+  const active =
+    allSelectable.find(c => c.id === selectedId) ??
+    gradeCases.find(c => !fin.solvedCases.includes(c.id)) ??
+    gradeCases[0];
+  const isChallengeSelected = challengeCases.some(c => c.id === active.id);
   const alreadySolved = fin.solvedCases.includes(active.id);
+  const gradeSolvedCount = gradeCases.filter(c => fin.solvedCases.includes(c.id)).length;
 
-  const listHtml = all
-    .map(c => {
-      const done = fin.solvedCases.includes(c.id);
-      const current = c.id === active.id;
-      return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-case-id="${c.id}" aria-pressed="${current}">
-        <span>${c.icon} ${esc(c.title)}</span>
-        <small>${BAND_LABEL[c.band]} · ${done ? '해결 완료 ✓' : `수당 +${DETECTIVE_REWARD_BERRIES}베리`}</small>
-      </button>`;
-    })
-    .join('');
+  const renderCasePills = (list: readonly typeof active[]) =>
+    list
+      .map(c => {
+        const done = fin.solvedCases.includes(c.id);
+        const current = c.id === active.id;
+        return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-case-id="${c.id}" aria-pressed="${current}">
+          <span>${c.icon} ${esc(c.title)}</span>
+          <small>${BAND_LABEL[c.band]} · ${done ? '해결 완료 ✓' : `수당 +${DETECTIVE_REWARD_BERRIES}베리`}</small>
+        </button>`;
+      })
+      .join('');
+
+  const challengeSection = challengeCases.length
+    ? `<details class="finsoc-clue" ${isChallengeSelected ? 'open' : ''}>
+        <summary>🌟 더 도전하기 (상위 학년 사건 ${challengeCases.length}건 · 선택 활동)</summary>
+        <p><small>${s.grade}학년 기본 진도에는 포함되지 않으며, 더 어려운 장터 사건을 풀어 보고 싶을 때만 열어 볼 수 있어요.</small></p>
+        <div class="finsoc-case-list" role="list" data-challenge-cases>${renderCasePills(challengeCases)}</div>
+      </details>`
+    : '';
 
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">금융의 숲 · 여우 탐정네</span>
+        <span class="finsoc-kicker">금융의 숲 · 여우 탐정네 (${s.grade}학년 맞춤)</span>
         <h2>🕵️ 수상한 장터 탐정단</h2>
-        <p>가짜 세일·확률 상자·숨은 수리비 함정에 속지 않고 똑똑한 선택을 찾으면 <b>사건마다 탐정 수당 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 해결 ${fin.solvedCases.length}/${all.length})</p>
+        <p>${s.grade}학년에 알맞은 장터 사건을 살펴보고 똑똑한 선택을 찾으면 <b>사건마다 탐정 수당 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeCases.length})</p>
       </header>
 
-      <div class="finsoc-case-list" role="list">${listHtml}</div>
+      <div class="finsoc-case-list" role="list" data-grade-cases>${renderCasePills(gradeCases)}</div>
+      ${challengeSection}
 
       <article class="finsoc-case-detail">
         <header>
-          <span class="finsoc-pill">${esc(active.theme)} · ${alreadySolved ? '수당 수령 완료 ✓' : `첫 해결 보너스 🍓 +${DETECTIVE_REWARD_BERRIES}베리`}</span>
+          <span class="finsoc-pill">${BAND_LABEL[active.band]} · ${esc(active.theme)} · ${alreadySolved ? '수당 수령 완료 ✓' : `첫 해결 수당 🍓 +${DETECTIVE_REWARD_BERRIES}베리`}</span>
           <h3>${active.icon} ${esc(active.title)}</h3>
         </header>
 
@@ -120,7 +139,7 @@ export function mountNewspaperCriticalBox(
   const dateKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
   const check = dailyNewspaperCheck(dateKey);
   const fin = ensureFinanceSociology(s);
-  const alreadyDone = fin.paperChecks.includes(`${dateKey}:${check.id}`);
+  const alreadyDone = hasClaimedNewspaperCheck(fin, dateKey, check.id);
 
   container.innerHTML = `
     <div class="finsoc-paper-check">

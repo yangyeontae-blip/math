@@ -475,8 +475,179 @@ button.is-selected {
   margin-top: 0;
 }
 
+/* 실제 상점 물건 연결 꿈 저금통 · 주스 가게 생활 연출 · 간결 안내판 */
+.finsoc-wallet.is-tight {
+  margin-top: 8px;
+}
+.finsoc-wallet.is-tight > div {
+  padding: 7px 10px;
+}
+.finsoc-lesson-banner.is-spotlight {
+  background: #e7f4e2;
+  border-color: var(--color-primary, #36774b);
+}
+.finsoc-booth-card.is-compact {
+  padding: 10px 12px;
+  gap: 8px;
+}
+.finsoc-booth-card.is-compact .finsoc-booth-top {
+  align-items: center;
+}
+.finsoc-booth-meta {
+  flex: 1;
+  min-width: 0;
+}
+.finsoc-booth-meta small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #6d624f);
+}
+.finsoc-goal-head,
+.finsoc-goal-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.finsoc-goal-hero-body {
+  flex: 1;
+  min-width: 0;
+}
+.finsoc-goal-art {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff8e4;
+  border: 1.5px solid #d9c8a3;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.finsoc-goal-art.is-lg {
+  width: 68px;
+  height: 68px;
+}
+.finsoc-goal-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary, #36774b);
+}
+.finsoc-juice-scene {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff7e2;
+  border: 1.5px solid #e0cfa8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+}
+.finsoc-visitors {
+  font-size: 1.35rem;
+  letter-spacing: 2px;
+  flex-shrink: 0;
+}
+.finsoc-juice-scene p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.finsoc-juice-prep {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.finsoc-cup-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.finsoc-cup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  background: #fffdf5;
+  border: 1.5px solid #d7c7a0;
+  font-size: 1.05rem;
+}
+.finsoc-cup em {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-text-muted, #6d624f);
+}
+.finsoc-cup.is-sold {
+  background: #e4f3e0;
+  border-color: var(--color-primary, #36774b);
+}
+.finsoc-cup.is-leftover {
+  background: #fff2de;
+  border-style: dashed;
+}
+.finsoc-receipt-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.finsoc-receipt-calc > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  padding: 3px 0;
+  border-bottom: 1px dashed #e2d5b7;
+}
+.finsoc-receipt-calc > div.is-total {
+  border-bottom: none;
+  border-top: 2px solid #c5b189;
+  padding-top: 6px;
+  font-size: 0.96rem;
+}
+.finsoc-receipt-calc dt,
+.finsoc-receipt-calc dd {
+  margin: 0;
+}
+.finsoc-receipt-table-wrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+.finsoc-receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.finsoc-receipt-table th,
+.finsoc-receipt-table td {
+  padding: 5px 8px;
+  text-align: center;
+  border-bottom: 1px solid #e2d5b7;
+}
+.finsoc-hint-small {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-text-muted, #6d624f);
+}
+
 @media (max-width: 600px) {
   .finsoc-wallet {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .finsoc-wallet > div {
+    padding: 7px 8px;
+  }
+  .finsoc-wallet strong {
+    font-size: 0.98rem;
+  }
+  .finsoc-juice-scene {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

@@ -57,6 +57,22 @@ test('3D Finance Forest entered from Shop Street runs all 5 real-Berry booths an
   expect(forestEntities).toEqual(
     expect.arrayContaining(['finSeedBooth', 'finGoalBooth', 'finJuiceBooth', 'finDetectiveBooth', 'finCoopBooth', 'financeForestExit']),
   );
+  await page.evaluate(() => window.__berry.getWorld().setPaused(true));
+  try {
+    await page.screenshot({ path: info.outputPath('finance-forest-3d.png') });
+  } finally {
+    await page.evaluate(() => window.__berry.getWorld().setPaused(false));
+  }
+
+  // 2-b. 중앙 안내판(간결 첫 화면 + 지금 할 일 하나) 확인
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(-3.2, 0, 4.4));
+  await expect(page.locator('#interact')).toContainText('안내판');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
+  await expect(page.locator('.finsoc-lesson-banner.is-spotlight')).toBeVisible();
+  expect(await page.locator('.finsoc-paper').evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: info.outputPath('finance-hub.png') });
+  await page.evaluate(() => window.__berry.closeModal());
 
   // 3. 부스 1: 새싹 지원소 (+300 실제 베리 수령 & 비상금 100베리 보관 + 돌발 소나기 +50베리)
   await page.evaluate(() => window.__berry.getWorld().player.position.set(0, 0, -2.5));
@@ -72,45 +88,77 @@ test('3D Finance Forest entered from Shop Street runs all 5 real-Berry booths an
   expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(300);
   await page.evaluate(() => window.__berry.closeModal());
 
-  // 4. 부스 3: 곰돌이 주스 가게 (실제 100베리 재료비로 5잔 판매 정산)
+  // 3-b. 부스 2: 내 꿈 저금통 (실제 상점 물건 반짝 킥보드 300베리 목표 선택 → 저금 → 달성 → 라이딩 상점 연결)
+  await page.evaluate(() => window.__berry.getWorld().player.position.set(-8.3, 0, 3.4));
+  await expect(page.locator('#interact')).toContainText('꿈 저금통');
+  if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
+  else await page.keyboard.press('e');
+  await page.locator('[data-dream-goal="goal-ride-scooter"]').click();
+  await expect(page.locator('.finsoc-goal-hero')).toContainText('반짝 킥보드');
+  await page.locator('[data-dream-save="300"]').click();
+  await page.screenshot({ path: info.outputPath('finance-goal.png') });
+  await page.locator('#dream-claim').click();
+  await expect(page.locator('.collection-detail h3')).toContainText('반짝 킥보드');
+  expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(330);
+  await page.evaluate(() => window.__berry.closeModal());
+
+  // 4. 부스 3: 곰돌이 주스 가게 (실제 100베리 재료비로 5잔 판매 정산 & 영수증 확인)
   await page.evaluate(() => window.__berry.getWorld().player.position.set(-8.3, 0, -6.0));
   await expect(page.locator('#interact')).toContainText('주스 가게');
   if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
   else await page.keyboard.press('e');
   await page.locator('[data-juice-price="35"]').click();
   await expect(page.locator('#juice-receipt')).toContainText('영수증');
+  await expect(page.locator('#juice-receipt .finsoc-cup')).toHaveCount(5);
+  await page.screenshot({ path: info.outputPath('finance-juice.png') });
   await page.evaluate(() => window.__berry.closeModal());
 
-  // 5. 부스 4: 수상한 장터 탐정단 (정답 시 실제 +80베리 수당)
+  // 5. 부스 4: 수상한 장터 탐정단 (4학년 맞춤 사건만 기본 노출 + 정답 시 실제 +80베리 수당)
   const berriesBeforeDetective = await page.evaluate(() => window.__berry.getState().berries);
   await page.evaluate(() => window.__berry.getWorld().player.position.set(8.3, 0, -6.0));
   await expect(page.locator('#interact')).toContainText('여우 탐정');
   if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
   else await page.keyboard.press('e');
+  await expect(page.locator('[data-grade-cases] [data-case-id]')).toHaveCount(3);
   await page.locator('[data-choice-id="a"]').click();
   await expect(page.locator('#detective-feedback')).toContainText('+80베리');
   expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(berriesBeforeDetective + 80);
   await page.evaluate(() => window.__berry.closeModal());
 
-  // 6. 부스 5: 모두의 나무 협동조합 (투표 즉시 3D 금융의 숲에 꽃길 벤치 표시!)
+  // 6. 부스 5: 내 숲 꾸미기 체험 (가상 14표 없음 + 꽃벤치 -> 가로등 변경 투표 시 이전 표 제거 & 3D 시설 교체)
   await page.evaluate(() => window.__berry.getWorld().player.position.set(8.3, 0, 3.4));
   await expect(page.locator('#interact')).toContainText('나무 협동조합');
   if (info.project.name === 'mobile') await page.locator('#touch-talk').click();
   else await page.keyboard.press('e');
+  await expect(page.locator('.finsoc-equity-note')).toContainText('선택 0표');
   await page.locator('[data-coop-vote="flowers"]').click();
-  const flowersVisible = await page.evaluate(() => {
-    let visible = false;
+  await expect(page.locator('.finsoc-equity-note')).toContainText('선택 1표');
+  await page.locator('[data-coop-vote="lanterns"]').click();
+  await expect(page.locator('.finsoc-equity-note')).toContainText('선택 1표');
+  await page.screenshot({ path: info.outputPath('finance-coop.png') });
+  const decorState = await page.evaluate(() => {
+    const out = { flowers: false, lanterns: false };
     window.__berry.getWorld().scene.traverse(o => {
-      if (o.userData?.coopKind === 'flowers') visible = o.visible;
+      if (o.userData?.coopKind === 'flowers') out.flowers = o.visible;
+      if (o.userData?.coopKind === 'lanterns') out.lanterns = o.visible;
     });
-    return visible;
+    return out;
   });
-  expect(flowersVisible).toBe(true);
+  expect(decorState).toEqual({ flowers: false, lanterns: true });
   await page.evaluate(() => window.__berry.closeModal());
 
-  // 7. 상점거리로 복귀 확인
+  // 7. 상점거리로 복귀 + 새로고침 후 자산·선택 복원 확인
+  const berriesBeforeReload = await page.evaluate(() => window.__berry.getState().berries);
   await page.locator('#plaza-return').click();
   await expect(page.locator('.location-pill')).toContainText('상점거리');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#continue').click();
+  await expect(page.locator('#hud')).toBeVisible({ timeout: 30000 });
+  const restored = await page.evaluate(() => window.__berry.getState());
+  expect(restored.berries).toBe(berriesBeforeReload);
+  expect(restored.finSoc.emergencyBerries).toBe(100);
+  expect(restored.finSoc.coopChoice).toBe('lanterns');
+  expect(restored.finSoc.completedGoals).toContain('goal-ride-scooter');
 
   expect(errors).toEqual([]);
 });

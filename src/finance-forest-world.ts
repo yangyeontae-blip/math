@@ -102,21 +102,108 @@ export function financeForestGateModel(): T.Group {
   return g;
 }
 
-function buildBoothBase(
-  roofColor: number,
-  trimColor: number,
-  wallColor = 0xfaf0d7,
-): T.Group {
+/** 1. 새싹 지원소 & 비상금 금고 — 둥근 지붕 통나무 금고 오두막 + 황금 다이얼 + 동전 주머니 */
+function buildSeedVaultBooth(): T.Group {
   const g = new T.Group();
-  addBox(g, 0xcabfa3, 0, 0.1, 0, 3.8, 0.2, 3.2);
-  addBox(g, wallColor, 0, 1.15, -0.2, 3.2, 1.9, 2.2);
-  addBox(g, 0x856244, 0, 0.62, 1.05, 2.8, 0.85, 0.65);
-  addBox(g, 0xf3deb6, 0, 1.08, 1.05, 2.95, 0.12, 0.78);
+  // 돌 기단과 둥근 앞계단
+  addCyl(g, 0xd1c5a8, 0, 0.12, 0.15, 2.25, 2.38, 0.24, 18);
+  // 따뜻한 크림 벽체와 둥근 나무 기둥
+  addBox(g, 0xfaf1da, 0, 1.18, -0.25, 3.3, 1.9, 2.25);
+  for (const sx of [-1.55, 1.55]) {
+    addCyl(g, 0x775438, sx, 1.2, 0.92, 0.14, 0.16, 2.0, 10);
+  }
+  // 숲초록 박공 지붕 + 둥근 금고 돔 장식
   for (const side of [-1, 1]) {
-    const slope = addBox(g, roofColor, side * 0.92, 2.48, 0, 2.2, 0.2, 3.2);
+    const slope = addBox(g, 0x4b8b56, side * 0.96, 2.52, -0.05, 2.3, 0.22, 3.25);
     slope.rotation.z = -side * 0.36;
   }
-  addBox(g, trimColor, 0, 2.82, 0, 0.36, 0.2, 3.3);
+  addBox(g, 0x33653c, 0, 2.86, -0.05, 0.38, 0.22, 3.35);
+  // 창구 카운터 & 황금 비상금 금고(다이얼 포함)
+  addBox(g, 0x805d3f, 0, 0.64, 1.02, 2.85, 0.88, 0.68);
+  addBox(g, 0xf2ddb4, 0, 1.12, 1.02, 3.0, 0.12, 0.8);
+  addBox(g, 0x6b7c74, -0.68, 1.5, 0.98, 0.76, 0.72, 0.56); // 금고 본체
+  addCyl(g, 0xf2c95c, -0.68, 1.52, 1.29, 0.2, 0.2, 0.06, 14).rotation.x = Math.PI / 2; // 황금 다이얼
+  addBall(g, 0xf7d774, 0.35, 1.32, 1.0, 0.22, 0.24, 0.22); // 베리 동전 주머니
+  addBall(g, 0x74bf68, 0.92, 1.4, 1.0, 0.26, 0.32, 0.26); // 새싹 화분
+  // 양옆 새싹 화단
+  for (const sx of [-2.0, 2.0]) {
+    addBox(g, 0x8a6443, sx, 0.26, 0.85, 0.72, 0.36, 0.72);
+    addBall(g, 0x68ae5e, sx, 0.56, 0.85, 0.32, 0.28, 0.32);
+  }
+  return g;
+}
+
+/** 2. 내 꿈 저금통 공방 — 줄무늬 천막 + 목공 작업대 + 돼지저금통·진열 선반 */
+function buildDreamGoalWorkshop(): T.Group {
+  const g = new T.Group();
+  addBox(g, 0xd4c6a8, 0, 0.1, 0, 4.0, 0.2, 3.3);
+  addBox(g, 0xfff3de, 0, 1.15, -0.35, 3.4, 1.85, 2.0);
+  // 살구·크림 줄무늬 천막 지붕
+  for (let i = 0; i < 5; i++) {
+    const stripe = addBox(g, i % 2 === 0 ? 0xd97d66 : 0xfff3db, -1.4 + i * 0.7, 2.38, 0.35, 0.68, 0.18, 2.95);
+    stripe.rotation.x = 0.28;
+  }
+  addBox(g, 0x9b5240, 0, 2.75, -0.7, 3.55, 0.26, 0.32);
+  // 목공 진열대 + 분홍 저금통 & 황금 동전 투입구
+  addBox(g, 0x946a46, 0, 0.62, 1.02, 2.9, 0.84, 0.72);
+  addBox(g, 0xf7e3be, 0, 1.08, 1.02, 3.05, 0.12, 0.82);
+  addBall(g, 0xf5a6b8, -0.1, 1.44, 1.02, 0.42, 0.34, 0.36); // 저금통 몸통
+  addBall(g, 0xf28da5, -0.1, 1.4, 1.36, 0.14, 0.12, 0.08); // 코
+  addBox(g, 0xffd56b, -0.1, 1.8, 1.02, 0.28, 0.08, 0.08); // 동전
+  // 작은 목표 물건 선반(모자·선물 상자 소품)
+  addBox(g, 0x87c6e0, 0.92, 1.34, 1.02, 0.42, 0.36, 0.42);
+  addBox(g, 0xffd86b, 0.92, 1.54, 1.02, 0.46, 0.08, 0.12);
+  addBall(g, 0xf7e29c, -1.05, 1.32, 1.02, 0.22, 0.26, 0.22, 0x6e5415); // 공방 랜턴
+  return g;
+}
+
+/** 3. 곰돌이 주스 가게 — 주황 줄무늬 차양 + 과일 상자 + 주스 병 진열 + 가격표 칠판 + 손님 의자 */
+function buildJuiceStandBooth(): T.Group {
+  const g = new T.Group();
+  addBox(g, 0xd8cba8, 0, 0.1, 0.1, 4.1, 0.2, 3.5);
+  addBox(g, 0xfff5de, 0, 1.12, -0.35, 3.3, 1.8, 1.95);
+  // 주황-크림 스트라이프 차양
+  for (let i = 0; i < 5; i++) {
+    const awning = addBox(g, i % 2 === 0 ? 0xe5943c : 0xfff6e0, -1.36 + i * 0.68, 2.34, 0.35, 0.66, 0.16, 2.8);
+    awning.rotation.x = 0.26;
+  }
+  // 카운터 + 3색 유리 주스 병
+  addBox(g, 0x8c633e, 0, 0.62, 0.98, 2.95, 0.84, 0.72);
+  addBox(g, 0xf9e7c3, 0, 1.08, 0.98, 3.1, 0.12, 0.82);
+  addCyl(g, 0xff6e7f, -0.7, 1.42, 0.98, 0.18, 0.22, 0.56, 12); // 딸기 주스
+  addCyl(g, 0xffcc4d, -0.08, 1.42, 0.98, 0.18, 0.22, 0.56, 12); // 레몬 주스
+  addCyl(g, 0x83ce6b, 0.54, 1.42, 0.98, 0.18, 0.22, 0.56, 12); // 사과 주스
+  // 앞쪽 과일 상자(딸기·레몬)
+  addBox(g, 0xa87a4c, -1.55, 0.36, 1.15, 0.78, 0.52, 0.64);
+  for (const [fx, fz, col] of [[-1.72, 1.08, 0xf25c6e], [-1.42, 1.08, 0xf25c6e], [-1.58, 1.26, 0xffd052]] as const) {
+    addBall(g, col, fx, 0.68, fz, 0.15, 0.14, 0.15);
+  }
+  // 입간판 가격표 칠판
+  addBox(g, 0x6e4e35, 1.72, 0.68, 1.12, 0.66, 0.92, 0.14);
+  addBox(g, 0x2f4b3e, 1.72, 0.72, 1.2, 0.54, 0.7, 0.04);
+  return g;
+}
+
+/** 4. 수상한 장터 탐정단 — 남보라 뾰족 지붕 + 대형 돋보기 상징 + A/B 비교 가판대 */
+function buildDetectiveBooth(): T.Group {
+  const g = new T.Group();
+  addBox(g, 0xcabfa3, 0, 0.1, 0, 3.9, 0.2, 3.3);
+  addBox(g, 0xf4eee0, 0, 1.18, -0.25, 3.25, 1.92, 2.2);
+  // 남보라 뾰족 지붕
+  for (const side of [-1, 1]) {
+    const slope = addBox(g, 0x625d94, side * 0.94, 2.55, -0.08, 2.25, 0.22, 3.18);
+    slope.rotation.z = -side * 0.42;
+  }
+  addBox(g, 0x413d69, 0, 2.92, -0.08, 0.34, 0.22, 3.25);
+  // 지붕 앞면 황동 돋보기 엠블럼 (위 간판 '수상한 장터 탐정'과 겹치지 않는 높이)
+  addCyl(g, 0xd8b45c, 0, 2.28, 0.96, 0.3, 0.3, 0.1, 16).rotation.x = Math.PI / 2;
+  addCyl(g, 0xa8dcf0, 0, 2.28, 0.98, 0.22, 0.22, 0.12, 16).rotation.x = Math.PI / 2;
+  // 카운터 위 A/B 가격 비교 상자 두 개
+  addBox(g, 0x7b5b40, 0, 0.62, 1.02, 2.85, 0.84, 0.68);
+  addBox(g, 0xf0ddb7, 0, 1.08, 1.02, 2.98, 0.12, 0.78);
+  addBox(g, 0x6db578, -0.72, 1.36, 1.02, 0.62, 0.44, 0.48); // 정직한 상자 A
+  addBox(g, 0xe87a7a, 0.72, 1.36, 1.02, 0.62, 0.44, 0.48); // 수상한 특가 상자 B
+  addBox(g, 0xfff8df, 0, 1.48, 0.96, 0.46, 0.58, 0.08); // 단서 메모판
   return g;
 }
 
@@ -129,6 +216,23 @@ function buildTree(x: number, z: number, scale = 1, leafColor = 0x6ba663): T.Gro
   addBall(g, 0x7db972, 0.55, 2.3, 0.35, 0.85, 0.75, 0.85);
   addBall(g, 0x5c9655, -0.55, 2.35, -0.25, 0.9, 0.78, 0.9);
   return g;
+}
+
+function addFlowerCluster(parent: T.Object3D, x: number, z: number, color: number) {
+  addBall(parent, 0x5d9d54, x, 0.14, z, 0.42, 0.16, 0.42);
+  addBall(parent, color, x - 0.16, 0.26, z + 0.1, 0.13, 0.11, 0.13);
+  addBall(parent, 0xffe07d, x + 0.18, 0.26, z - 0.08, 0.12, 0.1, 0.12);
+  addBall(parent, color, x + 0.02, 0.28, z + 0.18, 0.11, 0.1, 0.11);
+}
+
+function addWoodFence(parent: T.Object3D, x: number, z: number, length: number, horizontal = true) {
+  const posts = Math.max(2, Math.round(length / 1.4) + 1);
+  for (let i = 0; i < posts; i++) {
+    const t = -length / 2 + (length * i) / (posts - 1);
+    addCyl(parent, 0x8b6745, horizontal ? x + t : x, 0.42, horizontal ? z : z + t, 0.08, 0.09, 0.84, 8);
+  }
+  addBox(parent, 0x9c7651, x, 0.56, z, horizontal ? length : 0.09, 0.1, horizontal ? 0.09 : length);
+  addBox(parent, 0x9c7651, x, 0.28, z, horizontal ? length : 0.09, 0.1, horizontal ? 0.09 : length);
 }
 
 export function buildFinanceForestScene(): {
@@ -149,8 +253,9 @@ export function buildFinanceForestScene(): {
   addBox(staticGroup, 0x86ba7c, 0, -0.55, 0, 42, 1.1, 38);
   addBox(staticGroup, 0x8a6d4b, 0, -1.3, 0, 41, 0.5, 37);
 
-  // 중앙 원형 돌광장과 다섯 갈래 산책길
-  addCyl(staticGroup, 0xe7dcc0, 0, 0.04, 0, 4.6, 4.8, 0.08, 24);
+  // 중앙 원형 돌광장과 다섯 갈래 산책길 + 디딤돌 포인트
+  addCyl(staticGroup, 0xe7dcc0, 0, 0.04, 0, 4.7, 4.9, 0.08, 24);
+  addCyl(staticGroup, 0xd8c8a3, 0, 0.055, 0, 1.65, 1.75, 0.05, 18); // 광장 중앙 문양 돌
   addBox(staticGroup, 0xe7dcc0, 0, 0.035, 6.2, 3.2, 0.07, 12.5);
   addBox(staticGroup, 0xe7dcc0, 0, 0.035, -2.5, 2.8, 0.07, 5.4);
   addBox(staticGroup, 0xe7dcc0, -5.6, 0.035, 2.2, 10.5, 0.07, 2.4);
@@ -159,6 +264,30 @@ export function buildFinanceForestScene(): {
   addBox(staticGroup, 0xe7dcc0, 5.6, 0.035, -5.5, 10.5, 0.07, 2.2);
   addBox(staticGroup, 0xe7dcc0, -9.2, 0.035, -2.0, 2.2, 0.07, 8.8);
   addBox(staticGroup, 0xe7dcc0, 9.2, 0.035, -2.0, 2.2, 0.07, 8.8);
+
+  // 마을 밀도와 온기를 채우는 꽃밭·낮은 울타리·그루터기·피크닉 소품
+  const flowers: [number, number, number][] = [
+    [-4.8, 6.2, 0xff94b2],
+    [4.8, 6.2, 0xffc86b],
+    [-6.0, -1.6, 0xffa4c2],
+    [6.0, -1.6, 0x9dd5f5],
+    [-14.2, -2.2, 0xffd56b],
+    [14.2, -2.2, 0xff94b2],
+    [-4.2, -9.8, 0xffc86b],
+    [4.2, -9.8, 0xff94b2],
+  ];
+  for (const [fx, fz, col] of flowers) addFlowerCluster(staticGroup, fx, fz, col);
+
+  addWoodFence(staticGroup, -5.8, 9.2, 4.8, true);
+  addWoodFence(staticGroup, 5.8, 9.2, 4.8, true);
+  addWoodFence(staticGroup, -14.8, 6.5, 4.2, false);
+  addWoodFence(staticGroup, 14.8, 6.5, 4.2, false);
+
+  // 아늑한 나무 그루터기 쉼터 (동선 방해 없는 외곽 모서리)
+  for (const [sx, sz] of [[-5.6, 5.6], [5.6, 5.6]] as const) {
+    addCyl(staticGroup, 0x876240, sx, 0.28, sz, 0.44, 0.5, 0.56, 12);
+    addCyl(staticGroup, 0xe6cfa4, sx, 0.57, sz, 0.39, 0.39, 0.04, 12);
+  }
 
   // 둘레 나무숲
   const perimeter: [number, number, number, number][] = [
@@ -178,44 +307,39 @@ export function buildFinanceForestScene(): {
     staticGroup.add(buildTree(tx, tz, sc, col));
   }
 
-  // 1. 새싹 지원소 & 비상금 금고 (초록 지붕 + 황금 열매 상자)
-  const seed = buildBoothBase(0x4f8e59, 0x35683e);
+  // 1. 새싹 지원소 & 비상금 금고
+  const seed = buildSeedVaultBooth();
   seed.position.set(FINANCE_FOREST_SPOTS.seed.boothX, 0, FINANCE_FOREST_SPOTS.seed.boothZ);
-  addBox(seed, 0xd8a24a, -0.65, 1.38, 1.05, 0.72, 0.48, 0.52);
-  addBall(seed, 0x74bf68, 0.65, 1.42, 1.05, 0.28, 0.34, 0.28);
   staticGroup.add(seed);
 
-  // 2. 내 꿈 저금통 공방 (따뜻한 살구 지붕 + 저금통 모형)
-  const goal = buildBoothBase(0xd7826b, 0x9b5240);
+  // 2. 내 꿈 저금통 공방
+  const goal = buildDreamGoalWorkshop();
   goal.position.set(FINANCE_FOREST_SPOTS.goal.boothX, 0, FINANCE_FOREST_SPOTS.goal.boothZ);
-  addBall(goal, 0xf4a9b8, 0, 1.42, 1.05, 0.38, 0.32, 0.34);
-  addBox(goal, 0xffd56b, 0, 1.74, 1.05, 0.24, 0.08, 0.08);
   staticGroup.add(goal);
 
-  // 3. 곰돌이 주스 가게 (상큼한 주황 지붕 + 주스 병)
-  const juice = buildBoothBase(0xe39a44, 0xa86820, 0xfff4dc);
+  // 3. 곰돌이 주스 가게
+  const juice = buildJuiceStandBooth();
   juice.position.set(FINANCE_FOREST_SPOTS.juice.boothX, 0, FINANCE_FOREST_SPOTS.juice.boothZ);
-  addCyl(juice, 0xff7b89, -0.55, 1.38, 1.05, 0.18, 0.2, 0.5, 10);
-  addCyl(juice, 0xffc94d, 0.05, 1.38, 1.05, 0.18, 0.2, 0.5, 10);
-  addCyl(juice, 0x8bd16f, 0.65, 1.38, 1.05, 0.18, 0.2, 0.5, 10);
   staticGroup.add(juice);
 
-  // 4. 수상한 장터 탐정단 (남보라 지붕 + 돋보기 장식)
-  const detective = buildBoothBase(0x6d689c, 0x48436e, 0xf7f1e3);
+  // 4. 수상한 장터 탐정단
+  const detective = buildDetectiveBooth();
   detective.position.set(FINANCE_FOREST_SPOTS.detective.boothX, 0, FINANCE_FOREST_SPOTS.detective.boothZ);
-  addCyl(detective, 0xd8b45c, 0, 1.48, 1.08, 0.28, 0.28, 0.1, 16);
   staticGroup.add(detective);
 
-  // 5. 모두의 나무 협동조합 (큰 아름드리 나무 + 투표함 단상)
+  // 5. 내 숲 꾸미기 · 모두의 나무 (큰 아름드리 나무 + 마을 게시판 + 투표함 단상)
   const coop = new T.Group();
   coop.position.set(FINANCE_FOREST_SPOTS.coop.boothX, 0, FINANCE_FOREST_SPOTS.coop.boothZ);
-  addCyl(coop, 0xd7ccb2, 0, 0.1, 0, 2.2, 2.4, 0.2, 16);
-  addCyl(coop, 0x7b583b, 0, 1.8, -0.4, 0.55, 0.78, 3.6, 12);
-  addBall(coop, 0x569653, 0, 4.0, -0.4, 2.1, 1.55, 2.0);
-  addBall(coop, 0x72b368, -0.9, 3.5, 0.3, 1.25, 1.0, 1.2);
+  addCyl(coop, 0xd7ccb2, 0, 0.1, 0, 2.35, 2.5, 0.2, 18);
+  addCyl(coop, 0x7b583b, 0, 1.85, -0.45, 0.55, 0.8, 3.7, 12);
+  addBall(coop, 0x569653, 0, 4.05, -0.45, 2.15, 1.55, 2.05);
+  addBall(coop, 0x72b368, -0.95, 3.55, 0.3, 1.25, 1.0, 1.2);
   addBall(coop, 0x72b368, 0.95, 3.55, 0.25, 1.2, 1.0, 1.2);
-  addBox(coop, 0x8b6543, 0, 0.68, 1.15, 1.1, 0.95, 0.85);
-  addBox(coop, 0xf7e7c4, 0, 1.22, 1.15, 1.22, 0.14, 0.95);
+  // 나무 앞 의견 게시판과 선택 상자
+  addBox(coop, 0x8b6543, -0.95, 0.95, 1.05, 1.15, 0.92, 0.14);
+  addBox(coop, 0xfff5dc, -0.95, 0.98, 1.13, 0.96, 0.72, 0.04);
+  addBox(coop, 0x8b6543, 0.45, 0.68, 1.15, 1.05, 0.92, 0.82);
+  addBox(coop, 0xf7e7c4, 0.45, 1.2, 1.15, 1.16, 0.14, 0.92);
   staticGroup.add(coop);
 
   // 중앙 안내 표지판

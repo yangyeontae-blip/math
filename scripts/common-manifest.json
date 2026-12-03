@@ -111,10 +111,10 @@
     "src/plaza-identity.ts": "761b6765d77bb67fb641e11c211487c26bd95dab9d95d6bc751cdff33a32e880",
     "src/plaza-client.ts": "eabc7197528cd17b0fc5e3b438adee0636f567cabc93d093a5522de48c230ec8",
     "src/plaza-controller.ts": "6a9ecf1d0dfd20df6a7de5e1949b077bc08c1f3e25de18d48f6dd65264efe8e0",
-    "src/plaza-world.ts": "5f04d1479b76fdc069282d7002e0285aec832d9dda21799dfa80713a3d8e4b0a",
+    "src/plaza-world.ts": "efc2bff3c0df7c6c8866086faa4f04f9792a0174c068ad6413055509d1dcc2b5",
     "src/plaza-endpoint.ts": "8209e54c95cbd78b65a44eefd6bfd658759567b7d8af6af4a2e87a102249e790",
     "src/plaza.css": "23e4a2e29f14b78a883eca45cf23ee08a71ff6dacfefbd0e86a3ca3e9cf43b17",
-    "tests/plaza.test.ts": "107e894b5210a171884f85e18a55f9abcbb2bc2a85f99953a9b0434dc428b1c6",
+    "tests/plaza.test.ts": "9eb1516f2d57b0ef0ce4e5ed7a873193b5bc80cd9f94781bda5b8b3888597995",
     "e2e/plaza.spec.mjs": "5da02f96c8d88324fd588cbb6648f12af6604e00afbb4ab713b8cfb386ce948e",
     "e2e/plaza-server.mjs": "cd016309ab2ef4b00c50c706f47a120efd73e6ad09e25646404a2aeb90f5d16b",
     "scripts/build-plaza.mjs": "cd9262c9c77bdb2ed4bb6589c14f3d211405f5b8f9a37b815832200d7c15538d",
@@ -719,5 +719,5 @@
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
     "src/world.ts": "589626cdf732351a000995b2444f03d01030b72d03cd8f18d064986dbdc426c2"
   },
-  "generation": "a5d2e675b4685d663b651cc0b0ab973e9b7b0026fe69ba356b19a0237e990001"
+  "generation": "08341477a3fb47aab18dfcebc230c7ab6f8eeaf8fec5eea263d40c50c1601755"
 }

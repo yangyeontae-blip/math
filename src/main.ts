@@ -136,7 +136,7 @@ import './battle-skin.css';
 import './forest-hud.css';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 
-const CLIENT_BUILD = '2026-12-02.finance-ui.3';
+const CLIENT_BUILD = '2026-12-03.finance-fix.1';
 document.documentElement.dataset.clientBuild = CLIENT_BUILD;
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -301,12 +301,15 @@ function finBoothHooks(): FinSocViewHooks {
     refresh,
     toast,
     back: openFinanceHub,
-    goShop: target => {
-      if (target === 'outfit') openShop('outfit');
-      else if (target === 'pet') openPetShop();
+    goShop: (target, itemId) => {
+      if (target === 'outfit') openShop('outfit', itemId);
+      else if (target === 'pet') openPetShop(itemId);
+      else if (target === 'ride') openInventory('ride', itemId, 'shop');
       else if (target === 'potion') openPotionShop();
       else openRoom();
     },
+    openGoal: () => { if (state) showBudgetLedger(state, finBoothHooks()); },
+    openJuice: () => { if (state) showJuiceShop(state, finBoothHooks()); },
   };
 }
 function enterFinanceForest() {

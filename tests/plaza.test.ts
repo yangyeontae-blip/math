@@ -41,3 +41,18 @@ test('title IDs are sent after capability negotiation and omitted for old server
 test('a short screen keeps a greeting beside the avatar below a full-width toolbar',()=>{const hud={x:422,top:0,bottom:125,width:844};const p=placePlazaLabel(422,164,176,116,844,390,[hud]);assert.ok(p);assert.ok(p.y-116>hud.bottom+4);assert.ok(Math.abs(p.x-422)>=112);assert.ok(p.y<=382);});
 
 test('narrow phones keep a second nearby name visible below the toolbar without overlap',()=>{const hud={x:195,top:0,bottom:145,width:390},own={x:195,top:150,bottom:225,width:180};const p=placePlazaLabel(195,210,180,85,390,844,[hud,own]);assert.ok(p);assert.ok(p.y-85>own.bottom+4);assert.ok(p.x-90>=8&&p.x+90<=382);});
+
+test('crowded plazas never fling excess nameplates far from their characters into empty ground',()=>{
+ const occupied:{x:number;top:number;bottom:number;width:number}[]=[];
+ const placed:{x:number;y:number}[]=[];
+ for(let i=0;i<27;i++){
+  const p=placePlazaLabel(420,400,150,64,844,960,occupied);
+  if(p){
+   assert.ok(Math.abs(p.x-420)<=165,`horizontal drift too far: ${p.x}`);
+   assert.ok(400-p.y<=64+48&&p.y-400<=64+55,`vertical drift too far: ${p.y}`);
+   occupied.push({x:p.x,top:p.y-64,bottom:p.y,width:150});
+   placed.push(p);
+  }
+ }
+ assert.ok(placed.length>=3&&placed.length<27,'some nearby labels render cleanly while overcrowded ones hide instead of floating randomly');
+});

@@ -78,30 +78,86 @@ export function simulateDiversification(
   };
 }
 
+export type DiversificationDirection = 'smaller' | 'equal' | 'larger';
+
+export interface DiversificationComparison {
+  direction: DiversificationDirection;
+  diffPctPoints: number;
+  headline: string;
+  explanation: string;
+  principle: string;
+}
+
+export function describeDiversificationComparison(
+  sim: { concentrated: DiversifyStrategyResult; diversified: DiversifyStrategyResult },
+  shopName: string,
+): DiversificationComparison {
+  const conc = sim.concentrated.maxDrawdownPct;
+  const div = sim.diversified.maxDrawdownPct;
+  const diff = Math.abs(conc - div);
+  const principle =
+    '어떤 가게들을 어떻게 나누어 담았는지에 따라 결과가 달라질 수 있어요. 나누어 담는다고 항상 손실이나 흔들림이 줄어드는 것은 아니에요.';
+
+  if (div < conc) {
+    return {
+      direction: 'smaller',
+      diffPctPoints: diff,
+      headline: `이번 예시에서는 나누어 담았을 때 최대 하락폭이 ${diff}%p 더 작았어요.`,
+      explanation: `${shopName} 한 곳만 샀을 때(-${conc}%)보다 세 가게에 나누어 담았을 때(-${div}%) 크게 떨어진 폭이 줄었어요. 변동이 큰 가게의 흔들림을 다른 가게가 어느 정도 덜어 주었어요.`,
+      principle,
+    };
+  }
+  if (div === conc) {
+    return {
+      direction: 'equal',
+      diffPctPoints: 0,
+      headline: `이번 예시에서는 두 방법의 최대 하락폭이 -${div}%로 같았어요.`,
+      explanation: `${shopName} 한 곳만 샀을 때(-${conc}%)와 세 가게에 나누어 담았을 때(-${div}%)의 최대 하락폭에 차이가 없었어요.`,
+      principle,
+    };
+  }
+  return {
+    direction: 'larger',
+    diffPctPoints: diff,
+    headline: `이번 예시에서는 나누어 담았을 때 최대 하락폭이 오히려 ${diff}%p 더 컸어요!`,
+    explanation: `${shopName} 한 곳만 샀을 때(-${conc}%)보다 세 가게에 나누어 담았을 때(-${div}%) 더 크게 떨어졌어요. 움직임이 작은 가게에 변동이 큰 가게를 섞으면 전체 흔들림이 커질 수도 있어요.`,
+    principle,
+  };
+}
+
 export function showDiversifyLab(
   s: Save,
   h: FinSocViewHooks,
   history: readonly MarketHistory[] = SAMPLE_MARKET_HISTORY,
   focusShop = 2,
+  source: 'sample' | 'live' = history === SAMPLE_MARKET_HISTORY ? 'sample' : 'live',
 ): void {
   const fin = ensureFinanceSociology(s);
+  const usingSample = source === 'sample' || history.length < 2;
   const sim = simulateDiversification(history, focusShop, 1_000);
+  const shopName = STOCKS[Math.max(0, Math.min(STOCKS.length - 1, Math.floor(focusShop)))].name;
+  const comparison = describeDiversificationComparison(sim, shopName);
   const firstBonus = fin.diversifyRuns === 0 ? 40 : 0;
   const shopButtons = STOCKS.map(
     (shop, i) =>
       `<button type="button" class="secondary ${i === focusShop ? 'is-selected' : ''}" data-div-shop="${i}" aria-pressed="${i === focusShop}">${shop.name} (${shop.min}~${shop.max}베리)</button>`,
   ).join('');
 
+  const dataSourceBadge = usingSample
+    ? '<p class="finsoc-soc-note" data-div-source="sample">📘 <b>학습용 가상 시세 예시</b>로 계산한 결과예요. 실제 거래소의 현재 시세나 미래 수익을 뜻하지 않아요.</p>'
+    : '<p class="finsoc-soc-note" data-div-source="live">📊 <b>최근 숲속 주식 거래소 기록</b>으로 계산한 결과예요. 과거 기록이며, 앞으로의 가격을 보장하지 않아요.</p>';
+
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
         <span class="finsoc-kicker">숲속 주식 거래소 · 나누어 담기 비교</span>
         <h2>⚖️ 한 곳 몰아 사기 vs 나누어 사기</h2>
-        <p>만약 똑같이 <b>1,000베리</b>를 가지고 있었다면, 한 가게만 샀을 때와 세 가게에 나누어 샀을 때 얼마나 크게 흔들렸을까요? (내 베리는 줄어들지 않아요!)</p>
+        <p>똑같이 <b>1,000베리</b>로 가상 비교를 해 보며, 선택한 가게에 따라 흔들림이 어떻게 달라지는지 직접 확인해요. (내 베리는 줄어들지 않아요.)</p>
       </header>
+      ${dataSourceBadge}
       <div class="finsoc-inline-actions" role="group" aria-label="비교할 가게 고르기">${shopButtons}</div>
       <div class="finsoc-compare-grid">
-        <article class="finsoc-compare-card">
+        <article class="finsoc-compare-card ${comparison.direction === 'larger' ? 'is-highlight' : ''}">
           <span class="finsoc-pill">방법 A · 한 곳만</span>
           <h3>${sim.concentrated.label}</h3>
           <dl>
@@ -111,7 +167,7 @@ export function showDiversifyLab(
             <div><dt>제일 크게 떨어진 폭</dt><dd><b>-${sim.concentrated.maxDrawdownPct}%</b></dd></div>
           </dl>
         </article>
-        <article class="finsoc-compare-card is-highlight">
+        <article class="finsoc-compare-card ${comparison.direction === 'smaller' ? 'is-highlight' : ''}">
           <span class="finsoc-pill">방법 B · 나누어 담기</span>
           <h3>${sim.diversified.label}</h3>
           <dl>
@@ -122,10 +178,14 @@ export function showDiversifyLab(
           </dl>
         </article>
       </div>
-      <section class="finsoc-reflect-bar">
-        <p><b>🧭 생각해 보기:</b> 한 곳에 다 걸면 <b>-${sim.concentrated.maxDrawdownPct}%</b>까지 뚝 떨어질 수 있지만, 나누어 담으면 <b>-${sim.diversified.maxDrawdownPct}%</b>로 흔들림이 훨씬 줄어들어요!</p>
+      <section class="finsoc-reflect-bar" data-div-direction="${comparison.direction}">
+        <div>
+          <p><b>🧭 숫자 결과 살펴보기:</b> ${comparison.headline}</p>
+          <p>${comparison.explanation}</p>
+          <p><small>💡 ${comparison.principle}</small></p>
+        </div>
         <label for="div-note"><span>느낀 점 한 줄 적기 (선택)</span>
-          <input id="div-note" type="text" maxlength="80" placeholder="예: 나누어 담으니까 덜 불안해요!">
+          <input id="div-note" type="text" maxlength="80" placeholder="예: 섞어 담는 가게에 따라 흔들림이 달라져요!">
         </label>
         <button type="button" class="primary" id="div-record">
           ${firstBonus ? `✍️ 느낀 점 남기고 연구 장학금 🍓 +${firstBonus}베리 받기` : `✍️ 느낀 점 기록하기 (완료 ${fin.diversifyRuns}회)`}
@@ -140,7 +200,7 @@ export function showDiversifyLab(
   );
 
   document.querySelectorAll<HTMLButtonElement>('[data-div-shop]').forEach(btn => {
-    btn.onclick = () => showDiversifyLab(s, h, history, Number(btn.dataset.divShop));
+    btn.onclick = () => showDiversifyLab(s, h, history, Number(btn.dataset.divShop), source);
   });
 
   const recordBtn = document.querySelector<HTMLButtonElement>('#div-record');
@@ -150,11 +210,11 @@ export function showDiversifyLab(
       if (fin.diversifyRuns === 0) {
         s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + 40);
       }
-      fin.diversifyRuns += 1;
+      fin.diversifyRuns = Math.min(10_000, fin.diversifyRuns + 1);
       recordDecision(s, {
         activity: 'diversify',
         domain: 'attitude',
-        choiceLabel: `나누어 담기 비교: ${STOCKS[focusShop].name} vs 3곳 분산`,
+        choiceLabel: `나누어 담기 비교: ${shopName} vs 3곳 분산`,
         reasonTag: 'safety-net' as ReasonTag,
         note,
         outcomeSummary: `최대 하락폭 비교: 한 곳 -${sim.concentrated.maxDrawdownPct}% / 세 곳 분산 -${sim.diversified.maxDrawdownPct}%`,
@@ -162,7 +222,7 @@ export function showDiversifyLab(
       h.persist();
       h.refresh();
       h.toast(firstBonus ? '⚖️ 연구 장학금 🍓 +40베리를 받았어요!' : '느낀 점을 기록했어요!');
-      showDiversifyLab(s, h, history, focusShop);
+      showDiversifyLab(s, h, history, focusShop, source);
     };
   }
 

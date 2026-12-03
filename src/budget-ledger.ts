@@ -1,4 +1,5 @@
-import type { Save } from './rules';
+import { OUTFITS, PETS, RIDES, type Save } from './rules';
+import { bankPrincipal } from './bank';
 import {
   ensureFinanceSociology,
   kstDayNumber,
@@ -15,63 +16,163 @@ export interface DreamGoalTemplate {
   name: string;
   desc: string;
   targetBerries: number;
-  shopTarget: 'outfit' | 'pet' | 'room' | 'potion';
+  shopTarget: 'outfit' | 'pet' | 'room' | 'potion' | 'ride';
+  itemId?: number;
+  artPath?: string;
   shopLabel: string;
 }
 
+/**
+ * 실제 상점에서 바로 살 수 있는 물건·가격·그림과 연결된 꿈 저금통 목표 목록.
+ * (기존 저장 파일의 예전 goalId도 LEGACY_GOAL_LOOKUP으로 호환됩니다.)
+ */
 export const DREAM_GOALS: readonly DreamGoalTemplate[] = [
   {
-    id: 'goal-potion',
-    icon: '🧪',
-    name: '든든한 모험 물약 장만하기',
-    desc: '모험 전에 필요한 회복·도움 물약을 내 힘으로 준비해요.',
-    targetBerries: 300,
-    shopTarget: 'potion',
-    shopLabel: '물약 가게 구경하기',
+    id: 'goal-ride-scooter',
+    icon: RIDES[10].icon,
+    name: RIDES[10].name,
+    desc: RIDES[10].desc,
+    targetBerries: RIDES[10].price, // 300베리 (실제 라이딩 상점 가격)
+    shopTarget: 'ride',
+    itemId: 10,
+    artPath: 'art/berry-items-v2/ride-10.svg',
+    shopLabel: '라이딩 상점에서 사기',
   },
   {
-    id: 'goal-outfit',
-    icon: '👗',
-    name: '멋진 새 옷 사 입기',
-    desc: '상점거리 옷가게에서 마음에 드는 옷을 사기 위해 모아요.',
-    targetBerries: 500,
-    shopTarget: 'outfit',
-    shopLabel: '옷가게 구경하기',
-  },
-  {
-    id: 'goal-room',
-    icon: '🪑',
-    name: '내 방 아늑한 가구 모으기',
-    desc: '나의 집 방에 놓을 책상·의자·화분을 장만해요.',
-    targetBerries: 1_000,
-    shopTarget: 'room',
-    shopLabel: '내 방 꾸미기 열기',
-  },
-  {
-    id: 'goal-pet',
-    icon: '🐾',
-    name: '귀여운 펫 친구 맞이하기',
-    desc: '함께 숲을 달리는 동물 친구를 만나기 위해 차곡차곡 모아요.',
-    targetBerries: 1_500,
+    id: 'goal-pet-hamster',
+    icon: PETS[0].icon,
+    name: PETS[0].name,
+    desc: PETS[0].desc,
+    targetBerries: PETS[0].price, // 400베리 (실제 펫 상점 가격)
     shopTarget: 'pet',
-    shopLabel: '펫 오두막 구경하기',
+    itemId: 0,
+    artPath: 'art/berry-items-v2/pet-0.svg',
+    shopLabel: '펫 상점에서 맞이하기',
+  },
+  {
+    id: 'goal-outfit-acorn',
+    icon: '🧥',
+    name: OUTFITS[11].name,
+    desc: OUTFITS[11].desc,
+    targetBerries: OUTFITS[11].price, // 480베리 (실제 옷가게 가격)
+    shopTarget: 'outfit',
+    itemId: 11,
+    artPath: 'art/berry-items-v2/outfit-11.svg',
+    shopLabel: '옷가게에서 입어 보기',
+  },
+  {
+    id: 'goal-pet-rabbit',
+    icon: PETS[1].icon,
+    name: PETS[1].name,
+    desc: PETS[1].desc,
+    targetBerries: PETS[1].price, // 700베리
+    shopTarget: 'pet',
+    itemId: 1,
+    artPath: 'art/berry-items-v2/pet-1.svg',
+    shopLabel: '펫 상점에서 맞이하기',
+  },
+  {
+    id: 'goal-outfit-star',
+    icon: '✨',
+    name: OUTFITS[15].name,
+    desc: OUTFITS[15].desc,
+    targetBerries: OUTFITS[15].price, // 920베리
+    shopTarget: 'outfit',
+    itemId: 15,
+    artPath: 'art/berry-items-v2/outfit-15.svg',
+    shopLabel: '옷가게에서 입어 보기',
+  },
+  {
+    id: 'goal-pet-cat',
+    icon: PETS[2].icon,
+    name: PETS[2].name,
+    desc: PETS[2].desc,
+    targetBerries: PETS[2].price, // 1,200베리
+    shopTarget: 'pet',
+    itemId: 2,
+    artPath: 'art/berry-items-v2/pet-2.svg',
+    shopLabel: '펫 상점에서 맞이하기',
   },
 ];
 
-export function canClaimSeedGrant(s: Save, now = Date.now()): { eligible: boolean; reason: string } {
+const LEGACY_DREAM_GOALS: readonly DreamGoalTemplate[] = [
+  { id: 'goal-potion', icon: '🧪', name: '든든한 모험 물약 장만하기', desc: '모험 전에 필요한 회복·도움 물약을 내 힘으로 준비해요.', targetBerries: 300, shopTarget: 'potion', artPath: 'art/berry-items-v2/potion-2.svg', shopLabel: '물약 가게 구경하기' },
+  { id: 'goal-outfit', icon: '👗', name: '멋진 새 옷 사 입기', desc: '상점거리 옷가게에서 마음에 드는 옷을 사기 위해 모아요.', targetBerries: 500, shopTarget: 'outfit', artPath: 'art/berry-items-v2/outfit-11.svg', shopLabel: '옷가게 구경하기' },
+  { id: 'goal-room', icon: '🪑', name: '내 방 아늑한 가구 모으기', desc: '나의 집 방에 놓을 가구를 꾸며 봐요.', targetBerries: 1_000, shopTarget: 'room', shopLabel: '내 방 꾸미기 열기' },
+  { id: 'goal-pet', icon: '🐾', name: '귀여운 펫 친구 맞이하기', desc: '함께 숲을 달리는 동물 친구를 만나기 위해 차곡차곡 모아요.', targetBerries: 1_500, shopTarget: 'pet', artPath: 'art/berry-items-v2/pet-2.svg', shopLabel: '펫 상점 구경하기' },
+];
+
+export function findDreamGoalTemplate(goalId: string): DreamGoalTemplate | undefined {
+  return DREAM_GOALS.find(g => g.id === goalId) ?? LEGACY_DREAM_GOALS.find(g => g.id === goalId);
+}
+
+export function isDreamGoalItemOwned(s: Save, tpl: DreamGoalTemplate): boolean {
+  if (tpl.itemId === undefined) return false;
+  if (tpl.shopTarget === 'ride') return Boolean(s.rides?.[tpl.itemId]);
+  if (tpl.shopTarget === 'pet') return Boolean(s.pets?.[tpl.itemId]);
+  if (tpl.shopTarget === 'outfit') return s.outfits?.[tpl.itemId] !== undefined;
+  return false;
+}
+
+export interface FinancialAssetBreakdown {
+  wallet: number;
+  emergency: number;
+  dreamSaved: number;
+  bank: number;
+  /** 주식 자산은 오프라인·온라인 일관성과 조작 방지를 위해 보유 주식의 매수 원금 기준으로 합산합니다. */
+  stocksCost: number;
+  total: number;
+}
+
+export function totalFinancialAssets(s: Save): FinancialAssetBreakdown {
+  const fin = ensureFinanceSociology(s);
+  const wallet = s.berries;
+  const emergency = fin.emergencyBerries;
+  const dreamSaved = fin.dreamGoal?.savedBerries ?? 0;
+  const bank = s.bank ? bankPrincipal(s.bank) : 0;
+  const stocksCost = s.market?.holdings
+    ? s.market.holdings.reduce((sum, h) => sum + (h?.cost ?? 0), 0)
+    : 0;
+  return {
+    wallet,
+    emergency,
+    dreamSaved,
+    bank,
+    stocksCost,
+    total: wallet + emergency + dreamSaved + bank + stocksCost,
+  };
+}
+
+export function canClaimSeedGrant(s: Save, now = Date.now()): { eligible: boolean; reason: string; assets: FinancialAssetBreakdown } {
   const fin = ensureFinanceSociology(s);
   const today = kstDayNumber(now);
-  const totalBerries = s.berries + fin.emergencyBerries + (fin.dreamGoal?.savedBerries ?? 0);
+  const assets = totalFinancialAssets(s);
   if (fin.lastSeedGrantDay >= today) {
-    return { eligible: false, reason: '오늘은 이미 새싹 씨앗 베리를 받았어요. 내일 다시 들러 주세요!' };
-  }
-  if (totalBerries >= SEED_GRANT_THRESHOLD) {
     return {
       eligible: false,
-      reason: `지금 가진 베리(${totalBerries.toLocaleString('ko-KR')}베리)가 이미 든든해요! 새싹 지원금은 300베리보다 적은 친구가 처음 시작할 수 있도록 돕는 마을 약속이에요.`,
+      reason: '오늘은 이미 새싹 씨앗 베리를 받았어요. 내일 다시 들러 주세요!',
+      assets,
     };
   }
-  return { eligible: true, reason: '베리가 아직 부족하네요! 금융의 숲 체험을 바로 시작할 수 있도록 300베리를 응원해 줄게요.' };
+  if (assets.total >= SEED_GRANT_THRESHOLD) {
+    const parts: string[] = [];
+    if (assets.wallet > 0) parts.push(`지갑 ${assets.wallet.toLocaleString('ko-KR')}`);
+    if (assets.emergency > 0) parts.push(`비상금 ${assets.emergency.toLocaleString('ko-KR')}`);
+    if (assets.dreamSaved > 0) parts.push(`저금통 ${assets.dreamSaved.toLocaleString('ko-KR')}`);
+    if (assets.bank > 0) parts.push(`은행 원금 ${assets.bank.toLocaleString('ko-KR')}`);
+    if (assets.stocksCost > 0) parts.push(`주식 매수 원금 ${assets.stocksCost.toLocaleString('ko-KR')}`);
+    const detail = parts.length ? ` (${parts.join(' · ')})` : '';
+    return {
+      eligible: false,
+      reason: `전체 보유 자산이 ${assets.total.toLocaleString('ko-KR')}베리${detail}로 이미 든든해요! 새싹 지원금은 은행·주식(매수 원금 기준)·저금통을 모두 합쳐 300베리 미만인 친구의 첫 시작을 돕는 약속이에요.`,
+      assets,
+    };
+  }
+  return {
+    eligible: true,
+    reason: '지갑·저금통·은행·주식을 합친 전체 보유 자산이 300베리 미만이에요! 첫 시작을 응원하며 300베리를 드릴게요.',
+    assets,
+  };
 }
 
 export function claimSeedGrant(s: Save, now = Date.now()): number {
@@ -155,7 +256,7 @@ export function chooseDreamGoal(s: Save, goalId: string): void {
   if (fin.dreamGoal && fin.dreamGoal.savedBerries > 0) {
     s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + fin.dreamGoal.savedBerries);
   }
-  const tpl = DREAM_GOALS.find(g => g.id === goalId);
+  const tpl = findDreamGoalTemplate(goalId);
   if (!tpl) throw new Error('목표를 찾지 못했어요.');
   fin.dreamGoal = {
     goalId: tpl.id,
@@ -163,6 +264,7 @@ export function chooseDreamGoal(s: Save, goalId: string): void {
     targetBerries: tpl.targetBerries,
     savedBerries: 0,
     shopTarget: tpl.shopTarget,
+    ...(tpl.itemId !== undefined ? { itemId: tpl.itemId } : {}),
     notes: [],
   };
   recordDecision(s, {
@@ -170,7 +272,7 @@ export function chooseDreamGoal(s: Save, goalId: string): void {
     domain: 'practice',
     choiceLabel: `꿈 저금통 목표: ${tpl.name}`,
     reasonTag: 'future-goal',
-    outcomeSummary: `목표 금액 ${tpl.targetBerries.toLocaleString('ko-KR')}베리를 향해 진짜 베리 모으기를 시작했어요.`,
+    outcomeSummary: `실제 상점 가격 ${tpl.targetBerries.toLocaleString('ko-KR')}베리를 목표로 저금을 시작했어요.`,
   });
 }
 
@@ -203,7 +305,7 @@ export function saveIntoDreamGoal(s: Save, amount: number, note?: string): { rea
   return { reached: g.savedBerries >= g.targetBerries, saved: g.savedBerries, target: g.targetBerries };
 }
 
-export function claimDreamGoal(s: Save): { principal: number; bonus: number; shopTarget: DreamGoalState['shopTarget'] } {
+export function claimDreamGoal(s: Save): { principal: number; bonus: number; shopTarget: DreamGoalState['shopTarget']; itemId?: number } {
   const fin = ensureFinanceSociology(s);
   const g = fin.dreamGoal;
   if (!g) throw new Error('진행 중인 꿈 저금통이 없어요.');
@@ -215,6 +317,8 @@ export function claimDreamGoal(s: Save): { principal: number; bonus: number; sho
 
   const principal = g.savedBerries;
   const shopTarget = g.shopTarget;
+  const tpl = findDreamGoalTemplate(g.goalId);
+  const itemId = g.itemId ?? tpl?.itemId;
   s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + principal + bonus);
   fin.dreamGoal = null;
 
@@ -223,10 +327,10 @@ export function claimDreamGoal(s: Save): { principal: number; bonus: number; sho
     domain: 'practice',
     choiceLabel: `꿈 저금통 달성! (${g.targetName})`,
     reasonTag: 'future-goal',
-    outcomeSummary: `모은 원금 ${principal.toLocaleString('ko-KR')}베리${bonus ? ` + 응원 장학금 ${bonus}베리` : ''}를 지갑으로 받았어요!`,
+    outcomeSummary: `모은 원금 ${principal.toLocaleString('ko-KR')}베리${bonus ? ` + 응원 보너스 ${bonus}베리` : ''}를 지갑으로 받아 상점으로 이동해요.`,
   });
 
-  return { principal, bonus, shopTarget };
+  return { principal, bonus, shopTarget, ...(itemId !== undefined ? { itemId } : {}) };
 }
 
 export function cancelDreamGoal(s: Save): number {

@@ -1,7 +1,12 @@
 import type { Save } from './rules';
 import { curriculumVisualHtml } from './curriculum-visual';
 import { ensureFinanceSociology } from './finance-sociology';
-import { FIN_MATH_REWARD_BERRIES, checkFinSocMathAnswer, mathItemsForGrade } from './finance-sociology-math';
+import {
+  FIN_MATH_REWARD_BERRIES,
+  challengeMathItemsForGrade,
+  checkFinSocMathAnswer,
+  mathItemsForGrade,
+} from './finance-sociology-math';
 import type { FinSocViewHooks } from './budget-ledger-view';
 
 const esc = (v: string) =>
@@ -10,30 +15,47 @@ const n = (v: number) => v.toLocaleString('ko-KR');
 
 export function showFinSocMath(s: Save, h: FinSocViewHooks, selectedId?: string): void {
   const fin = ensureFinanceSociology(s);
-  const items = mathItemsForGrade(s.grade);
-  const active = items.find(i => i.id === selectedId) ?? items.find(i => !fin.mathSolved.includes(i.id)) ?? items[0];
+  const gradeItems = mathItemsForGrade(s.grade);
+  const challengeItems = challengeMathItemsForGrade(s.grade);
+  const allSelectable = [...gradeItems, ...challengeItems];
+  const active =
+    allSelectable.find(i => i.id === selectedId) ??
+    gradeItems.find(i => !fin.mathSolved.includes(i.id)) ??
+    gradeItems[0];
+  const isChallengeSelected = challengeItems.some(i => i.id === active.id);
+  const gradeSolvedCount = gradeItems.filter(i => fin.mathSolved.includes(i.id)).length;
 
-  const pills = items
-    .map(i => {
-      const done = fin.mathSolved.includes(i.id);
-      const current = i.id === active.id;
-      return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-fsmath-id="${i.id}" aria-pressed="${current}">
-        <span>📐 ${esc(i.question.skill)}</span>
-        <small>${esc(i.curriculumLink)} · ${done ? '완료 ✓' : `+${FIN_MATH_REWARD_BERRIES}베리`}</small>
-      </button>`;
-    })
-    .join('');
+  const renderPills = (list: readonly typeof active[]) =>
+    list
+      .map(i => {
+        const done = fin.mathSolved.includes(i.id);
+        const current = i.id === active.id;
+        return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-fsmath-id="${i.id}" aria-pressed="${current}">
+          <span>📐 ${esc(i.question.skill)}</span>
+          <small>${esc(i.curriculumLink)} · ${done ? '완료 ✓' : `+${FIN_MATH_REWARD_BERRIES}베리`}</small>
+        </button>`;
+      })
+      .join('');
+
+  const challengeSection = challengeItems.length
+    ? `<details class="finsoc-clue" ${isChallengeSelected ? 'open' : ''}>
+        <summary>🌟 더 도전하기 (상위 학년 문제 ${challengeItems.length}개 · 선택 활동)</summary>
+        <p><small>${s.grade}학년 기본 목록에는 섞이지 않아요. 더 높은 학년 문제를 미리 구경하고 싶을 때만 열어 보세요.</small></p>
+        <div class="finsoc-case-list" role="list" data-challenge-math>${renderPills(challengeItems)}</div>
+      </details>`
+    : '';
 
   const visual = curriculumVisualHtml(active.question.visual);
 
   h.open(
     `<section class="finsoc-paper">
       <header class="finsoc-head">
-        <span class="finsoc-kicker">금융의 숲 · 보너스 수학 퀴즈</span>
+        <span class="finsoc-kicker">금융의 숲 · ${s.grade}학년 맞춤 장터 수학</span>
         <h2>📐 수학으로 푸는 장터 퀴즈</h2>
-        <p>단위가격·주스 가게 이익·마을 예산 그래프를 풀면 <b>문제당 🍓 +${FIN_MATH_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 해결 ${fin.mathSolved.length}/${items.length})</p>
+        <p>${s.grade}학년 수준에 맞는 생활 경제 수학을 풀면 <b>문제당 🍓 +${FIN_MATH_REWARD_BERRIES}베리</b>를 받아요! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeItems.length})</p>
       </header>
-      <div class="finsoc-case-list" role="list">${pills}</div>
+      <div class="finsoc-case-list" role="list" data-grade-math>${renderPills(gradeItems)}</div>
+      ${challengeSection}
       <article class="finsoc-case-detail">
         <span class="finsoc-pill">${esc(active.curriculumLink)}</span>
         <h3>${esc(active.question.skill)}</h3>

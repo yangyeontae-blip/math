@@ -190,12 +190,17 @@ export const FIN_SOC_MATH_ITEMS: readonly FinSocMathItem[] = RAW_ITEMS.map(item 
   question: guardLeak(item.question),
 }));
 
+/** 선택 학년에 맞는 기본 장터 수학 문제만 반환합니다. */
 export function mathItemsForGrade(grade: SchoolGrade): FinSocMathItem[] {
   const band = gradeBandFor(grade);
-  return [
-    ...FIN_SOC_MATH_ITEMS.filter(i => i.band === band),
-    ...FIN_SOC_MATH_ITEMS.filter(i => i.band !== band),
-  ];
+  return FIN_SOC_MATH_ITEMS.filter(i => i.band === band);
+}
+
+/** 더 도전하기(상위 학년군) 문제를 별도로 반환합니다. */
+export function challengeMathItemsForGrade(grade: SchoolGrade): FinSocMathItem[] {
+  const band = gradeBandFor(grade);
+  const rank: Record<GradeBand, number> = { low: 0, mid: 1, high: 2 };
+  return FIN_SOC_MATH_ITEMS.filter(i => rank[i.band] > rank[band]);
 }
 
 export function checkFinSocMathAnswer(
