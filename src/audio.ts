@@ -64,9 +64,22 @@ export class Sound {
   }
   private background() {
     if (!this.music || document.hidden) return;
-    const m = this.melody, n = m.notes[this.step++ % m.notes.length]; if (n) this.note(n, this.battle ? .4 : .8, m.volume, 0, this.battle ? 'triangle' : 'sine');
+    const m = this.melody, i = this.step % m.notes.length, n = m.notes[this.step++ % m.notes.length]; if (n) this.note(n, this.battle ? .4 : .8, m.volume, 0, this.battle ? 'triangle' : 'sine');
+    if (!this.battle) this.arrange(n, i, m);
     if (this.christmas) this.christmasLayer(n, m);
     if (this.step % 4 === 0) this.note(m.bass[Math.floor(this.step / 4) % m.bass.length], this.battle ? .8 : 1.6, m.volume + .003);
+  }
+  // 12/4 "조금만 더 손봐 줘": 화음(3도 아래)·베이스 펼침(5도·옥타브)·쉼표의 반짝 메아리·살랑 셰이커 — 선율은 그대로 두고 풍성하게
+  private last = 0;
+  private arrange(n: number, i: number, m: Melody) {
+    const bar = Math.floor(i / 16), half = i >= m.notes.length / 2;
+    if (n && i % 2 === 0 && (bar % 2 === 1 || half)) this.note(n * .8, .7, m.volume * .35, .01, 'sine'); // 둘째·뒷부분 소절에 3도 화음
+    const b = m.bass[Math.floor(i / 4) % m.bass.length];
+    if (i % 4 === 1) this.note(b * 1.5, .35, m.volume * .45, 0, 'triangle'); // 5도
+    if (i % 4 === 2) this.note(b * 2, .35, m.volume * .4, 0, 'triangle'); // 옥타브
+    if (!n && this.last) this.note(this.last * 2, .45, m.volume * .25, .05, 'sine'); // 쉼표에 작은 메아리
+    if (n) this.last = n;
+    if (this.mood === 'day' && i % 2 === 1) this.sleighBell(m.volume * (this.christmas ? .2 : .28)); // 살랑 셰이커(아주 작게)
   }
   /** 크리스마스 편곡: 한 옥타브 위 글로켄슈필 종소리 + 박자마다 썰매 방울(짤랑). 멜로디·빠르기는 원래 그대로예요. */
   private christmasLayer(n: number, m: Melody) {
