@@ -1,179 +1,37 @@
 import type { Save } from './rules';
-import { financeArt } from './finance-sociology-art';
-import { ensureFinanceSociology } from './finance-sociology';
-import {
-  DETECTIVE_REWARD_BERRIES,
-  PAPER_CHECK_REWARD_BERRIES,
-  casesForGrade,
-  challengeCasesForGrade,
-  dailyNewspaperCheck,
-  hasClaimedNewspaperCheck,
-  submitCriticalCase,
-  submitNewspaperCheck,
-} from './critical-finance';
 import type { FinSocViewHooks } from './budget-ledger-view';
+import { ensureFinanceSociology, kstDayNumber } from './finance-sociology';
+import { CRITICAL_CASES, casesForGrade, challengeCasesForGrade, dailyNewspaperCheck, hasClaimedNewspaperCheck, submitCriticalCase, submitNewspaperCheck, PAPER_CHECK_REWARD_BERRIES } from './critical-finance';
+import { frame, bindFrame, esc, icon, art, commit, burst } from './forest-view';
 
-const esc = (v: string) =>
-  v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const n = (v: number) => v.toLocaleString('ko-KR');
-
-const BAND_LABEL = { low: '1~2학년', mid: '3~4학년', high: '5~6학년' } as const;
-
-/** 부스 4: 🕵️ 수상한 장터 탐정단 (학년 맞춤 사건 + 별도 '더 도전하기') */
-export function showCriticalDetective(s: Save, h: FinSocViewHooks, selectedId?: string): void {
-  const fin = ensureFinanceSociology(s);
-  const gradeCases = casesForGrade(s.grade);
-  const challengeCases = challengeCasesForGrade(s.grade);
-  const allSelectable = [...gradeCases, ...challengeCases];
-  const active =
-    allSelectable.find(c => c.id === selectedId) ??
-    gradeCases.find(c => !fin.solvedCases.includes(c.id)) ??
-    gradeCases[0];
-  const isChallengeSelected = challengeCases.some(c => c.id === active.id);
-  const alreadySolved = fin.solvedCases.includes(active.id);
-  const gradeSolvedCount = gradeCases.filter(c => fin.solvedCases.includes(c.id)).length;
-
-  const renderCasePills = (list: readonly typeof active[]) =>
-    list
-      .map(c => {
-        const done = fin.solvedCases.includes(c.id);
-        const current = c.id === active.id;
-        return `<button type="button" class="finsoc-case-pill ${current ? 'is-selected' : ''} ${done ? 'is-done' : ''}" data-case-id="${c.id}" aria-pressed="${current}">
-          <span>${c.icon} ${esc(c.title)}</span>
-          <small>${BAND_LABEL[c.band]} · ${done ? '해결 완료 ✓' : `상금 +${DETECTIVE_REWARD_BERRIES}베리`}</small>
-        </button>`;
-      })
-      .join('');
-
-  const challengeSection = challengeCases.length
-    ? `<details class="finsoc-clue" ${isChallengeSelected ? 'open' : ''}>
-        <summary>🌟 더 어려운 사건 도전! (${challengeCases.length}건)</summary>
-        <p><small>형님 언니 학년 사건이에요. 풀고 싶을 때만 열어 봐요.</small></p>
-        <div class="finsoc-case-list" role="list" data-challenge-cases>${renderCasePills(challengeCases)}</div>
-      </details>`
-    : '';
-
-  h.open(
-    `<section class="finsoc-paper finsoc-detective">
-      <header class="finsoc-head">
-        <div class="finsoc-header-art">${financeArt('detective')}</div>
-        <span class="finsoc-kicker">금융의 숲 · 여우 탐정네 (${s.grade}학년 맞춤)</span>
-        <h2>🕵️ 수상한 장터 탐정단</h2>
-        <p>장터에 수상한 일이 생겼어요! 단서를 보고 범인 같은 함정을 찾으면 <b>사건마다 상금 🍓 +${DETECTIVE_REWARD_BERRIES}베리</b>! (내 지갑: 🍓 ${n(s.berries)}베리 · 내 학년 해결 ${gradeSolvedCount}/${gradeCases.length})</p>
-      </header>
-
-      <div class="finsoc-case-list" role="list" data-grade-cases>${renderCasePills(gradeCases)}</div>
-      ${challengeSection}
-
-      <article class="finsoc-case-detail">
-        <header>
-          <span class="finsoc-pill">${BAND_LABEL[active.band]} · ${esc(active.theme)} · ${alreadySolved ? '상금 받음 ✓' : `처음 풀면 🍓 +${DETECTIVE_REWARD_BERRIES}베리`}</span>
-          <h3>${active.icon} ${esc(active.title)}</h3>
-        </header>
-
-        <div class="finsoc-compare-grid">
-          <div class="finsoc-compare-card">
-            <span class="finsoc-kicker">장면 1</span>
-            <p><b>${esc(active.stallA)}</b></p>
-          </div>
-          <div class="finsoc-compare-card">
-            <span class="finsoc-kicker">장면 2</span>
-            <p><b>${esc(active.stallB)}</b></p>
-          </div>
-        </div>
-
-        <p class="finsoc-soc-note">🔎 <b>여우 탐정의 힌트:</b> ${esc(active.clue)}</p>
-        <p class="finsoc-question"><b>Q. ${esc(active.question)}</b></p>
-
-        <div class="finsoc-choices">
-          ${active.choices
-            .map(
-              ch =>
-                `<button type="button" class="secondary finsoc-choice-btn" data-choice-id="${ch.id}">${esc(ch.label)}</button>`,
-            )
-            .join('')}
-        </div>
-        <div id="detective-feedback" class="finsoc-feedback" role="status" aria-live="polite"></div>
-      </article>
-
-      <div class="finsoc-footer-actions">
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
-        <button type="button" class="secondary" data-close>금융의 숲으로 돌아가기</button>
-      </div>
-    </section>`,
-    'finsoc-modal',
-  );
-
-  document.querySelectorAll<HTMLButtonElement>('[data-case-id]').forEach(btn => {
-    btn.onclick = () => showCriticalDetective(s, h, btn.dataset.caseId);
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-choice-id]').forEach(btn => {
-    btn.onclick = () => {
-      const res = submitCriticalCase(s, active.id, btn.dataset.choiceId!, 'evidence');
-      const box = document.querySelector<HTMLElement>('#detective-feedback')!;
-      box.className = `finsoc-feedback ${res.correct ? 'is-correct' : 'is-retry'}`;
-      box.innerHTML = `<p><b>${
-        res.correct
-          ? res.rewardBerries
-            ? `🎉 정답! 상금 🍓 +${res.rewardBerries}베리를 받았어요!`
-            : '✅ 정답이에요!'
-          : '🌱 아깝다! 다시 살펴볼까요?'
-      }</b> ${esc(res.feedback)}</p><p class="finsoc-soc-note">💡 <b>기억하기:</b> ${esc(res.tip)}</p>`;
-      if (res.correct) {
-        h.persist();
-        h.refresh();
-        h.toast(res.rewardBerries ? `🕵️ 사건 해결! 🍓 +${res.rewardBerries}베리를 받았어요!` : '명탐정처럼 정확히 찾아냈어요!');
-      }
-    };
-  });
-
-  const backBtn = document.querySelector<HTMLButtonElement>('[data-finsoc-back]');
-  if (backBtn && h.back) backBtn.onclick = h.back;
+export function showCriticalDetective(s:Save,h:FinSocViewHooks,selectedId?:string):void {
+  const list=casesForGrade(s.grade), f=ensureFinanceSociology(s);
+  const item=CRITICAL_CASES.find(c=>c.id===selectedId)??list.find(c=>!f.solvedCases.includes(c.id))??list[kstDayNumber()%list.length];
+  let opened=false, found=false, feedback='', correct=false;
+  function render() {
+    const spots=item.spots??[{id:'title',x:20,y:20,label:'큰 글씨'},{id:'clue',x:50,y:65,label:'단서'},{id:'edge',x:82,y:30,label:'장식'}];
+    const yes=item.choices.find(c=>c.id===item.answerId)!, no=item.choices.find(c=>c.id!==item.answerId)!;
+    const body=`<details><summary>사건 고르기</summary><div data-grade-cases class="ff-actions">${list.map(c=>`<button data-case-id="${c.id}" class="${c.id===item.id?'is-selected':''}">${f.solvedCases.includes(c.id)?'✓ ':''}${esc(c.title)}</button>`).join('')}</div></details>${!opened?`<button class="primary" id="detective-open">${icon('magnifier')} 오늘의 사건</button>`:`<div class="ff-poster"><strong>${esc(item.poster?.[0]??item.stallA)}</strong><span class="ff-poster-clue">${esc(item.poster?.[1]??item.stallB)}</span>${!found?spots.map(p=>`<button class="ff-spot" data-spot="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.label)} 살펴보기">✧</button>`).join(''):`<div>${icon('clue-note')} ${esc(item.clue)}</div>`}</div>${found&&!correct?`<div class="ff-actions">${[yes,no].map(c=>`<button data-choice-id="${c.id}">${esc(c.label)}</button>`).join('')}</div>`:''}`}${feedback?`<div class="ff-receipt" id="detective-feedback" role="status">${esc(feedback)}</div>`:''}<details><summary>${icon('clue-note')} 오늘의 쪽지</summary><div id="forest-paper"></div></details>${challengeCasesForGrade(s.grade).length?'<details><summary>더 도전하기</summary><div>'+challengeCasesForGrade(s.grade).map(c=>`<button data-case-id="${c.id}">${esc(c.title)}</button>`).join('')+'</div></details>':''}<details><summary>광고</summary><div>물건을 사고 싶게 만드는 글과 그림이에요.</div></details>`;
+    h.open(frame(s,'여우 탐정 사무소','detective','fox',correct?'찾았다! 역시 내 조수예요.':'흠흠! 이 광고, 어딘가 수상해요. 돋보기로 찾아봐요.',body,correct),'finsoc-modal'); bindFrame(s,h);
+    document.querySelector('#detective-open')?.addEventListener('click',()=>{opened=true;render();});
+    document.querySelectorAll<HTMLButtonElement>('[data-case-id]').forEach(b=>b.onclick=()=>showCriticalDetective(s,h,b.dataset.caseId));
+    document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach(b=>b.onclick=()=>{if(b.dataset.spot===(item.trickSpot??'clue')){found=true;feedback='';render();burst(document.querySelector('.ff-poster'));}else{document.querySelector('.ff-bubble')!.textContent='앗, 거긴 아니에요. 작은 글씨를 봐요!';burst(b,'?');}});
+    document.querySelectorAll<HTMLButtonElement>('[data-choice-id]').forEach(b=>b.onclick=()=>{
+      const res=submitCriticalCase(s,item.id,b.dataset.choiceId!);correct=res.correct;
+      feedback=res.correct?`사건 해결! ${res.rewardBerries?'+80베리':'다시 풀기'} · ${res.feedback}`:'앗, 거긴 아니에요. 작은 글씨를 봐요!';
+      commit(s,h);render();if(correct)burst(document.querySelector('#detective-feedback'));
+    });
+    mountNewspaperCriticalBox(document.querySelector('#forest-paper')!,s,{...h,openDetective:()=>showCriticalDetective(s,h)});
+  } render();
 }
 
-/** 베리숲 아침신문 아래에 붙는 1분 사실 vs 소문 퀴즈 (+20베리 보상). */
-export function mountNewspaperCriticalBox(
-  container: HTMLElement,
-  s: Save,
-  hooks: { persist: () => void; refresh: () => void; toast: (m: string) => void; openDetective: () => void },
-): void {
-  const dateKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
-  const check = dailyNewspaperCheck(dateKey);
-  const fin = ensureFinanceSociology(s);
-  const alreadyDone = hasClaimedNewspaperCheck(fin, dateKey, check.id);
-
-  container.innerHTML = `
-    <div class="finsoc-paper-check">
-      <span class="finsoc-kicker">신문 퀴즈 · 하루 1번 +${PAPER_CHECK_REWARD_BERRIES}베리</span>
-      <h4>🔎 진짜일까, 뻥일까?</h4>
-      <blockquote>${esc(check.statement)}</blockquote>
-      <div class="finsoc-inline-actions">
-        <button type="button" class="secondary" data-paper-pick="fact">📘 진짜 (확인할 수 있어요)</button>
-        <button type="button" class="secondary" data-paper-pick="hype">📣 뻥 (부풀린 말)</button>
-        <button type="button" class="secondary" data-open-detective>🕵️ 장터 탐정단 가기</button>
-      </div>
-      <p class="finsoc-paper-result" role="status" aria-live="polite">${alreadyDone ? '✅ 오늘의 신문 퀴즈 보상을 이미 받았어요!' : '맞히면 🍓 20베리를 선물해요!'}</p>
-    </div>
-  `;
-
-  container.querySelectorAll<HTMLButtonElement>('[data-paper-pick]').forEach(btn => {
-    btn.onclick = () => {
-      const picked = btn.dataset.paperPick as 'fact' | 'hype';
-      const res = submitNewspaperCheck(s, dateKey, picked);
-      const out = container.querySelector<HTMLElement>('.finsoc-paper-result');
-      if (out) {
-        out.textContent =
-          (res.correct ? (res.rewardBerries ? `🎉 +${res.rewardBerries}베리! ` : '✅ ') : '🌱 ') + res.feedback;
-      }
-      if (res.correct) {
-        hooks.persist();
-        hooks.refresh();
-        if (res.rewardBerries) hooks.toast(`🗞 신문 사실 구별 성공! 🍓 +${res.rewardBerries}베리!`);
-      }
-    };
+export function mountNewspaperCriticalBox(container:HTMLElement,s:Save,hooks:{persist:()=>void;refresh:()=>void;toast:(m:string)=>void;openDetective:()=>void}):void {
+  const dateKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'}), check=dailyNewspaperCheck(dateKey);
+  const f=ensureFinanceSociology(s), done=hasClaimedNewspaperCheck(f,dateKey,check.id);
+  container.innerHTML=`<div class="finsoc-paper-check"><blockquote>${esc(check.statement)}</blockquote><div class="ff-actions"><button data-paper-pick="fact" ${done?'disabled':''}>진짜예요</button><button data-paper-pick="hype" ${done?'disabled':''}>부풀렸어요</button></div><p class="finsoc-paper-result" role="status">${done?'오늘의 쪽지 완료':'하루 1번 +'+PAPER_CHECK_REWARD_BERRIES+'베리'}</p></div>`;
+  container.querySelectorAll<HTMLButtonElement>('[data-paper-pick]').forEach(b=>b.onclick=()=>{
+    const res=submitNewspaperCheck(s,dateKey,b.dataset.paperPick as 'fact'|'hype');
+    container.querySelector('.finsoc-paper-result')!.textContent=(res.rewardBerries?`+${res.rewardBerries}베리! `:'')+res.feedback;
+    if(res.correct) {hooks.persist();hooks.refresh();container.querySelectorAll<HTMLButtonElement>('[data-paper-pick]').forEach(b=>b.disabled=true); const w=document.querySelector('[data-ff-wallet]');if(w)w.textContent=s.berries.toLocaleString('ko-KR');}
   });
-
-  const detBtn = container.querySelector<HTMLButtonElement>('[data-open-detective]');
-  if (detBtn) detBtn.onclick = hooks.openDetective;
 }

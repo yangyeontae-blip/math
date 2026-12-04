@@ -1,245 +1,74 @@
 import type { Save } from './rules';
-import { financeArt, financeResident } from './finance-sociology-art';
-import {
-  ensureFinanceSociology,
-  summarizeCompetencies,
-  type CoopBuildKind,
-} from './finance-sociology';
-import { canClaimSeedGrant } from './budget-ledger';
-import { juiceRunsRemaining } from './juice-shop';
-import { showBudgetLedger, showSeedBooth, type FinSocViewHooks } from './budget-ledger-view';
+import { ensureFinanceSociology, STICKER_IDS, type CoopBuildKind } from './finance-sociology';
+import { canClaimSeedGrant, claimSeedGrant, testUmbrellaEmergency } from './budget-ledger';
+import { questStatus, claimForestQuest, forestStage } from './forest-progress';
+import { showBudgetLedger, type FinSocViewHooks } from './budget-ledger-view';
 import { showJuiceShop } from './juice-shop-view';
 import { showCriticalDetective } from './critical-finance-view';
 import { showCoopBudget } from './coop-budget-view';
-import { showDiversifyLab } from './finance-labs-view';
-import { showFinSocMath } from './finance-sociology-math-view';
-import { lessonById, showTeacherFinanceGuide } from './teacher-finance';
+import { showTeacherFinanceGuide } from './teacher-finance';
+import { frame, bindFrame, art, icon, esc, commit, act, burst } from './forest-view';
 
 export interface FinanceHubHooks extends FinSocViewHooks {
-  inFinanceForest: () => boolean;
-  enterForest: () => void;
-  guideBooth: (booth: 'seed' | 'goal' | 'juice' | 'detective' | 'coop') => void;
-  onCoopChanged: (choice: CoopBuildKind) => void;
-  openReport: () => void;
+  inFinanceForest:()=>boolean; enterForest:()=>void;
+  guideBooth:(booth:'seed'|'goal'|'juice'|'detective'|'coop')=>void;
+  onCoopChanged:(choice:CoopBuildKind)=>void; openReport:()=>void;
 }
-
-const esc = (v: string) =>
-  v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const n = (v: number) => v.toLocaleString('ko-KR');
-
-/** 금융의 숲 중앙 표지판 — '지금 할 일 하나'와 핵심 자산을 첫 화면에 간결히 보여 줍니다. */
-export function showFinanceSociologyHub(s: Save, h: FinanceHubHooks): void {
-  const fin = ensureFinanceSociology(s);
-  const summary = summarizeCompetencies(fin);
-  const activeLesson = lessonById(fin.lessonId);
-  const inside = h.inFinanceForest();
-  const seedEligible = canClaimSeedGrant(s).eligible;
-  const juiceLeft = juiceRunsRemaining(s);
-  const goalPercent = fin.dreamGoal ? Math.min(100, Math.round(fin.dreamGoal.savedBerries / Math.max(1, fin.dreamGoal.targetBerries) * 100)) : 0;
-  const questPercent = fin.dreamGoal ? goalPercent : Math.round(summary.earnedCount / Math.max(1, summary.badges.length) * 100);
-
-  const subHooks: FinSocViewHooks = {
-    open: h.open,
-    persist: h.persist,
-    refresh: h.refresh,
-    toast: h.toast,
-    goShop: h.goShop,
-    back: () => showFinanceSociologyHub(s, h),
-    openGoal: () => showBudgetLedger(s, subHooks),
-    openJuice: () => showJuiceShop(s, subHooks),
+const stickerNames=['베리 동전','도토리 금고','빈 저금통','꽉 찬 저금통','오렌지 주스','베리 주스','블루베리 주스','돋보기','단서 쪽지','벤치','가로등','선물 상자','별 스티커'];
+const stickerHints=['금융의 숲에서 처음 베리 벌기','비상금 100베리 넣기','꿈 목표 고르기','목표 다 모으기','햇살 날씨에 처음 팔기','산들바람 날씨에 처음 팔기','비 오는 날씨에 처음 팔기','첫 사건 해결','오늘의 쪽지 5번','공방에서 벤치 짓기','공방에서 가로등 짓기','공방에서 선물 상자 짓기','오늘의 부탁 처음 끝내기'];
+export function showFinanceSociologyHub(s:Save,h:FinanceHubHooks):void {
+  const f=ensureFinanceSociology(s), sub:FinSocViewHooks={...h,back:()=>showFinanceSociologyHub(s,h),openGoal:()=>showBudgetLedger(s,sub),openJuice:()=>showJuiceShop(s,sub)};
+  const openBooth=(id:'seed'|'goal'|'juice'|'detective'|'coop')=>{
+    if(id==='seed'||id==='goal')showBudgetLedger(s,sub);
+    else if(id==='juice')showJuiceShop(s,sub);
+    else if(id==='detective')showCriticalDetective(s,sub);
+    else showCoopBudget(s,{...sub,onCoopChanged:h.onCoopChanged});
   };
-
-  const openBooth = (booth: 'seed' | 'goal' | 'juice' | 'detective' | 'coop') => {
-    if (booth === 'seed') showSeedBooth(s, subHooks);
-    else if (booth === 'goal') showBudgetLedger(s, subHooks);
-    else if (booth === 'juice') showJuiceShop(s, subHooks);
-    else if (booth === 'detective') showCriticalDetective(s, subHooks);
-    else showCoopBudget(s, { ...subHooks, onCoopChanged: h.onCoopChanged });
-  };
-
-  // 지금 할 일 하나 추천: 실제 물건 목표 → 장사로 벌기 → 저축 → 구매 흐름 연결
-  const nextAction: {
-    booth: 'seed' | 'goal' | 'juice' | 'detective' | 'coop';
-    kicker: string;
-    title: string;
-    desc: string;
-    cta: string;
-  } = activeLesson
-    ? {
-        booth: activeLesson.targetBooth,
-        kicker: '오늘 선생님이 추천한 활동',
-        title: activeLesson.title,
-        desc: activeLesson.objective,
-        cta: '바로 시작하기',
-      }
-    : seedEligible
-      ? {
-          booth: 'seed',
-          kicker: '지금 할 일 · 첫 시작',
-          title: '🌱 새싹 지원소에서 씨앗 선물 받기',
-          desc: '베리가 300보다 적으면 씨앗 선물 300베리를 받아요!',
-          cta: '지원소 열기',
-        }
-      : !fin.dreamGoal
-        ? {
-            booth: 'goal',
-            kicker: '지금 할 일 · 목표 정하기',
-            title: '🎯 갖고 싶은 실제 물건 하나 정하기',
-            desc: '반짝 킥보드·딸기 햄찌·도토리 숲지기! 뭐가 제일 갖고 싶어요?',
-            cta: '물건 고르기',
-          }
-        : fin.dreamGoal.savedBerries >= fin.dreamGoal.targetBerries
-          ? {
-              booth: 'goal',
-              kicker: '지금 할 일 · 목표 달성!',
-              title: `🎉 "${fin.dreamGoal.targetName}" 사러 가기`,
-              desc: '다 모았어요! 저금통을 열고 사러 가요!',
-              cta: '저금통 열기',
-            }
-          : juiceLeft > 0 && s.berries >= 100
-            ? {
-                booth: 'juice',
-                kicker: `목표까지 ${n(fin.dreamGoal.targetBerries - fin.dreamGoal.savedBerries)}베리 남음`,
-                title: '🧃 곰돌이 주스 가게 열고 베리 모으기',
-                desc: `오늘 ${juiceLeft}번 더 장사해서 "${fin.dreamGoal.targetName}" 살 베리를 모아 봐요.`,
-                cta: '주스 가게 열기',
-              }
-            : {
-                booth: 'coop',
-                kicker: '지금 할 일 · 내 숲 가꾸기',
-                title: '🌳 내 금융의 숲 시설 꾸며 보기',
-                desc: '꽃길 벤치·응원 상자·가로등 중 하나를 골라 3D 숲을 직접 꾸며요.',
-                cta: '숲 꾸미기 열기',
-              };
-
-  const booths = [
-    {
-      id: 'goal' as const,
-      icon: '🎯',
-      title: '내 꿈 저금통',
-      short: fin.dreamGoal ? `${esc(fin.dreamGoal.targetName)} 모으는 중` : '사고 싶은 실제 물건 정하기',
-      status: fin.dreamGoal ? `${n(fin.dreamGoal.savedBerries)}/${n(fin.dreamGoal.targetBerries)}` : `달성 ${fin.completedGoals.length}회`,
-    },
-    {
-      id: 'juice' as const,
-      icon: '🧃',
-      title: '곰돌이 주스 가게',
-      short: '주스 팔아서 베리 벌기',
-      status: `오늘 ${juiceLeft}/3회 남음`,
-    },
-    {
-      id: 'seed' as const,
-      icon: '🌱',
-      title: '새싹 지원소 · 비상금',
-      short: '급할 때 쓸 베리 넣어 두기',
-      status: `비상금 ${n(fin.emergencyBerries)}`,
-    },
-    {
-      id: 'detective' as const,
-      icon: '🕵️',
-      title: '장터 탐정단',
-      short: `장터의 속임수 찾기`,
-      status: `해결 ${fin.solvedCases.length}건`,
-    },
-    {
-      id: 'coop' as const,
-      icon: '🌳',
-      title: '내 숲 꾸미기',
-      short: '내 3D 숲에 쉼터·가로등 놓기',
-      status: fin.coopChoice ? '설치 완료 ✓' : '무료 선택',
-    },
-  ];
-
-  const cardsHtml = booths
-    .map(
-      b => `
-        <article class="finsoc-booth-card is-compact finsoc-tile finsoc-tile-${b.id}">
-          <div class="finsoc-tile-art">${financeResident(b.id)}</div>
-          <div class="finsoc-booth-top">
-            <span class="finsoc-card-icon finsoc-tile-icon" aria-hidden="true">${b.icon}</span>
-            <div class="finsoc-booth-meta">
-              <strong>${b.title}</strong>
-              <small>${b.short}</small>
-              <span class="finsoc-pill">${b.status}</span>
-            </div>
-          </div>
-          <div class="finsoc-inline-actions">
-            <button type="button" class="primary" data-hub-open-booth="${b.id}">열기</button>
-            ${inside ? `<button type="button" class="secondary" data-hub-walk="${b.id}" title="3D 화살표 길 안내">🧭 길 안내</button>` : ''}
-          </div>
-        </article>
-      `,
-    )
-    .join('');
-
-  h.open(
-    `<section class="finsoc-paper finsoc-hub">
-      <header class="finsoc-head">
-        <span class="finsoc-kicker">상점거리 옆 동물 마을</span>
-        <h2>🌿 금융의 숲</h2>
-        <div class="finsoc-wallet is-tight">
-          <div>${financeArt('wallet')}<span>내 지갑</span><strong>🍓 ${n(s.berries)}</strong></div>
-          <div>${financeArt('emergency')}<span>비상금</span><strong>🛡 ${n(fin.emergencyBerries)}</strong></div>
-          <div>${financeArt('goal', goalPercent, 'hub-wallet')}<span>꿈 저금통</span><strong>${fin.dreamGoal ? `${n(fin.dreamGoal.savedBerries)}/${n(fin.dreamGoal.targetBerries)}` : '목표 없음'}</strong></div>
-        </div>
-      </header>
-
-      <aside class="finsoc-lesson-banner is-spotlight">
-        <div class="finsoc-quest-art">${financeArt(nextAction.booth, goalPercent, 'hub-quest')}</div>
-        <div class="finsoc-quest-body">
-          <span class="finsoc-kicker">${esc(nextAction.kicker)}</span>
-          <strong>${esc(nextAction.title)}</strong>
-          <small>${esc(nextAction.desc)}</small>
-          <div class="finsoc-quest-progress"><div class="finsoc-progress" role="progressbar" aria-label="${esc(fin.dreamGoal?.targetName ?? '금융의 숲 배지')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${questPercent}"><i style="width:${questPercent}%"></i></div><span aria-hidden="true">${questPercent}%</span></div>
-        </div>
-        <button type="button" class="primary" data-hub-open-booth="${nextAction.booth}">${nextAction.cta}</button>
-      </aside>
-
-      ${
-        !inside
-          ? `<div class="finsoc-lesson-banner">
-              <div><strong>🌿 3D 금융의 숲으로 직접 걸어 들어가기</strong><small>동물 주민 부스를 돌아다니며 체험해요.</small></div>
-              <button type="button" class="primary" id="hub-enter-forest">🌿 입장하기</button>
-            </div>`
-          : ''
-      }
-
-      <div class="finsoc-grid is-compact-grid">${cardsHtml}</div>
-
-      <details class="finsoc-clue">
-        <summary>📚 더 해 보기 (${summary.earnedCount}/${summary.badges.length} 배지)</summary>
-        <p><small>갖고 싶은 것 고르기 → 주스 팔아 벌기 → 저금통 채우기 → 상점에서 사기! 이 순서로 해 봐요.</small></p>
-        <div class="finsoc-footer-actions" style="margin-top:8px">
-          <button type="button" class="secondary" id="hub-open-math">📐 ${s.grade}학년 장터 수학 퀴즈</button>
-          <button type="button" class="secondary" id="hub-open-div">⚖️ 나눠 사기 실험</button>
-          <button type="button" class="secondary" id="hub-open-report">📄 내 배지 보기</button>
-          ${s.teacherMode ? '<button type="button" class="secondary" id="hub-open-teacher">🧑‍🏫 교사용 4차시 가이드</button>' : ''}
-        </div>
-      </details>
-
-      <div class="finsoc-footer-actions">
-        <button type="button" class="secondary" data-close>닫기</button>
-      </div>
-    </section>`,
-    'finsoc-modal',
-  );
-
-  const enterBtn = document.querySelector<HTMLButtonElement>('#hub-enter-forest');
-  if (enterBtn) enterBtn.onclick = h.enterForest;
-
-  document.querySelectorAll<HTMLButtonElement>('[data-hub-walk]').forEach(btn => {
-    btn.onclick = () => h.guideBooth(btn.dataset.hubWalk as 'seed' | 'goal' | 'juice' | 'detective' | 'coop');
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-hub-open-booth]').forEach(btn => {
-    btn.onclick = () => openBooth(btn.dataset.hubOpenBooth as 'seed' | 'goal' | 'juice' | 'detective' | 'coop');
-  });
-
-  document.querySelector<HTMLButtonElement>('#hub-open-math')!.onclick = () => showFinSocMath(s, subHooks);
-  document.querySelector<HTMLButtonElement>('#hub-open-div')!.onclick = () => showDiversifyLab(s, subHooks);
-  document.querySelector<HTMLButtonElement>('#hub-open-report')!.onclick = h.openReport;
-  const teacherBtn = document.querySelector<HTMLButtonElement>('#hub-open-teacher');
-  if (teacherBtn) {
-    teacherBtn.onclick = () => showTeacherFinanceGuide(s, { ...subHooks, openBooth });
+  const q=questStatus(s);
+  if(!f.tutorialDone) {
+    tutorial(q.claimed?4:q.ready?3:0);return;
+  }
+  if(f.pendingShower&&!f.emergencyTested) {
+    f.pendingShower=false;commit(s,h);
+    h.open(frame(s,'갑자기 소나기!','seed','squirrel','앗, 우산이 찢어졌어요!',`<div class="ff-rain"></div><button class="primary" id="shower-fix">금고에서 꺼내 고치기</button>`),'finsoc-modal');bindFrame(s,sub);
+    document.querySelector('#shower-fix')?.addEventListener('click',()=>{
+      const res=testUmbrellaEmergency(s);commit(s,h);
+      const msg=res.prepared?res.message:'금고가 비었어요. 다음엔 조금 남겨 둬요.';
+      document.querySelector('.ff-bubble')!.textContent=msg;document.querySelector('#shower-fix')?.remove();document.querySelector('.ff-rain')?.remove();burst(document.querySelector('.ff-chat'),'♥');
+    });return;
+  }
+  renderHub();
+  function renderHub() {
+    const q=questStatus(s), count=f.stickers?.length??0;
+    const props=(f.builtProps??[]).map(k=>icon({flowers:'bench',lanterns:'street-lamp',starter:'gift-box'}[k])).join('');
+    const booths=[['juice','bear','곰돌이 주스 가게'],['detective','fox','여우 탐정 사무소'],['seed','squirrel','다람쥐 촌장의 도토리 금고'],['coop','rabbit','토끼 목수 공방']] as const;
+    const active=['juice','detective','seed','detective','juice'][q.id];
+    const body=`<div class="ff-hub-map" data-stage="${Math.floor(count/3)}" style="background-image:url('${art('hub-bg')}')"><div class="ff-flora" aria-hidden="true">${count>=3?Array.from({length:count>=9?12:5},(_,i)=>`<i style="--i:${i}">❀</i>`).join(''):''}${count>=6?'<span class="ff-butterflies">🦋</span>':''}${count>=12?Array.from({length:9},(_,i)=>`<span class="ff-firefly" style="--i:${i}"></span>`).join(''):''}</div><b class="ff-growth">${forestStage(count)} · 스티커 ${count}/13</b><div class="ff-props">${props}${'❀'.repeat(f.flowerBeds??0)}</div><div class="ff-booths">${booths.map(([id,who,name])=>`<button class="ff-booth ${!q.claimed&&id===active?'is-selected':''}" data-hub-open-booth="${id}"><img src="${art(who+((f.hearts?.[who]?.n??0)>=3?'-happy':'-default'))}" alt=""><b>${name}</b></button>`).join('')}</div></div><div class="ff-quest"><div><b>오늘의 숲 부탁</b><p>${q.claimed?'내일 또 부탁할게요. 잘 쉬어요!':esc(q.text)}</p><span>${q.value}/${q.target}</span></div>${q.claimed?'':q.ready?'<button class="primary" id="quest-claim">부탁 완료 · +30베리 ⭐1</button>':`<button class="primary" data-hub-open-booth="${active}">부탁하러 가기</button>`}</div><div class="ff-actions"><button id="hub-stickers">${icon('star-sticker')} 스티커북 ${count}/13</button>${!h.inFinanceForest()?'<button id="hub-enter-forest">숲에서 걷기</button>':''}${s.teacherMode?'<button id="hub-open-teacher">교사용 4차시 가이드</button>':''}</div>`;
+    h.open(frame(s,'금융의 숲','hub-bg','owl',q.claimed?'부엉! 약속을 지켰네요. 별 하나 받아요!':'부엉! 오늘도 숲을 부탁해요.',body,q.claimed).replace('ff2"','ff2 ff-hub"'),'finsoc-modal');bindFrame(s,h);
+    document.querySelectorAll<HTMLButtonElement>('[data-hub-open-booth]').forEach(b=>b.onclick=()=>openBooth(b.dataset.hubOpenBooth as 'seed'));
+    document.querySelector('#quest-claim')?.addEventListener('click',()=>{if(claimForestQuest(s)){commit(s,h);renderHub();burst(document.querySelector('.ff-chat'));}});
+    document.querySelector('#hub-stickers')?.addEventListener('click',stickers);
+    document.querySelector('#hub-enter-forest')?.addEventListener('click',h.enterForest);
+    document.querySelector('#hub-open-teacher')?.addEventListener('click',()=>showTeacherFinanceGuide(s,{...sub,openBooth}));
+  }
+  function stickers() {
+    const body=`<div class="ff-stickers">${STICKER_IDS.map((id,i)=>`<div class="ff-sticker ${f.stickers?.includes(id)?'':'is-locked'}">${icon(id)}<b>${stickerNames[i]}</b>${f.stickers?.includes(id)?'<span>모았어요 ✓</span>':`<span>어떻게 얻을까?</span><small>${stickerHints[i]}</small>`}</div>`).join('')}</div>`;
+    h.open(frame(s,'스티커북','coop','owl','부엉! 오늘도 숲을 부탁해요.',body),'finsoc-modal');bindFrame(s,sub);
+  }
+  function tutorial(step:number) {
+    const eligible=canClaimSeedGrant(s).eligible;
+    const speech=step===0?'부엉! 금융의 숲에 온 걸 환영해요!':step===1?(eligible?'베리가 모자라면 시작 선물을 줄게요.':'벌써 베리가 넉넉하네요!'):step===2?'첫 부탁이에요. 곰돌이 가게에서 주스 1번 팔아 주세요.':step===3?'부엉! 약속을 지켰네요. 별 하나 받아요!':'별을 모으면 토끼 목수가 숲에 벤치를 지어 줘요. 별 2개면 돼요!';
+    const who=step===1?'squirrel':step===2?'bear':'owl';
+    const body=step===4?`<div class="ff-cards">${icon('bench')}${icon('street-lamp')}${icon('gift-box')}</div><button class="primary" id="tutorial-next">숲으로 가기</button>`:`<button class="primary" id="tutorial-next">${step===0?'안녕하세요!':step===1?(eligible?'씨앗 선물 받기':'다음'):step===2?'곰돌이 가게로 가기':'부탁 완료 · +30베리 ⭐1'}</button>`;
+    h.open(frame(s,'금융의 숲',step===1?'seed':'hub-bg',who,speech,body,step>=3).replace('ff2"','ff2 ff-tutorial"').replace('</section>','<button class="ff-skip" id="tutorial-skip">나중에 볼래요</button></section>'),'finsoc-modal');
+    bindFrame(s,sub);
+    document.querySelector('#tutorial-next')?.addEventListener('click',()=>act(h,()=>{
+      if(step===0)tutorial(1);
+      else if(step===1){if(eligible)claimSeedGrant(s);commit(s,h);tutorial(2);}
+      else if(step===2)showJuiceShop(s,sub);
+      else if(step===3){claimForestQuest(s);commit(s,h);tutorial(4);burst(document.querySelector('.ff-chat'));}
+      else {f.tutorialDone=true;commit(s,h);renderHub();}
+    }));
+    document.querySelector('#tutorial-skip')?.addEventListener('click',()=>{f.tutorialDone=true;commit(s,h);renderHub();});
   }
 }

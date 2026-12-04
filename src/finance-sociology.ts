@@ -28,6 +28,11 @@ export type DecisionActivity =
   | 'math';
 
 export type CoopBuildKind = 'flowers' | 'starter' | 'lanterns';
+export type ForestResident = 'squirrel' | 'bear' | 'fox' | 'rabbit' | 'owl';
+export interface QuestProgress { day: number; juice: number; saved: number; caseSolved: boolean; paper: boolean; bestPrice: boolean }
+export const FOREST_QUEST_REWARD = 30;
+export const BUILD_COST = { flowers: 2, lanterns: 3, starter: 4 } as const;
+export const STICKER_IDS = ['berry-coin', 'acorn-vault', 'piggy-empty', 'piggy-full', 'juice-citrus', 'juice-berry', 'juice-blueberry', 'magnifier', 'clue-note', 'bench', 'street-lamp', 'gift-box', 'star-sticker'] as const;
 
 export interface DecisionEntry {
   id: string;
@@ -69,6 +74,17 @@ export interface CoopVoteRecord {
 }
 
 export interface FinanceSociologySave {
+  tutorialDone?: boolean;
+  forestQuestDay?: number;
+  forestQuestsDone?: number;
+  questProgress?: QuestProgress;
+  forestStars?: number;
+  stickers?: string[];
+  hearts?: Partial<Record<ForestResident, { n: number; day: number }>>;
+  bestPriceWeathers?: ('hot' | 'breezy' | 'rainy')[];
+  builtProps?: CoopBuildKind[];
+  flowerBeds?: number;
+  pendingShower?: boolean;
   lessonId: FinSocLessonId;
   /** 언제든 수수료 없이 꺼내 쓸 수 있는 내 진짜 비상금 베리 */
   emergencyBerries: number;
@@ -338,7 +354,7 @@ export function repairFinanceSociology(raw: unknown, grade: SchoolGrade = 3): Fi
     return { status: 'initialized', state: emptyFinanceSociology(grade), repairedFields: [] };
   }
   if (validFinanceSociology(raw)) {
-    return { status: 'valid', state: raw, repairedFields: [] };
+    return { status: 'valid', state: { ...raw, ...repairForestFields(raw) }, repairedFields: [] };
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return {
@@ -382,7 +398,7 @@ export function repairFinanceSociology(raw: unknown, grade: SchoolGrade = 3): Fi
     }
     return {
       status: 'migrated-legacy-wallet',
-      state: base,
+      state: Object.assign(base, repairForestFields(base)),
       repairedFields: ['wallet'],
       message: '이전 실습 지갑 기록에서 학습·성찰 기록만 승계했어요. (실습 코인은 실제 베리로 환전되지 않아요.)',
     };
@@ -537,7 +553,7 @@ export function repairFinanceSociology(raw: unknown, grade: SchoolGrade = 3): Fi
 
   return {
     status: 'repaired-non-asset',
-    state: base,
+    state: Object.assign(base, repairForestFields(r)),
     repairedFields,
     message: `금융 자산은 모두 보존하고 손상된 보조 기록(${repairedFields.join(', ') || '형식'})만 정리했어요.`,
   };
@@ -552,6 +568,7 @@ export function normalizeFinanceSociology(raw: unknown, grade: SchoolGrade = 3):
 
 export function ensureFinanceSociology(target: { grade: SchoolGrade; finSoc?: FinanceSociologySave }): FinanceSociologySave {
   if (target.finSoc && validFinanceSociology(target.finSoc)) {
+    if (!target.finSoc.builtProps && target.finSoc.coopChoice) target.finSoc.builtProps = [target.finSoc.coopChoice];
     return target.finSoc;
   }
   const result = repairFinanceSociology(target.finSoc, target.grade);
@@ -607,7 +624,7 @@ export function summarizeCompetencies(fin: FinanceSociologySave): CompetencySumm
     knowledge: fin.solvedCases.length + paperCount + fin.mathSolved.length,
     practice: fin.completedGoals.length + fin.juiceReceipts.length + (fin.dreamGoal ? 1 : 0),
     attitude: (fin.emergencyBerries > 0 ? 1 : 0) + (fin.emergencyTested ? 1 : 0) + fin.diversifyRuns + (fin.bankSafetyChecked ? 1 : 0),
-    civic: fin.coopVotes.length,
+    civic: Math.max(fin.coopVotes.length, (fin.builtProps?.length??(fin.coopChoice?1:0))+(fin.flowerBeds??0)),
   };
   const badges: CompetencyBadge[] = [
     {
@@ -667,9 +684,51 @@ const isInt = (v: unknown, min: number, max: number): v is number =>
 const isShortString = (v: unknown, min: number, max: number): v is string =>
   typeof v === 'string' && v.length >= min && v.length <= max;
 
+const residents = ['squirrel', 'bear', 'fox', 'rabbit', 'owl'] as const;
+function repairForestFields(raw: object): Partial<FinanceSociologySave> {
+  const r = raw as Record<string, unknown>;
+  const clean: Partial<FinanceSociologySave> = {};
+  for (const [key, max] of [['forestQuestDay', Number.MAX_SAFE_INTEGER], ['forestQuestsDone', 100000], ['forestStars', 999], ['flowerBeds', 5]] as const) {
+    const v = r[key];
+    clean[key] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0;
+  }
+  clean.tutorialDone = r.tutorialDone === true;
+  clean.pendingShower = r.pendingShower === true;
+  clean.stickers = Array.isArray(r.stickers) ? [...new Set(r.stickers.filter((x): x is string => (STICKER_IDS as readonly unknown[]).includes(x)))] : [];
+  clean.builtProps = Array.isArray(r.builtProps) ? [...new Set(r.builtProps.filter((x): x is CoopBuildKind => VALID_COOP_KINDS.includes(x as CoopBuildKind)))] : VALID_COOP_KINDS.includes(r.coopChoice as CoopBuildKind) ? [r.coopChoice as CoopBuildKind] : [];
+  clean.bestPriceWeathers = Array.isArray(r.bestPriceWeathers) ? [...new Set(r.bestPriceWeathers.filter((x): x is 'hot' | 'breezy' | 'rainy' => ['hot','breezy','rainy'].includes(x as string)))] : [];
+  clean.hearts = {};
+  if (r.hearts && typeof r.hearts === 'object') for (const who of residents) {
+    const h = (r.hearts as Record<string, {n?: unknown; day?: unknown}>)[who];
+    if (h && typeof h === 'object') clean.hearts[who] = { n: typeof h.n === 'number' && Number.isFinite(h.n) ? Math.max(0, Math.min(5, Math.floor(h.n))) : 0, day: isInt(h.day,0,Number.MAX_SAFE_INTEGER) ? h.day : 0 };
+  }
+  if (validQuestProgress(r.questProgress)) clean.questProgress = r.questProgress;
+  return clean;
+}
+function validQuestProgress(q: unknown): q is QuestProgress {
+  if (!q || typeof q !== 'object') return false;
+  const p = q as QuestProgress;
+  return isInt(p.day,0,Number.MAX_SAFE_INTEGER) && isInt(p.juice,0,100000) && isInt(p.saved,0,Number.MAX_SAFE_INTEGER) && typeof p.caseSolved === 'boolean' && typeof p.paper === 'boolean' && typeof p.bestPrice === 'boolean';
+}
+function validForestFields(f: Partial<FinanceSociologySave>): boolean {
+  for (const [key,max] of [['forestQuestDay',Number.MAX_SAFE_INTEGER],['forestQuestsDone',100000],['forestStars',999],['flowerBeds',5]] as const) if (f[key] !== undefined && !isInt(f[key],0,max)) return false;
+  for (const key of ['tutorialDone','pendingShower'] as const) if (f[key] !== undefined && typeof f[key] !== 'boolean') return false;
+  if (f.questProgress !== undefined && !validQuestProgress(f.questProgress)) return false;
+  for (const [key, allowed] of [['stickers',STICKER_IDS],['builtProps',VALID_COOP_KINDS],['bestPriceWeathers',['hot','breezy','rainy']]] as const) {
+    const a = f[key];
+    if (a !== undefined && (!Array.isArray(a) || a.some(x => !(allowed as readonly string[]).includes(x)) || new Set(a).size !== a.length)) return false;
+  }
+  if (f.hearts !== undefined) {
+    if (!f.hearts || typeof f.hearts !== 'object' || Array.isArray(f.hearts)) return false;
+    for (const [who,h] of Object.entries(f.hearts)) if (!(residents as readonly string[]).includes(who) || !h || !isInt(h.n,0,5) || !isInt(h.day,0,Number.MAX_SAFE_INTEGER)) return false;
+  }
+  return true;
+}
+
 export function validFinanceSociology(value: unknown): value is FinanceSociologySave {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const f = value as Partial<FinanceSociologySave>;
+  if (!validForestFields(f)) return false;
   if (!VALID_LESSONS.includes(f.lessonId as FinSocLessonId)) return false;
   if (
     !isInt(f.emergencyBerries, 0, MAX_EMERGENCY_BERRIES) ||

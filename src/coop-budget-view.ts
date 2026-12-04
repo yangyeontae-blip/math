@@ -1,134 +1,33 @@
 import type { Save } from './rules';
-import { financeArt } from './finance-sociology-art';
-import { readClassRoom } from './class-room';
-import { ensureFinanceSociology, REASON_LABELS, type CoopBuildKind, type ReasonTag } from './finance-sociology';
-import { COOP_PROPOSALS, COOP_RESIDENT_SAMPLE_OPINIONS, castCoopVote, readCoopTally } from './coop-budget';
+import { ensureFinanceSociology, BUILD_COST, type CoopBuildKind } from './finance-sociology';
+import { buildProp, plantFlower } from './forest-progress';
+import { frame, bindFrame, icon, commit, burst } from './forest-view';
 import type { FinSocViewHooks } from './budget-ledger-view';
 
-const n = (v: number) => v.toLocaleString('ko-KR');
-
-export function showCoopBudget(
-  s: Save,
-  h: FinSocViewHooks & { onCoopChanged?: (choice: CoopBuildKind) => void },
-  selectedDonate = 0,
-): void {
-  const fin = ensureFinanceSociology(s);
-  const storage = typeof localStorage !== 'undefined' ? localStorage : undefined;
-  const classCode = (storage ? readClassRoom(storage) : '') || 'village';
-  const tally = readCoopTally(classCode, storage);
-
-  const donateButtons = ([0, 10, 50, 100] as const)
-    .map(
-      amt =>
-        `<button type="button" class="secondary ${selectedDonate === amt ? 'is-selected' : ''}" data-coop-donate="${amt}" ${amt > s.berries ? 'disabled' : ''} aria-pressed="${selectedDonate === amt}">
-          ${amt === 0 ? '무료 선택 (0베리)' : `🍓 ${amt}베리 보태기`}
-        </button>`,
-    )
-    .join('');
-
-  const reasonOptions = (['public-good', 'fairness', 'need', 'other'] as const)
-    .map(tag => `<option value="${tag}">${REASON_LABELS[tag]}</option>`)
-    .join('');
-
-  const cardsHtml = COOP_PROPOSALS.map(p => {
-    const votes = tally.votes[p.id];
-    const pct = tally.totalVotes > 0 ? Math.round((votes / tally.totalVotes) * 100) : 0;
-    const active = fin.coopChoice === p.id;
-    return `
-      <article class="finsoc-coop-card ${active ? 'is-selected' : ''}">
-        <header>
-          <span class="finsoc-pill">${p.tag}${active ? ' · 지금 내 숲에 설치됨 ✓' : ''}</span>
-          <h3>${p.icon} ${p.title}</h3>
-        </header>
-        <p>${p.summary}</p>
-        <p class="finsoc-soc-note">✨ ${p.worldEffect}</p>
-        <div class="finsoc-progress" aria-label="${p.title} 이 기기 선택 비율 ${pct}%"><i style="width:${pct}%"></i></div>
-        <div class="finsoc-coop-foot">
-          <small>이 기기 선택 ${votes}표${tally.totalVotes > 0 ? ` (${pct}%)` : ''}</small>
-          <button type="button" class="${active ? 'secondary' : 'primary'}" data-coop-vote="${p.id}">
-            ${active ? (selectedDonate > 0 ? `${selectedDonate}베리 보태며 유지` : '지금 설치됨 · 이유 수정') : '내 숲에 이 시설 놓기'}
-          </button>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  const sampleOpinionsHtml = COOP_RESIDENT_SAMPLE_OPINIONS.map(
-    op => `<li><b>${op.npc}:</b> “${op.quote}”</li>`,
-  ).join('');
-
-  h.open(
-    `<section class="finsoc-paper finsoc-coop">
-      <header class="finsoc-head">
-        <div class="finsoc-header-art">${financeArt('coop')}</div>
-        <span class="finsoc-kicker">금융의 숲 · 내 숲 꾸미기 체험 (부엉이 의장네)</span>
-        <h2>🌳 내 숲 꾸미기 체험 · 모두의 나무</h2>
-        <p>모두가 함께 쓰면 좋은 시설을 하나 골라요. 고르면 <b>내 3D 금융의 숲</b>에 바로 생겨요! (내 지갑: 🍓 ${n(s.berries)}베리 · 지금까지 보탠 베리: ${n(fin.coopDonated)}베리)</p>
-      </header>
-
-      <p class="finsoc-soc-note">ℹ️ 이건 <b>내 숲에서만</b> 하는 선택이에요. 친구 표와 합치지 않아요. 다시 고르면 새 시설로 바뀌어요.</p>
-
-      <div class="finsoc-coop-grid">${cardsHtml}</div>
-
-      <article class="finsoc-case-detail">
-        <h3>왜 골랐어요? 베리도 보탤래요? (안 해도 돼요)</h3>
-        <div class="finsoc-inline-actions">${donateButtons}</div>
-        <p class="finsoc-hint-small">💡 <b>공짜로 골라도</b>, <b>베리를 보태도(10·50·100)</b> 똑같이 1표예요. 보탠 베리는 내 지갑에서 빠지고, 내가 숲을 위해 보탠 기록으로 남아요.</p>
-        <div class="finsoc-reflect-inline" style="margin-top:8px">
-          <label for="coop-reason"><span>고른 이유</span><select id="coop-reason">${reasonOptions}</select></label>
-          <label for="coop-note"><span>내 생각 한 줄 (선택)</span><input id="coop-note" type="text" maxlength="60" placeholder="예: 누구나 무료로 쉴 수 있는 꽃벤치가 좋아요!"></label>
-        </div>
-      </article>
-
-      <details class="finsoc-clue">
-        <summary>💬 숲속 주민들은 뭐라고 할까? (이야기 예시)</summary>
-        <p><small>수업 시간에 같이 이야기해 보려고 만든 예시예요. 표에는 안 들어가요.</small></p>
-        <ul class="finsoc-entry-list">${sampleOpinionsHtml}</ul>
-      </details>
-
-      <p class="finsoc-equity-note">📝 내 숲 기록: 선택 <b>${tally.totalVotes}표</b> · 내가 보탠 베리 <b>🍓 ${n(tally.berriesPooled)}베리</b></p>
-
-      <div class="finsoc-footer-actions">
-        ${h.back ? '<button type="button" class="secondary" data-finsoc-back>← 안내판으로</button>' : ''}
-        <button type="button" class="secondary" data-close>내 금융의 숲에서 바뀐 모습 보기</button>
-      </div>
-    </section>`,
-    'finsoc-modal',
-  );
-
-  let busy = false;
-
-  document.querySelectorAll<HTMLButtonElement>('[data-coop-donate]').forEach(btn => {
-    btn.onclick = () => showCoopBudget(s, h, Number(btn.dataset.coopDonate));
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-coop-vote]').forEach(btn => {
-    btn.onclick = () => {
-      if (busy) return;
-      busy = true;
-      document.querySelectorAll<HTMLButtonElement>('[data-coop-vote]').forEach(b => { b.disabled = true; });
-      try {
-        const optionId = btn.dataset.coopVote as CoopBuildKind;
-        const reason = (document.querySelector<HTMLSelectElement>('#coop-reason')?.value as ReasonTag) || undefined;
-        const note = document.querySelector<HTMLInputElement>('#coop-note')?.value?.trim() || undefined;
-        const res = castCoopVote(s, optionId, selectedDonate, reason, note, classCode, storage);
-        h.onCoopChanged?.(optionId);
-        h.persist();
-        h.refresh();
-        h.toast(
-          res.changedOption
-            ? `🌳 내 숲에 "${res.proposal.title}"을(를) 설치했어요! 창을 닫고 둘러보세요.`
-            : `🌳 "${res.proposal.title}" 선택 기록을 저장했어요!`,
-        );
-        showCoopBudget(s, h, 0);
-      } catch (e) {
-        busy = false;
-        document.querySelectorAll<HTMLButtonElement>('[data-coop-vote]').forEach(b => { b.disabled = false; });
-        h.toast((e as Error).message);
-      }
-    };
-  });
-
-  const backBtn = document.querySelector<HTMLButtonElement>('[data-finsoc-back]');
-  if (backBtn && h.back) backBtn.onclick = h.back;
+export function showCoopBudget(s:Save,h:FinSocViewHooks & {onCoopChanged?:(choice:CoopBuildKind)=>void},_selectedDonate=0):void {
+  const f=ensureFinanceSociology(s); f.builtProps??=[];
+  const built=f.builtProps;
+  let selected:CoopBuildKind|undefined, message='';
+  const names={flowers:'꽃길 벤치',lanterns:'숲 가로등',starter:'새싹 선물 상자'};
+  const icons={flowers:'bench',lanterns:'street-lamp',starter:'gift-box'};
+  function render() {
+    const body=`<div class="ff-cards">${(['flowers','lanterns','starter'] as const).map(k=>`<button class="ff-card ${selected===k?'is-selected':''}" data-build="${k}" aria-pressed="${selected===k}" ${built.includes(k)?'disabled':''}>${icon(icons[k])}<b>${names[k]}</b><span>${built.includes(k)?'완성 ✓':'⭐'+BUILD_COST[k]}</span></button>`).join('')}</div><div class="ff-actions">${selected&&!built.includes(selected)?'<button class="primary" id="coop-build">지어 주세요!</button>':''}${built.length?'<button id="coop-view">숲에서 보기</button>':''}${built.length===3?`<button id="coop-plant" ${(f.flowerBeds??0)>=5?'disabled':''}>꽃 심기 ⭐1 · ${f.flowerBeds??0}/5</button>`:''}</div><p role="status" id="coop-feedback">${message}</p><details><summary>모두의 것</summary><div>누구나 함께 쓰는 물건이에요. 아껴 쓰면 모두 좋아요.</div></details>`;
+    h.open(frame(s,'토끼 목수 공방','goal','rabbit',message==='짠! 이제 친구들도 여기서 쉴 수 있어요.'?message:'톡톡! 별을 모아 오면 숲에 뭐든 지어 줄게요!',body,!!message),'finsoc-modal');bindFrame(s,h);
+    document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.onclick=()=>{
+      selected=b.dataset.build as CoopBuildKind;
+      const left=BUILD_COST[selected]-(f.forestStars??0);message=left>0?`별이 ${left}개 더 필요해요. 오늘의 부탁을 해 볼까요?`:'';render();
+    });
+    document.querySelector('#coop-build')?.addEventListener('click',()=>{
+      if(!selected)return;
+      if(!buildProp(s,selected)){message=`별이 ${Math.max(0,BUILD_COST[selected]-(f.forestStars??0))}개 더 필요해요. 오늘의 부탁을 해 볼까요?`;render();return;}
+      commit(s,h);h.onCoopChanged?.(selected);message='짠! 이제 친구들도 여기서 쉴 수 있어요.';render();
+      document.querySelector('[data-resident]')?.classList.add('ff-hammer');burst(document.querySelector('#coop-feedback'));
+    });
+    document.querySelector('#coop-view')?.addEventListener('click',()=>{
+      if(h.viewForest)h.viewForest();else document.querySelector<HTMLButtonElement>('[data-close]')?.click();
+    });
+    document.querySelector('#coop-plant')?.addEventListener('click',()=>{
+      if(plantFlower(s)){commit(s,h);h.onCoopChanged?.(f.coopChoice??'flowers');render();burst(document.querySelector('.ff-scene'));}else{message='별이 1개 더 필요해요. 오늘의 부탁을 해 볼까요?';render();}
+    });
+  } render();
 }

@@ -1,4 +1,5 @@
 import type { Save } from './rules';
+import { forestStage } from './forest-progress';
 import { financeArt } from './finance-sociology-art';
 import {
   ensureFinanceSociology,
@@ -63,6 +64,7 @@ export function financeSociologyReportHtml(s: Save): string {
         <div>
           <p class="report-kicker">🌿 금융의 숲 · 나의 기록 (등수 없어요)</p>
           <h2>${esc(s.nickname)}의 베리 생활과 선택 기록</h2>
+          <p>숲 부탁 ${fin.forestQuestsDone??0}회 · 스티커 ${fin.stickers?.length??0}/13 · ${forestStage(fin.stickers?.length??0)}</p>
           <p>${s.grade}학년 · 비상금 주머니 ${n(fin.emergencyBerries)}베리 · 꿈 저금통 달성 ${fin.completedGoals.length}회 · 주스 가게 ${fin.juiceReceipts.length}회</p>
         </div>
         <div class="report-score">
@@ -74,7 +76,7 @@ export function financeSociologyReportHtml(s: Save): string {
         <div><small>장터 탐정·신문</small><strong>${fin.solvedCases.length + fin.paperChecks.length}건</strong></div>
         <div><small>꿈 저금·주스 가게</small><strong>${fin.completedGoals.length + fin.juiceReceipts.length}회</strong></div>
         <div><small>비상금·나눠 사기 실험</small><strong>${(fin.emergencyBerries > 0 ? 1 : 0) + fin.diversifyRuns}회</strong></div>
-        <div><small>나무 협동조합</small><strong>${fin.coopVotes.length}회</strong></div>
+        <div><small>토끼 목수 공방</small><strong>${summary.counts.civic}회</strong></div>
       </div>
       <section class="report-section">
         <h3>4가지 돈 습관 발자국</h3>

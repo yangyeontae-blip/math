@@ -1,4 +1,5 @@
 import type { Save, SchoolGrade } from './rules';
+import { awardSticker, addHeart, addStars, noteQuestEvent } from './forest-progress';
 import {
   ensureFinanceSociology,
   extractPaperCheckDate,
@@ -15,6 +16,9 @@ export const DETECTIVE_REWARD_BERRIES = 80;
 export const PAPER_CHECK_REWARD_BERRIES = 20;
 
 export interface CriticalCase {
+  poster?: string[];
+  spots?: {id:string; x:number; y:number; label:string}[];
+  trickSpot?: string;
   id: string;
   band: GradeBand;
   icon: string;
@@ -38,7 +42,7 @@ export interface NewspaperCriticalCheck {
   feedback: string;
 }
 
-export const CRITICAL_CASES: readonly CriticalCase[] = [
+const BASE_CASES: readonly CriticalCase[] = [
   // 1~2학년 (low)
   {
     id: 'low-need-want',
@@ -253,6 +257,23 @@ export const NEWSPAPER_CRITICAL_CHECKS: readonly NewspaperCriticalCheck[] = [
   },
 ];
 
+const midPosters = [
+  ['mid-unit-price','초특가! 3병 360베리','2병 200베리','병 수와 값','초록 가게가 더 싸요(1병 100)','빨간 가게가 더 싸요','360÷3=120, 200÷2=100. 1병 값으로 비교해요.','a'],
+  ['mid-half-price-trap','50% 세일! 400베리','어제 가격표 400','어제 가격표 400','어제랑 값이 같아요','진짜 반값이에요','어제도 400이었어요. 세일 글자만 붙였어요.','b'],
+  ['mid-rumor-check','내일 무조건 두 배 오른대!','무조건','무조건','확인부터 해요','비상금까지 다 써요','"무조건"이란 말은 의심해요.','a'],
+  ['mid-tiny-print','마시면 달리기 1등!','그런 효과는 없어요','작은 글씨','효과 없어요','진짜 1등 해요','큰 글씨보다 작은 글씨가 진짜예요.','a'],
+  ['mid-hidden-fee','썰매 500베리!','바퀴 고치는 값 400베리','뒷면 메모','모두 900베리예요','500베리면 돼요','500+400=900. 모두 얼마인지 더해요.','a'],
+  ['mid-bundle','빵 4개 묶음 60베리 · 낱개 20베리','1개만 먹어요','1개만 먹어요','1개 20베리가 좋아요','묶음이 무조건 좋아요','싸 보여도 남으면 버려요. 필요한 만큼만!','a'],
+] as const;
+export const CRITICAL_CASES: readonly CriticalCase[] = [
+  ...BASE_CASES.filter(c=>c.band!=='mid'),
+  ...midPosters.map(([id,a,b,spot,yes,no,explanation,answerId]):CriticalCase => ({
+    id,band:'mid',icon:'🔎',theme:'광고',title:a,npc:'여우 탐정',stallA:a,stallB:b,clue:b,question:'수상한 곳을 찾아봐요.',
+    choices:[{id:answerId,label:yes},{id:answerId==='a'?'b':'a',label:no}],answerId,explanation,tip:explanation,
+    poster:[a,b],spots:[{id:'title',x:20,y:20,label:'큰 글씨'},{id:'clue',x:55,y:58,label:spot},{id:'edge',x:80,y:30,label:'장식'}],trickSpot:'clue',
+  })),
+];
+
 /** 선택 학년에 맞는 기본 사건 목록만 반환합니다. */
 export function casesForGrade(grade: SchoolGrade): CriticalCase[] {
   const band = gradeBandFor(grade);
@@ -285,10 +306,12 @@ export function submitCriticalCase(
   const correct = choiceId === item.answerId;
   let rewardBerries = 0;
   if (correct) {
+    noteQuestEvent(s,'caseSolved'); addHeart(s,'fox'); awardSticker(s,'magnifier');
     if (!fin.solvedCases.includes(item.id)) {
       fin.solvedCases.push(item.id);
       rewardBerries = DETECTIVE_REWARD_BERRIES;
       s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + rewardBerries);
+      addStars(s,1); awardSticker(s,'berry-coin');
     }
     recordDecision(s, {
       activity: 'detective',
@@ -324,6 +347,7 @@ export function submitNewspaperCheck(
   const check = dailyNewspaperCheck(dateKey);
   const fin = ensureFinanceSociology(s);
   const correct = picked === check.kind;
+  if(correct) { noteQuestEvent(s,'paper'); addHeart(s,'fox'); }
   const key = `${dateKey}:${check.id}`;
   let rewardBerries = 0;
   if (correct && !hasClaimedNewspaperCheck(fin, dateKey, check.id)) {
@@ -335,6 +359,8 @@ export function submitNewspaperCheck(
 
     rewardBerries = PAPER_CHECK_REWARD_BERRIES;
     s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + rewardBerries);
+    awardSticker(s,'berry-coin');
+    if((fin.paperChecksTotal??fin.paperChecks.length)>=5) awardSticker(s,'clue-note');
     recordDecision(s, {
       activity: 'newspaper',
       domain: 'knowledge',

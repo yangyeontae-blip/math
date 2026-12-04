@@ -154,7 +154,7 @@ test('detective cases and newspaper checks grant one-time real berry rewards cle
   s.berries = 100;
   const ordered = casesForGrade(6);
   assert.equal(ordered[0].band, 'high');
-  assert.equal(CRITICAL_CASES.length, 9);
+  assert.equal(CRITICAL_CASES.length, 12);
 
   const first = submitCriticalCase(s, ordered[0].id, ordered[0].answerId);
   assert.equal(first.correct, true);

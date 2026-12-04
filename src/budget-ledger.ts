@@ -1,5 +1,6 @@
 import { OUTFITS, PETS, RIDES, type Save } from './rules';
 import { bankPrincipal } from './bank';
+import { awardSticker, addHeart, addStars, noteQuestEvent } from './forest-progress';
 import {
   ensureFinanceSociology,
   kstDayNumber,
@@ -200,6 +201,8 @@ export function stashEmergencyBerries(s: Save, amount: number, note?: string): v
   }
   s.berries -= amount;
   fin.emergencyBerries += amount;
+  addHeart(s,'squirrel');
+  if(fin.emergencyBerries>=100) { awardSticker(s,'acorn-vault'); if(!fin.emergencyTested) fin.pendingShower=true; }
   recordDecision(s, {
     activity: 'seed',
     domain: 'attitude',
@@ -258,6 +261,7 @@ export function chooseDreamGoal(s: Save, goalId: string): void {
   }
   const tpl = findDreamGoalTemplate(goalId);
   if (!tpl) throw new Error('목표를 찾지 못했어요.');
+  awardSticker(s,'piggy-empty'); addHeart(s,'squirrel');
   fin.dreamGoal = {
     goalId: tpl.id,
     targetName: tpl.name,
@@ -287,6 +291,7 @@ export function saveIntoDreamGoal(s: Save, amount: number, note?: string): { rea
 
   s.berries -= actual;
   g.savedBerries += actual;
+  noteQuestEvent(s,'saved',Date.now(),actual); addHeart(s,'squirrel');
   const cleanNote = note?.trim().slice(0, 60);
   if (cleanNote) {
     g.notes.unshift(cleanNote);
@@ -313,7 +318,8 @@ export function claimDreamGoal(s: Save): { principal: number; bonus: number; sho
 
   const firstTime = !fin.completedGoals.includes(g.goalId);
   const bonus = firstTime ? Math.min(200, Math.floor(g.targetBerries * 0.1)) : 0;
-  if (firstTime) fin.completedGoals.push(g.goalId);
+  if (firstTime) { fin.completedGoals.push(g.goalId); addStars(s,2); }
+  awardSticker(s,'piggy-full'); addHeart(s,'squirrel');
 
   const principal = g.savedBerries;
   const shopTarget = g.shopTarget;

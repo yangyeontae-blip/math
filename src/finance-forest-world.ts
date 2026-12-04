@@ -11,7 +11,7 @@ export const FINANCE_FOREST_GATE_SPOT = {
 
 export const FINANCE_FOREST_SPOTS = {
   seed: { boothX: 0, boothZ: -5.4, npcX: 0, npcZ: -2.5, r: 2.1 },
-  goal: { boothX: -11.2, boothZ: 2.0, npcX: -8.3, npcZ: 3.4, r: 2.0 },
+  goal: { boothX: 0, boothZ: -5.4, npcX: 0, npcZ: -2.5, r: 2.1 },
   juice: { boothX: -11.2, boothZ: -7.8, npcX: -8.3, npcZ: -6.0, r: 2.0 },
   detective: { boothX: 11.2, boothZ: -7.8, npcX: 8.3, npcZ: -6.0, r: 2.0 },
   coop: { boothX: 11.2, boothZ: 2.0, npcX: 8.3, npcZ: 3.4, r: 2.1 },
@@ -315,7 +315,7 @@ export function buildFinanceForestScene(): {
   // 2. 내 꿈 저금통 공방
   const goal = buildDreamGoalWorkshop();
   goal.position.set(FINANCE_FOREST_SPOTS.goal.boothX, 0, FINANCE_FOREST_SPOTS.goal.boothZ);
-  staticGroup.add(goal);
+  // 저금통은 도토리 금고 안에서 함께 놀아요. 구형 goal 위치 키는 유지합니다.
 
   // 3. 곰돌이 주스 가게
   const juice = buildJuiceStandBooth();
@@ -385,6 +385,11 @@ export function buildFinanceForestScene(): {
     addBall(lanternsGroup, 0xffe89e, lx, 2.42, lz, 0.26, 0.28, 0.26, 0x8a6414);
   }
   coopDecor.add(lanternsGroup);
+  for(let i=0;i<5;i++) {
+    const bed=new T.Group(); bed.userData.flowerBed=i;
+    for(let j=0;j<5;j++) addBall(bed,[0xff94b2,0xffd966,0xc9a2db][j%3],-5+i*2.5,0.25,7.8+j*0.22,0.19,0.18,0.2);
+    coopDecor.add(bed);
+  }
 
   return {
     staticGroup,

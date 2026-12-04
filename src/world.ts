@@ -1122,18 +1122,16 @@ export class World {
     this.scene.background = new T.Color(0xd2ebdc); this.scene.fog = new T.Fog(0xd2ebdc, 50, 100);
     const built = buildFinanceForestScene();
     this.scene.add(built.staticGroup); this.scene.add(built.coopDecor); this.financeCoopDecor = built.coopDecor;
-    this.sign(built.booths.seed, '새싹 지원소 · 비상금', 0, 3.35, 0.6, 3.6, '#2f6a43', true);
-    this.sign(built.booths.goal, '내 꿈 저금통', 0, 3.35, 0.6, 3.2, '#8b4636', true);
+    this.sign(built.booths.seed, '다람쥐 촌장의 도토리 금고', 0, 3.35, 0.6, 3.6, '#2f6a43', true);
     this.sign(built.booths.juice, '곰돌이 주스 가게', 0, 3.35, 0.6, 3.4, '#925b1b', true);
-    this.sign(built.booths.detective, '수상한 장터 탐정', 0, 3.35, 0.6, 3.5, '#453f6e', true);
-    this.sign(built.booths.coop, '모두의 나무 협동조합', 0, 5.65, 0.2, 3.8, '#2f6a43', true);
+    this.sign(built.booths.detective, '여우 탐정 사무소', 0, 3.35, 0.6, 3.5, '#453f6e', true);
+    this.sign(built.booths.coop, '토끼 목수 공방', 0, 5.65, 0.2, 3.8, '#2f6a43', true);
     this.sign(built.booths.board, '금융의 숲 안내', 0, 2.55, 0.1, 2.6, '#5c4631', true);
-    this.addEntity('finSeedBooth', '🌱 새싹 지원소 · 비상금 금고', FINANCE_FOREST_SPOTS.seed.npcX, FINANCE_FOREST_SPOTS.seed.npcZ, makeCharacter(0, 13, 0));
-    this.addEntity('finGoalBooth', '🎯 내 꿈 저금통 · 토끼 목수', FINANCE_FOREST_SPOTS.goal.npcX, FINANCE_FOREST_SPOTS.goal.npcZ, makeCharacter(2, 4, 2));
+    this.addEntity('finSeedBooth', '다람쥐 촌장의 도토리 금고', FINANCE_FOREST_SPOTS.seed.npcX, FINANCE_FOREST_SPOTS.seed.npcZ, makeCharacter(0, 13, 0));
     this.addEntity('finJuiceBooth', '🧃 곰돌이 주스 가게 · 직접 팔아 보기', FINANCE_FOREST_SPOTS.juice.npcX, FINANCE_FOREST_SPOTS.juice.npcZ, makeCharacter(1, 16, 12));
     this.addEntity('finDetectiveBooth', '🕵️ 여우 탐정 · 가짜 세일 찾기', FINANCE_FOREST_SPOTS.detective.npcX, FINANCE_FOREST_SPOTS.detective.npcZ, makeCharacter(3, 15, 0));
-    this.addEntity('finCoopBooth', '🌳 모두의 나무 협동조합 · 숲 꾸미기 투표', FINANCE_FOREST_SPOTS.coop.npcX, FINANCE_FOREST_SPOTS.coop.npcZ, makeCharacter(1, 14, 3));
-    this.addEntity('finForestBoard', '📋 금융의 숲 안내판 · 5가지 체험 보기', FINANCE_FOREST_SPOTS.board.x, FINANCE_FOREST_SPOTS.board.z + 1.2, new T.Group());
+    this.addEntity('finCoopBooth', '토끼 목수 공방', FINANCE_FOREST_SPOTS.coop.npcX, FINANCE_FOREST_SPOTS.coop.npcZ, makeCharacter(2, 4, 2));
+    this.addEntity('finForestBoard', '부엉이 의장 · 금융의 숲 안내판', FINANCE_FOREST_SPOTS.board.x, FINANCE_FOREST_SPOTS.board.z + 1.2, new T.Group());
     const exit = this.gate(0x7fb48e); this.addEntity('financeForestExit', '🛍️ 상점거리 · 돌아가기', FINANCE_FOREST_SPOTS.exit.x, FINANCE_FOREST_SPOTS.exit.z, exit); this.sign(exit, '상점거리', 0, 4.6, 0, 4.2);
     this.colliders.push(
       { x: FINANCE_FOREST_SPOTS.seed.boothX, z: FINANCE_FOREST_SPOTS.seed.boothZ, r: FINANCE_FOREST_SPOTS.seed.r },
@@ -1143,18 +1141,26 @@ export class World {
       { x: FINANCE_FOREST_SPOTS.coop.boothX, z: FINANCE_FOREST_SPOTS.coop.boothZ, r: FINANCE_FOREST_SPOTS.coop.r },
       { x: FINANCE_FOREST_SPOTS.board.x, z: FINANCE_FOREST_SPOTS.board.z, r: FINANCE_FOREST_SPOTS.board.r },
     );
-    this.refreshFinanceForestCoop(coopChoice);
+    this.refreshFinanceForestCoop(coopChoice, s.finSoc?.builtProps, s.finSoc?.flowerBeds);
     this.mergeStaticScenery(); this.placeAt(0, 8.2); this.onStageLoaded(0);
   }
   exitFinanceForest(s: Save) {
     this.enterMarket(s);
     this.placeAt(FINANCE_FOREST_GATE_SPOT.returnX, FINANCE_FOREST_GATE_SPOT.returnZ);
   }
-  refreshFinanceForestCoop(choice: string | null) {
+  refreshFinanceForestCoop(choice: string | null, builtProps?: readonly string[], flowerBeds=0) {
     if (!this.financeCoopDecor) return;
     for (const child of this.financeCoopDecor.children) {
-      if (child.userData.coopKind) child.visible = child.userData.coopKind === choice;
+      if (child.userData.coopKind) child.visible = (builtProps??(choice?[choice]:[])).includes(child.userData.coopKind);
+      if (typeof child.userData.flowerBed==='number') child.visible=child.userData.flowerBed<flowerBeds;
     }
+    this.renderOnce();
+  }
+  focusFinanceForestBuild() {
+    if(!this.inFinanceForest)return;
+    this.placeAt(0,3.6);
+    this.camera.position.copy(this.player.position).add(CAMERA_OFFSET);
+    this.camera.lookAt(this.player.position);
     this.renderOnce();
   }
   exitHunting(s: Save) { const destination=this.inWorldTwo?WORLD_TWO_GATE:PLAZA_COMBAT_GATES.hunting;this.loadStage(s, true); this.placeAt(destination.x+(destination.x>0?-2.8:2.8),destination.z); }
