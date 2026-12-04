@@ -1,0 +1,5884 @@
+{
+  "schema": 1,
+  "config": {
+    "bot": "novice",
+    "seed": "berry-autoplay-tuning-v1-314159",
+    "split": "tuning",
+    "days": 30,
+    "grade": 3,
+    "stallSeconds": 180,
+    "epoch": "2026-12-01T10:00:00+09:00"
+  },
+  "initialHash": "970a4a9e981e504aab03366eb4cdba4c400c3d8cf448f38c92c83e9ac588cf3e",
+  "finalHash": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+  "actions": [
+    {
+      "day": 1,
+      "at": 1796086800000,
+      "screen": "tutorial",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "970a4a9e981e504aab03366eb4cdba4c400c3d8cf448f38c92c83e9ac588cf3e",
+      "after": "6deef2a435ecb9788f6456af50c1302666ae3cc938b87fdad9d322a97004ebd3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-01",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "첫 부탁이에요. 곰돌이 가게에서 주스 1번 팔아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086800000,
+      "screen": "tutorial",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6deef2a435ecb9788f6456af50c1302666ae3cc938b87fdad9d322a97004ebd3",
+      "after": "6deef2a435ecb9788f6456af50c1302666ae3cc938b87fdad9d322a97004ebd3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial",
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086800000,
+      "screen": "tutorial",
+      "kind": "seed",
+      "args": {},
+      "seconds": 15,
+      "expectedRejection": false,
+      "before": "6deef2a435ecb9788f6456af50c1302666ae3cc938b87fdad9d322a97004ebd3",
+      "after": "d84aa04ba537fe601b05bd41223dee0ad4dba42f854a4acdc04c2e97ec8eb7a8",
+      "walletDelta": 300,
+      "assetDelta": 300,
+      "outcome": 300,
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086815000,
+      "screen": "juice",
+      "kind": "open",
+      "args": {
+        "screen": "juice"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "d84aa04ba537fe601b05bd41223dee0ad4dba42f854a4acdc04c2e97ec8eb7a8",
+      "after": "d84aa04ba537fe601b05bd41223dee0ad4dba42f854a4acdc04c2e97ec8eb7a8",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "juice",
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086815000,
+      "screen": "juice",
+      "kind": "juice",
+      "args": {
+        "price": 35
+      },
+      "seconds": 15,
+      "expectedRejection": false,
+      "before": "d84aa04ba537fe601b05bd41223dee0ad4dba42f854a4acdc04c2e97ec8eb7a8",
+      "after": "67df36ce1b40aca26775c0426f97da0f3e08c21c7be25486ee75bc6589c27ddc",
+      "walletDelta": 50,
+      "assetDelta": 50,
+      "outcome": {
+        "receipt": {
+          "at": 1796086815000,
+          "weatherLabel": "🌤 산들바람 평화로운 날",
+          "price": 35,
+          "sold": 4,
+          "revenue": 150,
+          "cost": 100,
+          "profit": 50
+        },
+        "isBestPrice": true,
+        "leftoverBerries": 10,
+        "remainingRuns": 2
+      },
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086830000,
+      "screen": "tutorial",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "67df36ce1b40aca26775c0426f97da0f3e08c21c7be25486ee75bc6589c27ddc",
+      "after": "67df36ce1b40aca26775c0426f97da0f3e08c21c7be25486ee75bc6589c27ddc",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial",
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086830000,
+      "screen": "tutorial",
+      "kind": "quest",
+      "args": {},
+      "seconds": 15,
+      "expectedRejection": false,
+      "before": "67df36ce1b40aca26775c0426f97da0f3e08c21c7be25486ee75bc6589c27ddc",
+      "after": "6a70481d7398e9862e17d6baa2a3b9492bc3a62ecad01e49803c738b9d4f7ba0",
+      "walletDelta": 30,
+      "assetDelta": 30,
+      "outcome": true,
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086845000,
+      "screen": "tutorial",
+      "kind": "tutorial-done",
+      "args": {},
+      "seconds": 15,
+      "expectedRejection": false,
+      "before": "6a70481d7398e9862e17d6baa2a3b9492bc3a62ecad01e49803c738b9d4f7ba0",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": true,
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086860000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796086860000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796087100000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796087100000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796087100000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "error": null
+    },
+    {
+      "day": 1,
+      "at": 1796087100000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-01",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 1,
+          "ready": false,
+          "claimed": true,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173200000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-02",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173200000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173200000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173440000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173440000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173440000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "error": null
+    },
+    {
+      "day": 2,
+      "at": 1796173440000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-02",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259600000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-03",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259600000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259600000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259840000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259840000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259840000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "error": null
+    },
+    {
+      "day": 3,
+      "at": 1796259840000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-03",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346000000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-04",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346000000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346000000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346240000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346240000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346240000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "error": null
+    },
+    {
+      "day": 4,
+      "at": 1796346240000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-04",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432400000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-05",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432400000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432400000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432640000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432640000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432640000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "error": null
+    },
+    {
+      "day": 5,
+      "at": 1796432640000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-05",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796518800000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-06",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796518800000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796518800000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796519040000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796519040000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796519040000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "error": null
+    },
+    {
+      "day": 6,
+      "at": 1796519040000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-06",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605200000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-07",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605200000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605200000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605440000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605440000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605440000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "error": null
+    },
+    {
+      "day": 7,
+      "at": 1796605440000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-07",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691600000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-08",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691600000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691600000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691840000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691840000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691840000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "error": null
+    },
+    {
+      "day": 8,
+      "at": 1796691840000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-08",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778000000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-09",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778000000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778000000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778240000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778240000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778240000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "error": null
+    },
+    {
+      "day": 9,
+      "at": 1796778240000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-09",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864400000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-10",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864400000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864400000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864640000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864640000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864640000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "error": null
+    },
+    {
+      "day": 10,
+      "at": 1796864640000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-10",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796950800000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-11",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796950800000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796950800000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796951040000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796951040000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796951040000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "error": null
+    },
+    {
+      "day": 11,
+      "at": 1796951040000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-11",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037200000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-12",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037200000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037200000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037440000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037440000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037440000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "error": null
+    },
+    {
+      "day": 12,
+      "at": 1797037440000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-12",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123600000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-13",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123600000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123600000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123840000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123840000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123840000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "error": null
+    },
+    {
+      "day": 13,
+      "at": 1797123840000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-13",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210000000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-14",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210000000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210000000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210240000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210240000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210240000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "error": null
+    },
+    {
+      "day": 14,
+      "at": 1797210240000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-14",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296400000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-15",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296400000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296400000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296640000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296640000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296640000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "error": null
+    },
+    {
+      "day": 15,
+      "at": 1797296640000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-15",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797382800000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-16",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797382800000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797382800000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797383040000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797383040000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797383040000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "error": null
+    },
+    {
+      "day": 16,
+      "at": 1797383040000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-16",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469200000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-17",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469200000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469200000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469440000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469440000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469440000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "error": null
+    },
+    {
+      "day": 17,
+      "at": 1797469440000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-17",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555600000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-18",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555600000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555600000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555840000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555840000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555840000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "error": null
+    },
+    {
+      "day": 18,
+      "at": 1797555840000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-18",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642000000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-19",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642000000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642000000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642240000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642240000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642240000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "error": null
+    },
+    {
+      "day": 19,
+      "at": 1797642240000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-19",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728400000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-20",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728400000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728400000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728640000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728640000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728640000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "error": null
+    },
+    {
+      "day": 20,
+      "at": 1797728640000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-20",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797814800000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-21",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797814800000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797814800000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797815040000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797815040000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797815040000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "error": null
+    },
+    {
+      "day": 21,
+      "at": 1797815040000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-21",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901200000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-22",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901200000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901200000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901440000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901440000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901440000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "error": null
+    },
+    {
+      "day": 22,
+      "at": 1797901440000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-22",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987600000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-23",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987600000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987600000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987840000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987840000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987840000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "error": null
+    },
+    {
+      "day": 23,
+      "at": 1797987840000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-23",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074000000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-24",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074000000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074000000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074240000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074240000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074240000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "error": null
+    },
+    {
+      "day": 24,
+      "at": 1798074240000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-24",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160400000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-25",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160400000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160400000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160640000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160640000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160640000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "error": null
+    },
+    {
+      "day": 25,
+      "at": 1798160640000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-25",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798246800000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-26",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798246800000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798246800000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798247040000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798247040000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798247040000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "error": null
+    },
+    {
+      "day": 26,
+      "at": 1798247040000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-26",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 3,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "오늘의 쪽지가 진짜인지 봐 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333200000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-27",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333200000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333200000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333440000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333440000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333440000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "error": null
+    },
+    {
+      "day": 27,
+      "at": 1798333440000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-27",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 4,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 딱 맞는 값을 찾아 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419600000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-28",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419600000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419600000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419840000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419840000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419840000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "error": null
+    },
+    {
+      "day": 28,
+      "at": 1798419840000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-28",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 0,
+          "target": 2,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "곰돌이 가게에서 주스를 2번 팔아 줄래요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506000000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-29",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506000000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506000000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506240000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506240000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506240000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "error": null
+    },
+    {
+      "day": 29,
+      "at": 1798506240000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-29",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 1,
+          "target": 1,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "여우 탐정이 못 푼 사건 하나를 도와 주세요."
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592400000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-30",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592400000,
+      "screen": "tutorial-complete",
+      "kind": "open",
+      "args": {
+        "screen": "tutorial-complete"
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "tutorial-complete",
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592400000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 240,
+      "expectedRejection": false,
+      "before": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592640000,
+      "screen": "tutorial-complete",
+      "kind": "idle",
+      "args": {
+        "intentional": true
+      },
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "intentional": true
+      },
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592640000,
+      "screen": "tutorial-complete",
+      "kind": "save",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592640000,
+      "screen": "tutorial-complete",
+      "kind": "load",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "error": null
+    },
+    {
+      "day": 30,
+      "at": 1798592640000,
+      "screen": "tutorial-complete",
+      "kind": "status",
+      "args": {},
+      "seconds": 0,
+      "expectedRejection": false,
+      "before": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "after": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349",
+      "walletDelta": 0,
+      "assetDelta": 0,
+      "outcome": {
+        "daily": {
+          "date": "2026-12-30",
+          "progress": [
+            0,
+            0,
+            0
+          ],
+          "claimed": [
+            false,
+            false,
+            false
+          ],
+          "allClaimed": false,
+          "streak": 0,
+          "lastStamp": ""
+        },
+        "quest": {
+          "id": 2,
+          "target": 50,
+          "value": 0,
+          "ready": false,
+          "claimed": false,
+          "text": "꿈 저금통에 50베리를 넣어 볼까요?"
+        }
+      },
+      "error": null
+    }
+  ],
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-12-01",
+      "walletStart": 0,
+      "walletEnd": 380,
+      "walletIn": 480,
+      "walletOut": 100,
+      "earned": 480,
+      "spent": 100,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 3,
+      "questClaimed": true,
+      "screen": "tutorial-complete",
+      "finalHash": "9ef139d87e827cd189babf1f186a020251dfb9ebd5754356ad01c32d8a57687b"
+    },
+    {
+      "day": 2,
+      "date": "2026-12-02",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 4,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "162bc66196f9f6b1cb8b16f617f33354aa98004871abc1f57480a61637d56aa4"
+    },
+    {
+      "day": 3,
+      "date": "2026-12-03",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 0,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "50297ee4cc7ec217d75621b3350f945b50c0c9703a9f4d69258f5d01dcc1bc9b"
+    },
+    {
+      "day": 4,
+      "date": "2026-12-04",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 1,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "6ee54f83b874f5b0d54e7eb389e7ee5c6700f1a105831a6795772226e9b3c4f5"
+    },
+    {
+      "day": 5,
+      "date": "2026-12-05",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 2,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "47ddfb2fbcdfcef0651a186b04b86e1b368cfbb97fb1b507b1dadc9452a786d0"
+    },
+    {
+      "day": 6,
+      "date": "2026-12-06",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 3,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "3cdee3717131bfc4a0ac96e7756387fa9361e2baa8c95534257110c1e441b945"
+    },
+    {
+      "day": 7,
+      "date": "2026-12-07",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 4,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "514de147292c66554f39ee88ed8257fe1397088fa48c381f62fb856a91c59ff2"
+    },
+    {
+      "day": 8,
+      "date": "2026-12-08",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 0,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "b83345149f2cca388eb398307e9c0ebd9357ab897638695775e14e90aed1d653"
+    },
+    {
+      "day": 9,
+      "date": "2026-12-09",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 1,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "5841bc6f22032fe44d52489d939f901ce79ffa2252b9281186eb6807ac90afe9"
+    },
+    {
+      "day": 10,
+      "date": "2026-12-10",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 2,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "bb9fdf3e00299a9ca7bf3a634e6a9d21e1be39efa5aa084644efba99bee62620"
+    },
+    {
+      "day": 11,
+      "date": "2026-12-11",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 3,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "45c81199cf2c581b00fa4df011586f7c1810edebf9613f9832eda325d7a99789"
+    },
+    {
+      "day": 12,
+      "date": "2026-12-12",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 4,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "2010598e0153eafc369a282e7869745b69b70bc7302f9ad40cd9e5be8d1d4ff3"
+    },
+    {
+      "day": 13,
+      "date": "2026-12-13",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 0,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "6e3dcfe9f518d3401e9543c2b4e651e75d3897494a57bb7e7d29c9794c2769f0"
+    },
+    {
+      "day": 14,
+      "date": "2026-12-14",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 1,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "63e6ccd6906cf55bcfd86e0f881ad691aeafaaded0018f8ef6ad598bf9c269e9"
+    },
+    {
+      "day": 15,
+      "date": "2026-12-15",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 2,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "66241cb632c54605cd7b64ef24fe730b2b34f50465f9393db0ca556ccaae1826"
+    },
+    {
+      "day": 16,
+      "date": "2026-12-16",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 3,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "93b636231693bfdf5c8216c8c45917dfab83f9922ca8f8de1a588fbdd83cbc2a"
+    },
+    {
+      "day": 17,
+      "date": "2026-12-17",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 4,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "244ca4f2d9c977ee49a214bb4a12d72ffd9364921c5c5c05cb84a817c66a1147"
+    },
+    {
+      "day": 18,
+      "date": "2026-12-18",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 0,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "551548eaf65b92688dde0cf6390bf0d9ae631bf007f64098562e515f9f9f2c68"
+    },
+    {
+      "day": 19,
+      "date": "2026-12-19",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 1,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "4092ef2fab2965011f2fbb20196ca4441a8bd1f996dd6ae6f610b72ad27eeecb"
+    },
+    {
+      "day": 20,
+      "date": "2026-12-20",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 2,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "a9d81b49803924c88a2823a0d429e927d8de5f947c612e640c050f9463711b38"
+    },
+    {
+      "day": 21,
+      "date": "2026-12-21",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 3,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "c6630273ece2ad22881ab78e74acae18a01ce77deeebdfe54f875b7282ab4677"
+    },
+    {
+      "day": 22,
+      "date": "2026-12-22",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 4,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "ac357ba68b8eeea3111d3f100900204e42c6d5502e3c683be9693b693a9e3cf5"
+    },
+    {
+      "day": 23,
+      "date": "2026-12-23",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 0,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "8b27628e3811788c78942b89d84a16393e8c76af967d25f169c161c939dbb805"
+    },
+    {
+      "day": 24,
+      "date": "2026-12-24",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 1,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "9ea564f59e8c842b4c0cadaa853f8a8501ce8b9548a6f6dd3b074f7656989e4f"
+    },
+    {
+      "day": 25,
+      "date": "2026-12-25",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 2,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "b4d073e7cf3610c61ac95f02c20a5abf9620f5aa33ab4500150d4b497c6c76f6"
+    },
+    {
+      "day": 26,
+      "date": "2026-12-26",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 3,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "6663775a473e42cab98f388a77182653f80a3ea33e462137047238f77bd0b1b4"
+    },
+    {
+      "day": 27,
+      "date": "2026-12-27",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 4,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "1b156c3adbb83096b8e1956b73751b020b866dafe3f8e144dbc8e768e269992c"
+    },
+    {
+      "day": 28,
+      "date": "2026-12-28",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 0,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "e8842400f25e18a7fca9d1e75dfb0faeeedfb351cf192aa03e44b95fe7a83d31"
+    },
+    {
+      "day": 29,
+      "date": "2026-12-29",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 1,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "0ff666e70b413a6afb35702b63961e25bf8dac3195ce41b9a2688aae23e93179"
+    },
+    {
+      "day": 30,
+      "date": "2026-12-30",
+      "walletStart": 380,
+      "walletEnd": 380,
+      "walletIn": 0,
+      "walletOut": 0,
+      "earned": 0,
+      "spent": 0,
+      "goalTransfers": 0,
+      "assetsEnd": 380,
+      "correct": 0,
+      "wrong": 0,
+      "questId": 2,
+      "questClaimed": false,
+      "screen": "tutorial-complete",
+      "finalHash": "8bbd90fa3551ebe3d11eb4570e51dd42b59417f8678a35467bec6f9c95ee0349"
+    }
+  ],
+  "goals": {
+    "goal-ride-scooter": {
+      "name": "반짝 킥보드",
+      "price": 300,
+      "affordableDay": 1,
+      "purchaseDay": null
+    },
+    "goal-pet-hamster": {
+      "name": "딸기 햄찌",
+      "price": 400,
+      "affordableDay": null,
+      "purchaseDay": null
+    },
+    "goal-outfit-acorn": {
+      "name": "도토리 숲지기",
+      "price": 480,
+      "affordableDay": null,
+      "purchaseDay": null
+    }
+  },
+  "errors": [],
+  "consoleErrors": [],
+  "audits": [],
+  "stalls": [
+    {
+      "day": 1,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 2,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 3,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 4,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 5,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 6,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 7,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 8,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 9,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 10,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 11,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 12,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 13,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 14,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 15,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 16,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 17,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 18,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 19,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 20,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 21,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 22,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 23,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 24,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 25,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 26,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 27,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 28,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 29,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    },
+    {
+      "day": 30,
+      "screen": "tutorial-complete",
+      "seconds": 240,
+      "intentional": true,
+      "scope": "logical-rule-screen"
+    }
+  ],
+  "summary": {
+    "wallet": 380,
+    "assets": 380,
+    "earned": 480,
+    "spent": 100,
+    "walletIn": 480,
+    "walletOut": 100,
+    "goalTransfers": 0,
+    "correct": 0,
+    "wrong": 0,
+    "quests": 1,
+    "questRate": 0.03333333333333333,
+    "level": 1
+  },
+  "sourceHash": "86c5740378d73754639973ec8efb5b04e6e9f4156baa010b74423c5b823097f2"
+}

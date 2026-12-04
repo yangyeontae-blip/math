@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "epoch": "2026-12-01T10:00:00+09:00",
+  "tuning": ["berry-autoplay-tuning-v1-314159"],
+  "locked": ["berry-autoplay-final-v1-271828"],
+  "policy": "Tune policies on tuning only. Locked seeds are fixed final verification; never select seeds by score."
+}

@@ -18,6 +18,7 @@ export const expeditionRankings = sqliteTable('expedition_rankings', {
   nickname: text('nickname').notNull(),
   completed: integer('completed').notNull().default(0),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  lastSeenAt: integer('last_seen_at'),
 }, table => [
   index('idx_expedition_rankings_completed').on(table.completed),
 ]);

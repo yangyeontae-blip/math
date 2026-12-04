@@ -108,7 +108,7 @@ import { WEATHER_REGION_NAMES, fetchRealWeather, latestRealWeather, realWeatherT
 import { RESCUES, FLOWERS, gardenOf, rescueSheep, plantFlower } from './garden';
 import { EXPEDITION_TITLES, expeditionBerryReward, expeditionLayout, expeditionUnlocked, startExpedition, collectExpeditionStar, defeatExpeditionMonster, canFinishExpedition, finishExpedition, selectExpeditionTitle } from './expedition';
 import { parseLocalRanks, updateLocalRanks } from './ranking';
-import { getGlobalPlayerId, loadGlobalRanks, syncGlobalRank, type GlobalRank } from './global-ranking';
+import { getGlobalPlayerId, loadGlobalRanks, reportGlobalRank, syncGlobalRank, type GlobalRank } from './global-ranking';
 import { markBackup, shouldRemindBackup } from './backup';
 import { adaptiveEnabled, setAdaptive } from './adaptive';
 import { buildReport, reportHtml } from './report';
@@ -2237,7 +2237,12 @@ setInterval(() => {
   if (state) { $('#weapon-effect').textContent = equipmentEffectText(state); $('#daily-open').classList.toggle('ready', dailyReady(state)); }
   const potionStatus = document.querySelector<HTMLElement>('#potion-status');
   if (state && potionStatus) { const effect = potionEffects(state); potionStatus.innerHTML = `지금 효과<br>${effect.berrySeconds ? `🍓 베리 ${effect.berryMultiplier}배 · ${buffTime(effect.berrySeconds)} 남음` : '🍓 베리 효과 없음'}<br>${effect.xpSeconds ? `🧪 경험치 ${effect.xpMultiplier}배 · ${buffTime(effect.xpSeconds)} 남음` : '🧪 경험치 효과 없음'}`; }
-  if (!document.hidden && ++saveTick % 5 === 0) persist();
+  if (!document.hidden && ++saveTick % 5 === 0) {
+    persist();
+    if (state && world?.active && !state.teacherMode && !plaza.operatorActive()) {
+      try { void reportGlobalRank(localStorage, getGlobalPlayerId(), state.nickname, state.expedition.completed).catch(() => {}); } catch { /* Online activity cannot interrupt local play. */ }
+    }
+  }
 }, 1000); window.addEventListener('pagehide', persist); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
   const registerWorker = () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* 오프라인 기능만 빠지고 게임은 그대로 동작해요 */ }); };

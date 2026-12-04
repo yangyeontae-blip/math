@@ -1,0 +1,35 @@
+{
+  "mode": "full-game-build-preview",
+  "checked": true,
+  "errors": [],
+  "consoleErrors": [],
+  "expectedOfflineConsole": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "blockedExternal": 10,
+  "checks": [
+    {
+      "name": "juice-stale-button-20-clicks",
+      "runs": 3,
+      "walletDelta": 150,
+      "passed": true
+    },
+    {
+      "name": "novice-visible-tutorial",
+      "passed": true
+    },
+    {
+      "name": "browser-save-reload",
+      "passed": true
+    }
+  ],
+  "limitation": "30일 경제와 리플레이는 규칙 모듈에서 실행. 화면 검사는 새 브라우저에서 튜토리얼·연타·재접속만 확인.",
+  "passed": true
+}

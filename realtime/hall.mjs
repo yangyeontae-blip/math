@@ -1,5 +1,6 @@
 import {hallId,validHallReport,HALL_BOARD_SIZE} from '../src/hall.ts';
 import {parseChampionAppearance} from '../src/champion.ts';
+import {rankingActive} from '../src/ranking-activity.ts';
 const PREFIX='hall:character:',HALL_KEEP_MS=365*24*60*60*1000;
 export class HallOfFame{
  constructor(storage,clock=()=>Date.now()){this.storage=storage;this.now=clock;}
@@ -9,5 +10,5 @@ export class HallOfFame{
  }
  // 개인정보 처리방침 제4조: 1년 동안 기록이 바뀌지 않은 명예의 전당 줄은 자동 파기
  async prune(values){const cutoff=this.now()-HALL_KEEP_MS,stale=[...values].filter(([,v])=>!(v?.updatedAt>=cutoff)).map(([key])=>key);if(!stale.length)return values;for(let i=0;i<stale.length;i+=128)await this.storage.delete(stale.slice(i,i+128));await this.storage.put('hall:count',Math.max(0,(await this.storage.get('hall:count')??0)-stale.length));const fresh=new Map(values);for(const k of stale)fresh.delete(k);return fresh;}
- async board(metric,me=''){const values=await this.prune(await this.storage.list({prefix:PREFIX,limit:10000})),rows=[...values].map(([key,v])=>({id:key.slice(PREFIX.length),...v}));rows.sort((a,b)=>b[metric]-a[metric]||a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));let rank=0,previous=-1;const result=rows.map((r,i)=>{if(r[metric]!==previous){rank=i+1;previous=r[metric];}return {...r,rank};}),publicRow=r=>{const {id,...data}=r;return data;};return {metric,entries:result.slice(0,HALL_BOARD_SIZE).map(publicRow),mine:result.find(r=>r.id===me)?publicRow(result.find(r=>r.id===me)):null,updatedAt:this.now()};}
+ async board(metric,me=''){const values=await this.prune(await this.storage.list({prefix:PREFIX,limit:10000})),now=this.now(),rows=[...values].filter(([,v])=>rankingActive(v.updatedAt,now)).map(([key,v])=>({id:key.slice(PREFIX.length),...v}));rows.sort((a,b)=>b[metric]-a[metric]||a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));let rank=0,previous=-1;const result=rows.map((r,i)=>{if(r[metric]!==previous){rank=i+1;previous=r[metric];}return {...r,rank};}),publicRow=r=>{const {id,...data}=r;return data;};return {metric,entries:result.slice(0,HALL_BOARD_SIZE).map(publicRow),mine:result.find(r=>r.id===me)?publicRow(result.find(r=>r.id===me)):null,updatedAt:now};}
 }

@@ -1,5 +1,25 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {HallOfFame} from '../realtime/hall.mjs';import {hallId,hallResponseLimit} from '../src/hall.ts';
+import {RANKING_ACTIVE_MS} from '../src/ranking-activity.ts';
+import {parseChampionBoard} from '../src/champion.ts';
 function storage(){const map=new Map();const store={get:async k=>map.get(k),put:async(k,v)=>{map.set(k,structuredClone(v));},delete:async k=>map.delete(k),list:async({prefix})=>new Map([...map].filter(([k])=>k.startsWith(prefix))),transaction:async fn=>fn(store)};return store;}
+
+test('14-day inactivity hides both hall boards, personal rank and statue candidates without deleting; reconnect restores them',async()=>{
+ let now=Date.parse('2026-12-04T03:00:00Z');const store=storage(),h=new HallOfFame(store,()=>now);
+ const first={id:crypto.randomUUID(),nickname:'돌아올친구',level:100,berries:1000,eligible:true},next={id:crypto.randomUUID(),nickname:'활동친구',level:50,berries:500,eligible:true};
+ await h.report({...first,updatedAt:0,lastSeenAt:0});const original=await store.get('hall:character:'+hallId(first.id));
+ now+=RANKING_ACTIVE_MS-1;await h.report(next);
+ for(const metric of ['level','berries'])assert.equal((await h.board(metric)).entries[0].nickname,first.nickname);
+ now++; // Exactly fourteen days still qualifies.
+ for(const metric of ['level','berries'])assert.equal((await h.board(metric,hallId(first.id))).mine.rank,1);
+ now++;
+ for(const metric of ['level','berries']){const board=await h.board(metric,hallId(first.id));assert.deepEqual(board.entries.map(e=>[e.nickname,e.rank]),[[next.nickname,1]]);assert.equal(board.mine,null);}
+ assert.equal(parseChampionBoard(await h.board('level'))[0].nickname,next.nickname);
+ assert.deepEqual(await store.get('hall:character:'+hallId(first.id)),original);assert.equal(await store.get('hall:count'),2);
+ await h.report(first);
+ for(const metric of ['level','berries'])assert.equal((await h.board(metric,hallId(first.id))).mine.rank,1);
+ assert.equal(parseChampionBoard(await h.board('level'))[0].nickname,first.nickname);
+ assert.equal((await store.get('hall:character:'+hallId(first.id))).updatedAt,now);assert.equal(await store.get('hall:count'),2);
+});
 
 test('hall retains optional public avatar appearance across legacy reports and changes it on new reports',async()=>{
  let now=10000;const h=new HallOfFame(storage(),()=>now),appearance={character:2,outfit:8,weapon:1,hairstyle:7,face:5,outfitLevel:2,weaponLevel:10},r={id:crypto.randomUUID(),nickname:'융',level:800,berries:100,eligible:true};

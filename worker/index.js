@@ -4,6 +4,7 @@ import { handleCommunity } from './community.js';
 import { handleFeedback } from './feedback.js';
 import { handleDonation } from './donation.js';
 import { handleWeather } from './weather.js';
+import { RANKING_ACTIVE_MS } from '../src/ranking-activity.ts';
 const embeddedAssets = /*__EMBEDDED_ASSETS__*/{};
 
 const allowedOrigins = new Set([
@@ -81,9 +82,10 @@ async function readRankings(request, env, url) {
   const result = await env.DB.prepare(`
     SELECT player_id, nickname, completed
     FROM expedition_rankings
+    WHERE last_seen_at >= ?
     ORDER BY completed DESC, updated_at ASC, nickname COLLATE NOCASE ASC
     LIMIT 50
-  `).all();
+  `).bind(Date.now() - RANKING_ACTIVE_MS).all();
   const rankings = (result.results ?? []).map((row, index) => ({
     rank: index + 1,
     nickname: String(row.nickname),
@@ -106,16 +108,17 @@ async function writeRanking(request, env) {
   const existing = await env.DB.prepare('SELECT completed, updated_at FROM expedition_rankings WHERE player_id = ?').bind(playerId).first();
   const stored = Math.min(completed, allowedCompleted(existing));
   await env.DB.prepare(`
-    INSERT INTO expedition_rankings (player_id, nickname, completed, updated_at)
-    VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+    INSERT INTO expedition_rankings (player_id, nickname, completed, updated_at, last_seen_at)
+    VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
     ON CONFLICT(player_id) DO UPDATE SET
       nickname = excluded.nickname,
       completed = CASE WHEN excluded.completed > expedition_rankings.completed THEN excluded.completed ELSE expedition_rankings.completed END,
-      updated_at = CASE WHEN excluded.completed > expedition_rankings.completed THEN excluded.updated_at ELSE expedition_rankings.updated_at END
-  `).bind(playerId, nickname, stored).run();
+      updated_at = CASE WHEN excluded.completed > expedition_rankings.completed THEN excluded.updated_at ELSE expedition_rankings.updated_at END,
+      last_seen_at = excluded.last_seen_at
+  `).bind(playerId, nickname, stored, Date.now()).run();
   // 개인정보 처리방침 제4조: 1년 동안 바뀌지 않은 랭킹·협동 보스 기록은 자동 파기
   try {
-    await env.DB.prepare("DELETE FROM expedition_rankings WHERE updated_at < datetime('now', '-365 days')").bind().run();
+    await env.DB.prepare('DELETE FROM expedition_rankings WHERE last_seen_at < ?').bind(Date.now() - 365 * 24 * 60 * 60 * 1000).run();
     await env.DB.prepare("DELETE FROM boss_progress WHERE updated_at < datetime('now', '-365 days')").bind().run();
   } catch { /* 정리는 다음 기록 때 다시 시도 */ }
   return json(request, { ok: true, completed: stored });
