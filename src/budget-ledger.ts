@@ -255,12 +255,12 @@ export function testUmbrellaEmergency(s: Save): { prepared: boolean; message: st
 }
 
 export function chooseDreamGoal(s: Save, goalId: string): void {
+  const tpl = findDreamGoalTemplate(goalId);
+  if (!tpl) throw new Error('목표를 찾지 못했어요.');
   const fin = ensureFinanceSociology(s);
   if (fin.dreamGoal && fin.dreamGoal.savedBerries > 0) {
     s.berries = Math.min(MAX_WALLET_BERRIES, s.berries + fin.dreamGoal.savedBerries);
   }
-  const tpl = findDreamGoalTemplate(goalId);
-  if (!tpl) throw new Error('목표를 찾지 못했어요.');
   awardSticker(s,'piggy-empty'); addHeart(s,'squirrel');
   fin.dreamGoal = {
     goalId: tpl.id,

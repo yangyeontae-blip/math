@@ -4,6 +4,7 @@ import {
   ensureFinanceSociology,
   extractPaperCheckDate,
   gradeBandFor,
+  kstDayNumber,
   MAX_WALLET_BERRIES,
   prunePaperChecks,
   recordDecision,
@@ -344,6 +345,10 @@ export function submitNewspaperCheck(
   dateKey: string,
   picked: 'fact' | 'hype',
 ): { correct: boolean; rewardBerries: number; feedback: string } {
+  const today = new Date(kstDayNumber() * 86_400_000).toISOString().slice(0, 10);
+  if (dateKey !== today) {
+    return { correct: false, rewardBerries: 0, feedback: '오늘 신문만 확인할 수 있어요. 신문을 다시 열어 주세요!' };
+  }
   const check = dailyNewspaperCheck(dateKey);
   const fin = ensureFinanceSociology(s);
   const correct = picked === check.kind;

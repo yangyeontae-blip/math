@@ -149,7 +149,8 @@ test('juice shop deducts 100-berry ingredient cost, settles revenue into real be
   assert.throws(() => runJuiceShopBatch(s, 25, 'need', undefined, now));
 });
 
-test('detective cases and newspaper checks grant one-time real berry rewards cleanly', () => {
+test('detective cases and newspaper checks grant one-time real berry rewards cleanly', t => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-02T10:00:00+09:00'));
   const s = newSave('탐정친구', 1, 6);
   s.berries = 100;
   const ordered = casesForGrade(6);
@@ -216,7 +217,9 @@ test('math items pass leak-guard and grant real berry bonus once, and report ren
   assert.equal(validFinanceSociology(emptyFinanceSociology(2)), true);
 });
 
-test('P1 regression: 59->60->61->62+ newspaper checks preserve emergency/dream assets and block pruned-date replays', () => {
+test('P1 regression: 59->60->61->62+ newspaper checks preserve emergency/dream assets and block pruned-date replays', t => {
+  let now = Date.UTC(2026, 0, 1);
+  t.mock.method(Date, 'now', () => now);
   const s = newSave('신문독자', 0, 3);
   s.berries = 2_600;
   stashEmergencyBerries(s, 100, '비상금');
@@ -233,6 +236,7 @@ test('P1 regression: 59->60->61->62+ newspaper checks preserve emergency/dream a
   }
 
   for (let i = 0; i < dates.length; i++) {
+    now = start + i * 86_400_000;
     const dateKey = dates[i];
     const check = dailyNewspaperCheck(dateKey);
     const res = submitNewspaperCheck(s, dateKey, check.kind);
@@ -255,6 +259,8 @@ test('P1 regression: 59->60->61->62+ newspaper checks preserve emergency/dream a
 
   // 기록 정리로 빠진 오래된 날짜(dates[0], dates[1]) 재수령 차단
   for (const oldDate of [dates[0], dates[1], dates[4]]) {
+    // 당시 시각으로 돌아가도 watermark가 정리된 기록의 중복 지급을 막아야 함.
+    now = Date.parse(`${oldDate}T10:00:00+09:00`);
     const replay = submitNewspaperCheck(s, oldDate, dailyNewspaperCheck(oldDate).kind);
     assert.equal(replay.rewardBerries, 0, `pruned date ${oldDate} must not pay again`);
   }
