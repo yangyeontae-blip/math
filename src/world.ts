@@ -1,4 +1,6 @@
 import {createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
+import {ChampionStatue} from './champion-statue';
+import {CHAMPION_SPOT,type ChampionEntry} from './champion';
 import {OUTFIT_ART} from './equipment-art';
 import {itemRarity,ITEM_RARITIES} from './item-rarity';
 import { COMBAT_ART, attackStyle, attackPose, type AttackStyle } from './combat-art';
@@ -656,6 +658,9 @@ export class World {
   private weatherDummy = new T.Object3D();
   private sun: T.DirectionalLight; private labelLayer: HTMLDivElement; private selectedId: string | null = null;
   private plazaVisual: PlazaWorld;
+  private championStatue: ChampionStatue | null = null;
+  private championEntries: ChampionEntry[] = [];
+  private championCached = true;
   private planetVisual:T.Group|null=null;private astralGateway:T.Group|null=null;
   private guideTarget: { object: T.Object3D; name: string; arrivalDistance: number } | null = null; private guideElement: HTMLDivElement;
   private attackMotion: { style: AttackStyle; elapsed: number } | null = null;
@@ -723,7 +728,7 @@ export class World {
     window.addEventListener('keyup', e => this.keys.delete(keyOf(e))); window.addEventListener('blur', () => this.clearInput()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.clearInput(); });
     let combatPointer: { x: number; y: number; id: number } | null = null;
     this.renderer.domElement.addEventListener('pointerdown', e => { combatPointer = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
-    this.renderer.domElement.addEventListener('pointerup', e => { const from = combatPointer; combatPointer = null; if (!from || from.id !== e.pointerId || Math.hypot(from.x - e.clientX, from.y - e.clientY) > 12 || !this.combatWorld || this.paused) return; const rect = this.renderer.domElement.getBoundingClientRect(); this.selectHuntTarget(this.combatWorld.pick(new T.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), this.camera)); });
+    this.renderer.domElement.addEventListener('pointerup', e => { const from = combatPointer; combatPointer = null; if (!from || from.id !== e.pointerId || Math.hypot(from.x - e.clientX, from.y - e.clientY) > 12 || !this.active || this.paused || this.textInputFocus || this.storyActivityFocus) return; const rect = this.renderer.domElement.getBoundingClientRect(); if(this.isPublicPlaza&&this.championStatue){this.championStatue.root.updateWorldMatrix(true,true);const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),this.camera);if(ray.intersectObject(this.championStatue.root,true).some(hit=>hit.object.visible)){this.onInteract('championStatue');return;}}if(!this.combatWorld)return; this.selectHuntTarget(this.combatWorld.pick(new T.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), this.camera)); });
     this.renderOnce();
   }
   private sign(parent:T.Object3D,text:string,x:number,y:number,z:number,width=3.4,color='#416e62',foreground=false,mounted=false) {
@@ -769,6 +774,10 @@ export class World {
     stoneLane(this.scene,0,6,4.4,27);stoneLane(this.scene,-7,2,14,4);stoneLane(this.scene,12,-2,24,4);
     for (const end of Object.values(PLAZA_COMBAT_GATES)) { const dx = end.x + 11, dz = end.z - 2, path = box(this.scene, theme.path, (-11 + end.x) / 2, .04, (2 + end.z) / 2, 3.8, .08, Math.hypot(dx, dz)); path.rotation.y = Math.atan2(dx, dz); }
     this.scene.add(plazaGarden());districtBorder(this.scene,49,39);
+    this.championStatue = new ChampionStatue(a=>makeCharacter(a.character,a.outfit,a.weapon,a.outfitLevel,a.weaponLevel,a.hairstyle,a.face),source=>this.disposeModel(source),this.labelLayer,()=>this.onInteract('championStatue'),this.lowQuality);
+    this.championStatue.setEntries(this.championEntries,this.championCached);
+    this.addEntity('championStatue','1등의 동상 · 명예의 전당',CHAMPION_SPOT.x,CHAMPION_SPOT.z,this.championStatue.root);
+    this.colliders.push({x:CHAMPION_SPOT.x,z:CHAMPION_SPOT.z,r:CHAMPION_SPOT.radius});
     PLAZA_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchPlaza'+i,x,z,r));
     const fountain=fountainModel();fountain.position.set(-3,0,0);this.scene.add(fountain);this.colliders.push({x:-3,z:0,r:1.95});
     for(const [index,at] of PLAZA_BERRY_TREES.entries()){const tree=berryTreeModel(index%3);tree.position.set(at.x,0,at.z);tree.scale.setScalar(at.scale);this.scene.add(tree);this.colliders.push({x:at.x,z:at.z,r:.48});}
@@ -998,6 +1007,7 @@ export class World {
   }
   private clearMap() {
     this.setChristmas(false);
+    this.championStatue?.dispose();this.championStatue=null;
     this.combatVfx?.dispose(); this.combatVfx = null; this.attackMotion = null; this.poseStop = this.shakeLife = 0;
     const combatBody = this.player.userData.body as T.Group | undefined; if (combatBody) combatBody.rotation.x = combatBody.rotation.y = 0;
     if(this.astralSave)this.astralSave.astralStudy.location=null;this.astralSave=null;this.inAstralStudy=null;
@@ -1849,6 +1859,7 @@ export class World {
   setFishingTrophy(on: boolean) { this.fishingTrophyOn = on; this.fishingDock?.traverse(o => { if (o.userData.goldenRod) o.visible = on; }); }
   get isPublicMarket(){return this.active&&this.inMarket&&!this.inFinanceForest&&!this.inRoom&&!this.inHomestead&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
   get isPublicPlaza(){return this.active&&this.stage===0&&!this.inRoom&&!this.inHomestead&&!this.inMarket&&!this.inFinanceForest&&!this.inAcademy&&!this.inHunting&&!this.inTraining&&!this.inAstralStudy;}
+  setChampionRanks(entries:ChampionEntry[],cached:boolean){this.championEntries=entries;this.championCached=cached;this.championStatue?.setEntries(entries,cached);}
   setPlazaIdentity(profile:PlazaProfile|null,role='player'){this.plazaVisual.setSelf(profile,this.player,role);}
   upsertPlazaPlayer(player:PlazaPlayer){if(this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene)this.plazaVisual.upsert(player);}
   removePlazaPlayer(id:string){this.plazaVisual.remove(id);}
@@ -1866,7 +1877,7 @@ export class World {
   }
   private renderOnce() { if (!document.hidden) { this.scene.fog=null;this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
-  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); const touchDevice = matchMedia('(pointer: coarse)').matches; this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? (this.container.clientWidth >= 1000 ? .75 : 1) : touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
+  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; this.championStatue?.quality(low); this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); const touchDevice = matchMedia('(pointer: coarse)').matches; this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? (this.container.clientWidth >= 1000 ? .75 : 1) : touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
   textInputFocus=false;
   setTextInputFocus(focused:boolean){this.textInputFocus=focused;if(focused)this.clearInput();}
   clearInput() { this.keys.clear(); this.stick = { x: 0, z: 0 }; }
@@ -2075,7 +2086,7 @@ export class World {
       }); }
       const d = Math.hypot(p.x - e.x, p.z - e.z), r = reach(e); if (e.mesh.visible && r < distance) { near = e; distance = r; }
       const v = this.tempProjection.set(e.x, e.id.startsWith('monster') ? 2 : 2.6, e.z).project(this.camera);
-      placeLabel(e.label, v, !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
+      placeLabel(e.label, v, e.id==='championStatue' || !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
       const isNear = d < 2.8; if (e.label.classList.contains('near') !== isNear) e.label.classList.toggle('near', isNear);
     }
     if (!this.storyActivityFocus && (near?.id ?? null) !== this.selectedId) {
@@ -2116,7 +2127,7 @@ export class World {
     if (this.player.userData.sparkles) this.player.userData.sparkles.rotation.y += dt;
     for (let i = this.particles.length - 1; i >= 0; i--) { const q = this.particles[i]; q.life -= dt; q.v.y -= dt * 5; q.mesh.position.addScaledVector(q.v, dt); q.mesh.scale.setScalar(Math.max(0, q.life)); if (q.life <= 0) { this.scene.remove(q.mesh); this.particles.splice(i, 1); } }
     const target = this.storyActivityFocus ?? (this.active ? p : this.cameraTarget.set(0, 0, -1)); this.follow.lerp(target, 1 - Math.exp(-dt * (this.storyActivityFocus ? 8 : 6))); if (this.active && !this.storyActivityFocus && (this.occlusionTick++ & 7) === 0) this.updateOcclusion();
-    this.camera.position.copy(this.follow).add(this.storyActivityFocus ? this.cameraTarget.set(0, 13, 16) : this.inRoom || this.inAcademy ? ROOM_CAMERA_OFFSET : CAMERA_OFFSET); this.camera.lookAt(this.follow); this.updateGuide();this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);this.scene.fog=null;this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
+    this.camera.position.copy(this.follow).add(this.storyActivityFocus ? this.cameraTarget.set(0, 13, 16) : this.inRoom || this.inAcademy ? ROOM_CAMERA_OFFSET : CAMERA_OFFSET); this.camera.lookAt(this.follow); this.updateGuide();this.championStatue?.update(this.time,p,this.camera,this.container.clientWidth,this.container.clientHeight,this.isPublicPlaza,combatReduced);this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);this.scene.fog=null;this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
   }
   private updateGuide() {
     const target = this.guideTarget;

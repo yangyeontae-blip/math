@@ -1,0 +1,8 @@
+.champion-board{position:absolute;z-index:5;width:260px;max-width:calc(100vw - 24px);padding:12px 15px;border:2px solid #d8bb7c;border-radius:20px 20px 14px 14px;background:linear-gradient(150deg,#fffcef,#f4ebd2);color:#4d654e;box-shadow:0 5px 0 #b9a37a55,0 9px 25px #65573425;text-align:center;pointer-events:auto;font-family:var(--font-body,"Jua",sans-serif)}
+.champion-board[hidden]{display:none}
+.champion-board .champion-kicker{display:block;font-size:12px;letter-spacing:.06em;color:#806333}
+.champion-board strong{display:block;margin:3px 0 6px;font-size:20px;color:#71542f}
+.champion-board ol{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px;text-align:left;font-size:15px}
+.champion-board li{display:flex;gap:8px;align-items:center}.champion-board li b{color:#967242;min-width:25px}.champion-board li span{overflow-wrap:anywhere}.champion-board li small{margin-left:auto;white-space:nowrap;font-size:12px}
+.champion-board p{font-size:12px;margin:6px 0;color:#6b705d}.champion-board button{min-height:44px;width:100%;border:1px solid #b5c4a0;border-radius:12px;background:#e6eddb;color:#365b46;font:inherit;font-size:15px;cursor:pointer}.champion-board button:focus-visible{outline:3px solid #527e60;outline-offset:3px}
+@media(max-width:600px){.champion-board{width:224px;padding:9px 12px}.champion-board strong{font-size:18px}.champion-board ol{font-size:14px}}

@@ -1,7 +1,8 @@
 import {isBlockedNickname} from './nickname';import {sha256Hex} from './sha256';
+import type {ChampionAppearance} from './champion';
 export type HallMetric='level'|'berries';
-export type HallReport={id:string;nickname:string;level:number;berries:number;eligible:boolean};
-export type HallEntry={nickname:string;level:number;berries:number;rank:number;updatedAt:number};
+export type HallReport={id:string;nickname:string;level:number;berries:number;eligible:boolean;appearance?:ChampionAppearance};
+export type HallEntry={nickname:string;level:number;berries:number;rank:number;updatedAt:number;appearance?:ChampionAppearance};
 export type HallBoard={metric:HallMetric;entries:HallEntry[];mine:HallEntry|null;updatedAt:number};
 export const hallId=(id:string)=>sha256Hex('berry-hall:'+id);
 /** 명예의 전당에 보여 주는 최대 인원. 서버가 옛 버전이면 50명만 와도 그대로 보여요. */
