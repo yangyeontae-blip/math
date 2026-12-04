@@ -8,11 +8,33 @@ type Melody = { notes: number[]; bass: number[]; every: number; volume: number }
 
 // 장소마다 선율, 빠르기, 밝기가 달라요. 모두 잔잔한 숲속 멜로디예요.
 const DAY: Record<Scene, Melody> = {
-  village: { notes: [523, 659, 784, 659, 587, 659, 523, 0, 440, 523, 659, 587, 523, 392, 440, 0], bass: [131, 175, 147, 196], every: 470, volume: .022 },
+  // 12/4 선생님 "너무 짧은 게 계속 반복돼 아쉽다": 원래 첫 소절(A)을 살려 A·A'·B·B'·A'' 80박으로 늘렸어요.
+  village: {
+    notes: [
+      523, 659, 784, 659, 587, 659, 523, 0, 440, 523, 659, 587, 523, 392, 440, 0, // A (원래 선율)
+      523, 659, 784, 880, 784, 659, 587, 0, 587, 659, 698, 659, 587, 494, 523, 0, // A'
+      784, 0, 880, 784, 698, 659, 587, 0, 659, 0, 698, 659, 587, 523, 494, 0, // B
+      880, 784, 698, 659, 698, 784, 880, 0, 784, 659, 587, 659, 587, 523, 494, 587, // B'
+      523, 659, 784, 659, 587, 659, 523, 0, 440, 523, 659, 587, 494, 587, 523, 0, // A'' (끝맺음)
+    ],
+    bass: [131, 175, 147, 196, 131, 110, 175, 196, 175, 131, 147, 196, 175, 131, 196, 196, 131, 175, 147, 131],
+    every: 470, volume: .022,
+  },
   addition: { notes: [587, 740, 880, 740, 659, 740, 587, 0, 494, 587, 740, 659, 587, 440, 494, 0], bass: [147, 196, 165, 220], every: 420, volume: .021 },
   subtraction: { notes: [440, 523, 659, 587, 523, 440, 392, 0, 349, 440, 523, 494, 440, 330, 392, 0], bass: [110, 147, 131, 165], every: 560, volume: .02 },
   multiplication: { notes: [659, 784, 988, 784, 880, 784, 659, 0, 587, 659, 784, 880, 784, 659, 587, 0], bass: [165, 220, 196, 247], every: 380, volume: .019 },
   division: { notes: [494, 0, 587, 659, 587, 0, 494, 440, 392, 0, 494, 587, 494, 440, 392, 0], bass: [123, 165, 147, 196], every: 500, volume: .021 },
+};
+// 크리스마스 베리의 숲(12/25까지 마을 낮): 새로 지은 64박 캐럴풍 선율 + 종소리·썰매 방울(christmasLayer)
+const XMAS: Melody = {
+  notes: [
+    784, 784, 880, 784, 659, 0, 523, 0, 587, 659, 698, 659, 587, 0, 523, 0,
+    659, 659, 698, 659, 587, 0, 494, 0, 523, 587, 659, 587, 523, 0, 392, 0,
+    880, 0, 880, 784, 698, 784, 880, 0, 784, 0, 784, 698, 659, 698, 784, 0,
+    1047, 880, 784, 659, 698, 659, 587, 0, 523, 659, 587, 494, 523, 0, 0, 0,
+  ],
+  bass: [131, 196, 147, 196, 131, 196, 131, 196, 175, 131, 196, 131, 175, 131, 196, 131],
+  every: 400, volume: .021,
 };
 const NIGHT: Melody = { notes: [392, 0, 494, 0, 440, 0, 392, 0, 330, 0, 392, 440, 392, 0, 294, 0], bass: [98, 131, 110, 147], every: 700, volume: .017 };
 const BATTLE: Melody = { notes: [659, 784, 880, 784, 659, 587, 659, 0, 523, 587, 659, 784, 659, 587, 523, 0], bass: [165, 196, 147, 196], every: 260, volume: .018 };
@@ -29,10 +51,10 @@ export class Sound {
   setMood(mood: Mood) { if (mood === this.mood) return; this.mood = mood; this.step = 0; if (this.timer) this.restartTimer(); }
   setScene(scene: Scene) { if (scene === this.scene) return; this.scene = scene; this.step = 0; if (this.timer) this.restartTimer(); }
   /** 크리스마스 이벤트(12/25까지): 원래 베리의 숲 멜로디에 종소리와 썰매 방울을 얹어요. 끝나면 원래 소리로 돌아가요. */
-  setChristmas(on: boolean) { this.christmas = on; }
+  setChristmas(on: boolean) { if (on === this.christmas) return; this.christmas = on; this.step = 0; if (this.timer) this.restartTimer(); }
   get isChristmas() { return this.christmas; }
   setBattle(battle: boolean) { if (battle === this.battle) return; this.battle = battle; this.step = 0; if (this.timer) this.restartTimer(); }
-  private get melody(): Melody { return this.battle ? BATTLE : this.mood === 'night' ? NIGHT : DAY[this.scene]; }
+  private get melody(): Melody { return this.battle ? BATTLE : this.mood === 'night' ? NIGHT : this.christmas && this.scene === 'village' ? XMAS : DAY[this.scene]; }
   private restartTimer() { if (this.timer) clearInterval(this.timer); this.timer = setInterval(() => this.background(), this.melody.every); }
   private note(freq: number, length: number, volume: number, delay = 0, type: OscillatorType = 'sine') {
     if (!this.ctx || this.ctx.state !== 'running') return;
@@ -44,7 +66,7 @@ export class Sound {
     if (!this.music || document.hidden) return;
     const m = this.melody, n = m.notes[this.step++ % m.notes.length]; if (n) this.note(n, this.battle ? .4 : .8, m.volume, 0, this.battle ? 'triangle' : 'sine');
     if (this.christmas) this.christmasLayer(n, m);
-    if (this.step % 4 === 0) this.note(m.bass[Math.floor(this.step / 4) % 4], this.battle ? .8 : 1.6, m.volume + .003);
+    if (this.step % 4 === 0) this.note(m.bass[Math.floor(this.step / 4) % m.bass.length], this.battle ? .8 : 1.6, m.volume + .003);
   }
   /** 크리스마스 편곡: 한 옥타브 위 글로켄슈필 종소리 + 박자마다 썰매 방울(짤랑). 멜로디·빠르기는 원래 그대로예요. */
   private christmasLayer(n: number, m: Melody) {
