@@ -5,18 +5,18 @@ import {A, AFonts, FONT_TITLE, FONT_SUB, FONT_HAND, Push, Media, Spot, Count} fr
 const B = 30 * 60 / 128;
 const fr = (b: number) => Math.round(b * B);
 export const T8_FRAMES = fr(96);
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+export const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 // ---------- 글자 (위계 3단계, 상자 없음) ----------
-const Fade: React.FC<{len: number; children: React.ReactNode; inF?: number; outF?: number}> = ({len, children, inF = 8, outF = 8}) => {
+export const Fade: React.FC<{len: number; children: React.ReactNode; inF?: number; outF?: number}> = ({len, children, inF = 8, outF = 8}) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, inF, len - outF, len], [0, 1, 1, 0], clamp);
   return <div style={{opacity: o, transform: `translateY(${(1 - Math.min(o, 1)) * 18}px)`}}>{children}</div>;
 };
-const shadow = '0 4px 28px #000c, 0 1px 3px #0008';
-const H1: React.FC<{t: string; color?: string; size?: number}> = ({t, color = '#fff', size = 120}) => (
+export const shadow = '0 4px 28px #000c, 0 1px 3px #0008';
+export const H1: React.FC<{t: string; color?: string; size?: number}> = ({t, color = '#fff', size = 120}) => (
   <div style={{fontFamily: FONT_TITLE, fontWeight: 800, fontSize: size, letterSpacing: -3, color, textShadow: color === '#fff' ? shadow : 'none', textAlign: 'center', wordBreak: 'keep-all'}}>{t}</div>);
-const H3: React.FC<{t: string; color?: string}> = ({t, color = '#c7c7cc'}) => (
+export const H3: React.FC<{t: string; color?: string}> = ({t, color = '#c7c7cc'}) => (
   <div style={{fontFamily: FONT_SUB, fontWeight: 600, fontSize: 36, letterSpacing: 0, color, textShadow: color === '#c7c7cc' ? shadow : 'none', textAlign: 'center'}}>{t}</div>);
 /** 아래쪽 H1 (화면 아래 140px) + 부드러운 하단 그라데이션 */
 const Lower: React.FC<{len: number; h1: string; h3?: string}> = ({len, h1, h3}) => (
@@ -34,7 +34,7 @@ const StepVid: React.FC<{sec: number; n: 1 | 2 | 3; spot?: boolean}> = ({sec, n,
 const Vid: React.FC<{src: string; sec: number; from?: number; to?: number}> = ({src, sec, from = 1.0, to = 1.05}) => (
   <AbsoluteFill style={{background: A.black}}><Push from={from} to={to}><Media src={src} from={Math.round(sec * 30)} /></Push></AbsoluteFill>);
 /** 크리스마스 야간: 블룸(번짐) + 비네트 + 약간 어둡게 */
-const XmasGlow: React.FC<{src: string; sec: number; to?: number}> = ({src, sec, to = 1.04}) => (
+export const XmasGlow: React.FC<{src: string; sec: number; to?: number}> = ({src, sec, to = 1.04}) => (
   <AbsoluteFill style={{background: A.black}}>
     <AbsoluteFill style={{filter: 'brightness(0.86) saturate(1.05)'}}><Push from={1.0} to={to}><Media src={src} from={Math.round(sec * 30)} /></Push></AbsoluteFill>
     <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.25, filter: 'blur(24px) brightness(1.15)'}}><Push from={1.0} to={to}><Media src={src} from={Math.round(sec * 30)} /></Push></AbsoluteFill>

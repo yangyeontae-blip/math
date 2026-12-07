@@ -8,6 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parent / "public" / "live"
+LIVE2 = HERE.parent / "public" / "live2"   # 12/8 추가: 실제 게임 녹화(정지 화면을 만든 pair-hunt-* 와 임시 폴더 제외)
 
 # ---------- 수치 기준 (여기만 고치면 됨) ----------
 DUR = {"trailer": (40, 50), "process": (150, 160)}
@@ -172,7 +173,7 @@ def main():
 
     # 6) 게임플레이 비중
     refs = []
-    for f in sorted(LIVE.glob("*.mp4")):
+    for f in sorted(list(LIVE.glob("*.mp4")) + [x for x in LIVE2.glob("*.mp4") if not x.name.startswith("pair-hunt")]):
         refs += rgb_hists(f, 2)
     if refs:
         hs = rgb_hists(path, 1)
@@ -185,7 +186,7 @@ def main():
             ok = near <= GAME_HIST_DIST and mo >= GAME_MOTION_MIN
             game += ok; gs.append(ok)
         ratio = game / len(hs) if hs else 0
-        add("게임플레이", "게임 화면 비중", f"≥{GAME_MIN_RATIO*100:.0f}%", f"{ratio*100:.0f}% ({game}/{len(hs)}초, 기준 프레임 {len(refs)}개)", ratio >= GAME_MIN_RATIO)
+        add("게임플레이", "게임 화면 비중", f"≥{GAME_MIN_RATIO*100:.0f}%", f"{ratio*100:.0f}% ({game}/{len(hs)}초, 기준 프레임 live+live2 {len(refs)}개)", ratio >= GAME_MIN_RATIO)
     else:
         add("게임플레이", "게임 화면 비중", "reference 필요", f"{LIVE} 에 mp4 없음", False)
 
