@@ -1,0 +1,30 @@
+{
+  "process.mp4": [
+    {
+      "time": "2026-12-07T18:43:24",
+      "kind": "process",
+      "total": 2.58,
+      "verdict": "REJECT"
+    }
+  ],
+  "trailer_v2.mp4": [
+    {
+      "time": "2026-12-07T19:10:13",
+      "kind": "trailer",
+      "total": 2.88,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:12:04",
+      "kind": "trailer",
+      "total": 2.75,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:14:04",
+      "kind": "trailer",
+      "total": 2.83,
+      "verdict": "REJECT"
+    }
+  ]
+}

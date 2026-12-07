@@ -11,12 +11,18 @@ export const Pop: React.FC<{children: React.ReactNode; delay?: number; style?: R
   return <div style={{transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 1.4), ...style}}>{children}</div>;
 };
 
-/** 천천히 확대/이동(Ken Burns). 장면 내내 계속 움직인다. */
-export const Move: React.FC<{children: React.ReactNode; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; style?: React.CSSProperties}> = ({children, z0 = 1, z1 = 1.12, x0 = 0, x1 = 0, y0 = 0, y1 = 0, style}) => {
-  const f = useCurrentFrame(); const {durationInFrames: d} = useVideoConfig();
-  const t = f / Math.max(1, d);
-  const z = z0 + (z1 - z0) * t, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
-  return <div style={{width: '100%', height: '100%', overflow: 'hidden', ...style}}><div style={{width: '100%', height: '100%', transform: `translate(${x}px,${y}px) scale(${z})`}}>{children}</div></div>;
+/** 확대/이동: 약 2.3초마다 다른 부분으로 빠르게 점프(컷) + 그 사이 천천히 이동. 정지 화면이 오래 머물지 않게 한다. */
+const PRESET = [
+  {z: 1.0, x: 0, y: 0}, {z: 1.55, x: -260, y: -120}, {z: 1.4, x: 280, y: 140}, {z: 1.9, x: -120, y: 160}, {z: 1.3, x: 200, y: -150}, {z: 1.0, x: 0, y: 0},
+];
+export const Move: React.FC<{children: React.ReactNode; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; style?: React.CSSProperties; seg?: number}> = ({children, seg = 84, style}) => {
+  const f = useCurrentFrame();
+  const i = Math.floor(f / seg); const loc = f - i * seg;
+  const cur = PRESET[i % PRESET.length];
+  const drift = loc / seg;
+  const z = cur.z + 0.12 * drift, x = cur.x - 50 * drift, y = cur.y + 20 * drift; // 하드컷 + 구간 안에서 천천히 이동
+  const flash = loc < 3 ? 0.35 : 0;
+  return <div style={{position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...style}}><div style={{width: '100%', height: '100%', transform: `translate(${x}px,${y}px) scale(${z})`}}>{children}</div>{flash ? <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: flash}} /> : null}</div>;
 };
 
 export const Pic: React.FC<{src: string}> = ({src}) => <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />;

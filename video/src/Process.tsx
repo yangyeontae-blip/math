@@ -28,9 +28,10 @@ const Center: React.FC<{children: React.ReactNode; down?: number}> = ({children,
 );
 const BubblePos: React.FC<{children: React.ReactNode}> = ({children}) => (<div style={{position: 'absolute', left: 60, top: 36}}>{children}</div>);
 
+const BG: React.FC<{from?: number; veil: string}> = ({from = 0, veil}) => (<AbsoluteFill><Vid src="live/pc-play.mp4" from={from} /><AbsoluteFill style={{background: veil}} /></AbsoluteFill>);
 const scenes: Record<string, React.FC> = {
-  v01: () => (<Page><Move z0={1} z1={1.06}><AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
-      <Big text="수학 문제를" delay={4} /><Big text="풀 의욕이 없었다" delay={18} color={C.berry} /></AbsoluteFill></Move>
+  v01: () => (<Page dark><AbsoluteFill><Move><Vid src="live/pc-play.mp4" from={90} /></Move></AbsoluteFill><AbsoluteFill style={{background: '#0a1a10b0'}} /><AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
+      <Big text="수학 문제를" delay={4} color="#fff" /><Big text="풀 의욕이 없었다" delay={18} color="#ffd36a" /></AbsoluteFill>
       <Sub text="그래서 문제를 풀어야 모험이 이어지는 게임을 만들었습니다" size={46} /></Page>),
   v02: () => (<Page dark><AbsoluteFill><Move z0={1.0} z1={1.15} x1={-60}><Vid src="live/pc-play.mp4" from={30} /></Move></AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(90deg,#0000 35%,#122017dd 75%)'}} />
@@ -67,7 +68,7 @@ const scenes: Record<string, React.FC> = {
         {['10/29 「의자에 앉는 기능」 → 1시간 38분 만에', '11/17 「안내판이 거슬려요」 → 11/20 제거', '우리 반 점심시간 의견 → 11/26 크리스마스 광장', '12/2 「눈 내리게 해 주세요」 → 눈 58% → 78%'].map((t, i) => (
           <Pop key={t} delay={14 + i * 22}><div style={{fontFamily: FONT, fontWeight: 700, fontSize: 50, color: '#fff', background: '#2f5d3acc', padding: '10px 28px', borderRadius: 18, display: 'inline-block'}}>{t}</div></Pop>))}</div>
       <Sub text="아이들 의견이 바로 게임이 되었습니다" /></Page>),
-  v09: () => (<Page><div style={{position: 'absolute', left: 78, top: 410, display: 'flex', gap: 28}}>
+  v09: () => (<Page><BG from={200} veil="#fbf4e2e6" /><div style={{position: 'absolute', left: 78, top: 410, display: 'flex', gap: 28}}>
       {[['10/27', '100마리 뒤 보상 25%'], ['11/16', '아이 의견 → 풀기'], ['그 뒤', '사냥만 하고 수학은 건너뜀'], ['11/21', '물약은 수학으로 + 사냥 한도']].map(([a, b], i) => (
         <Pop key={a} delay={10 + i * 38}><div style={{width: 420, height: 210, padding: 30, borderRadius: 22, background: i === 3 ? '#e4f2e6' : '#fff', boxShadow: '0 6px 20px #0002', fontFamily: FONT}}>
           <div style={{fontWeight: 700, fontSize: 46, color: C.green}}>{a}</div><div style={{fontSize: 34, marginTop: 12, wordBreak: 'keep-all'}}>{b}</div></div></Pop>))}</div>
@@ -76,12 +77,12 @@ const scenes: Record<string, React.FC> = {
   v10: () => (<Page><Center down={20}>{[['shots/m_start.png', '휴대폰 첫 화면', 300, 640], ['shots/empty_rank.png', '순위가 비었을 때', 640, 640], ['shots/offline.png', '인터넷이 끊겼을 때', 640, 640]].map(([s, l, w, h], i) => (
       <Pop key={s as string} delay={8 + i * 24}><div><Frame w={w as number} h={h as number}><Move z0={1} z1={1.08}><Pic src={s as string} /></Move></Frame><Lbl t={l as string} /></div></Pop>))}</Center>
       <Sub text="어디서든, 고장 나도 친절하게" /></Page>),
-  v11: () => (<Page dark><div style={{display: 'flex', flexDirection: 'column', gap: 34, marginBottom: 130}}>
+  v11: () => (<Page dark><BG from={500} veil="#122017d0" /><div style={{display: 'flex', flexDirection: 'column', gap: 34, marginBottom: 130}}>
       {['「여기서 수학을 5학년꺼 까지 했어. 2학년이야」', '「수학 문제도 같이 있어서 부모님이 뭐라고 안 해요」', '「이거 집에서 겁나 많이 해요」'].map((t, i) => (
         <Pop key={t} delay={10 + i * 55}><div style={{fontFamily: FONT, fontWeight: 700, fontSize: 56, color: '#fff', wordBreak: 'keep-all', textAlign: 'center', padding: '0 140px'}}>{t}</div></Pop>))}</div>
       <Sub text="의욕이 없던 아이들이 이렇게 말합니다" /></Page>),
-  v12: () => (<Page><Move z0={1} z1={1.05}><AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}><Big text="아이들 의견이 가장 좋은 설계도였습니다" size={78} delay={4} />
-      <Pop delay={30}><div style={{fontFamily: FONT, fontSize: 36, marginTop: 40, color: C.ink, textAlign: 'center', lineHeight: 1.6}}>https://yangyeontae-blip.github.io/math/<br/>청주 경산초등학교 · 전주교대 혁신미래교육전공 G262701 양연태</div></Pop></AbsoluteFill></Move></Page>),
+  v12: () => (<Page><BG from={700} veil="#fbf4e2e0" /><AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}><Big text="아이들 의견이 가장 좋은 설계도였습니다" size={78} delay={4} />
+      <Pop delay={30}><div style={{fontFamily: FONT, fontSize: 36, marginTop: 40, color: C.ink, textAlign: 'center', lineHeight: 1.6}}>https://yangyeontae-blip.github.io/math/<br/>청주 경산초등학교 · 전주교대 혁신미래교육전공 G262701 양연태</div></Pop></AbsoluteFill></Page>),
 };
 
 const TRANS: Record<string, 'slide' | 'zoom' | 'iris'> = {v01: 'zoom', v02: 'slide', v04: 'iris', v05: 'slide', v06: 'zoom', v07: 'slide', v08: 'iris', v09: 'zoom', v10: 'slide', v11: 'iris', v12: 'zoom'};

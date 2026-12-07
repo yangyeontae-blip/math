@@ -30,8 +30,11 @@ export const Kinetic: React.FC<{words: string[]; size?: number; color?: string; 
   );
 };
 
-/** 맥 창 목업 */
-export const Mac: React.FC<{w: number; h: number; children: React.ReactNode}> = ({w, h, children}) => (
+/** 맥 창 목업 (bare: 창 없이 화면 가득, 위쪽에만 제목용 어두운 막) */
+export const Mac: React.FC<{w: number; h: number; children: React.ReactNode; bare?: boolean}> = ({w, h, children, bare}) => bare ? (
+  <div style={{width: w, height: h, position: 'relative', overflow: 'hidden'}}>{children}
+    <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 300, background: 'linear-gradient(#000c, #0000)'}} /></div>
+) : (
   <div style={{width: w, height: h, borderRadius: 22, overflow: 'hidden', background: '#1c1c1e', boxShadow: '0 40px 100px #000c, 0 0 0 1px #ffffff22', display: 'flex', flexDirection: 'column'}}>
     <div style={{height: 44, display: 'flex', alignItems: 'center', gap: 10, paddingLeft: 18, background: '#2a2a2d'}}>
       {['#ff5f57', '#febc2e', '#28c840'].map((c) => <div key={c} style={{width: 14, height: 14, borderRadius: 7, background: c}} />)}</div>
@@ -63,14 +66,14 @@ export const BWipe: React.FC<{w: number; h: number; before: string; after: strin
   const {t} = useT(); const p = interpolate(t, [a, b], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease}); const x = p * w;
   return (
     <div style={{position: 'relative', width: w, height: h}}>
-      <div style={{position: 'absolute', inset: 0, filter: 'grayscale(1) brightness(.8)'}}><Media src={before} /></div>
+      <div style={{position: 'absolute', inset: 0, filter: 'grayscale(1) brightness(1.05)'}}><Media src={before} /></div>
       <div style={{position: 'absolute', inset: 0, clipPath: `inset(0 ${w - x}px 0 0)`}}><Media src={after} /></div>
       <div style={{position: 'absolute', left: x - 2, top: 0, width: 4, height: h, background: '#fff'}} />
     </div>);
 };
 
-export const Count: React.FC<{to: number; unit?: string; size?: number; color?: string; start?: number}> = ({to, unit = '', size = 220, color = A.green, start = 4}) => {
-  const {f} = useT(); const v = Math.round(interpolate(f - start, [0, 34], [0, to], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)}));
+export const Count: React.FC<{to: number; unit?: string; size?: number; color?: string; start?: number}> = ({to, unit = '', size = 220, color = A.green, start = 0}) => {
+  const {f} = useT(); const v = Math.round(interpolate(f - start, [0, 8], [0, to], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)}));
   return <div style={{fontFamily: PF, fontWeight: 700, fontSize: size, color, letterSpacing: -4}}>{v.toLocaleString()}{unit}</div>;
 };
 
