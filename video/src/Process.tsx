@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import durations from './durations.json';
 import lines from './lines.json';
 import assets from './assets.json';
@@ -106,6 +106,14 @@ KEYS.forEach((k) => { if (CARDS[k]) push({key: 'card' + k, len: CARD, kind: 'car
 push({key: 'end', len: END, kind: 'end'});
 export const PROCESS_FRAMES = SEGS.reduce((a, s) => a + s.len, 0);
 
+const Grade: React.FC = () => {
+  const f = useCurrentFrame();
+  return (<AbsoluteFill style={{pointerEvents: 'none'}}>
+    <AbsoluteFill style={{background: '#ff8a2a', mixBlendMode: 'soft-light', opacity: 0.2}} />
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, #0000 55%, #00000090 100%)'}} />
+    <AbsoluteFill style={{opacity: 0.06, mixBlendMode: 'overlay', backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' seed='${f % 8}'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>")`}} />
+  </AbsoluteFill>);
+};
 export const Process: React.FC = () => {
   let at = 0; const voice: [number, number][] = []; const parts = SEGS.map((s) => { const from = at; at += s.len; if (s.k) voice.push([from + 9, from + 9 + Math.round(durations[s.k] * FPS)]); return {s, from}; });
   const duck = (f: number) => (voice.some(([a, b]) => f >= a - 6 && f < b + 6) ? 0.14 : 0.5);
@@ -114,7 +122,7 @@ export const Process: React.FC = () => {
       {parts.map(({s, from}) => (
         <Sequence key={s.key} from={from} durationInFrames={s.len}>
           {s.kind === 'cold' && <Full src="live/pc-play.mp4" from={330} dim={0.3}><T words={['베리의', '숲', '모험학교']} accent={[1]} size={110} top={420} /><div style={{position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center', fontFamily: PF, fontWeight: 700, fontSize: 48, color: '#fff'}}>만든 과정</div></Full>}
-          {s.kind === 'card' && <Card no={s.no!} title={s.title!} />}
+          {s.kind === 'card' && <><Card no={s.no!} title={s.title!} /><Audio src={staticFile('audio/sfx_hit.wav')} volume={0.5} /></>}
           {s.kind === 'scene' && (<>{scene(s.k!, s.len)}<Sequence from={9}><Audio src={staticFile(`narration/${s.k}.wav`)} /></Sequence></>)}
           {s.kind === 'end' && (<AbsoluteFill style={{background: A.black}}><Push from={1.0} to={1.04}><div style={{position: 'relative', width: 1920, height: 1080}}>
             <div style={{position: 'absolute', left: 140, top: 150, width: 300, height: 300}}><Media src="shots/berry.png" /></div>
@@ -123,6 +131,7 @@ export const Process: React.FC = () => {
             <div style={{position: 'absolute', left: 140, top: 800, fontFamily: PF, fontWeight: 700, fontSize: 28, color: '#9a9aa0'}}>청주 경산초등학교 · 전주교대 혁신미래교육전공 G262701 양연태</div>
             <div style={{position: 'absolute', left: 1280, top: 300, width: 460, height: 460, background: '#fff', borderRadius: 28, padding: 30, boxSizing: 'border-box'}}><Media src="shots/qr.png" /></div></div></Push></AbsoluteFill>)}
         </Sequence>))}
+      <Grade />
       {assets.bgm_process ? <Audio src={staticFile('audio/bgm_process.wav')} volume={(f) => duck(f)} /> : null}
     </AbsoluteFill>);
 };

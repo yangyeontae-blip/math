@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate} from 'remotion';
 import assets from './assets.json';
 import {A, PF, AFonts, Push, Kinetic, Mac, Phone, Media, Spot, BWipe, Count, Slide} from './apple';
 
@@ -16,10 +16,24 @@ const Sub: React.FC<{t: string}> = ({t}) => (
 const Center: React.FC<{children: React.ReactNode; y?: number}> = ({children, y = 40}) => (
   <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', paddingTop: y}}>{children}</AbsoluteFill>);
 
+const HookLine: React.FC = () => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [24, 44, 112, 130], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}><div style={{opacity: o, transform: `translateY(${(1 - o) * 14}px)`, fontFamily: PF, fontWeight: 700, fontSize: 92, color: '#fff', letterSpacing: 2}}>아이들이 숙제처럼 풀던 수학을</div></AbsoluteFill>);
+};
+const HOOK = beats(10);
+const Grade: React.FC = () => {
+  const f = useCurrentFrame();
+  return (<AbsoluteFill style={{pointerEvents: 'none'}}>
+    <AbsoluteFill style={{background: '#ff8a2a', mixBlendMode: 'soft-light', opacity: 0.22}} />
+    <AbsoluteFill style={{opacity: f > TRAILER_FRAMES - 150 ? 0.25 : 1, background: 'radial-gradient(ellipse at center, #0000 52%, #000000a8 100%)'}} />
+    <AbsoluteFill style={{opacity: 0.07, mixBlendMode: 'overlay', backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' seed='${f % 8}'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>")`}} />
+  </AbsoluteFill>);
+};
 type Cut = {n: number; el: React.ReactNode};
 const cuts: Cut[] = [
   {n: 8, el: (<Stage><AbsoluteFill><Push from={1.05} to={1.2}><Media src="live/plaza-pc.mp4" from={30} /></Push></AbsoluteFill><AbsoluteFill style={{background: '#0b0b0cb0'}} /><Center y={0}><div style={{textAlign: 'center'}}>
-      <Kinetic words={['초등', '수학이']} size={150} start={2} beat={6} /><Kinetic words={['게임이', '된다']} size={150} start={14} beat={6} accent={[0]} />
+      <Kinetic words={['모험으로']} size={260} start={0} beat={2} accent={[0]} />
       <div style={{marginTop: 30, fontFamily: PF, fontWeight: 700, fontSize: 52, color: '#fff'}}>내 학년을 골라 연산을 복습</div></div></Center></Stage>)},
   {n: 8, el: (<Stage><AbsoluteFill><Push from={1.0} to={1.14} dx={0}><Media src="live/walk-start-pc.mp4" from={300} /></Push></AbsoluteFill><AbsoluteFill style={{position: 'absolute', left: 0, right: 0, top: 0, height: 300, background: 'linear-gradient(#000c,#0000)'}} /><Title><Kinetic words={['직접','걸어서','탐험한다']} size={84} start={6} beat={6} accent={[2]} /></Title></Stage>)},
   {n: 8, el: (<Stage><AbsoluteFill><Push from={1.0} to={1.1} dx={0}><Media src="live/battle-pc.mp4" from={210} /></Push></AbsoluteFill><AbsoluteFill style={{position: 'absolute', left: 0, right: 0, top: 0, height: 300, background: 'linear-gradient(#000c,#0000)'}} /><Spot x={960} y={680} r={260} /><Title><Kinetic words={['문제를','풀면','힘이','생긴다']} size={80} start={6} beat={6} accent={[3]} /></Title></Stage>)},
@@ -43,11 +57,14 @@ const cuts: Cut[] = [
       <div style={{position: 'absolute', left: 220, top: 640}}><Kinetic words={['yangyeontae-blip.github.io/math']} size={40} start={30} color="#1d1d1f" align="left" /></div>
       <div style={{position: 'absolute', left: 1280, top: 300, width: 460, height: 460, background: '#fff', borderRadius: 28, padding: 30, boxSizing: 'border-box', boxShadow: '0 20px 60px #0003'}}><Media src="shots/qr.png" /></div></div></Push></AbsoluteFill></Stage>)},
 ];
-export const TRAILER_FRAMES = cuts.reduce((a, c) => a + beats(c.n), 0);
+export const TRAILER_FRAMES = HOOK + cuts.reduce((a, c) => a + beats(c.n), 0);
 export const Trailer: React.FC = () => {
-  let at = 0;
+  let at = HOOK;
   return (<AbsoluteFill style={{background: A.black}}>
+    <Sequence from={0} durationInFrames={HOOK}><Stage><AbsoluteFill><Push from={1.0} to={1.1}><Media src="live/plaza-pc.mp4" from={120} /></Push></AbsoluteFill><AbsoluteFill style={{background: '#000000d0'}} /><HookLine /></Stage></Sequence>
     {cuts.map((c, i) => { const f = at; const len = beats(c.n); at += len; return <Sequence key={i} from={f} durationInFrames={len}>{c.el}</Sequence>; })}
-    {assets.bgm_trailer ? <Audio src={staticFile('audio/bgm_trailer.wav')} volume={(f) => { const s = f / 30; return s < 5 ? 0.25 + 0.15 * s : s < 14 ? 0.55 : s < 20 ? 0.3 : s < 34 ? 0.95 : s < 38 ? 0.45 : 0.8; }} /> : null}
+    <Grade />
+    {assets.bgm_trailer ? <Sequence from={HOOK}><Audio src={staticFile('audio/bgm_trailer.wav')} volume={(f) => { const s = f / 30; return s < 1 ? 0.7 : s < 12 ? 0.62 : s < 18 ? 0.35 : s < 32 ? 0.85 : s < 36 ? 0.45 : 0.7; }} /></Sequence> : null}
+    <Audio src={staticFile('audio/sfx_trailer.wav')} volume={0.8} />
   </AbsoluteFill>);
 };
