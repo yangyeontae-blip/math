@@ -61,14 +61,16 @@ export const Spot: React.FC<{x: number; y: number; r: number; delay?: number}> =
   </>);
 };
 
-/** 전(흑백) → 후(컬러) 화면 분할 와이프 */
-export const BWipe: React.FC<{w: number; h: number; before: string; after: string; a?: number; b?: number}> = ({w, h, before, after, a = 0.25, b = 0.65}) => {
-  const {t} = useT(); const p = interpolate(t, [a, b], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease}); const x = p * w;
+/** 전(왼쪽, 흑백) | 후(오른쪽, 컬러) 나란히 — 가운데 선이 오른쪽에서 들어와 멈춘다 */
+export const BWipe: React.FC<{w: number; h: number; before: string; after: string; a?: number; b?: number}> = ({w, h, before, after, a = 0.0, b = 0.12}) => {
+  const {t} = useT(); const p = interpolate(t, [a, b], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease}); const x = w - p * (w / 2);
+  const lab = (s: string, left: boolean, c: string) => (<div style={{position: 'absolute', top: 18, [left ? 'left' : 'right']: 18, fontFamily: PF, fontWeight: 700, fontSize: 34, color: '#fff', background: c, padding: '6px 20px', borderRadius: 14}}>{s}</div>);
   return (
     <div style={{position: 'relative', width: w, height: h}}>
       <div style={{position: 'absolute', inset: 0, filter: 'grayscale(1) brightness(1.05)'}}><Media src={before} /></div>
-      <div style={{position: 'absolute', inset: 0, clipPath: `inset(0 ${w - x}px 0 0)`}}><Media src={after} /></div>
+      <div style={{position: 'absolute', inset: 0, clipPath: `inset(0 0 0 ${x}px)`}}><Media src={after} /></div>
       <div style={{position: 'absolute', left: x - 2, top: 0, width: 4, height: h, background: '#fff'}} />
+      {lab('전', true, '#666')}{lab('후', false, A.green)}
     </div>);
 };
 
