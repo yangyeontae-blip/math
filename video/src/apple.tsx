@@ -1,10 +1,16 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, staticFile, interpolate, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
 
-export const PF = "'PretendardV', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+// 글꼴 3종은 여기 한 곳에서만 바꾼다 (제목 / 자막 / 아이 의견 손글씨). 새 글꼴은 AFonts에 @font-face 추가.
+export const FONT_TITLE = "'PretendardV', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+export const FONT_SUB = "'PretendardV', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+export const FONT_HAND = "'KidHand', 'Gaegu', cursive";
+export const PF = FONT_TITLE;
 export const A = {black: '#0b0b0c', gray: '#f5f5f7', green: '#4ecb71', ink: '#1d1d1f'};
+export const HAND = FONT_HAND;
+const PW: [number, string][] = [[100, 'Thin'], [200, 'ExtraLight'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'SemiBold'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Black']];
 export const AFonts: React.FC = () => (
-  <style>{`@font-face{font-family:'PretendardV';font-weight:700;src:url('${staticFile('fonts/pretendard-700.woff2')}') format('woff2');}`}</style>
+  <style>{PW.map(([w, n]) => `@font-face{font-family:'PretendardV';font-weight:${w};src:url('${staticFile(`fonts/Pretendard-${n}.woff2`)}') format('woff2');}`).join('') + `@font-face{font-family:'KidHand';font-weight:400;src:url('${staticFile('fonts/gaegu-korean-400-normal.woff2')}') format('woff2');}`}</style>
 );
 const ease = Easing.inOut(Easing.cubic);
 export const useT = () => { const f = useCurrentFrame(); const {durationInFrames: d} = useVideoConfig(); return {f, d, t: f / d}; };
