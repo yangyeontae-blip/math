@@ -66,5 +66,25 @@
       "total": 3.17,
       "verdict": "REJECT"
     }
+  ],
+  "trailer_v5.mp4": [
+    {
+      "time": "2026-12-07T19:45:18",
+      "kind": "trailer",
+      "total": 3.0,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:46:46",
+      "kind": "trailer",
+      "total": 2.92,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:48:14",
+      "kind": "trailer",
+      "total": 2.96,
+      "verdict": "REJECT"
+    }
   ]
 }

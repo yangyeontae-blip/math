@@ -39,14 +39,14 @@ const scene = (k: K, len: number): React.ReactNode => {
     case 'v01': return (<AbsoluteFill><Cuts len={len} cuts={[
       {w: 3, el: <Full src="live/battle-pc.mp4" from={0} dim={0.35}><T words={['수학', '문제를', '풀', '의욕이', '없었다']} accent={[4]} /></Full>},
       {w: 3, el: <Full src="live/battle-pc.mp4" from={110} dim={0.1}><T words={['풀어야', '열리는', '모험']} accent={[2]} /><Spot x={1000} y={400} r={230} /></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={260} dim={0.2} />},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={60} dim={0.2} />},
       {w: 3, el: <Full src="stages/init_start.png" gray dim={0.2}><T words={['10월 13일', '첫', '기록']} accent={[0]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v02': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="live/pc-play.mp4" from={380} dim={0.25}><T words={['크롬북으로', '매일']} accent={[1]} /></Full>},
-      {w: 4, el: <Full src="live/pc-play.mp4" from={560} dim={0.5}><div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}><Count to={2000} unit="명+" size={240} /><div style={{fontFamily: PF, fontWeight: 700, fontSize: 44, color: '#fff'}}>우리 반 → 형제 → 학교 → 인디스쿨</div></div></Full>},
+      {w: 3, el: <Full src="live/walk-start-pc.mp4" from={150} dim={0.25}><T words={['크롬북으로', '매일']} accent={[1]} /></Full>},
+      {w: 4, el: <Full src="live/plaza-pc.mp4" from={150} dim={0.5}><div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}><Count to={2000} unit="명+" size={240} /><div style={{fontFamily: PF, fontWeight: 700, fontSize: 44, color: '#fff'}}>우리 반 → 형제 → 학교 → 인디스쿨</div></div></Full>},
       {w: 3, el: <AbsoluteFill style={{background: A.gray, justifyContent: 'center', alignItems: 'center', flexDirection: 'column'}}><Count to={152} unit="건" size={260} color="#1d9a46" /><Kinetic words={['게임', '안', '의견', '보내기로']} size={64} start={14} beat={5} color="#1d1d1f" /></AbsoluteFill>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={700} dim={0.3}><T words={['닷새마다', '묶어', '고친다']} accent={[2]} /></Full>},
-      {w: 3, el: (<AbsoluteFill style={{background: A.black}}><div style={{position: 'absolute', left: 80, top: 140, width: 1000, height: 640, borderRadius: 22, overflow: 'hidden'}}><Media src="live/pc-play.mp4" from={820} /></div>
+      {w: 3, el: <Full src="live/shop-pc.mp4" from={0} dim={0.3}><T words={['닷새마다', '묶어', '고친다']} accent={[2]} /></Full>},
+      {w: 3, el: (<AbsoluteFill style={{background: A.black}}><div style={{position: 'absolute', left: 80, top: 140, width: 1000, height: 640, borderRadius: 22, overflow: 'hidden'}}><Media src="live/walk-start-pc.mp4" from={300} /></div>
         <div style={{position: 'absolute', right: 140, top: 130}}><Phone w={380} h={780}><Media src="live/mobile-start.mp4" /></Phone></div><T words={['PC와', '휴대폰에서', '검사']} accent={[2]} /></AbsoluteFill>)}]} />{sub}</AbsoluteFill>);
     case 'v03': return (<AbsoluteFill><Cuts len={len} cuts={[
       {w: 3, el: <Full src="stages/mid_plaza.png" dim={0.1}><Tag t="11월 9일 · 의견이 쏟아질 때" /></Full>},
@@ -70,13 +70,13 @@ const scene = (k: K, len: number): React.ReactNode => {
       {w: 4, el: <AbsoluteFill><BWipe w={1920} h={1080} before="shots/cb_before.png" after="shots/cb_after.png" b={0.25} /><Tag t="정답의 보상이 눈에 보이게" /></AbsoluteFill>},
       {w: 2, el: <Full src="shots/cb_after2.png" dim={0.1}><T words={['다시', '만들게', '했다']} accent={[2]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v08': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="live/pc-play.mp4" from={270} dim={0.35}><T words={['의자에', '앉고', '싶다']} /><div style={{position: 'absolute', left: 0, right: 0, top: 480, display: 'flex', justifyContent: 'center'}}><Kinetic words={['1시간', '38분', '만에']} size={150} start={14} beat={6} accent={[1]} /></div></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={540} dim={0.2}><T words={['크리스마스', '광장']} accent={[0]} /><Tag t="우리 반 점심시간 의견 → 11/26" /></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={720} dim={0.35}><T words={['눈이', '더', '자주', '내린다']} accent={[3]} /><Tag t="58% → 78%" /></Full>}]} />{sub}</AbsoluteFill>);
+      {w: 3, el: <Full src="live/shop-pc.mp4" from={150} dim={0.35}><T words={['의자에', '앉고', '싶다']} /><div style={{position: 'absolute', left: 0, right: 0, top: 480, display: 'flex', justifyContent: 'center'}}><Kinetic words={['1시간', '38분', '만에']} size={150} start={14} beat={6} accent={[1]} /></div></Full>},
+      {w: 3, el: <Full src="live/walk_after.mp4" from={150} dim={0.2}><T words={['크리스마스', '광장']} accent={[0]} /><Tag t="우리 반 점심시간 의견 → 11/26" /></Full>},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={250} dim={0.35}><T words={['눈이', '더', '자주', '내린다']} accent={[3]} /><Tag t="58% → 78%" /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v09': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="live/pc-play.mp4" from={400} dim={0.35}><T words={['11월', '16일', '감액', '없앴다']} accent={[3]} /><Tag t="커밋 19aabe1" /></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={600} dim={0.35}><T words={['사냥만', '하고', '수학은', '건너뜀']} accent={[3]} /></Full>},
-      {w: 5, el: <Full src="live/pc-play.mp4" from={760} dim={0.5}><Q text="100마리 넘게 잡는 건 과하다. 수학을 풀 수 있도록 유도하라" head="AI에게 한 말 · 11/21" w={1500} size={58} top={350} left={210} /></Full>},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={0} dim={0.35}><T words={['11월', '16일', '감액', '없앴다']} accent={[3]} /><Tag t="커밋 19aabe1" /></Full>},
+      {w: 3, el: <Full src="live/battle-pc.mp4" from={210} dim={0.35}><T words={['사냥만', '하고', '수학은', '건너뜀']} accent={[3]} /></Full>},
+      {w: 5, el: <Full src="live/shop-pc.mp4" from={200} dim={0.5}><Q text="100마리 넘게 잡는 건 과하다. 수학을 풀 수 있도록 유도하라" head="AI에게 한 말 · 11/21" w={1500} size={58} top={350} left={210} /></Full>},
       {w: 4, el: <Full src="live/battle-pc.mp4" from={100} dim={0.1}><T words={['물약은', '수학으로']} accent={[1]} /><Tag t="3333c9e 물약 공방" /><Spot x={1000} y={400} r={230} /></Full>},
       {w: 3, el: <Full src="live/battle-pc.mp4" from={420} dim={0.2}><T words={['본질은', '수학']} accent={[1]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v10': return (<AbsoluteFill style={{background: A.black}}><Cuts len={len} cuts={[
@@ -84,14 +84,14 @@ const scene = (k: K, len: number): React.ReactNode => {
       {w: 2, el: <Full src="shots/empty_rank.png" dim={0.15}><T words={['순위가', '빌', '때']} accent={[2]} /></Full>},
       {w: 2, el: <Full src="shots/offline.png" dim={0.15}><T words={['인터넷이', '끊길', '때']} accent={[2]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v11': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="live/pc-play.mp4" from={500} dim={0.4}><T words={['의욕이', '없던', '아이들이']} accent={[2]} /></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={620} dim={0.45}><Q text="여기서 수학을 5학년꺼 까지 했어. 2학년이야" head="우리 반 아이" w={1500} size={60} top={400} left={210} /></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={740} dim={0.45}><Q text="수학 문제도 같이 있어서 부모님이 뭐라고 안 해요" head="우리 반 아이" w={1500} size={60} top={400} left={210} /></Full>}]} />{sub}</AbsoluteFill>);
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={100} dim={0.4}><T words={['의욕이', '없던', '아이들이']} accent={[2]} /></Full>},
+      {w: 3, el: <Full src="live/shop-pc.mp4" from={20} dim={0.45}><Q text="여기서 수학을 5학년꺼 까지 했어. 2학년이야" head="우리 반 아이" w={1500} size={60} top={400} left={210} /></Full>},
+      {w: 3, el: <Full src="live/walk-start-pc.mp4" from={420} dim={0.45}><Q text="수학 문제도 같이 있어서 부모님이 뭐라고 안 해요" head="우리 반 아이" w={1500} size={60} top={400} left={210} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v12': return (<AbsoluteFill><Cuts len={len} cuts={[
       {w: 3, el: <Full src="stages/init_plaza.png" gray dim={0.2}><T words={['10월', '13일']} /></Full>},
       {w: 3, el: <Full src="stages/mid_plaza.png" dim={0.15}><T words={['11월', '9일']} /></Full>},
       {w: 3, el: <Full src="stages/now_plaza.png" dim={0.1}><T words={['지금']} accent={[0]} /></Full>},
-      {w: 3, el: <Full src="live/pc-play.mp4" from={800} dim={0.3}><T words={['우리', '아이들을', '위한', '게임']} accent={[3]} /></Full>}]} />{sub}</AbsoluteFill>);
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={300} dim={0.3}><T words={['우리', '아이들을', '위한', '게임']} accent={[3]} /></Full>}]} />{sub}</AbsoluteFill>);
   }
   return null;
 };
