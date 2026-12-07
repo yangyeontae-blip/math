@@ -86,5 +86,25 @@
       "total": 2.96,
       "verdict": "REJECT"
     }
+  ],
+  "process_v4.mp4": [
+    {
+      "time": "2026-12-07T19:57:22",
+      "kind": "process",
+      "total": 2.96,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T20:00:39",
+      "kind": "process",
+      "total": 3.0,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T20:03:54",
+      "kind": "process",
+      "total": 3.0,
+      "verdict": "REJECT"
+    }
   ]
 }

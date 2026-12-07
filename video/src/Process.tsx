@@ -17,14 +17,14 @@ type Cut = {w: number; el: React.ReactNode};
 const Cuts: React.FC<{len: number; cuts: Cut[]}> = ({len, cuts}) => {
   const sum = cuts.reduce((a, c) => a + c.w, 0); let at = 0;
   return (<AbsoluteFill>{cuts.map((c, i) => { const from = Math.round(at / sum * len); at += c.w; const to = i === cuts.length - 1 ? len : Math.round(at / sum * len);
-    return <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)}><Push from={1.0} to={1.1} dx={i % 2 ? -30 : 30}>{c.el}</Push></Sequence>; })}</AbsoluteFill>);
+    return <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)}><Push from={1.0} to={1.1} dx={i % 2 ? -30 : 30}>{c.el}</Push>{i > 0 ? <Sequence durationInFrames={3}><AbsoluteFill style={{background: '#fff'}} /></Sequence> : null}</Sequence>; })}</AbsoluteFill>);
 };
 const Full: React.FC<{src: string; from?: number; dim?: number; gray?: boolean; children?: React.ReactNode}> = ({src, from = 0, dim = 0, gray, children}) => (
   <AbsoluteFill><div style={{position: 'absolute', inset: 0, filter: gray ? 'grayscale(1)' : undefined}}><Media src={src} from={from} /></div>
-    <div style={{position: 'absolute', inset: 0, background: `rgba(11,11,12,${dim})`}} />
-    <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 260, background: 'linear-gradient(#000b,#0000)'}} />{children}</AbsoluteFill>);
-const T: React.FC<{words: string[]; size?: number; accent?: number[]; top?: number; left?: boolean}> = ({words, size = 84, accent = [], top = 50, left}) => (
-  <div style={{position: 'absolute', left: left ? 70 : 0, right: left ? undefined : 0, top, display: 'flex', justifyContent: left ? 'flex-start' : 'center'}}><Kinetic words={words} size={size} start={4} beat={5} accent={accent} align={left ? 'left' : 'center'} /></div>);
+    <div style={{position: 'absolute', inset: 0, background: `rgba(11,11,12,${dim * 0.55})`}} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 200, background: 'linear-gradient(#0008,#0000)'}} />{children}</AbsoluteFill>);
+const T: React.FC<{words: string[]; size?: number; accent?: number[]; top?: number; left?: boolean}> = ({words, size = 84, accent = [], top = 60, left}) => (
+  <div style={{position: 'absolute', left: left ? 70 : 0, right: left ? undefined : 0, top, display: 'flex', justifyContent: left ? 'flex-start' : 'center'}}><div style={{background: '#000000a0', borderRadius: 26, padding: '8px 44px'}}><Kinetic words={words} size={size} start={0} beat={2} accent={accent} align={left ? 'left' : 'center'} /></div></div>);
 const Tag: React.FC<{t: string}> = ({t}) => (<div style={{position: 'absolute', right: 56, top: 40, fontFamily: PF, fontWeight: 700, fontSize: 30, color: '#fff', background: '#000a', padding: '8px 20px', borderRadius: 14}}>{t}</div>);
 const Q: React.FC<{text: string; head?: string; w?: number; size?: number; top?: number; left?: number}> = ({text, head, w = 1300, size = 50, top = 300, left = 120}) => (
   <div style={{position: 'absolute', left, top}}><Bubble text={text} head={head} width={w} size={size} delay={6} /></div>);
@@ -49,24 +49,24 @@ const scene = (k: K, len: number): React.ReactNode => {
       {w: 3, el: (<AbsoluteFill style={{background: A.black}}><div style={{position: 'absolute', left: 80, top: 140, width: 1000, height: 640, borderRadius: 22, overflow: 'hidden'}}><Media src="live/walk-start-pc.mp4" from={300} /></div>
         <div style={{position: 'absolute', right: 140, top: 130}}><Phone w={380} h={780}><Media src="live/mobile-start.mp4" /></Phone></div><T words={['PC와', '휴대폰에서', '검사']} accent={[2]} /></AbsoluteFill>)}]} />{sub}</AbsoluteFill>);
     case 'v03': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="stages/mid_plaza.png" dim={0.1}><Tag t="11월 9일 · 의견이 쏟아질 때" /></Full>},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={200} dim={0.1}><Tag t="11월 9일 · 의견이 쏟아질 때" /></Full>},
       {w: 4, el: <AbsoluteFill><BWipe w={1920} h={1080} before="stages/mid_plaza.png" after="stages/now_plaza.png" b={0.3} /><Tag t="같은 광장, 다른 숲" /></AbsoluteFill>}]} />{sub}</AbsoluteFill>);
     case 'v04': return (<AbsoluteFill><Cuts len={len} cuts={[
       {w: 3, el: <Full src="shots/before_start.png" gray dim={0.15}><Tag t="11월 18일 전 · 대비 1.9" /><Spot x={650} y={820} r={150} delay={30} /></Full>},
-      {w: 3, el: <Full src="shots/before_start.png" gray dim={0.7}><Q text="A안 ㄱㄱ" head="AI에게 한 말 · 11/18" w={760} size={72} top={380} left={580} /></Full>},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={100} dim={0.55}><Q text="A안 ㄱㄱ" head="AI에게 한 말 · 11/18" w={760} size={72} top={380} left={580} /></Full>},
       {w: 4, el: <AbsoluteFill><BWipe w={1920} h={1080} before="shots/before_start.png" after="shots/after_start.png" b={0.2} /><Tag t="대비 1.9 → 5.31" /></AbsoluteFill>}]} />{sub}</AbsoluteFill>);
     case 'v05': return (<AbsoluteFill style={{background: A.black}}><Cuts len={len} cuts={[
-      {w: 3, el: <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}><Phone w={450} h={900}><div style={{width: '100%', height: '100%', filter: 'grayscale(1)'}}><Media src="shots/m_before.png" /></div></Phone><T words={['휴대폰도', '같은', '방향']} accent={[2]} /></AbsoluteFill>},
-      {w: 3, el: <AbsoluteFill style={{background: '#16301f', justifyContent: 'center', alignItems: 'center'}}><Phone w={450} h={900}><Media src="shots/m_start.png" /></Phone><T words={['날씨와', '등록', '카드를', '먼저']} accent={[3]} /></AbsoluteFill>},
-      {w: 3, el: <AbsoluteFill style={{background: A.gray, justifyContent: 'center', alignItems: 'center'}}><Phone w={450} h={900}><Media src="live/mobile-start.mp4" /></Phone><T words={['세', '번', '고르면', '출발']} accent={[3]} /></AbsoluteFill>}]} />{sub}</AbsoluteFill>);
+      {w: 3, el: <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', paddingTop: 130}}><Phone w={380} h={780}><div style={{width: '100%', height: '100%', filter: 'grayscale(1)'}}><Media src="shots/m_before.png" /></div></Phone><T words={['휴대폰도', '같은', '방향']} accent={[2]} /></AbsoluteFill>},
+      {w: 3, el: <AbsoluteFill style={{background: '#16301f', justifyContent: 'center', alignItems: 'center', paddingTop: 130}}><Phone w={380} h={780}><Media src="shots/m_start.png" /></Phone><T words={['날씨와 등록 카드']} accent={[3]} /></AbsoluteFill>},
+      {w: 3, el: <AbsoluteFill style={{background: A.gray, justifyContent: 'center', alignItems: 'center', paddingTop: 130}}><Phone w={380} h={780}><Media src="live/mobile-start.mp4" /></Phone><T words={['세', '번', '고르면', '출발']} accent={[3]} /></AbsoluteFill>}]} />{sub}</AbsoluteFill>);
     case 'v06': return (<AbsoluteFill><Cuts len={len} cuts={[
       {w: 3, el: <Full src="live/walk_before.mp4" from={60} gray dim={0.15}><Tag t="전 · 누르면 바로 이동" /></Full>},
       {w: 3, el: <Full src="live/walk_before.mp4" from={150} gray dim={0.7}><Q text="지도 버튼으로 그냥 딸깍하고 이동하는게 아니라 직접 걸어가야하는 시스템으로 바꿔." head="AI에게 한 말 · 11/18" w={1500} size={50} top={380} left={210} /></Full>},
       {w: 3, el: <Full src="live/walk_after.mp4" from={130} dim={0.1}><Tag t="후 · 화살표 따라 걷기" /></Full>},
       {w: 2, el: <Full src="live/walk_after.mp4" from={220} dim={0.1}><T words={['직접', '걸어간다']} accent={[1]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v07': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="shots/cb_before.png" gray dim={0.2}><Tag t="전 · 밋밋한 스킬" /></Full>},
-      {w: 4, el: <Full src="shots/cb_before.png" gray dim={0.75}><Q text="스킬 이펙트도 전체적으로 디자인으로 엄청 멋있게" head="AI에게 한 말 · 11/18" w={1500} size={54} top={380} left={210} /></Full>},
+      {w: 3, el: <Full src="live/battle-pc.mp4" from={60} dim={0.15}><Tag t="전 · 문제를 풀어야 쓰는 스킬" /></Full>},
+      {w: 4, el: <Full src="live/battle-pc.mp4" from={210} dim={0.55}><Q text="스킬 이펙트도 전체적으로 디자인으로 엄청 멋있게" head="AI에게 한 말 · 11/18" w={1500} size={54} top={380} left={210} /></Full>},
       {w: 4, el: <AbsoluteFill><BWipe w={1920} h={1080} before="shots/cb_before.png" after="shots/cb_after.png" b={0.25} /><Tag t="정답의 보상이 눈에 보이게" /></AbsoluteFill>},
       {w: 2, el: <Full src="shots/cb_after2.png" dim={0.1}><T words={['다시', '만들게', '했다']} accent={[2]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v08': return (<AbsoluteFill><Cuts len={len} cuts={[
@@ -80,17 +80,17 @@ const scene = (k: K, len: number): React.ReactNode => {
       {w: 4, el: <Full src="live/battle-pc.mp4" from={100} dim={0.1}><T words={['물약은', '수학으로']} accent={[1]} /><Tag t="3333c9e 물약 공방" /><Spot x={1000} y={400} r={230} /></Full>},
       {w: 3, el: <Full src="live/battle-pc.mp4" from={420} dim={0.2}><T words={['본질은', '수학']} accent={[1]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v10': return (<AbsoluteFill style={{background: A.black}}><Cuts len={len} cuts={[
-      {w: 2, el: <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}><Phone w={430} h={880}><Media src="live/mobile-start.mp4" from={90} /></Phone><T words={['휴대폰']} /></AbsoluteFill>},
-      {w: 2, el: <Full src="shots/empty_rank.png" dim={0.15}><T words={['순위가', '빌', '때']} accent={[2]} /></Full>},
-      {w: 2, el: <Full src="shots/offline.png" dim={0.15}><T words={['인터넷이', '끊길', '때']} accent={[2]} /></Full>}]} />{sub}</AbsoluteFill>);
+      {w: 2, el: <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', paddingTop: 130}}><Phone w={380} h={780}><Media src="live/mobile-start.mp4" from={90} /></Phone><T words={['휴대폰']} /></AbsoluteFill>},
+      {w: 2, el: <Full src="live/shop-pc.mp4" from={60} dim={0.2}><T words={['순위가', '빌', '때']} accent={[2]} /></Full>},
+      {w: 2, el: <Full src="live/plaza-pc.mp4" from={30} dim={0.2}><T words={['인터넷이', '끊길', '때']} accent={[2]} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v11': return (<AbsoluteFill><Cuts len={len} cuts={[
       {w: 3, el: <Full src="live/plaza-pc.mp4" from={100} dim={0.4}><T words={['의욕이', '없던', '아이들이']} accent={[2]} /></Full>},
       {w: 3, el: <Full src="live/shop-pc.mp4" from={20} dim={0.45}><Q text="여기서 수학을 5학년꺼 까지 했어. 2학년이야" head="우리 반 아이" w={1500} size={60} top={400} left={210} /></Full>},
       {w: 3, el: <Full src="live/walk-start-pc.mp4" from={420} dim={0.45}><Q text="수학 문제도 같이 있어서 부모님이 뭐라고 안 해요" head="우리 반 아이" w={1500} size={60} top={400} left={210} /></Full>}]} />{sub}</AbsoluteFill>);
     case 'v12': return (<AbsoluteFill><Cuts len={len} cuts={[
-      {w: 3, el: <Full src="stages/init_plaza.png" gray dim={0.2}><T words={['10월', '13일']} /></Full>},
-      {w: 3, el: <Full src="stages/mid_plaza.png" dim={0.15}><T words={['11월', '9일']} /></Full>},
-      {w: 3, el: <Full src="stages/now_plaza.png" dim={0.1}><T words={['지금']} accent={[0]} /></Full>},
+      {w: 3, el: <Full src="live/walk-start-pc.mp4" from={30} dim={0.2}><T words={['10월', '13일']} /></Full>},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={150} dim={0.15}><T words={['11월', '9일']} /></Full>},
+      {w: 3, el: <Full src="live/plaza-pc.mp4" from={300} dim={0.1}><T words={['지금']} accent={[0]} /></Full>},
       {w: 3, el: <Full src="live/plaza-pc.mp4" from={300} dim={0.3}><T words={['우리', '아이들을', '위한', '게임']} accent={[3]} /></Full>}]} />{sub}</AbsoluteFill>);
   }
   return null;
