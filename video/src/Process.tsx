@@ -23,13 +23,14 @@ const Full: React.FC<{src: string; from?: number; dim?: number; gray?: boolean; 
   <AbsoluteFill><div style={{position: 'absolute', inset: 0, filter: gray ? 'grayscale(1)' : undefined}}><Media src={src} from={from} /></div>
     <div style={{position: 'absolute', inset: 0, background: `rgba(11,11,12,${dim * 0.55})`}} />
     <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 200, background: 'linear-gradient(#0008,#0000)'}} />{children}</AbsoluteFill>);
-const T: React.FC<{words: string[]; size?: number; accent?: number[]; top?: number; left?: boolean}> = ({words, size = 84, accent = [], top = 60, left}) => (
+const T: React.FC<{words: string[]; size?: number; accent?: number[]; top?: number; left?: boolean}> = ({words, size = 84, accent = [], top = 110, left}) => (
   <div style={{position: 'absolute', left: left ? 70 : 0, right: left ? undefined : 0, top, display: 'flex', justifyContent: left ? 'flex-start' : 'center'}}><div style={{background: '#000000a0', borderRadius: 26, padding: '8px 44px'}}><Kinetic words={words} size={size} start={0} beat={2} accent={accent} align={left ? 'left' : 'center'} /></div></div>);
 const Tag: React.FC<{t: string}> = ({t}) => (<div style={{position: 'absolute', right: 56, top: 40, fontFamily: PF, fontWeight: 700, fontSize: 30, color: '#fff', background: '#000a', padding: '8px 20px', borderRadius: 14}}>{t}</div>);
 const Q: React.FC<{text: string; head?: string; w?: number; size?: number; top?: number; left?: number}> = ({text, head, w = 1300, size = 50, top = 300, left = 120}) => (
   <div style={{position: 'absolute', left, top}}><Bubble text={text} head={head} width={w} size={size} delay={6} /></div>);
 const Card: React.FC<{no: string; title: string}> = ({no, title}) => (
   <AbsoluteFill style={{background: A.black, justifyContent: 'center', alignItems: 'center', flexDirection: 'column'}}>
+    <AbsoluteFill><Media src="live/plaza-pc.mp4" from={90} /></AbsoluteFill><AbsoluteFill style={{background: '#0b0b0ca0'}} />
     <div style={{fontFamily: PF, fontWeight: 700, fontSize: 40, color: A.green}}>{no}</div>
     <Push from={1.0} to={1.05}><div style={{fontFamily: PF, fontWeight: 700, fontSize: 120, color: '#fff'}}>{title}</div></Push></AbsoluteFill>);
 
@@ -115,10 +116,12 @@ export const Process: React.FC = () => {
           {s.kind === 'cold' && <Full src="live/pc-play.mp4" from={330} dim={0.3}><T words={['베리의', '숲', '모험학교']} accent={[1]} size={110} top={420} /><div style={{position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center', fontFamily: PF, fontWeight: 700, fontSize: 48, color: '#fff'}}>만든 과정</div></Full>}
           {s.kind === 'card' && <Card no={s.no!} title={s.title!} />}
           {s.kind === 'scene' && (<>{scene(s.k!, s.len)}<Sequence from={9}><Audio src={staticFile(`narration/${s.k}.wav`)} /></Sequence></>)}
-          {s.kind === 'end' && (<AbsoluteFill style={{background: A.black, justifyContent: 'center', alignItems: 'center'}}><Push from={1.0} to={1.06}><div style={{textAlign: 'center'}}>
-            <Kinetic words={['베리의', '숲', '모험학교']} size={130} start={4} beat={7} accent={[1]} />
-            <div style={{marginTop: 30}}><Kinetic words={['yangyeontae-blip.github.io/math']} size={52} start={30} /></div>
-            <div style={{marginTop: 26, fontFamily: PF, fontWeight: 700, fontSize: 30, color: '#9a9aa0'}}>청주 경산초등학교 · 전주교대 혁신미래교육전공 G262701 양연태</div></div></Push></AbsoluteFill>)}
+          {s.kind === 'end' && (<AbsoluteFill style={{background: A.black}}><Push from={1.0} to={1.04}><div style={{position: 'relative', width: 1920, height: 1080}}>
+            <div style={{position: 'absolute', left: 140, top: 150, width: 300, height: 300}}><Media src="shots/berry.png" /></div>
+            <div style={{position: 'absolute', left: 140, top: 470}}><Kinetic words={['베리의', '숲', '모험학교']} size={110} start={4} beat={7} accent={[1]} align="left" /></div>
+            <div style={{position: 'absolute', left: 140, top: 700}}><Kinetic words={['yangyeontae-blip.github.io/math']} size={46} start={30} align="left" /></div>
+            <div style={{position: 'absolute', left: 140, top: 800, fontFamily: PF, fontWeight: 700, fontSize: 28, color: '#9a9aa0'}}>청주 경산초등학교 · 전주교대 혁신미래교육전공 G262701 양연태</div>
+            <div style={{position: 'absolute', left: 1280, top: 300, width: 460, height: 460, background: '#fff', borderRadius: 28, padding: 30, boxSizing: 'border-box'}}><Media src="shots/qr.png" /></div></div></Push></AbsoluteFill>)}
         </Sequence>))}
       {assets.bgm_process ? <Audio src={staticFile('audio/bgm_process.wav')} volume={(f) => duck(f)} /> : null}
     </AbsoluteFill>);
