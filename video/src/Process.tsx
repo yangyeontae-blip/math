@@ -10,7 +10,7 @@ export const FPS = 30;
 type K = keyof typeof durations;
 export const KEYS = Object.keys(durations) as K[];
 const sceneLen = (k: K) => 9 + Math.round(durations[k] * FPS) + 15 + (k === 'v07' || k === 'v09' ? 30 : 0);
-const CARD = 36, COLD = 60, END = 180;
+const CARD = 36, COLD = 60, END = 90;
 
 type Cut = {w: number; el: React.ReactNode};
 /** 장면 하나를 비율(w)로 나눠 하드컷으로 이어 붙인다. 컷마다 푸시인. */
