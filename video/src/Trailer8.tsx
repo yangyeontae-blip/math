@@ -28,7 +28,7 @@ const Lower: React.FC<{len: number; h1: string; h3?: string}> = ({len, h1, h3}) 
   </AbsoluteFill>);
 const StepVid: React.FC<{sec: number; n: 1 | 2 | 3; spot?: boolean}> = ({sec, n, spot}) => (
   <AbsoluteFill style={{background: A.black}}>
-    <AbsoluteFill style={{transform: 'translateY(-96px) scale(0.80)', borderRadius: 28, overflow: 'hidden', boxShadow: '0 30px 80px #000a'}}><Push from={1.0} to={1.04}><Media src="live2/feedback-send.mp4" from={Math.round(sec * 30)} /></Push>{spot ? <Spot x={830} y={915} r={130} delay={4} /> : null}</AbsoluteFill>
+    <AbsoluteFill style={{transform: 'translateY(-104px) scale(0.80)', borderRadius: 28, overflow: 'hidden', boxShadow: '0 30px 80px #000a'}}><Push from={1.0} to={1.04}><Media src="live2/feedback-send.mp4" from={Math.round(sec * 30)} /></Push>{spot ? <Spot x={830} y={915} r={130} delay={4} /> : null}</AbsoluteFill>
     <StepLabel n={n} />
   </AbsoluteFill>);
 const Vid: React.FC<{src: string; sec: number; from?: number; to?: number}> = ({src, sec, from = 1.0, to = 1.05}) => (
@@ -42,7 +42,7 @@ const XmasGlow: React.FC<{src: string; sec: number; to?: number}> = ({src, sec, 
     <AbsoluteFill style={{background: '#2a3a7a', mixBlendMode: 'soft-light', opacity: 0.28}} />
   </AbsoluteFill>);
 const StepLabel: React.FC<{n: 1 | 2 | 3}> = ({n}) => (
-  <div style={{position: 'absolute', bottom: 70, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 56, fontFamily: FONT_SUB, fontWeight: 700, fontSize: 40, textShadow: shadow}}>
+  <div style={{position: 'absolute', bottom: 62, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 64, fontFamily: FONT_SUB, fontWeight: 800, fontSize: 68, textShadow: shadow}}>
     {['① 의견 보내기', '② 쓰기', '③ 보내기'].map((s, i) => <span key={s} style={{color: i + 1 === n ? A.green : '#ffffff70'}}>{s}</span>)}
   </div>);
 /** 같은 프레임 와이프: 전 화면 → 세로선이 지나가며 후 화면, 가운데서 멈춤 */
@@ -60,8 +60,8 @@ const SameWipe: React.FC<{before: string; after: string; sec: number; len: numbe
 /** 영상을 살짝 줄여 위쪽에 두고 아래 여백에 H1을 놓는다(게임 화면과 글자가 겹치지 않게) */
 const Boxed: React.FC<{src: string; sec: number; len: number; h1: string; h3?: string; delay?: number}> = ({src, sec, len, h1, h3, delay = 0}) => (
   <AbsoluteFill style={{background: A.black}}>
-    <AbsoluteFill style={{transform: 'translateY(-96px) scale(0.80)', borderRadius: 28, overflow: 'hidden', boxShadow: '0 30px 80px #000a'}}><Push from={1.0} to={1.05}><Media src={src} from={Math.round(sec * 30)} /></Push></AbsoluteFill>
-    <Sequence from={delay}><AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 56}}><Fade len={len - delay}><H1 t={h1} size={96} />{h3 ? <div style={{marginTop: 8}}><H3 t={h3} /></div> : null}</Fade></AbsoluteFill></Sequence>
+    <AbsoluteFill style={{transform: 'translateY(-104px) scale(0.80)', borderRadius: 28, overflow: 'hidden', boxShadow: '0 30px 80px #000a'}}><Push from={1.0} to={1.05}><Media src={src} from={Math.round(sec * 30)} /></Push></AbsoluteFill>
+    <Sequence from={delay}><AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 30}}><Fade len={len - delay}><H1 t={h1} size={88} />{h3 ? <div style={{marginTop: 8}}><H3 t={h3} /></div> : null}</Fade></AbsoluteFill></Sequence>
   </AbsoluteFill>);
 
 // ---------- 컷 ----------
