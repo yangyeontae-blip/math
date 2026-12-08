@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 const SITE = 'https://yangyeontae-blip.github.io/math/';
 const OUT = fileURLToPath(new URL('../public/live/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
-const CUR = `(()=>{const c=document.createElement('div');c.id='__cur';c.setAttribute('popover','manual');c.style.cssText='margin:0;border:0;padding:0;background:none;overflow:visible;inset:auto;position:fixed;left:0;top:0;width:34px;height:34px;z-index:2147483647;pointer-events:none;transform:translate(-100px,-100px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))';
+export const CUR = `(()=>{const c=document.createElement('div');c.id='__cur';c.setAttribute('popover','manual');c.style.cssText='margin:0;border:0;padding:0;background:none;overflow:visible;inset:auto;position:fixed;left:0;top:0;width:34px;height:34px;z-index:2147483647;pointer-events:none;transform:translate(-100px,-100px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))';
 c.innerHTML='<svg width="34" height="34" viewBox="0 0 24 24"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11.2 13.2 L18 13 Z" fill="#fff" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const add=()=>{if(document.body&&c.parentNode!==document.body)document.body.appendChild(c);const d=document.querySelector('dialog[open]');try{if(c.isConnected&&(d!==last||!c.matches(':popover-open'))){last=d;try{c.hidePopover()}catch(e){}c.showPopover()}}catch(e){}};let last=null;add();setInterval(add,300);document.addEventListener('DOMContentLoaded',add);
 const mv=(x,y)=>{c.style.transform='translate('+x+'px,'+y+'px)'};
 addEventListener('mousemove',e=>mv(e.clientX,e.clientY),true);
 addEventListener('pointerdown',e=>{c.firstChild.style.transform='scale(.82)'},true);addEventListener('pointerup',e=>{c.firstChild.style.transform=''},true);
 addEventListener('touchstart',e=>{const t=e.touches[0];mv(t.clientX,t.clientY)},true);})()`;
-const MASK = `(()=>{const st=document.createElement('style');st.textContent=".plaza-nameplate:not(.is-self) .nameplate-nickname{font-size:0!important}.plaza-nameplate:not(.is-self) .nameplate-nickname::after{content:'친구';font-size:14px}.plaza-speech{display:none!important}";
+export const MASK = `(()=>{const st=document.createElement('style');st.textContent=".plaza-nameplate:not(.is-self) .nameplate-nickname{font-size:0!important}.plaza-nameplate:not(.is-self) .nameplate-nickname::after{content:'친구';font-size:14px}.plaza-speech{display:none!important}";
 const go=()=>{if(document.head&&!st.isConnected)document.head.appendChild(st)};go();setInterval(go,500);})()`;
 export async function launch() {
   return chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true,
