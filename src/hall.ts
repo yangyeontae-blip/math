@@ -23,3 +23,8 @@ export function validHallReport(v:unknown):v is HallReport{const r=v as HallRepo
 // 서버가 막혔을 때는 30초, 1분, 2분 … 최대 10분까지 기다렸다가 다시 보내요.
 export const HALL_REPORT_MS=150000;
 export const hallRetryDelay=(failures:number)=>Math.min(600000,30000*2**Math.min(failures,5));
+
+/** 랭킹 서버가 쉬거나(무료 한도·점검) 인터넷이 끊겼을 때 아이에게 보여 주는 쉬운 안내예요. 서버 오류는 브라우저에서 '연결 끊김'과 똑같이 보여서 한 문장으로 안내해요. */
+export function hallLoadErrorMessage(_status:number|null):string{
+ return '랭킹을 준비하고 있어요. 조금 뒤에 새로고침을 눌러 주세요. 인터넷이 끊겼을 때도 이렇게 보여요. 모험과 내 기록은 그대로 안전해요.';
+}

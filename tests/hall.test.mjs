@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {HallOfFame} from '../realtime/hall.mjs';import {hallId,hallResponseLimit} from '../src/hall.ts';
+import test from 'node:test';import assert from 'node:assert/strict';import {HallOfFame} from '../realtime/hall.mjs';import {hallId,hallResponseLimit,hallLoadErrorMessage} from '../src/hall.ts';
 import {RANKING_ACTIVE_MS} from '../src/ranking-activity.ts';
 import {parseChampionBoard} from '../src/champion.ts';
 function storage(){const map=new Map();const store={get:async k=>map.get(k),put:async(k,v)=>{map.set(k,structuredClone(v));},delete:async k=>map.delete(k),list:async({prefix})=>new Map([...map].filter(([k])=>k.startsWith(prefix))),transaction:async fn=>fn(store)};return store;}
@@ -39,4 +39,17 @@ test('hall rows untouched for a year are erased and stop counting toward the boa
  await h.report(old);now+=year-5000;await h.report(fresh);now+=10000;
  const board=await h.board('level');assert.deepEqual(board.entries.map(e=>e.nickname),['새친구']);assert.equal(await store.get('hall:count'),1);
  assert.equal([...map.keys()].some(k=>k.endsWith(hallId(old.id))),false);
+});
+
+test('hall board reads the whole table at most once a minute (Cloudflare free row-read limit) yet shows new reports at once',async()=>{
+ let now=1e12,lists=0;const map=new Map();const store={get:async k=>map.get(k),put:async(k,v)=>{map.set(k,structuredClone(v));},delete:async k=>map.delete(k),list:async({prefix})=>{lists++;return new Map([...map].filter(([k])=>k.startsWith(prefix)));},transaction:async fn=>fn(store)};
+ const h=new HallOfFame(store,()=>now),a={id:crypto.randomUUID(),nickname:'하나',level:5,berries:10,eligible:true};
+ await h.report(a);for(let i=0;i<30;i++)await h.board('level');assert.equal(lists,1);
+ now+=5000;await h.report({...a,id:crypto.randomUUID(),nickname:'둘',level:9});assert.equal((await h.board('level')).entries[0].nickname,'둘');assert.equal(lists,1);
+ now+=60000;await h.board('berries');assert.equal(lists,2);
+ now+=2000;await h.report({...a,eligible:false});assert.deepEqual((await h.board('level')).entries.map(e=>e.nickname),['둘']);assert.equal(lists,2);
+});
+
+test('hall load errors give a calm child-friendly message instead of a server error',()=>{
+ assert.match(hallLoadErrorMessage(500),/랭킹을 준비하고 있어요/);assert.match(hallLoadErrorMessage(null),/인터넷/);assert.doesNotMatch(hallLoadErrorMessage(500),/500|CORS|서버/);
 });
