@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
 import durations0 from './durations.json';
 import lines0 from './lines.json';
+import subs from './subs.json';
 const durations = {...durations0, v02: 16.32};
 const lines = {...lines0, v02: '크롬북으로 매일 하던 게임은 알림장 큐알을 타고 학교 전체와 인디스쿨까지 퍼져 이천 명이 넘게 접속했습니다. 게임 안 의견 보내기로 모은 의견이 백오십이 건입니다. 닷새마다 묶어 고치고, PC와 휴대폰에서 검사해 올렸습니다.'};
 import {A, AFonts, FONT_TITLE, FONT_SUB, FONT_HAND, Push, Media, Phone, Count} from './apple';
@@ -38,12 +39,14 @@ const Wipe: React.FC<{b: string; a: string; sb?: number; sa?: number; len: numbe
 };
 /** 자막: 나레이션을 의미 단위로 나눠 글자 수 비율로 차례로 보여 준다 */
 const Subs: React.FC<{k: K; len: number}> = ({k}) => {
-  const text = (lines as Record<string, string>)[k];
+  // 목소리 문장 기준으로 줄을 나누고(시간 맞춤 유지), 보여 줄 때만 숫자 표기로 바꾼다. 치환 구절의 공백은 줄바꿈 방지용 NBSP로 보호.
+  const text = Object.keys(subs).reduce((t, ph) => t.split(ph).join(ph.replace(/ /g, '\u00A0')), (lines as Record<string, string>)[k]);
+  const toSub = (s: string) => Object.entries(subs).reduce((t, [ph, to]) => t.split(ph.replace(/ /g, '\u00A0')).join(to), s.replace(/\u00A0/g, '\u00A0'));
   const parts = text.split(/(?<=[.?!,])\s+/).flatMap((s) => { const out: string[] = []; let cur = ''; s.split(' ').forEach((w) => { if ((cur + ' ' + w).trim().length > 34) { out.push(cur.trim()); cur = w; } else cur += ' ' + w; }); if (cur.trim()) out.push(cur.trim()); return out; });
   const total = parts.reduce((a, p) => a + p.length, 0); const f = useCurrentFrame();
   const t0 = 9, t1 = 9 + s2f(durations[k]);
   let at = t0; let cur = '';
-  parts.forEach((p) => { const d = (p.length / total) * (t1 - t0); if (f >= at) cur = p; at += d; });
+  parts.forEach((p) => { const d = (p.length / total) * (t1 - t0); if (f >= at) cur = toSub(p); at += d; });
   return (<div style={{position: 'absolute', left: 90, right: 90, bottom: 10, textAlign: 'center', fontFamily: FONT_SUB, fontWeight: 600, fontSize: 38, color: '#fff', textShadow: shadow}}>{cur}</div>);
 };
 /** 장면 = 조각 여러 개(길이 비율 w). 조각 사이에 검은 2프레임 */
@@ -77,7 +80,7 @@ const SCENES: Record<string, () => Piece[]> = {
   v07: () => [{w: 3, el: (l) => <Wipe b="shots/combat_before.png" a="shots/combat_after.png" len={l} tb="전 · 스킬 효과" ta="지금 · 다시 만든 스킬" />}, {w: 6.3, el: () => <><Frame><Vid src="live/battle-pc.mp4" sec={7} /></Frame><Top t="문제를 맞히면 스킬이 나갑니다" /></>}],
   v08: () => [{w: 4.5, el: () => <><XmasFrame src="live2/christmas-event.mp4" sec={15} /><Top t="점심시간 의견으로 연 크리스마스 광장" /></>}, {w: 1.2, el: () => <Quote t="눈내리게 해주세요요요요!!!!!" sub="아이 의견 · 12월 2일" size={110} />}, {w: 4.6, el: (l) => <Wipe b="live2/pair-snow-before.mp4" a="live2/pair-snow-after.mp4" len={l} tb="전" ta="지금 · 눈 오는 확률 58% → 78%" />}],
   v09: () => [{w: 2, el: () => <Quote t="100마리 넘으면 25포센트 줄어드는게 조금 불편해요.." sub="아이 의견 · 11월 11일" size={88} />}, {w: 5, el: (l) => <Wipe b="live2/pair-hunt-before.mp4" a="live2/pair-hunt-after.mp4" len={l} tb="11월 16일 전 · 100마리 뒤 보상 25% 감소" ta="지금 · 감액을 없앴습니다" />},
-    {w: 3, el: () => <><Frame><Vid src="live/battle-pc.mp4" sec={0} /></Frame><Top t="사냥만 하게 되자" /></>}, {w: 2.8, el: () => <Quote t="백 마리 넘게 잡는 건 과하다, 수학을 풀도록 유도하라" sub="AI에게 한 말 (요지) · 11월 21일 전후" size={90} />},
+    {w: 3, el: () => <><Frame><Vid src="live/battle-pc.mp4" sec={0} /></Frame><Top t="사냥만 하게 되자" /></>}, {w: 2.8, el: () => <Quote t="100마리 넘게 잡는 건 과하다, 수학을 풀도록 유도하라" sub="AI에게 한 말 (요지) · 11월 21일 전후" size={90} />},
     {w: 4.8, el: () => <><Frame><Vid src="live/shop-pc.mp4" sec={2} /></Frame><Top t="물약은 수학을 풀어야 생깁니다" /></>}],
   v10: () => [{w: 1, el: () => <PhoneBox src="live/battle-mobile.mp4" label="휴대폰" />}, {w: 1, el: () => <PhoneBox src="shots/empty_rank.png" label="순위가 비었을 때" />}, {w: 1, el: () => <PhoneBox src="shots/offline.png" label="인터넷이 끊겼을 때" />}],
   v11: () => [{w: 1, el: () => <><Frame><Vid src="live2/character-customize.mp4" sec={21} /></Frame><Top t="의상 고르기" /></>}, {w: 1, el: () => <><Frame><Vid src="live2/character-customize.mp4" sec={49} /></Frame><Top t="모습이 바뀝니다" /></>}, {w: 1, el: () => <><Frame><Vid src="live2/plaza-show-pc.mp4" sec={1} /></Frame><Top t="광장에서 뽐내기" /></>}],
