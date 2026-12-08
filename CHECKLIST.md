@@ -1,7 +1,8 @@
 # CHECKLIST
 
 - 앱 이름: 베리의 숲 모험학교 (초등 1~6학년 연산 복습 3D 모험 게임)
-- 배포 주소: https://yangyeontae-blip.github.io/math/
+- 배포 주소(대표): https://yeontae.com/berryforest/
+- 같은 앱, 예전 주소(계속 열림): https://yangyeontae-blip.github.io/math/
 - 서버 두 개(둘 다 Cloudflare Workers):
   - `berry-forest` https://berry-forest.yangyeontae.workers.dev — 계정·모험 보관(D1 DB), 날씨·의견 메일 API
   - `berry-forest-plaza` https://berry-forest-plaza.yangyeontae.workers.dev — 실시간 광장·친구와 모험·명예의 전당(Durable Objects). 무료 한도를 넘으면 쉬는 날이 있어, 그때는 화면에 "랭킹을 준비하고 있어요" 안내가 보입니다.

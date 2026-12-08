@@ -72,11 +72,11 @@
 > **작은 모험, 자라는 생각.**
 > 초등학교 1~6학년 수학을 숲 탐험으로 배우는 3D 학습 RPG입니다.
 
-[![베리의 숲 모험학교](./public/og-image.png)](https://yangyeontae-blip.github.io/math/)
+[![베리의 숲 모험학교](./public/og-image.png)](https://yeontae.com/berryforest/)
 
 | 플레이 | 5분 홍보 영상 |
 | --- | --- |
-| [🎮 GitHub Pages에서 시작](https://yangyeontae-blip.github.io/math/) | [▶ 영상 바로 보기](https://yangyeontae-blip.github.io/math/promo.mp4) |
+| [🎮 베리의 숲 시작하기](https://yeontae.com/berryforest/) · [예전 주소(같은 앱)](https://yangyeontae-blip.github.io/math/) | [▶ 영상 바로 보기](https://yeontae.com/berryforest/promo.mp4) |
 | [🌲 보조 주소에서 시작](https://berry-forest-school.yangyeontae.chatgpt.site/) | [영상 파일 열기](./public/promo.mp4) |
 
 ## 이름표와 칭호의 작은 빛
@@ -91,7 +91,7 @@ NPC·플레이어 이름과 칭호는 둥근 여기어때 잘난체 2로 표시�
 
 ## 5분 안에 둘러보기
 
-[![베리의 숲 모험학교 5분 홍보 영상](./docs/promo-poster.jpg)](https://yangyeontae-blip.github.io/math/promo.mp4)
+[![베리의 숲 모험학교 5분 홍보 영상](./docs/promo-poster.jpg)](https://yeontae.com/berryforest/promo.mp4)
 
 이미지를 누르면 약 **5분 길이의 홍보 영상**이 열립니다. 숲 탐험, 수학 대련, 베리 상점과 꾸미기, 학년별 수학 임무, 학습 리포트를 순서대로 볼 수 있습니다. 최신 영상 원본은 [`public/promo.mp4`](./public/promo.mp4)에 포함되어 GitHub Pages에서도 재생됩니다.
 
