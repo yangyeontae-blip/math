@@ -8,10 +8,12 @@ import {Trailer10, T10_FRAMES} from './Trailer10';
 import {Process8, P8_FRAMES} from './Process8';
 import {Process9, P9_FRAMES} from './Process9';
 import {Process9a, P9A_FRAMES} from './Process9a';
+import {Process10, P10_FRAMES} from './Process10';
 
 export const Root: React.FC = () => (
   <>
     <Composition id="Process" component={Process} durationInFrames={PROCESS_FRAMES} fps={FPS} width={1920} height={1080} />
+    <Composition id="Process10" component={Process10} durationInFrames={P10_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process9a" component={Process9a} durationInFrames={P9A_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process9" component={Process9} durationInFrames={P9_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process8" component={Process8} durationInFrames={P8_FRAMES} fps={30} width={1920} height={1080} />
