@@ -9,10 +9,14 @@ import {Process8, P8_FRAMES} from './Process8';
 import {Process9, P9_FRAMES} from './Process9';
 import {Process9a, P9A_FRAMES} from './Process9a';
 import {Process10, P10_FRAMES} from './Process10';
+import {Draft11} from './v11/Draft11';
+import {Process11, P11_FRAMES} from './Process11';
 
 export const Root: React.FC = () => (
   <>
     <Composition id="Process" component={Process} durationInFrames={PROCESS_FRAMES} fps={FPS} width={1920} height={1080} />
+    <Composition id="Draft11" component={Draft11} durationInFrames={160} fps={30} width={1920} height={1080} defaultProps={{shot: 'S05'}} />
+    <Composition id="Process11" component={Process11} durationInFrames={P11_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process10" component={Process10} durationInFrames={P10_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process9a" component={Process9a} durationInFrames={P9A_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process9" component={Process9} durationInFrames={P9_FRAMES} fps={30} width={1920} height={1080} />
