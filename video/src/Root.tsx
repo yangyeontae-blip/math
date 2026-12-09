@@ -16,6 +16,7 @@ import {Process11, P11_FRAMES} from './Process11';
 import {Process12, P12_FRAMES} from './Process12';
 import {Process13, P13_FRAMES} from './Process13';
 import {Process14, P14_FRAMES} from './Process14';
+import {Process15, P15_FRAMES} from './Process15';
 
 export const Root: React.FC = () => (
   <>
@@ -23,6 +24,7 @@ export const Root: React.FC = () => (
     <Composition id="Draft11" component={Draft11} durationInFrames={160} fps={30} width={1920} height={1080} defaultProps={{shot: 'S05'}} />
     <Composition id="Process11" component={Process11} durationInFrames={P11_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process12" component={Process12} durationInFrames={P12_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="Process15" component={Process15} durationInFrames={P15_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process14" component={Process14} durationInFrames={P14_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process13" component={Process13} durationInFrames={P13_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process10" component={Process10} durationInFrames={P10_FRAMES} fps={30} width={1920} height={1080} />
