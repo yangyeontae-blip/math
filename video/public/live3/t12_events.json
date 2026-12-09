@@ -1,0 +1,23 @@
+{
+ "KILL": {
+  "start": 0,
+  "arrive": 232,
+  "e": 513,
+  "modal": 1219,
+  "hit1_confirm_down": 2542,
+  "hit1": 3094,
+  "next1": 4176,
+  "hit2_confirm_down": 5836,
+  "hit2": 6301,
+  "back": 7757,
+  "cat_visible_false": 7758,
+  "end": 10359,
+  "errors": []
+ },
+ "HOOK": {
+  "start": 0,
+  "arrive": 2948,
+  "end": 3649,
+  "errors": []
+ }
+}
