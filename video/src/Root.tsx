@@ -5,6 +5,7 @@ import {Trailer, TRAILER_FRAMES, TRAILER_FPS} from './Trailer';
 import {Trailer8, T8_FRAMES} from './Trailer8';
 import {Trailer9, T9_FRAMES} from './Trailer9';
 import {Trailer10, T10_FRAMES} from './Trailer10';
+import {Trailer11, T11_FRAMES} from './Trailer11';
 import {Process8, P8_FRAMES} from './Process8';
 import {Process9, P9_FRAMES} from './Process9';
 import {Process9a, P9A_FRAMES} from './Process9a';
@@ -25,6 +26,7 @@ export const Root: React.FC = () => (
     <Composition id="Process9a" component={Process9a} durationInFrames={P9A_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process9" component={Process9} durationInFrames={P9_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Process8" component={Process8} durationInFrames={P8_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="Trailer11" component={Trailer11} durationInFrames={T11_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Trailer10" component={Trailer10} durationInFrames={T10_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Trailer9" component={Trailer9} durationInFrames={T9_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Trailer8" component={Trailer8} durationInFrames={T8_FRAMES} fps={30} width={1920} height={1080} />
