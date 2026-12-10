@@ -60,3 +60,12 @@ The bundled dependency retains its own copyright and license terms.
 ## Current-place handwriting (2026-12-01)
 
 Cafe24 Dongdong Regular, copyright Cafe24. Selected via https://noonnu.cc/font_page/341 and downloaded from the publisher's original v3.0 distribution at https://fonts.cafe24.com/. The unmodified WOFF2 and original License-Dongdong.pdf are bundled in public/fonts/location/. Free commercial web embedding and redistribution are permitted under SIL OFL 1.1; standalone font sale is prohibited. See the included PDF and README for full provenance.
+
+## pixelfx (combat hit, critical and defeat sprites)
+
+- Project: https://github.com/patch-gg/pixelfx
+- Copyright (c) 2026 Patch; Copyright (c) 2026 Hugo Duprez (Sprite Fusion pixel art VFX). License: MIT License.
+- Used: `impacts/hit-spark`, `impacts/crit-hit`, `pickups/collect-burst`. They are rendered once by `scripts/bake-pixelfx-vfx.mjs`, recoloured to the Berry Forest palette (cream, lime, pink, yellow, no dark outline), reduced 2x into chunky pixels and saved as `public/art/vfx/hit-pop.png`, `crit-burst.png` and `defeat-sparkle.png`. The leaf and berry chips in `defeat-sparkle.png` are Berry Forest's own pixels.
+- No pixelfx code ships with the game; only the baked images and their frame table (`src/vfx/pixelfx/sheets.ts`). The pixelfx gallery font (Patch Pixel) is not MIT and is not used.
+
+MIT License — Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -45,3 +45,10 @@ body:has(.talk-bubble) #academy-skills{visibility:hidden}
 /* 2026-11-21 대화창 이름표는 한 줄로만, 대사 위를 덮지 않게 */
 .talk-bubble .talk-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 44px);line-height:1.4}
 .talk-bubble .talk-text{margin-top:6px}
+/* 스킬 아이콘 크림 툰 판(2026-12-10): 그림판 바탕이 크림이라 버튼 틀도 어두운 남색 대신 크림 종이로 맞춰요. 옛 유화풍 그림판은 public/art/_old. */
+.career-sigil{background:radial-gradient(ellipse at 35% 24%,#fffaf0,#f5e6c4 78%);color:#7a5232;box-shadow:inset 0 0 0 2px #fff3d6,0 3px 0 #b8935c}
+.career-dawn-sigil{background:#fbf0d6}.career-dawn-sigil:after{box-shadow:inset 0 0 0 1px #b4925a66}
+.career-combat-skill{background:linear-gradient(#fffaf0,#f3e4c2);color:#5b4026;border-color:#c9a66a;box-shadow:0 3px 0 #a7814d}
+.career-combat-skill.is-cooling:after{background:conic-gradient(#5b402699 var(--cooldown-angle,180deg),transparent 0)}
+.career-combat-skill.is-active{background:linear-gradient(#f4ffe6,#dcefc6);border-color:#8cc46e}
+.career-attack{background:radial-gradient(circle at 35% 24%,#fffaf0,#f0dcb0);color:#5b4026;box-shadow:0 4px 0 #a7814d}
