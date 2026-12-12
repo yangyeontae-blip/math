@@ -5,6 +5,7 @@ import { skillInfo, type JobId, type SkillId } from './academy';
 import type { HuntEnemy, HuntEvent, HuntSnapshot } from './hunting';
 import { COMBAT_ART } from './combat-art';
 import { CombatVfx } from './combat-vfx';
+import { PixelBursts } from './vfx/pixel-burst';
 import { monsterModel, animateMonster } from './combat-monsters';
 
 /** A touched target wins while it is alive and in range; otherwise aim at the nearest living enemy. */
@@ -104,6 +105,8 @@ export class HuntingWorld {
   private castOrigins = new Map<SkillId, { x: number; z: number }>();
   private lastBasicShot = -Infinity;
   private vfx: CombatVfx;
+  /** 타격·치명타·처치 순간 몬스터 위에 뜨는 도트 효과(pixelfx에서 구운 그림). */
+  readonly bursts: PixelBursts;
   private numbers: { sprite: T.Sprite; texture: T.CanvasTexture; material: T.SpriteMaterial; life: number; critical: boolean; y: number }[] = [];
   private numberPool: typeof this.numbers = [];
   private criticalDamage = new Set<string>();
@@ -117,8 +120,8 @@ export class HuntingWorld {
   private ring = this.geometry(new T.RingGeometry(.88, 1, 32));
   private plane = this.geometry(new T.PlaneGeometry(1, 1));
   private arc = this.geometry(new T.TorusGeometry(1, .075, 6, 24, Math.PI));
-  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.root.add(this.vfx.root); }
-  setQuality(options: { lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); }
+  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
+  setQuality(options: { lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); this.bursts.setQuality(options); }
   private glowing = new Map<number, T.MeshBasicMaterial>();
   private glow(color: number) { let m = this.glowing.get(color); if (!m) { m = new T.MeshBasicMaterial({ color }); this.glowing.set(color, m); this.materials.add(m); } return m; }
   private geometry<G extends T.BufferGeometry>(geometry: G): G { this.geometries.add(geometry); return geometry; }
@@ -256,10 +259,10 @@ export class HuntingWorld {
       value.sprite.scale.set(1.8 * pop * (value.critical ? 1.2 : 1), .9 * pop, 1); value.material.opacity = Math.min(1, value.life * 3);
       if (value.life <= 0) { this.root.remove(value.sprite); this.numberPool.push(value); this.numbers.splice(i, 1); }
     }
-    this.vfx.update(dt);
+    this.vfx.update(dt); this.bursts.update(dt);
   }
   onEvent(event: HuntEvent & { critical?: boolean }, snapshot: HuntSnapshot, origin?: { x: number; z: number; job?: JobId | null }) {
-    if (event.type === 'defeat') { const enemy = snapshot.enemies.find(e => e.id === event.enemyId); if (enemy) this.vfx.defeat(enemy); return; }
+    if (event.type === 'defeat') { const enemy = snapshot.enemies.find(e => e.id === event.enemyId); if (enemy) { this.vfx.defeat(enemy); this.bursts.spawn('defeatSparkle', enemy, this.burstSize()); } return; }
     if (event.type === 'cast') {
       const effect = snapshot.effects.filter(effect => effect.skill === event.skill).at(-1);
       if (origin) this.vfx.cast(event.skill, origin, effect ?? origin);
@@ -273,9 +276,10 @@ export class HuntingWorld {
     const enemy = snapshot.enemies.find(enemy => enemy.id === event.enemyId)!;
     if (snapshot.time - (this.hitTimes.get(enemy.id) ?? -Infinity) >= .12) {
       this.hitTimes.set(enemy.id, snapshot.time); this.vfx.hit(event.skill, enemy);
+      this.bursts.spawn(event.critical ? 'critBurst' : 'hitPop', enemy, { ...this.burstSize(), flip: !!origin && origin.x > enemy.x });
       const root = this.enemies.get(enemy.id)?.root;
       if (root && origin) { const length = Math.max(.01, Math.hypot(enemy.x-origin.x, enemy.z-origin.z)); root.userData.kickX=(enemy.x-origin.x)/length;root.userData.kickZ=(enemy.z-origin.z)/length; }
-    }
+    } else if (event.critical) this.bursts.spawn('critBurst', enemy, { ...this.burstSize(), flip: !!origin && origin.x > enemy.x });
     if (event.skill === 'basic' && origin?.job && this.lastBasicShot !== snapshot.time) { const basicShot: Partial<Record<JobId, SkillId>> = {ranger:'arrow',mage:'starbolt',druid:'leafOrb',alchemist:'sparkFlask',bard:'noteBolt'}; const shot=basicShot[origin.job]; if(shot){this.lastBasicShot = snapshot.time; this.launchProjectile(shot, origin, enemy);} }
     if (event.skill !== 'basic' && ['leafOrb', 'thunderChain', 'tripleShot', 'moonArrow'].includes(event.skill)) {
       const from = this.castOrigins.get(event.skill) ?? origin;
@@ -438,5 +442,7 @@ export class HuntingWorld {
     for (const hit of ray.intersectObjects([...this.enemies.values()].filter(value => value.root.visible).map(value => value.root), true)) { let node: T.Object3D | null = hit.object; while (node) { if (typeof node.userData.huntEnemyId === 'string') return node.userData.huntEnemyId; node = node.parent; } }
     return null;
   }
-  dispose() { this.vfx.dispose(); this.hitTimes.clear(); this.criticalDamage.clear(); this.root.removeFromParent(); for (const value of [...this.numbers, ...this.numberPool]) { value.texture.dispose(); value.material.dispose(); } this.numbers = []; this.numberPool = []; for (const geometry of this.geometries) geometry.dispose(); for (const material of this.materials) material.dispose(); this.geometries.clear(); this.materials.clear(); this.enemies.clear(); this.effects.clear(); this.effectOrigins.clear(); this.effectPool.clear(); this.impacts = []; this.impactPool = []; this.projectiles = []; this.projectilePool.clear(); this.castOrigins.clear(); this.colors.clear(); this.glowing.clear(); this.pendingDamage.clear(); this.root.clear(); }
+  /** 보스·먼 구역 몬스터는 몸이 커서 효과도 크게, 더 높이 띄워요. */
+  private burstSize() { const boss = this.options.boss || this.zone === 7 || this.zone === 11, grow = boss ? 1.7 : 1 + Math.min(this.zone, 6) * .06; return { scale: grow, y: (boss ? 1.9 : .8) * (boss ? 1 : grow) }; }
+  dispose() { this.vfx.dispose(); this.bursts.dispose(); this.hitTimes.clear(); this.criticalDamage.clear(); this.root.removeFromParent(); for (const value of [...this.numbers, ...this.numberPool]) { value.texture.dispose(); value.material.dispose(); } this.numbers = []; this.numberPool = []; for (const geometry of this.geometries) geometry.dispose(); for (const material of this.materials) material.dispose(); this.geometries.clear(); this.materials.clear(); this.enemies.clear(); this.effects.clear(); this.effectOrigins.clear(); this.effectPool.clear(); this.impacts = []; this.impactPool = []; this.projectiles = []; this.projectilePool.clear(); this.castOrigins.clear(); this.colors.clear(); this.glowing.clear(); this.pendingDamage.clear(); this.root.clear(); }
 }

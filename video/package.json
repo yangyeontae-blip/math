@@ -1,0 +1,24 @@
+{
+  "name": "berry-forest-videos",
+  "private": true,
+  "description": "베리숲 모험학교 과정 영상·트레일러 (Remotion 코드로 제작)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:process": "remotion render src/index.ts Process out/process.mp4 --codec h264 --pixel-format yuv420p",
+    "render:trailer": "remotion render src/index.ts Trailer out/trailer.mp4 --codec h264 --pixel-format yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.377",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.377"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "playwright-core": "^1.49.1",
+    "typescript": "5.8.3"
+  },
+  "allowScripts": {
+    "esbuild@0.25.0": true
+  }
+}

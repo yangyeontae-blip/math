@@ -22,3 +22,6 @@ test-results-*/
 
 # Worktree-local validation logs, caches and isolated browser profiles.
 .tmp/
+
+video/.venv-music/
+video/.music-work/

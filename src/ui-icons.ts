@@ -43,7 +43,7 @@ export function uiIcon(name: UiIcon) {
 const marks: Record<string, UiIcon> = {
   '🧭':'compass','🌿':'leaf','🍂':'leaf','🍃':'leaf','🌱':'leaf','🌳':'leaf','🌲':'leaf',
   '🗺':'map','🌐':'globe','🌍':'globe','💬':'chat','🤝':'friends','👋':'friends',
-  '✉':'mail','💌':'mail','📮':'mail','📅':'calendar','🐉':'dragon','📖':'book','📚':'book',
+  '✉':'mail','💌':'mail','📮':'mail','📅':'calendar','🐉':'dragon','📖':'book','📚':'book','📒':'book','🏪':'shop',
   '📱':'phone','🏅':'medal','🏆':'trophy','🥇':'medal','🥈':'medal','🥉':'medal',
   '🌧':'cloud','❄':'snow','🌟':'star','⭐':'star','✨':'spark','🔒':'lock',
   '🏠':'home','🏡':'home','🎒':'bag','🛍':'shop','🍓':'berry','⚔':'sword','🏛':'school',
@@ -63,7 +63,7 @@ export const uiLabel = (text: string) => text.replace(pattern, (_, mark: string)
 
 /** Explicit navigation/status surfaces only. Question statements, answers and learning diagrams are excluded. */
 export function decorateUiIcons(host: HTMLElement) {
-  const selectors = '.modal-heading,.nav-list,.nav-links,.nav-tabs,.nav-section,.destination-card,.island-place,.ranking-tabs,.title-heading,.title-list,.ranking-loading,.ranking-unavailable,.inventory-tabs,.inventory-summary,.title-catalog,.hall-heading,.hall-tabs,.hall-rank,.hall-value,.shop-explainer,.item-card small,.collection-card small,.salon-banner,.salon-balance,.salon-tabs,.salon-card small,#buy-look,#buy-item,#buy-pet,#collection-action,.expedition-note,.local-ranking,.location-pill,.battle-top,.battle-footer,[data-curriculum-unit],[data-forest],.stage-card,.map-nav,.unit-progress,#curriculum-read,#curriculum-hint-button,.boss-icon,.arena-symbol';
+  const selectors = '.map-group-title,.modal-heading,.nav-list,.nav-links,.nav-tabs,.nav-section,.destination-card,.island-place,.ranking-tabs,.title-heading,.title-list,.ranking-loading,.ranking-unavailable,.inventory-tabs,.inventory-summary,.title-catalog,.hall-heading,.hall-tabs,.hall-rank,.hall-value,.shop-explainer,.item-card small,.collection-card small,.salon-banner,.salon-balance,.salon-tabs,.salon-card small,#buy-look,#buy-item,#buy-pet,#collection-action,.expedition-note,.local-ranking,.location-pill,.battle-top,.battle-footer,[data-curriculum-unit],[data-forest],.stage-card,.map-nav,.unit-progress,#curriculum-read,#curriculum-hint-button,.boss-icon,.arena-symbol';
   const targets = [...host.querySelectorAll<HTMLElement>(selectors)];
   if (host.matches(selectors)) targets.unshift(host);
   for (const target of targets) {

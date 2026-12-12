@@ -1,0 +1,66 @@
+{
+ "HUNT1": {
+  "start": 0,
+  "arrive": 1174,
+  "e": 1445,
+  "modal": 2160,
+  "hit1_confirm_down": 4487,
+  "hit1": 5084,
+  "next1": 6370,
+  "hit2_confirm_down": 8179,
+  "hit2": 8791,
+  "errors": []
+ },
+ "HUNT2": {
+  "start": 0,
+  "arrive": 861,
+  "e": 1137,
+  "modal": 1847,
+  "hit1_confirm_down": 3509,
+  "hit1": 4108,
+  "next1": 4961,
+  "hit2_confirm_down": 7249,
+  "hit2": 8012,
+  "next2": 9226,
+  "hit3_confirm_down": 10917,
+  "hit3": 11512,
+  "errors": []
+ },
+ "DRESS": {
+  "start": 0,
+  "bag": 1284,
+  "tab": 2802,
+  "try1": 4537,
+  "try3": 6495,
+  "try10": 8461,
+  "wear": 10250,
+  "close": 11840,
+  "errors": []
+ },
+ "SHOP": {
+  "start": 0,
+  "arrive": 1599,
+  "e": 1807,
+  "e2": 2713,
+  "e3": 3672,
+  "scrolled": 5377,
+  "try3": 6432,
+  "try10": 8456,
+  "buy": 10345,
+  "close": 12454,
+  "walkout": 14216,
+  "errors": []
+ },
+ "ENTER": {
+  "start": 0,
+  "arrive": 954,
+  "e0": 1183,
+  "e1": 2089,
+  "e2": 3013,
+  "forest": 4671,
+  "stage": 6922,
+  "inside": 9525,
+  "walk": 11213,
+  "errors": []
+ }
+}

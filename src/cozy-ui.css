@@ -185,3 +185,5 @@ dialog::backdrop{background:#315a4140;backdrop-filter:blur(3px)}
 .start-tools button{font-size:13px;min-height:40px}.welcome-card .start-support .legal-link{font-size:12px}
 .selected-character-info>small{font-size:12px}.character-stage-label{font-size:12px}
 @media(max-width:800px){.start-tools button{font-size:12px;min-height:40px}.welcome-card .start-support .legal-link{font-size:12px}.selected-character-info>small{font-size:12px}.selected-character-info>p{font-size:13px}.character-stage-label{font-size:12px}.start-personalize .name-label{font-size:14px}.start-personalize .grade-picker small{font-size:12px}}
+/* 3D를 못 띄우는 기기: 안내 문구를 장식(반짝이)과 겹치지 않게 가운데로 (12/10) */
+#start-avatar{position:relative}#start-avatar .start-preview-loading{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:2;text-align:center;padding:12px 8px;font-size:14px;line-height:1.6;color:var(--color-text-muted);word-break:keep-all}

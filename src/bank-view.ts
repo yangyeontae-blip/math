@@ -1,12 +1,23 @@
 import type {Save} from './rules';
-import {BANK_LIMIT,bankDay,bankPrincipal,bankPayout,startBank,paySavings,withdrawBank} from './bank';
+import {BANK_DAY,BANK_LIMIT,bankDay,bankPrincipal,bankPayout,startBank,paySavings,withdrawBank} from './bank';
 import {forestTime} from './market-client';
-import {financeHero,financeIcon} from './finance-ui';
+import {financeHero} from './finance-ui';
 import './forest-finance.css';
 
 type Hooks={open:(html:string,cls?:string)=>void;persist:()=>void;refresh:()=>void;toast:(s:string)=>void};
 const n=(v:number)=>v.toLocaleString('ko-KR'),date=(v:number)=>new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
 const maturity=(amount:number,rate:number)=>amount+Math.floor(amount*rate/100);
+
+const art=(name:string)=>`${import.meta.env.BASE_URL}finance-art/${name}.webp`;
+function bankPictures(s:Save,kind:'deposit'|'savings',now:number|undefined){
+ const p=s.bank[kind],deposit=kind==='deposit',paid=s.bank.savings?.paid??0;
+ const complete=!!p&&now!==undefined&&p.endsAt>0&&now>=p.endsAt;
+ const days=p?.endsAt&&now!==undefined?Math.max(0,Math.ceil((p.endsAt-now)/BANK_DAY)):null;
+ const progress=!p||now===undefined?0:complete?1:deposit?Math.max(0,Math.min(1,(now-p.startedAt)/(p.endsAt-p.startedAt))):paid<7?paid/7*.85:Math.max(0,Math.min(1,1-(p.endsAt-now)/(p.endsAt-p.startedAt)));
+ const amount=deposit?s.bank.deposit?.amount??0:(s.bank.savings?.payment??0)*7,bonus=Math.floor(amount*(deposit?3:5)/100);
+ return `<div class="bank-picture-row"><div class="bank-calendar"><span class="bank-calendar-top">${complete?'받는 날!':'기다림 달력'}</span><b>${!p?'7':now===undefined?'…':days===null?7-paid:days}</b><span>${!p?(deposit?'일 동안':'번 모아요'):now===undefined?'시간 확인 중':days===null?'번 더 모아요':complete?'오늘 받아요':'일 더 기다려요'}</span></div><div class="bank-bonus"><div class="bank-jar" role="img" aria-label="${complete?'덤 베리를 받을 수 있어요':'덤 베리는 다 기다린 뒤 받아요'}"><div class="bank-jar-fill" style="--fill:${Math.round(progress*100)}%"></div><img src="${art('icon-berry-coin')}" alt="" width="60" height="60"></div><b>덤 베리${p?' '+n(bonus):''}</b><span>${complete?'이제 받을 수 있어요':p?'다 기다리면 받아요':'다 기다리면 차올라요'}</span></div></div>`;
+}
+
 let serial=0;
 export async function showBank(s:Save,h:Hooks){
  const request=++serial;let now:number|undefined,busy=false;
@@ -14,27 +25,28 @@ export async function showBank(s:Save,h:Hooks){
  const run=async(fn:(time:number)=>void)=>{if(busy)return;busy=true;document.querySelectorAll<HTMLButtonElement>('.bank-paper button').forEach(b=>b.disabled=true);try{const time=await forestTime();if(!active())return;fn(time);now=time;h.persist();h.refresh();h.toast('은행 기록을 저장했어요.');}catch(e){h.toast((e as Error).message);}finally{busy=false;if(active())render();}};
  const render=()=>{
  h.open(`<section class="bank-paper finance-paper">${financeHero('bank')}<div class="finance-content">
- <div class="finance-note finance-wallet"><div><span>지금 쓸 수 있는 베리</span><strong>${n(s.berries)}<small>베리</small></strong></div><div><span>은행에 모은 원금</span><strong>${n(bankPrincipal(s.bank))}<small>베리</small></strong><small>은행 보관 한도 ${n(BANK_LIMIT)}베리</small></div></div>
+ <div class="finance-note finance-wallet"><div><span>지금 쓸 수 있는 베리</span><strong>${n(s.berries)}<small>베리</small></strong></div><div><span>은행에 맡긴 베리</span><strong>${n(bankPrincipal(s.bank))}<small>베리</small></strong><small>은행 보관 한도 ${n(BANK_LIMIT)}베리</small></div></div>
  <p class="bank-intro">예금은 <b>한 번에</b>, 적금은 <b>조금씩</b>.<br class="bank-mobile-break"> 나에게 맞는 모으기를 골라 보세요.</p>
  <div class="bank-grid">${(['deposit','savings'] as const).map(kind=>{
  const p=s.bank[kind],deposit=kind==='deposit',rate=deposit?3:5,payout=now===undefined?null:bankPayout(s.bank,kind,now);
- return `<article data-bank-kind="${kind}"><header class="bank-product-head">${financeIcon(kind)}<div><span class="finance-caption">${deposit?'한 번에 맡기는 통장':'매일 채워 가는 통장'}</span><h3>${deposit?'7일 예금':'차곡차곡 적금'}</h3></div><span class="bank-rate"><small>만기 총이자</small><b>${rate}<span>%</span></b></span></header>
- <p class="bank-product-intro">${deposit?'한 번 맡기고 7일 기다려요.':'같은 금액을 하루에 한 번, 7번 모아요.'}<small>게임 속 만기 총이자예요. 연이율이 아니에요.</small></p>
- ${p?`<div class="bank-passbook"><span class="bank-account-state">${payout?.mature?'만기가 되었어요':deposit?'차곡차곡 자라는 중':'오늘도 한 칸씩'}</span><dl><div><dt>맡긴 원금</dt><dd>${n(payout?.principal??(deposit?s.bank.deposit!.amount:s.bank.savings!.payment*s.bank.savings!.paid))}<small>베리</small></dd></div></dl>
- ${deposit?'':`<p class="bank-stamp-label">7번 중 <b>${s.bank.savings!.paid}번</b> 모았어요 · 한 번에 ${n(s.bank.savings!.payment)}베리</p><div class="bank-stamps" role="img" aria-label="7번 중 ${s.bank.savings!.paid}번 납입 완료">${Array.from({length:7},(_,i)=>`<span class="${i<s.bank.savings!.paid?'is-filled':''}" aria-hidden="true">${i<s.bank.savings!.paid?'✓':i+1}</span>`).join('')}</div>`}
- <p class="bank-maturity">${p.endsAt?'만기: '+date(p.endsAt):'7번 모은 뒤, 마지막 납입 다음 날부터 받을 수 있어요.'}</p></div>
- <p class="bank-estimate"><span>${deposit?'7일 만기':'7번 모두 모았을 때'} 예정액</span><strong>${n(maturity(deposit?s.bank.deposit!.amount:s.bank.savings!.payment*7,rate))}<small>베리</small></strong></p>
- <p class="bank-payout-note">${payout?.mature?`만기 이자 ${n(payout.interest)}베리 · 받을 금액 <b>${n(payout.principal+payout.interest)}</b>베리`:'만기 전 해지하면 원금만 돌려받아요.'}</p>
- <div class="bank-actions">${!deposit&&s.bank.savings!.paid<7?`<button class="primary" data-bank-pay ${now===undefined||bankDay(now)<=bankDay(s.bank.savings!.lastPaidAt)?'disabled':''}>오늘의 적금 넣기</button>`:''}<button class="secondary" data-bank-withdraw="${kind}" ${now===undefined?'disabled':''}>${payout?.mature?'만기 금액 받기':'원금 받고 해지하기'}</button></div>`
- :`<div class="bank-start-form"><label for="bank-${kind}">${deposit?'한 번에 맡길 베리':'하루에 모을 베리'}</label><div class="bank-input-wrap"><input id="bank-${kind}" type="number" min="1" max="${deposit?1000000:142857}" step="1" value="1000" inputmode="numeric"><span aria-hidden="true">베리</span></div>
- <p class="bank-estimate" data-bank-estimate="${kind}">${deposit?'1,000베리 → 7일 뒤 1,030베리':'1,000베리씩 7번 → 만기에 7,350베리'}</p><button class="primary" data-bank-start="${kind}" ${now===undefined?'disabled':''}>${deposit?'예금 맡기기':'적금 시작하기'}</button></div>`}</article>`;
+ return `<article data-bank-kind="${kind}"><header class="bank-product-head"><img class="finance-product-icon" src="${art(deposit?'icon-acorn-vault':'icon-piggy-full')}" alt="" width="84" height="84"><div><span class="finance-caption">${deposit?'한 번에 맡기는 통장':'7번 도장 모으는 통장'}</span><h3>${deposit?'7일 예금':'차곡차곡 적금'}</h3></div><span class="bank-rate"><small>덤 베리</small><b>${rate}<span>%</span></b></span></header>
+ ${bankPictures(s,kind,now)}
+ <p class="bank-product-intro">${deposit?'한 번 맡기고 7일 기다려요.':'같은 금액을 하루에 한 번, 7번 모아요.'}<small>다 기다리면 붙는 이자(덤 베리)예요.</small></p>
+ ${p?`<div class="bank-passbook"><span class="bank-account-state">${payout?.mature?'다 기다렸어요! 받을 수 있어요':deposit?'차곡차곡 자라는 중':'오늘도 한 칸씩'}</span><dl><div><dt>맡긴 베리</dt><dd>${n(payout?.principal??(deposit?s.bank.deposit!.amount:s.bank.savings!.payment*s.bank.savings!.paid))}<small>베리</small></dd></div></dl>
+ ${deposit?'':`<p class="bank-stamp-label">7번 중 <b>${s.bank.savings!.paid}번</b> 모았어요 · 한 번에 ${n(s.bank.savings!.payment)}베리</p><div class="bank-stamps" role="img" aria-label="7번 중 ${s.bank.savings!.paid}번 넣었어요">${Array.from({length:7},(_,i)=>`<span class="${i<s.bank.savings!.paid?'is-filled':''}" aria-hidden="true">${i<s.bank.savings!.paid?'<img src="'+art('icon-star-sticker')+'" alt="" width="48" height="48">':i+1}</span>`).join('')}</div>`}
+ <p class="bank-maturity">${p.endsAt?'받는 날: '+date(p.endsAt):'7번 다 넣고, 그다음 날부터 받을 수 있어요.'}</p></div>
+ <p class="bank-estimate"><span>${deposit?'7일 뒤':'7번 모두 모았을 때'} 받을 베리</span><strong>${n(maturity(deposit?s.bank.deposit!.amount:s.bank.savings!.payment*7,rate))}<small>베리</small></strong></p>
+ <p class="bank-payout-note">${payout?.mature?`덤 베리(이자) ${n(payout.interest)}베리 · 받을 베리 <b>${n(payout.principal+payout.interest)}</b>베리`:'중간에 찾으면 맡긴 베리만 돌려받아요(덤 베리 없음).'}</p>
+ <div class="bank-actions">${!deposit&&s.bank.savings!.paid<7?`<button class="primary" data-bank-pay ${now===undefined||bankDay(now)<=bankDay(s.bank.savings!.lastPaidAt)?'disabled':''}>오늘의 적금 넣기</button>`:''}<button class="secondary" data-bank-withdraw="${kind}" ${now===undefined?'disabled':''}>${payout?.mature?'다 기다렸어요! 받기':'지금 찾기 (덤 베리 없음)'}</button></div>`
+ :`${deposit?'':'<p class="bank-stamp-label">1일 1번 · 별 도장 7개를 모아요</p><div class="bank-stamps" role="img" aria-label="7번 중 0번 넣었어요">'+Array.from({length:7},(_,i)=>'<span aria-hidden="true">'+(i+1)+'</span>').join('')+'</div>'}<div class="bank-start-form"><label for="bank-${kind}">${deposit?'한 번에 맡길 베리':'하루에 모을 베리'}</label><div class="bank-input-wrap"><input id="bank-${kind}" type="number" min="1" max="${deposit?1000000:142857}" step="1" value="1000" inputmode="numeric"><span aria-hidden="true">베리</span></div>
+ <p class="bank-estimate" data-bank-estimate="${kind}">${deposit?'1,000베리 → 7일 뒤 1,030베리':'1,000베리씩 7번 → 다 모으면 7,350베리'}</p><button class="primary" data-bank-start="${kind}" ${now===undefined?'disabled':''}>${deposit?'예금 맡기기':'적금 시작하기'}</button></div>`}</article>`;
  }).join('')}</div>
- <aside class="bank-footnote"><span class="finance-caption">다람쥐 은행의 약속</span><p>적금을 못 낸 날에도 벌금은 없어요. 7번 모으는 기간만 늘어나요.<br>맡긴 원금은 줄지 않아요.</p></aside><p class="bank-status" role="status">${now===undefined?'은행 시간을 확인하고 있어요. 연결 전에는 거래하지 않아요.':'한국 시간 확인: '+date(now)}</p><div id="bank-confirm" class="finance-confirm" role="status"></div><button class="finance-leave" data-close>은행 떠나기</button></div></section>`,'bank-modal');
- document.querySelectorAll<HTMLInputElement>('.bank-grid input').forEach(input=>input.oninput=()=>{const kind=input.id==='bank-deposit'?'deposit':'savings',amount=Number(input.value),estimate=document.querySelector('[data-bank-estimate='+kind+']');if(estimate)estimate.textContent=Number.isSafeInteger(amount)&&amount>0?`${n(amount)}베리${kind==='deposit'?'를 맡기면': '씩 7번 모으면'} 만기 예정액 ${n(maturity(kind==='deposit'?amount:amount*7,kind==='deposit'?3:5))}베리`:'금액을 1 이상의 정수로 적어 주세요.';});
+ <aside class="bank-footnote"><span class="finance-caption">다람쥐 은행의 약속</span><p>적금을 못 낸 날에도 벌금은 없어요. 7번 모으는 기간만 늘어나요.<br>맡긴 베리는 줄지 않아요.</p></aside><p class="bank-status" role="status">${now===undefined?'은행 시간을 확인하고 있어요. 연결 전에는 거래하지 않아요.':'한국 시간 확인: '+date(now)}</p><div id="bank-confirm" class="finance-confirm" role="status"></div><button class="finance-leave" data-close>은행 떠나기</button></div></section>`,'bank-modal');
+ document.querySelectorAll<HTMLInputElement>('.bank-grid input').forEach(input=>input.oninput=()=>{const kind=input.id==='bank-deposit'?'deposit':'savings',amount=Number(input.value),estimate=document.querySelector('[data-bank-estimate='+kind+']');if(estimate)estimate.textContent=Number.isSafeInteger(amount)&&amount>0?`${n(amount)}베리${kind==='deposit'?'를 맡기면': '씩 7번 모으면'} 다 기다리면 ${n(maturity(kind==='deposit'?amount:amount*7,kind==='deposit'?3:5))}베리`:'1, 2, 3처럼 1보다 큰 수로 적어 주세요.';});
  const confirm=(text:string,fn:(time:number)=>void)=>{const box=document.querySelector('#bank-confirm')!;box.innerHTML=`<span class="finance-caption">통장에 적기 전에 한 번 더</span><p>${text}</p><div><button class="primary" id="bank-yes">확인</button><button id="bank-no">취소</button></div>`;document.querySelector<HTMLButtonElement>('#bank-yes')!.onclick=()=>void run(fn);document.querySelector<HTMLButtonElement>('#bank-no')!.onclick=()=>{box.innerHTML='';};box.scrollIntoView({block:'nearest'});};
- document.querySelectorAll<HTMLButtonElement>('[data-bank-start]').forEach(b=>b.onclick=()=>{const kind=b.dataset.bankStart as 'deposit'|'savings',amount=Number((document.querySelector('#bank-'+kind) as HTMLInputElement).value);if(!Number.isSafeInteger(amount)||amount<1){h.toast('금액을 1 이상의 정수로 적어 주세요.');return;}confirm(`${kind==='deposit'?'예금에':'적금 첫 납입으로'} ${n(amount)}베리를 맡길까요?`,time=>startBank(s,kind,amount,time));});
+ document.querySelectorAll<HTMLButtonElement>('[data-bank-start]').forEach(b=>b.onclick=()=>{const kind=b.dataset.bankStart as 'deposit'|'savings',amount=Number((document.querySelector('#bank-'+kind) as HTMLInputElement).value);if(!Number.isSafeInteger(amount)||amount<1){h.toast('1, 2, 3처럼 1보다 큰 수로 적어 주세요.');return;}confirm(`${kind==='deposit'?'예금에':'적금에 처음 넣는 베리로'} ${n(amount)}베리를 맡길까요?`,time=>startBank(s,kind,amount,time));});
  const pay=document.querySelector<HTMLButtonElement>('[data-bank-pay]');if(pay)pay.onclick=()=>confirm(`${n(s.bank.savings!.payment)}베리를 오늘 적금에 넣을까요?`,time=>paySavings(s,time));
- document.querySelectorAll<HTMLButtonElement>('[data-bank-withdraw]').forEach(b=>b.onclick=()=>{const kind=b.dataset.bankWithdraw as 'deposit'|'savings',p=bankPayout(s.bank,kind,now!)!;confirm(p.mature?`원금과 이자 ${n(p.principal+p.interest)}베리를 받을까요?`:'지금 해지하면 이자 없이 원금만 받아요. 해지할까요?',time=>withdrawBank(s,kind,time,!p.mature));});
+ document.querySelectorAll<HTMLButtonElement>('[data-bank-withdraw]').forEach(b=>b.onclick=()=>{const kind=b.dataset.bankWithdraw as 'deposit'|'savings',p=bankPayout(s.bank,kind,now!)!;confirm(p.mature?`맡긴 베리와 덤 베리 ${n(p.principal+p.interest)}베리를 받을까요?`:'지금 찾으면 덤 베리 없이 맡긴 베리만 받아요. 찾을까요?',time=>withdrawBank(s,kind,time,!p.mature));});
  };
  render();try{now=await forestTime();if(active())render();}catch(e){if(active()){const status=document.querySelector('.bank-status');if(status)status.textContent=(e as Error).message;}}
 }

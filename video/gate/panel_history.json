@@ -1,0 +1,110 @@
+{
+  "process.mp4": [
+    {
+      "time": "2026-12-07T18:43:24",
+      "kind": "process",
+      "total": 2.58,
+      "verdict": "REJECT"
+    }
+  ],
+  "trailer_v2.mp4": [
+    {
+      "time": "2026-12-07T19:10:13",
+      "kind": "trailer",
+      "total": 2.88,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:12:04",
+      "kind": "trailer",
+      "total": 2.75,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:14:04",
+      "kind": "trailer",
+      "total": 2.83,
+      "verdict": "REJECT"
+    }
+  ],
+  "trailer_v3.mp4": [
+    {
+      "time": "2026-12-07T19:16:34",
+      "kind": "trailer",
+      "total": 2.88,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:18:15",
+      "kind": "trailer",
+      "total": 2.96,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:20:12",
+      "kind": "trailer",
+      "total": 2.96,
+      "verdict": "REJECT"
+    }
+  ],
+  "trailer_v4.mp4": [
+    {
+      "time": "2026-12-07T19:34:15",
+      "kind": "trailer",
+      "total": 3.0,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:36:13",
+      "kind": "trailer",
+      "total": 2.92,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:39:28",
+      "kind": "trailer",
+      "total": 3.17,
+      "verdict": "REJECT"
+    }
+  ],
+  "trailer_v5.mp4": [
+    {
+      "time": "2026-12-07T19:45:18",
+      "kind": "trailer",
+      "total": 3.0,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:46:46",
+      "kind": "trailer",
+      "total": 2.92,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T19:48:14",
+      "kind": "trailer",
+      "total": 2.96,
+      "verdict": "REJECT"
+    }
+  ],
+  "process_v4.mp4": [
+    {
+      "time": "2026-12-07T19:57:22",
+      "kind": "process",
+      "total": 2.96,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T20:00:39",
+      "kind": "process",
+      "total": 3.0,
+      "verdict": "REJECT"
+    },
+    {
+      "time": "2026-12-07T20:03:54",
+      "kind": "process",
+      "total": 3.0,
+      "verdict": "REJECT"
+    }
+  ]
+}

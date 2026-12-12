@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {RANKING_ACTIVE_MS} from '../src/ranking-activity.ts';
 
 class FakeDB {
   rows = [{ player_id: 'device-1234567890', nickname: '별이', completed: 7 }];
@@ -8,7 +11,7 @@ class FakeDB {
   writes = [];
   cleanups = [];
   prepare(sql) {
-    if (sql.includes('SELECT player_id')) return { all: async () => ({ results: this.rows }) };
+    if (sql.includes('SELECT player_id')) return { bind: () => ({ all: async () => ({ results: this.rows }) }) };
     if (sql.includes('WHERE player_id')) return { bind: () => ({ first: async () => this.existing }) };
     if (sql.startsWith('DELETE')) return { bind: () => ({ run: async () => { this.cleanups.push(sql); return { success: true }; } }) };
     return { bind: (...values) => ({ run: async () => { this.writes.push(values); return { success: true }; } }) };
@@ -52,9 +55,41 @@ test('ranking worker validates and writes an anonymous best score', async () => 
     body: JSON.stringify({ playerId: 'device-1234567890', nickname: ' 새별 ', completed: 9 }),
   });
   const response = await worker.fetch(request, { DB: db });
-  assert.equal(response.status, 200); assert.deepEqual(db.writes, [['device-1234567890', '새별', 9]]); assert.ok(db.cleanups.some(q => q.includes('expedition_rankings') && q.includes('-365 days')), 'stale rankings are pruned after a year');
+  assert.equal(response.status, 200); assert.deepEqual(db.writes[0].slice(0, 3), ['device-1234567890', '새별', 9]); assert.ok(Number.isSafeInteger(db.writes[0][3])); assert.ok(db.cleanups.some(q => q.includes('expedition_rankings') && q.includes('last_seen_at')), 'annual retention uses activity, not an unchanged best score');
   const bad = await worker.fetch(new Request('https://berry.example/api/rankings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ playerId: 'short', nickname: '<아이>', completed: -1 }) }), { DB: db });
   assert.equal(bad.status, 400); assert.equal(db.writes.length, 1);
+});
+
+test('real SQL migration and ranking use inclusive 14-day UTC ms activity and restore unchanged scores', async t => {
+  const db = new DatabaseSync(':memory:'); t.after(() => db.close());
+  db.exec(readFileSync('drizzle/0000_tiresome_chamber.sql', 'utf8'));
+  const now = Date.parse('2026-12-04T03:00:00Z'), cutoff = now - RANKING_ACTIVE_MS;
+  t.mock.method(Date, 'now', () => now);
+  const insert = db.prepare('INSERT INTO expedition_rankings VALUES (?, ?, ?, ?)');
+  insert.run('device-old-123456', '잠시쉼', 30, '2026-11-20 02:59:59');
+  insert.run('device-edge-123456', '경계친구', 20, '2026-11-20 03:00:00');
+  insert.run('device-active-1234', '접속친구', 10, '2026-12-04 03:00:00');
+  db.exec(readFileSync('drizzle/0008_ranking_last_seen.sql', 'utf8'));
+  assert.equal(db.prepare('SELECT last_seen_at FROM expedition_rankings WHERE nickname=?').get('경계친구').last_seen_at, cutoff);
+  const DB = { prepare(sql) { const stmt = db.prepare(sql); return { bind(...v) { return {
+    all: async () => ({results: stmt.all(...v)}), first: async () => stmt.get(...v) ?? null,
+    run: async () => stmt.run(...v),
+  }; } }; } };
+  // One millisecond beyond the boundary is hidden; the exact boundary is included.
+  db.prepare('UPDATE expedition_rankings SET last_seen_at=? WHERE nickname=?').run(cutoff - 1, '잠시쉼');
+  const read = async () => (await (await worker.fetch(new Request('https://berry.example/api/rankings'), {DB})).json()).rankings;
+  assert.deepEqual((await read()).map(r => [r.nickname, r.rank]), [['경계친구', 1], ['접속친구', 2]]);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM expedition_rankings').get().n, 3);
+  const previous = db.prepare('SELECT updated_at FROM expedition_rankings WHERE nickname=?').get('잠시쉼').updated_at;
+  const response = await worker.fetch(post({playerId:'device-old-123456', nickname:'잠시쉼', completed:30, lastSeenAt:0}, '192.0.2.84'), {DB});
+  assert.equal(response.status, 200);
+  assert.deepEqual((await read()).map(r => [r.nickname, r.rank]), [['잠시쉼', 1], ['경계친구', 2], ['접속친구', 3]]);
+  const restored = db.prepare('SELECT * FROM expedition_rankings WHERE nickname=?').get('잠시쉼');
+  assert.equal(restored.completed, 30); assert.equal(restored.updated_at, previous); assert.equal(restored.last_seen_at, now);
+  // Long-playing children keep their old best score even after a year without improving it.
+  db.prepare('UPDATE expedition_rankings SET updated_at=? WHERE nickname=?').run('2024-01-01 00:00:00', '잠시쉼');
+  assert.equal((await worker.fetch(post({playerId:'device-old-123456', nickname:'잠시쉼', completed:30}, '192.0.2.85'), {DB})).status, 200);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM expedition_rankings').get().n, 3);
 });
 
 class FakeBossDB {

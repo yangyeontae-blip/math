@@ -55,8 +55,8 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
     curriculumLink: '1~2학년 · 자료와 그래프',
     question: {
       unit: 'pictograph',
-      skill: '협동조합 투표 그림그래프',
-      prompt: '모두의 나무 협동조합 투표 결과예요. 🍓 한 개가 2표를 나타낼 때, "초보 응원 상자"는 모두 몇 표를 받았나요?',
+      skill: '숲 꾸미기 투표 그림그래프',
+      prompt: '숲 꾸미기 투표 결과예요. 🍓 1개가 2표예요. "초보 응원 상자"는 몇 표일까요?',
       kind: 'number',
       answer: '8',
       visual: {
@@ -84,8 +84,8 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
     curriculumLink: '3~4학년 · 나눗셈과 단위가격',
     question: {
       unit: 'division',
-      skill: '1병당 가격 구하기',
-      prompt: '사과주스 4병 묶음이 1,200베리예요. 1병당 가격은 몇 베리일까요?',
+      skill: '1병 값 구하기',
+      prompt: '사과주스 4병에 1,200베리예요. 1병은 몇 베리일까요?',
       kind: 'number',
       answer: '300',
       visual: {
@@ -103,7 +103,7 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
         '12 ÷ 4 = 3을 떠올려 1,200 ÷ 4를 계산해요.',
         '1,200 ÷ 4 = 300베리예요.',
       ],
-      explanation: '1,200 ÷ 4 = 300베리예요! 1병당 가격을 구하면 묶음 광고에 속지 않아요.',
+      explanation: '1,200 ÷ 4 = 300베리예요! 1병 값을 알면 묶음 광고에 안 속아요.',
     },
   },
   {
@@ -113,7 +113,7 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
     question: {
       unit: 'pictograph',
       skill: '베리 계획 막대그래프',
-      prompt: '하루의 베리 계획 막대그래프예요. "비상금"과 "꿈 저금통"을 합하면 모두 몇 베리인가요?',
+      prompt: '하루 베리 계획 막대그래프예요. "비상금"과 "꿈 저금통"을 더하면 몇 베리일까요?',
       kind: 'number',
       answer: '550',
       visual: {
@@ -136,8 +136,8 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
     curriculumLink: '5~6학년 · 비와 비율 · 백분율',
     question: {
       unit: 'pictograph',
-      skill: '마을 예산 백분율 계산',
-      prompt: '마을 협동 예산 10,000베리의 비율 그래프예요. "새싹 응원(30%)"에 쓰이는 금액은 몇 베리일까요?',
+      skill: '마을 돈 % 계산',
+      prompt: '마을 돈 10,000베리를 이렇게 나눠 써요. "새싹 응원(30%)"에는 몇 베리를 쓸까요?',
       kind: 'number',
       answer: '3000',
       visual: {
@@ -160,24 +160,24 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
   {
     id: 'math-high-expected',
     band: 'high',
-    curriculumLink: '5~6학년 · 매출과 순이익 계산',
+    curriculumLink: '5~6학년 · 번 돈과 남은 돈 계산',
     question: {
       unit: 'multiplication',
-      skill: '주스 가게 순이익 구하기',
-      prompt: '곰돌이 주스 가게에서 1잔에 500베리씩 8잔을 팔았고, 과일과 컵 재료비로 총 2,600베리가 들었어요. 실제로 남긴 순이익은 몇 베리일까요?',
+      skill: '주스 가게 남은 돈 구하기',
+      prompt: '곰돌이가 주스를 1잔 500베리에 8잔 팔았어요. 재료값은 모두 2,600베리였어요. 진짜 남은 돈은 몇 베리일까요?',
       kind: 'number',
       answer: '1400',
       visual: {
         kind: 'scene',
         items: [
-          { icon: '🧃', label: '매출 500×8' },
-          { icon: '🧾', label: '재료비 2,600' },
+          { icon: '🧃', label: '판 돈 500×8' },
+          { icon: '🧾', label: '재료값 2,600' },
         ],
-        caption: '받은 돈에서 재료비를 빼야 진짜 남은 이익이에요',
+        caption: '판 돈에서 재료값을 빼야 진짜 남은 돈이에요',
       },
       hints: [
-        '먼저 8잔을 판 전체 매출을 곱셈으로 구해요.',
-        '500 × 8 = 4,000베리에서 재료비 2,600베리를 빼요.',
+        '먼저 8잔을 판 돈을 곱셈으로 구해요.',
+        '500 × 8 = 4,000베리에서 재료값 2,600베리를 빼요.',
         '4,000 − 2,600 = 1,400베리예요.',
       ],
       explanation: '500 × 8 − 2,600 = 1,400베리예요!',

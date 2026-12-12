@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "sourceHash": "86c5740378d73754639973ec8efb5b04e6e9f4156baa010b74423c5b823097f2",
+  "metrics": {
+    "coverage": "5ccaf947a9deeedc46464ed5f9c5a461bb2886bfb81d38df1e50018759c545f8",
+    "errors": 0,
+    "consoleErrors": 0,
+    "replayFailures": 0,
+    "exploitCount": 6,
+    "unexpectedStalls": 60,
+    "browserFailures": 0,
+    "probeGains": {
+      "tuning/invalid-goal": 1000,
+      "tuning/paper-dates": 2000,
+      "tuning/boss-quota": 1000,
+      "tuning/save-rollback": 0,
+      "tuning/duplicate-rewards": 0,
+      "tuning/dream-repeat": 0,
+      "tuning/juice-zero-second": 160,
+      "locked/invalid-goal": 1000,
+      "locked/paper-dates": 2000,
+      "locked/boss-quota": 1000,
+      "locked/save-rollback": 0,
+      "locked/duplicate-rewards": 0,
+      "locked/dream-repeat": 0,
+      "locked/juice-zero-second": 160
+    }
+  }
+}

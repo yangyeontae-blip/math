@@ -1,0 +1,64 @@
+{
+ "R1": {
+  "walk1": {
+   "blocked": 0,
+   "ms": 4049
+  },
+  "walk2": {
+   "blocked": 0,
+   "reached": 2,
+   "total": 2
+  },
+  "before": 50020,
+  "after": 49630,
+  "err": "",
+  "walk3": {
+   "blocked": 0,
+   "reached": 3,
+   "total": 3
+  }
+ },
+ "R2": {
+  "walk": {
+   "blocked": 0,
+   "ms": 1421
+  },
+  "open": true,
+  "ribbon": "한 판 +2,400"
+ },
+ "R3": {
+  "rounds": [
+   "115\n÷\n5\n=",
+   "260\n÷\n4\n="
+  ],
+  "walk": {
+   "blocked": 0,
+   "ms": 963
+  },
+  "fight": true,
+  "after0": [
+   "×",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "after1": [
+   "×"
+  ],
+  "hud": 54948
+ },
+ "v10-R4-skill-now": {
+  "solarOath": true,
+  "crescent": false,
+  "dawnCrown": false
+ },
+ "v10-R4-skill-7ab0e51": {
+  "solarOath": true,
+  "crescent": false,
+  "dawnCrown": false
+ }
+}

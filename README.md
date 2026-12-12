@@ -6,7 +6,7 @@
 
 ## 역할별 글꼴과 캐릭터 선택
 
-제목과 간판은 메이플스토리체, 버튼·탭은 주아체, 본문·숫자는 롯데마트 드림체, 짧은 메모·NPC 대사는 나눔손글씨 펜체를 사용합니다. 글꼴 원본은 수정하지 않으며 저작권·배포 조건은 [글꼴 안내](public/fonts/cozy/LICENSES.txt)에 함께 제공합니다.
+제목·간판·버튼·탭은 메이플스토리체, 본문·숫자는 롯데마트 드림체, 짧은 메모·NPC 대사는 나눔손글씨 펜체를 사용합니다. 글꼴 원본은 수정하지 않으며 저작권·배포 조건은 [글꼴 안내](public/fonts/cozy/LICENSES.txt)에 함께 제공합니다.
 
 시작 화면은 무기 없는 큰 3D 미리보기와 네 얼굴 선택 카드로 구성합니다. 기존 모험의 이어하기 카드에는 현재 저장된 캐릭터·착용 의상·강화·머리·얼굴을 반영한 모습을 보여 주며, 새 모험 만들기는 접어 둡니다. 저장 덮어쓰기 확인과 손상 기록 복구 동작은 유지합니다.
 
@@ -78,11 +78,11 @@
 > **작은 모험, 자라는 생각.**
 > 초등학교 1~6학년 수학을 숲 탐험으로 배우는 3D 학습 RPG입니다.
 
-[![베리의 숲 모험학교](./public/og-image.png)](https://yangyeontae-blip.github.io/math/)
+[![베리의 숲 모험학교](./public/og-image.png)](https://yeontae.com/berryforest/)
 
 | 플레이 | 5분 홍보 영상 |
 | --- | --- |
-| [🎮 GitHub Pages에서 시작](https://yangyeontae-blip.github.io/math/) | [▶ 영상 바로 보기](https://yangyeontae-blip.github.io/math/promo.mp4) |
+| [🎮 베리의 숲 시작하기](https://yeontae.com/berryforest/) · [예전 주소(같은 앱)](https://yangyeontae-blip.github.io/math/) | [▶ 영상 바로 보기](https://yeontae.com/berryforest/promo.mp4) |
 | [🌲 보조 주소에서 시작](https://berry-forest-school.yangyeontae.chatgpt.site/) | [영상 파일 열기](./public/promo.mp4) |
 
 ## 이름표와 칭호의 작은 빛
@@ -97,7 +97,7 @@ NPC·플레이어 이름과 칭호는 둥근 여기어때 잘난체 2로 표시�
 
 ## 5분 안에 둘러보기
 
-[![베리의 숲 모험학교 5분 홍보 영상](./docs/promo-poster.jpg)](https://yangyeontae-blip.github.io/math/promo.mp4)
+[![베리의 숲 모험학교 5분 홍보 영상](./docs/promo-poster.jpg)](https://yeontae.com/berryforest/promo.mp4)
 
 이미지를 누르면 약 **5분 길이의 홍보 영상**이 열립니다. 숲 탐험, 수학 대련, 베리 상점과 꾸미기, 학년별 수학 임무, 학습 리포트를 순서대로 볼 수 있습니다. 최신 영상 원본은 [`public/promo.mp4`](./public/promo.mp4)에 포함되어 GitHub Pages에서도 재생됩니다.
 
@@ -473,7 +473,7 @@ pnpm test:browser
 
 ## 숲속 거래소와 통장 화면 (2026-12-02)
 
-은행·주식 화면은 마을 건물에서 직접 렌더링한 시설 그림, 둥근 주아체, 민트·크림색 카드와 알약 모양 버튼으로 통일했습니다. 은행은 동전·통장 아이콘과 7칸 납입 도장을 담은 두 통장 카드로, 거래소는 세 가게 엽서와 선택한 가게의 거래 주문서로 구성합니다. 휴대폰에서도 세 가게를 나란히 비교하고 금액을 실제 글자로 읽습니다. 시세·이자·한도·저장 및 거래 확인 규칙은 유지합니다. 시설 그림은 `node scripts/render-finance-art.mjs`로 다시 렌더링할 수 있습니다.
+은행·주식 화면은 마을 건물에서 직접 렌더링한 시설 그림, 메이플스토리체 제목, 민트·크림색 카드와 알약 모양 버튼으로 통일했습니다. 은행은 동전·통장 아이콘과 7칸 납입 도장을 담은 두 통장 카드로, 거래소는 세 가게 엽서와 선택한 가게의 거래 주문서로 구성합니다. 휴대폰에서도 세 가게를 나란히 비교하고 금액을 실제 글자로 읽습니다. 시세·이자·한도·저장 및 거래 확인 규칙은 유지합니다. 시설 그림은 `node scripts/render-finance-art.mjs`로 다시 렌더링할 수 있습니다.
 
 
 ### 주식 가격판을 더 쉽게 보기

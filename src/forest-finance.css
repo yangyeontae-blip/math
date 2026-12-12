@@ -1,50 +1,74 @@
-/* Two little passbooks at the village bank. */
-.bank-intro{text-align:center;margin:14px 0 20px!important;color:#607b62;font:16px/1.6 var(--fin-title)}
+/* Handbound passbooks and a calendar drawn with the existing forest props. */
+.bank-intro{text-align:center;margin:24px 0!important;color:#4f674d;font:22px/1.7 var(--fin-title)}
 .bank-mobile-break{display:none}
-.bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
-.bank-grid article{--bank-accent:#a47e43;min-width:0;padding:0 20px 20px;border:2px solid #e5ddc4;border-top:8px solid #e3bb72;border-radius:26px;background:linear-gradient(90deg,#f2e9cf 0 8px,transparent 8px),#fffdf2;box-shadow:0 5px 0 #dcd8bc88}
-.bank-grid article[data-bank-kind=savings]{--bank-accent:#568c70;border-color:#d7e3c9;border-top-color:#88b594;background:linear-gradient(90deg,#e7eed7 0 8px,transparent 8px),#fffdf2}
-.bank-product-head{display:flex;gap:11px;align-items:center;padding:20px 0 16px;border-bottom:2px dashed #dfe1c9}
-.finance-product-icon{width:58px;height:58px;flex-shrink:0}
-.bank-product-head .finance-caption{font-size:12px;color:var(--bank-accent)}
-#modal .bank-paper .bank-grid h3{font-size:25px;color:#4a7157;margin:5px 0 0;line-height:1.25}
-.bank-rate{margin-left:auto;padding:8px 10px;border-radius:20px;background:#fbefce;text-align:center;flex-shrink:0;color:var(--bank-accent)}
-[data-bank-kind=savings] .bank-rate{background:#e6efda}
-.bank-rate>small{display:block;font-size:12px;white-space:nowrap}
-.bank-rate b{font:400 35px/1.1 var(--fin-title)}
-.bank-rate b span{font-size:20px;margin-left:2px}
-.bank-product-intro{margin:16px 0!important;color:#60775e;font-size:14px;line-height:1.75}
-.bank-product-intro small{display:block;color:#6e7a62;font-size:12px;margin-top:5px}
-.bank-start-form label{display:block;margin-bottom:8px;color:#5d775a;font:16px var(--fin-title)}
+.bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.bank-grid article{--bank-accent:#8b6838;min-width:0;padding:0 22px 24px;border:2px solid #d9c6a0;border-top:9px solid #d5ad63;border-radius:18px 27px 27px 18px;background:linear-gradient(90deg,#eadcbb 0 9px,transparent 9px),#fffdf1;box-shadow:0 6px 0 #d6c7a477}
+.bank-grid article[data-bank-kind=savings]{--bank-accent:#477357;border-color:#b9cba9;border-top-color:#79a57e;background:linear-gradient(90deg,#dce6c9 0 9px,transparent 9px),#fffdf1}
+.bank-product-head{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px 12px;align-items:center;padding:24px 0 18px;border-bottom:2px dashed #d8d7b9}
+.finance-product-icon{width:76px;height:84px;object-fit:contain;grid-row:1/3}
+.bank-product-head .finance-caption{font-size:18px;color:var(--bank-accent)}
+#modal .bank-paper .bank-grid h3{font-size:28px;margin:5px 0 0;line-height:1.35}
+.bank-rate{grid-column:2;display:flex;gap:12px;align-items:center;color:var(--bank-accent)}
+.bank-rate>small{font-size:18px}
+.bank-rate b{font:32px/1.2 var(--fin-title)}
+.bank-rate b span{font-size:22px;margin-left:3px}
+.bank-product-intro{margin:20px 0!important;font-size:20px;color:#506348;line-height:1.7}
+.bank-product-intro small{display:block;margin-top:8px;font-size:18px}
+.bank-picture-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;margin-top:22px}
+.bank-calendar{position:relative;display:grid;justify-items:center;gap:6px;padding:0 8px 14px;background:#fff9e6;border:2px solid #cfb88b;border-radius:14px 17px 20px 14px;box-shadow:3px 5px 0 #d6c7a444;transform:rotate(-3deg)}
+.bank-calendar::before,.bank-calendar::after{content:'';position:absolute;width:7px;height:16px;border:2px solid #7c8867;border-radius:5px;background:#f5eed7;top:-11px;left:22px}
+.bank-calendar::after{left:auto;right:22px}
+.bank-calendar-top{background:#ead1a0;color:#71542d;padding:8px 4px;width:calc(100% + 16px);text-align:center;border-radius:12px 15px 0 0;font:18px/1.5 var(--fin-title)}
+.bank-calendar>b{font:48px/1.2 var(--fin-title);color:#6c603e}
+.bank-calendar>span:last-child{font-size:18px;text-align:center;color:#5f674b}
+.bank-bonus{display:grid;justify-items:center;gap:6px;text-align:center;color:#5a6647;min-width:0}
+.bank-bonus>b,.bank-bonus>span{font-size:18px;overflow-wrap:anywhere}
+.bank-jar{position:relative;isolation:isolate;width:95px;height:110px;margin:9px 0 2px;border:3px solid #7c9e8c;border-radius:13px 13px 25px 25px;background:#ecf4eab3;box-shadow:inset 7px 0 #fffdf18c,3px 4px 0 #bccfbd55}
+.bank-jar::before{content:'';position:absolute;top:-11px;left:4px;right:4px;height:15px;border:2px solid #8f764c;border-radius:7px;background:repeating-linear-gradient(90deg,#c3a477 0 7px,#b39262 7px 9px)}
+.bank-jar-fill{position:absolute;z-index:-1;bottom:0;left:0;right:0;height:var(--fill);max-height:100%;background:repeating-linear-gradient(-10deg,#e9bc6caa 0 13px,#efd39daa 13px 23px);border-radius:9px 9px 22px 22px}
+.bank-jar img{position:absolute;top:28px;left:15px;width:60px;height:60px;object-fit:contain}
+.bank-start-form{margin-top:20px}
+.bank-start-form label{display:block;font:22px/1.5 var(--fin-title);margin-bottom:10px}
 .bank-input-wrap{position:relative}
-#modal .bank-paper .bank-input-wrap input{padding-right:58px;min-height:52px}
-.bank-input-wrap>span{position:absolute;right:16px;top:14px;color:#748368;font-size:13px;pointer-events:none}
-.bank-paper .bank-estimate{display:grid;gap:5px;align-content:center;min-height:76px;margin:16px 0;padding:14px;border:2px dashed #dccba3;border-radius:20px;background:#fbf2d8;font-size:14px;color:#786849;line-height:1.7}
-[data-bank-kind=savings] .bank-estimate{border-color:#c8d8b6;background:#eff4e2;color:#5e7857}
-.bank-estimate>span{font-size:12px}
-.bank-estimate>strong{font:700 24px var(--font-body);color:#4b7657}
-.bank-estimate strong small{font-size:12px;margin-left:5px;font-weight:400}
+#modal .bank-paper .bank-input-wrap input{padding-right:65px;min-height:58px;font-size:26px}
+.bank-input-wrap>span{position:absolute;right:16px;top:14px;font-size:18px;pointer-events:none}
+.bank-paper .bank-estimate{display:grid;gap:8px;align-content:center;margin:20px 0;padding:16px;border:2px dashed #ceba8a;border-radius:18px;background:#f8efd6;font-size:20px;line-height:1.7;color:#6e5938}
+[data-bank-kind=savings] .bank-estimate{border-color:#b3c79c;background:#edf3df;color:#496844}
+.bank-estimate>span{font-size:18px}
+.bank-estimate>strong{font-size:30px;color:#3d6646;overflow-wrap:anywhere}
+.bank-estimate strong small{font-size:18px;margin-left:5px}
 .bank-start-form>button{width:100%}
-.bank-passbook{padding:15px;border:2px solid #dce5cc;border-radius:20px;background:repeating-linear-gradient(0deg,transparent 0 29px,#d2dfbd55 29px 30px),#f7faed}
-.bank-account-state{display:inline-block;padding:3px 10px;border-radius:20px;background:#deedce;color:#577c50;font:13px var(--fin-title)}
-.bank-passbook dl{margin:14px 0 5px}
-.bank-passbook dl>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bank-passbook dt{font-size:12px;color:#66825e}
-.bank-passbook dd{margin:0;font-weight:700;color:#4c7351;font-size:24px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.bank-passbook dd small{font-size:12px;font-weight:400;margin-left:4px}
-.bank-stamp-label{margin:14px 0 10px!important;color:#637b5b;font-size:12px;line-height:1.7}
-.bank-stamps{display:flex;gap:6px;justify-content:space-between}
-.bank-stamps span{display:grid;place-items:center;flex:1;min-width:0;aspect-ratio:1;border:2px dashed #b6cba4;border-radius:50%;color:#879a75;background:#fffdf0;font:14px var(--fin-title)}
-.bank-stamps .is-filled{border:2px solid #78a77c;color:#fffef0;background:#8cba8a;box-shadow:inset 0 0 0 3px #c9dfb7;transform:rotate(-7deg)}
-.bank-maturity{margin-top:14px!important;font-size:12px;color:#6b8061;line-height:1.7}
-.bank-payout-note{margin:0 0 16px!important;font-size:12px;color:#6c7d60;line-height:1.7}
-.bank-actions{display:grid;gap:12px}
-.bank-footnote{position:relative;margin-top:24px;padding:18px 20px;border:2px dashed #c6d7b6;border-radius:24px;background:#edf3de}
-.bank-footnote .finance-caption{color:#658b64;font-size:15px}
-.bank-footnote p{margin-top:6px;font-size:13px;color:#62775b;line-height:1.8}
-.bank-status{margin:14px 0 0!important;text-align:center;color:#6e7e64;font-size:12px}
-@media(max-width:700px){.bank-grid{grid-template-columns:minmax(0,1fr);gap:22px}.bank-grid article{padding:0 16px 18px}.bank-product-head{gap:10px;padding-top:17px}.bank-product-head .finance-caption{font-size:12px}#modal .bank-paper .bank-grid h3{font-size:24px}.bank-rate b{font-size:33px}.finance-product-icon{width:50px;height:50px}.bank-intro{font-size:14px;margin:16px 0 20px!important}.bank-mobile-break{display:block}.bank-stamps{gap:5px}.bank-footnote{padding:16px}.bank-footnote p{font-size:12px}}
-@media(max-width:360px){#modal .bank-paper .bank-grid h3{font-size:21px}.finance-product-icon{width:40px;height:40px}.bank-rate{padding:7px}.bank-rate b{font-size:29px}.bank-product-head{gap:7px}.bank-grid article{padding:0 13px 17px}.bank-product-head .finance-caption{font-size:11px}.bank-stamps span{font-size:12px}.bank-passbook{padding:12px}}
+.bank-passbook{padding:18px;border:2px solid #c9d5b7;border-radius:16px 22px 20px 16px;background:repeating-linear-gradient(0deg,transparent 0 34px,#c4d2ae66 34px 35px),#f6f8e9}
+.bank-account-state{display:block;padding:6px 10px;border-radius:13px;background:#dce9ca;color:#45653b;font:20px/1.5 var(--fin-title)}
+.bank-passbook dl{margin:18px 0 5px}
+.bank-passbook dl>div{display:grid;gap:6px}
+.bank-passbook dt{font-size:18px;color:#53694b}
+.bank-passbook dd{margin:0;font-size:32px;font-weight:700;color:#3f6546;overflow-wrap:anywhere}
+.bank-passbook dd small{font-size:18px;margin-left:6px}
+.bank-stamp-label{margin:18px 0 14px!important;font-size:18px;color:#4e6748}
+.bank-stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:330px;margin:0 auto 14px}
+.bank-stamps span{display:grid;place-items:center;min-width:0;aspect-ratio:1;border:2px dashed #a9bc94;border-radius:48% 51% 46% 50%;background:#fffdf0;color:#6f7e5e;font:22px/1 var(--fin-title)}
+.bank-stamps .is-filled{border:2px solid #7fa270;background:#e2ebce;transform:rotate(-7deg)}
+.bank-stamps img{display:block;width:85%;height:auto;object-fit:contain}
+.bank-maturity{margin-top:18px!important;font-size:18px;line-height:1.7;color:#4f684b;overflow-wrap:anywhere}
+.bank-payout-note{margin-bottom:18px!important;font-size:18px;color:#5c664c;line-height:1.7}
+.bank-actions{display:grid;gap:14px}
+.bank-footnote{margin-top:28px;padding:22px;border:2px dashed #b7c6a0;border-radius:22px;background:#edf2df}
+.bank-footnote .finance-caption{font-size:22px}
+.bank-footnote p{margin-top:10px;font-size:18px;line-height:1.8;color:#506247}
+.bank-status{margin:20px 0 0!important;text-align:center;font-size:18px;color:#59684e;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .bank-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+ .bank-grid article{padding:0 18px 22px}
+ .bank-mobile-break{display:block}.bank-intro{font-size:20px}
+ .bank-product-head{grid-template-columns:68px minmax(0,1fr);gap:10px;padding-top:22px}
+ .finance-product-icon{width:68px;height:78px}
+ #modal .bank-paper .bank-grid h3{font-size:27px}
+ .bank-picture-row{gap:10px}.bank-passbook{padding:16px 12px}
+ .bank-stamps{gap:8px}.bank-calendar>span:last-child{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.bank-paper *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 
 /* Morning newspaper, used outside the banking modal. */
 .forest-paper{padding:20px;background:#fff9e9;border:2px solid #c2a675;border-radius:18px;line-height:1.75;color:#36513f;margin:12px 0}.forest-paper h3{margin-top:0}.forest-paper article{border-top:1px solid #dacda3;padding:12px 0}.forest-paper h4{margin:4px 0}.forest-paper p{margin:6px 0}.forest-paper small{color:#626d52}.forest-paper summary{cursor:pointer;min-height:44px;font-weight:bold}.forest-lesson{background:#edf1dc;padding:12px;border-radius:12px}@media(max-width:600px){.forest-paper{padding:13px}}

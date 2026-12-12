@@ -31,7 +31,10 @@ export function normalizeClassCode(value: string): string | null {
 }
 
 function load(storage: Store): Partial<BossLocal> { try { const value = JSON.parse(storage.getItem(BOSS_KEY) ?? '{}'); return value && typeof value === 'object' ? value : {}; } catch { return {}; } }
-function save(storage: Store, value: BossLocal) { try { storage.setItem(BOSS_KEY, JSON.stringify(value)); } catch { /* 저장 공간이 없어도 게임은 계속돼요 */ } }
+function save(storage: Store, value: BossLocal): boolean {
+  try { storage.setItem(BOSS_KEY, JSON.stringify(value)); return true; }
+  catch { return false; /* 저장 공간이 없어도 게임은 계속돼요 */ }
+}
 
 /** 이번 주 내 정답 수와 반 코드. 주가 바뀌면 정답 수는 0부터 다시 시작해요. */
 export function readBoss(storage: Store, now = Date.now()): BossLocal {
@@ -69,5 +72,7 @@ export async function syncBoss(storage: Store, now = Date.now()): Promise<BossSu
 export function claimBossReward(storage: Store, summary: BossSummary | null, now = Date.now()): number {
   const local = readBoss(storage, now);
   if (!summary?.defeated || summary.week !== local.week || local.claimedWeek === local.week || local.damage < BOSS_MIN_HITS_FOR_REWARD) return 0;
-  local.claimedWeek = local.week; save(storage, local); return BOSS_REWARD;
+  local.claimedWeek = local.week;
+  // 수령 표시가 저장된 뒤에만 호출자가 상금을 지급할 수 있어요.
+  return save(storage, local) ? BOSS_REWARD : 0;
 }
