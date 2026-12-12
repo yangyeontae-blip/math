@@ -8,6 +8,25 @@ test('공지: 고정 우선, 각 그룹 최신순, 원본 순서 보존', () => 
   assert.deepEqual(sortedNotices(input).map(n => n.id), ['pin', 'new', 'old']);
   assert.deepEqual(input.map(n => n.id), ['old', 'new', 'pin']);
 });
+test('의견 감사 공지는 저장 안내 바로 아래, 다른 공지의 기존 상대 순서는 유지한다', () => {
+  const sorted = sortedNotices();
+  assert.deepEqual(sorted.slice(0, 2).map(n => n.id), ['save-help-2026-12-12', 'feedback-thanks-2026-12-12']);
+  const thanks = sorted[1];
+  assert.equal(thanks.pinned, true); assert.equal(thanks.publishedAt, '2026-12-12');
+  assert.equal(VILLAGE_NOTICES.filter(n => n.id === thanks.id).length, 1);
+  // 입력 배열이 뒤집혀도 같은 결과이고, 다른 동률 공지의 ID순은 유지한다.
+  const input = [notice('z', thanks.publishedAt, true), thanks, sorted[0], notice('a', thanks.publishedAt, true)];
+  assert.deepEqual(sortedNotices(input).map(n => n.id), ['save-help-2026-12-12', 'a', thanks.id, 'z']);
+  assert.deepEqual(sortedNotices([...VILLAGE_NOTICES].reverse()), sorted);
+  assert.deepEqual(sorted.filter(n => n !== thanks), sortedNotices(VILLAGE_NOTICES.filter(n => n !== thanks)));
+});
+test('의견 감사 공지는 실제 결과·미확인 제보·보류 의견을 구분하고 날짜·기능·복구를 약속하지 않는다', () => {
+  const n = VILLAGE_NOTICES.find(n => n.id === 'feedback-thanks-2026-12-12')!;
+  for (const phrase of ['🙏 고마워요', '너무 재밌어요', '동물들이 귀여워요', '불편한 점 없이', '✅ 고쳤어요', '오래된 창', '쉬운 단계', '작은 기부함', '한 번에 넣기', '아직 원인을', '기기·브라우저·시각', '배우지 않은 나눗셈', '안내하도록 바꿨어요', '🔜 좋은 생각', '세계 4', '레이드', '6차 전직', '친구와 같이 싸우기', '집 가구', '차원침공', '닉네임 길이', '🙅 이건 어려워요', '문제를 풀며', '종류에 맞게', '같은 글', '이름·학교·반·전화번호', '새롭게 좋아질 준비']) assert.ok(n.body.includes(phrase), phrase);
+  assert.doesNotMatch(n.body, /\d{4}[-./년]|\d+월|\d+일|내일|다음 주|곧 출시|반드시|무조건|약속|보장|복구해 드|추가할게|만들어 드|보낸 친구|학년부터 열/);
+  assert.doesNotMatch(n.title + n.body, /[\w.+-]+@[\w.-]+\.[a-z]{2,}|01[016789][- ]?\d{3,4}[- ]?\d{4}|[가-힣]+초등학교|\d+학년\s*\d+반/);
+  assert.equal((n.body.match(/[🙏✅🔜🙅]/gu) ?? []).length, 4);
+});
 test('공지: 빈 목록과 긴 본문을 손실 없이 표시하고 HTML은 실행하지 않음', () => {
   assert.match(noticeListHtml([]), /아직 등록된 소식/);
   const n = { ...notice('a" onclick="bad', '2026-10-18'), title: '<script>&"\'', body: '<img src=x onerror=bad>\n\n' + '긴 글'.repeat(3000) };

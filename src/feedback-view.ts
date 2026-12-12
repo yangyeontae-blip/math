@@ -9,6 +9,7 @@ export function showFeedback(open: (html: string, cls?: string) => void, heading
   const version = ++revision;
   open(heading('운영자에게 의견 보내기', '함께 베리숲을 다듬어요') + `<form id="feedback-form" class="feedback-form">
     <p>불편했던 점이나 바라는 기능을 알려 주세요. 보내주신 글은 공개 게시판 대신 운영자 메일로 전달돼요.</p>
+    <p class="note">종류에 맞게 어디서 무엇을 하다 어떻게 됐는지 적어 주세요. 베리·돌을 달라는 부탁은 들어줄 수 없어요. 같은 글은 한 번만 보내고, 구체적인 칭찬과 응원도 적어 주세요. 선생님께 힘이 돼요.</p>
     <p class="note">이름·학교·학급·연락처는 적지 마세요. 닉네임·학습 기록·저장 파일은 첨부하지 않아요. 답장 기능은 없어요.</p>
     <label for="feedback-category">어떤 의견인가요?</label><select id="feedback-category">${FEEDBACK_CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select>
     <label for="feedback-message">보내실 내용</label><textarea id="feedback-message" minlength="5" maxlength="1000" rows="6" placeholder="어느 화면에서 어떤 점이 불편했는지 알려 주세요." required></textarea>

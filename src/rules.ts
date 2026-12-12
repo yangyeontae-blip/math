@@ -674,6 +674,8 @@ export function potionEffects(s: Save, now = Date.now()) {
 /** 학년보다 쉬운 반복 계산과 힌트로 정답을 확인한 시합은 연습으로만 인정해요. */
 export function battleRewardReason(s: Save, question: Question, usedHint: boolean, practiceTier?: PracticeTier): 'hint' | 'easy' | null {
   if (usedHint) return 'hint';
+  // 고른 쉬움 단계는 곱셈·나눗셈도 보상 없는 연습이에요. 물약 배율 적용 전 판정해요.
+  if (s.grade >= 3 && practiceTier === 0) return 'easy';
   if (s.grade >= 3 && !question.places && (question.operation === 'addition' || question.operation === 'subtraction')
     && (practiceTier !== undefined && practiceTier < 2 || question.dividend < 100 && question.divisor < 100 && question.answer < 100)) return 'easy';
   return null;

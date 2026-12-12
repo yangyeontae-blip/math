@@ -26,6 +26,11 @@ export type ExpeditionProgress = {
 
 export function emptyExpedition(): ExpeditionProgress { return { completed: 0, selectedTitle: 0, active: null }; }
 export function expeditionUnlocked(s: Save) { if(operatorAccess())return true; return s.grade >= 3 && (s.teacherMode || s.journey.maps.slice(1).every(map => map.cleared)); }
+export function expeditionPreparation(s: Save) {
+  return s.grade < 3
+    ? '별빛 원정은 나눗셈으로 별빛을 모으는 길이에요. 지금은 내 모험 지도에서 배운 내용에 맞는 숲을 탐험해 보세요. 나중에 나눗셈을 배우고 나눗셈숲 1~10단계를 모두 마치면 이 길도 열려요.'
+    : `나눗셈숲 1~10단계를 모두 마치면 별빛 원정이 열려요. 지금 ${s.journey.maps.slice(1).filter(map => map.cleared).length}/10단계를 마쳤어요. 모험 지도에서 남은 길을 확인해 보세요. 사냥 레벨과 수학숲 진도는 서로 달라요.`;
+}
 export function expeditionLayout(completed: number) {
   const stage = completed % 10 + 1;
   const stars = [0, 3, 6].map(offset => (completed * 2 + offset) % EXPEDITION_STAR_SPOTS.length);

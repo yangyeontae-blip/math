@@ -2,9 +2,9 @@
 import type { FeedbackCategory } from './feedback';
 
 export const POSTBOX_KINDS: { id: string; icon: string; label: string; category: FeedbackCategory; hint: string }[] = [
-  { id: 'bug', icon: 'bug', label: '고장 났어요', category: '오류 제보', hint: '어디서 무엇을 하다가 이상했는지 적어 주세요.' },
+  { id: 'bug', icon: 'bug', label: '고장 났어요', category: '오류 제보', hint: '어느 화면에서 무엇을 하다가 어떻게 됐나요? 나온 글도 알려 주세요.' },
   { id: 'idea', icon: 'idea', label: '이렇게 바꿔 주세요', category: '개선 제안', hint: '있으면 좋겠는 것, 바꾸고 싶은 것을 적어 주세요.' },
-  { id: 'love', icon: 'heart', label: '좋았어요', category: '좋았던 점', hint: '재미있었던 것, 고마운 마음을 적어 주세요.' },
+  { id: 'love', icon: 'heart', label: '좋았어요', category: '좋았던 점', hint: '어떤 모험이나 동물이 좋았나요? 좋았던 까닭과 고마운 마음을 적어 주세요.' },
 ];
 export const POSTBOX_REWARD = 50;
 const REWARD_KEY = 'berry-forest-postbox-reward-v1';

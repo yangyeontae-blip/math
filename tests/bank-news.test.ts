@@ -38,7 +38,9 @@ test('an open newspaper refreshes at the next server issue and stops when its sc
  const wait=async(condition:()=>boolean)=>{for(let i=0;i<100&&!condition();i++)await new Promise(r=>setTimeout(r,10));assert.ok(condition());};
  try{
   globalThis.fetch=(async(url)=>{calls++;return new Response(JSON.stringify(String(url).endsWith('/donation')?{total:20000000,gifts:20}:await marketQuote(now,'refresh')));}) as typeof fetch;
-  mountNewspaper(container as unknown as HTMLElement,schedule);await wait(()=>container.innerHTML.includes('2026. 12. 2.')&&calls===2);assert.equal(delay,BANK_DAY+100);
-  now+=BANK_DAY;scheduled!();await wait(()=>container.innerHTML.includes('2026. 12. 3.')&&calls===4);const before=calls;open=false;scheduled!();await new Promise(r=>setTimeout(r,10));assert.equal(calls,before);
+  // ICU 버전에 따라 한국 날짜 구분자가 '.' 또는 '/'여도 발행일·갱신 횟수 검증은 같아요.
+  const date=(time:number)=>new Date(time).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
+  mountNewspaper(container as unknown as HTMLElement,schedule);await wait(()=>container.innerHTML.includes(date(start))&&calls===2);assert.equal(delay,BANK_DAY+100);
+  now+=BANK_DAY;scheduled!();await wait(()=>container.innerHTML.includes(date(now))&&calls===4);const before=calls;open=false;scheduled!();await new Promise(r=>setTimeout(r,10));assert.equal(calls,before);
  }finally{globalThis.fetch=oldFetch;}
 });

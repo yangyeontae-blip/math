@@ -6,7 +6,11 @@ import type { Save } from './rules';
 import { EMPTY_OFFER, applyTrade, checkOwnOffer, itemKindName, itemName, parseTradeOffer, tradableItems, tradeFee, type TradeOffer } from './trade';
 
 type Send = (message: { type: 'trade-request' | 'trade-reply' | 'trade-offer' | 'trade-lock' | 'trade-cancel'; [key: string]: unknown }) => boolean;
-type Hooks = { state: () => Save | null; send: Send; open: (html: string, cls?: string) => void; close: () => void; persist: () => void; refresh: () => void; toast: (text: string) => void };
+type Hooks = { state: () => Save | null; available: () => boolean; send: Send; open: (html: string, cls?: string) => void; close: () => void; persist: () => void; refresh: () => void; toast: (text: string) => void };
+
+export function tradeAvailable(context: { inTradeArea: boolean; modalOpen: boolean; bubbleOpen: boolean; battling: boolean; paused: boolean }) {
+  return context.inTradeArea && !context.modalOpen && !context.bubbleOpen && !context.battling && !context.paused;
+}
 
 const esc = (text: string) => text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 const n = (value: number) => value.toLocaleString('ko-KR');
@@ -26,6 +30,7 @@ export function offerText(offer: TradeOffer) {
 export function mountTrade(h: Hooks) {
   let current: { id: string; partner: string; mine: TradeOffer; theirs: TradeOffer; myLock: boolean; theirLock: boolean } | null = null;
   let draft: TradeOffer = EMPTY_OFFER, sendTimer: ReturnType<typeof setTimeout> | undefined;
+  let invitation: string | null = null;
   const applied = new Set<string>();
   const el = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
 
@@ -63,7 +68,12 @@ export function mountTrade(h: Hooks) {
   }
 
   return {
+    dismiss() {
+      if (invitation) { const id = invitation; invitation = null; h.send({ type: 'trade-reply', tradeId: id, accept: false }); h.close(); }
+      else if (current) h.send({ type: 'trade-cancel', tradeId: current.id });
+    },
     start(peer: PlazaPlayer) {
+      if (!h.available()) return;
       if (!h.send({ type: 'trade-request', to: peer.id })) { h.toast('광장에 연결된 뒤 거래할 수 있어요.'); return; }
       h.toast(`${peer.profile.nickname}에게 거래를 신청했어요.`);
     },
@@ -71,16 +81,21 @@ export function mountTrade(h: Hooks) {
       const s = h.state(); if (!s) return;
       if (m.type === 'trade-invite') {
         const id = String(m.tradeId), from = esc(String((m.from as { nickname?: string })?.nickname ?? '친구'));
+        // 서버의 busy는 '이미 다른 거래 중' 전용이에요. 기존 일반 거절로 기다림을 끝내요.
+        if (!h.available()) { h.send({ type: 'trade-reply', tradeId: id, accept: false }); return; }
         if (tradeRefused()) { h.send({ type: 'trade-reply', tradeId: id, accept: false, reason: 'refused' }); h.toast(`${from}의 거래 신청을 자동으로 거절했어요. (설정 › 거래 신청 받지 않기)`); return; }
+        invitation = id;
         h.open(`<div class="trade-sheet"><header><small>광장 거래</small><h2>${from}이(가) 거래를 신청했어요</h2><p>베리와 무기·옷·펫·탈것을 주고받을 수 있어요. 보내는 쪽이 가치의 1%를 수수료로 내요.</p></header><div class="trade-actions"><button id="trade-accept" class="primary">거래 창 열기</button><button id="trade-decline" class="secondary">괜찮아요</button></div></div>`, 'trade-modal');
-        el<HTMLButtonElement>('#trade-accept')!.onclick = () => h.send({ type: 'trade-reply', tradeId: id, accept: true });
-        el<HTMLButtonElement>('#trade-decline')!.onclick = () => { h.send({ type: 'trade-reply', tradeId: id, accept: false }); h.close(); };
+        el<HTMLButtonElement>('#trade-accept')!.onclick = () => { invitation = null; h.close(); h.send({ type: 'trade-reply', tradeId: id, accept: true }); };
+        el<HTMLButtonElement>('#trade-decline')!.onclick = () => { invitation = null; h.send({ type: 'trade-reply', tradeId: id, accept: false }); h.close(); };
         return;
       }
       if (m.type === 'trade-pending') { h.toast(`${String((m.to as { nickname?: string })?.nickname ?? '친구')}의 대답을 기다려요.`); return; }
       if (m.type === 'trade-state') {
         const mine = parseTradeOffer(m.mine) ?? EMPTY_OFFER, theirs = parseTradeOffer(m.theirs) ?? EMPTY_OFFER, id = String(m.tradeId);
         const fresh = current?.id !== id;
+        // 신청 뒤 문제를 연 경우에도 늦게 도착한 승인이 화면을 가로채지 않아요.
+        if (fresh && !h.available()) { h.send({ type: 'trade-cancel', tradeId: id }); return; }
         current = { id, partner: String((m.partner as { nickname?: string })?.nickname ?? '친구'), mine, theirs, myLock: m.myLock === true, theirLock: m.theirLock === true };
         if (fresh || !el('#trade-mine')) { draft = mine; render(s); } else updateLive();
         return;
@@ -95,6 +110,7 @@ export function mountTrade(h: Hooks) {
         return;
       }
       if (m.type === 'trade-closed') {
+        if (invitation && (!m.tradeId || invitation === m.tradeId)) { invitation = null; h.close(); }
         if (!m.tradeId || current?.id === m.tradeId) { if (current) h.close(); current = null; }
         h.toast(REASONS[String(m.reason)] ?? '거래가 끝났어요.');
       }

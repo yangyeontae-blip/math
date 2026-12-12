@@ -1,6 +1,6 @@
 // 광장 '작은 기부함' 화면(2026-11-26): 모두의 합계 · 내가 낸 베리 · 꾸밈 목표 · 베리 내기.
 import type { Save } from './rules';
-import { claimDonation, DONATION_GOALS, DONATION_MAX, DONATION_PRESETS, applyDonation, donationDaysLeft, donationError, donationOf, donationOpen, fetchDonationTotal, goalsReached, sendDonation, type DonationTotal } from './donation';
+import { claimDonation, DONATION_GOALS, DONATION_MAX, DONATION_PRESETS, applyDonation, donationAllAmount, donationDaysLeft, donationError, donationOf, donationOpen, fetchDonationTotal, goalsReached, sendDonation, type DonationTotal } from './donation';
 import './storybook-paper.css';
 import './donation.css';
 
@@ -32,7 +32,7 @@ export function showDonation(s: Save, h: Hooks, message = '') {
     <ul class="donation-goals">${goals}</ul>
     <p class="sb-note donation-mine">내 베리 <b>${n(s.berries)}</b> · 내가 낸 베리 <b>${n(mine.given)}</b>(${n(mine.gifts)}번)</p>
     ${message}
-    ${open ? `<div class="donation-presets">${presets}</div>
+    ${open ? `<div class="donation-presets">${presets}</div><button class="secondary wide" id="donation-all" ${pending.busy || donationAllAmount(s) === 0 ? 'disabled' : ''}>${s.berries > DONATION_MAX ? '한 번 한도만큼' : '가진 만큼 모두'} 넣기 · ${n(donationAllAmount(s))}베리</button>
     <label class="donation-custom"><span>직접 쓰기</span><input id="donation-amount" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="1~${n(Math.min(DONATION_MAX, Math.max(1, s.berries)))}"><button class="primary" id="donation-send" ${pending.busy ? 'disabled' : ''}>${pending.busy ? '넣는 중…' : '넣기'}</button></label>` : ''}
     <p class="donation-small">한 번에 ${n(DONATION_MAX)}베리까지 낼 수 있어요. 낸 베리는 돌려받을 수 없어요. 이름은 기록하지 않아요.</p>
     <button class="sb-back" data-close>기부함 떠나기</button>
@@ -56,6 +56,8 @@ export function showDonation(s: Save, h: Hooks, message = '') {
     } catch (e) { pending.busy = false; showDonation(s, h, `<p class="error" role="alert">${(e as Error).message} 베리는 그대로예요.</p>`); }
   };
   document.querySelectorAll<HTMLButtonElement>('[data-donate]').forEach(b => b.onclick = () => void give(Number(b.dataset.donate)));
+  const all = document.querySelector<HTMLButtonElement>('#donation-all');
+  if (all) all.onclick = () => void give(donationAllAmount(s));
   const send = document.querySelector<HTMLButtonElement>('#donation-send');
   if (send && input) send.onclick = () => void give(Number(input.value || 0));
   if (!total) void fetchDonationTotal().then(t => { lastTotal = t; h.total(t); if (document.querySelector('.donation-paper')) showDonation(s, h, message); })

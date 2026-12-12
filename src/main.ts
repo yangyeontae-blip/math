@@ -1,5 +1,6 @@
 import {showBank} from './bank-view';
 import {mountNewspaper} from './forest-newspaper';
+import {townNewsHtml} from './town-news';
 import {showStockMarket} from './stock-market-view';
 import './finance-sociology.css';
 import {ensureFinanceSociology,type FinSocLessonId} from './finance-sociology';
@@ -11,13 +12,12 @@ import {showCoopBudget} from './coop-budget-view';
 import {attachBankSafetyGuide,attachStockDiversifyBanner,showDiversifyLab} from './finance-labs-view';
 import {financeSociologyReportHtml} from './finance-sociology-report';
 import {TEACHER_FINANCE_LESSONS,showTeacherFinanceGuide} from './teacher-finance';
-import { christmasActive, christmasNotice } from './christmas-event';
+import { christmasActive } from './christmas-event';
 import './christmas-event.css';
 import './design-tokens.css';
 // 버튼·탭용 주아체(OFL). 제목·본문·손글씨는 cozy-ui.css에서 역할별로 적용해요.
 import '@fontsource/jua/400.css';
 import {uiIcon, uiLabel, decorateUiIcons} from './ui-icons';
-import {mathLearningNotice} from './learning-reward-view';
 import {dawnItem,dawnShopBanner,dawnShopOrder,DAWN_START} from './dawn-collection';
 import './dawn-collection.css';
 import {itemIcon} from './item-icons';
@@ -54,7 +54,8 @@ import {mountAstralStudy} from './astral-study-controller';
 import {ASTRAL_FORESTS} from './astral-study';
 import './plaza.css';
 import {mountPlaza} from './plaza-controller';
-import {mountTrade,setTradeRefused,tradeRefused} from './trade-view';
+import {mountTrade,setTradeRefused,tradeRefused,tradeAvailable} from './trade-view';
+import {mountTradeDialog} from './trade-dialog';
 import {showFishing} from './fishing-view';
 import {showDonation,loadDonationTotal} from './donation-view';
 import {goalsReached} from './donation';
@@ -105,7 +106,7 @@ import { Sound } from './audio';
 import { ambienceDelay, ambienceEnabled, ambienceLabel, applyAmbience, currentAmbience, lineContext, randomizeAmbience, setAmbience, withRealWeather } from './ambience';
 import { WEATHER_REGION_NAMES, fetchRealWeather, latestRealWeather, realWeatherText, setWeatherRegion, weatherRegion } from './weather-client';
 import { RESCUES, FLOWERS, gardenOf, rescueSheep, plantFlower } from './garden';
-import { EXPEDITION_TITLES, expeditionBerryReward, expeditionLayout, expeditionUnlocked, startExpedition, collectExpeditionStar, defeatExpeditionMonster, canFinishExpedition, finishExpedition, selectExpeditionTitle } from './expedition';
+import { EXPEDITION_TITLES, expeditionBerryReward, expeditionLayout, expeditionUnlocked, expeditionPreparation, startExpedition, collectExpeditionStar, defeatExpeditionMonster, canFinishExpedition, finishExpedition, selectExpeditionTitle } from './expedition';
 import { parseLocalRanks, updateLocalRanks } from './ranking';
 import { getGlobalPlayerId, loadGlobalRanks, syncGlobalRank, type GlobalRank } from './global-ranking';
 import { markBackup, shouldRemindBackup } from './backup';
@@ -155,7 +156,7 @@ root.innerHTML = uiLabel(`<div id="world" aria-label="베리숲 3D 마을"></div
 
 let nearNpcName = '';
 const community=mountCommunity({state:()=>state,open:html=>openModal(html),toast});
-const career = mountCareer({state:()=>state,world:()=>world,persist,stored:()=>saveStore.status!=='error',refresh,open:(html,cls)=>openModal(html,cls),close:closeModal,toast,enterSchool:enterAcademy,learning:()=>openAdventureBook('learning'),mathForest:openAdventureMap,mathArena:()=>{switchStage(0);openArena();},plaza:()=>switchStage(0),equipmentShop:(kind,id)=>openShop(kind,id),openWorldTwo:html=>{rememberMenu('world2',()=>career.showWorldTwo());openModal(html,'academy-modal');},supplyShop:()=>openPotionShop('recovery')});
+const career = mountCareer({state:()=>state,world:()=>world,persist,stored:()=>saveStore.status==='saved',refresh,open:(html,cls)=>openModal(html,cls),close:closeModal,toast,enterSchool:enterAcademy,learning:()=>openAdventureBook('learning'),mathForest:openAdventureMap,mathArena:()=>{switchStage(0);openArena();},plaza:()=>switchStage(0),equipmentShop:(kind,id)=>openShop(kind,id),openWorldTwo:html=>{rememberMenu('world2',()=>career.showWorldTwo());openModal(html,'academy-modal');},supplyShop:()=>openPotionShop('recovery')});
 const astral = mountAstralStudy({state:()=>state,world:()=>world,persist,stored:()=>saveStore.status!=='error',refresh,open:openModal,close:closeModal,toast,plaza:()=>switchStage(0),host:document.querySelector<HTMLElement>('#hud')!});
 let friendAdventure:ReturnType<typeof mountForestParty>|undefined;
 const plaza = mountPlaza({trade:m=>tradeDesk.receive(m),tradeWith:peer=>tradeDesk.start(peer),invite:peer=>friendAdventure?.invitePeer(peer),invitation:invite=>friendAdventure?.receiveInvite(invite),inviteStatus:message=>friendAdventure?.inviteStatus(message),state:()=>state,world:()=>world,host:document.querySelector<HTMLElement>('#hud')!});
@@ -487,12 +488,13 @@ let world: World, AvatarPreviewRuntime: typeof AvatarPreview;
 const hall=mountHall({state:()=>state,active:()=>!!world?.active,operator:()=>plaza.operatorActive(),token:()=>plaza.operatorToken(),open:openModal,close:closeModal});
 const display=mountDisplayControls($('#hud'),()=>world);
 // 광장·상점거리 거래 창. 보내기는 광장 연결을 통해요.
-const tradeDesk=mountTrade({state:()=>state,send:m=>plaza.trade(m),open:openModal,close:closeModal,persist:()=>persist(),refresh:()=>refresh(),toast:text=>toast(text)});
+const tradeDialog=mountTradeDialog({paused:()=>world?.paused??true,setPaused:paused=>{world?.setPaused(paused);world?.clearInput();},keepPaused:()=>!state||sessionExpired||!!document.querySelector('dialog[open]')||bubbleOpen(),cancel:()=>tradeDesk.dismiss()});
+const tradeDesk=mountTrade({state:()=>state,available:()=>tradeAvailable({inTradeArea:!!world&&(world.isPublicPlaza||world.isPublicMarket)&&!world.partyScene,modalOpen:!!document.querySelector('dialog[open]'),bubbleOpen:bubbleOpen(),battling:!!battle||!!curriculumRun,paused:world?.paused??true}),send:m=>plaza.trade(m),open:tradeDialog.open,close:tradeDialog.close,persist:()=>persist(),refresh:()=>refresh(),toast:text=>toast(text)});
 // 레벨 숫자가 길거나 직업·수호자·운영자 배지가 늘어 프로필 카드가 커지면 '지금 할 일' 판이 카드를 덮지 않게 그만큼 아래로 내려요.
 const keepQuestClearOfProfile=()=>{const quest=document.querySelector<HTMLElement>('#hud .quest-card'),card=document.querySelector<HTMLElement>('#hud .player-card');if(!quest||!card)return;quest.style.removeProperty('top');if($('#hud').hidden||!quest.offsetParent)return;const q=quest.getBoundingClientRect(),c=card.getBoundingClientRect(),gap=10;if(q.left<c.right&&q.right>c.left&&q.top<c.bottom+gap)quest.style.top=`${Math.ceil(c.bottom+gap-quest.offsetParent.getBoundingClientRect().top)}px`;};
 if(typeof ResizeObserver!=='undefined'){const watch=new ResizeObserver(()=>requestAnimationFrame(keepQuestClearOfProfile));watch.observe($('#hud .player-card'));watch.observe($('#hud'));}
 addEventListener('resize',()=>requestAnimationFrame(keepQuestClearOfProfile));
-const party=mountForestParty({state:()=>state,world:()=>world,host:$('#hud'),open:openModal,close:closeModal,persist,stored:()=>saveStore.status!=='error',refresh,toast,enter:c=>{battle=null;switchStage(c.stage,c.forest);},operatorToken:()=>plaza.operatorToken(),publicPeers:()=>plaza.players(),invite:(peerId,code,token)=>plaza.invite(peerId,code,token),declineInvite:invite=>plaza.declineInvite(invite)});friendAdventure=party;
+const party=mountForestParty({state:()=>state,world:()=>world,host:$('#hud'),open:openModal,close:closeModal,persist,stored:()=>saveStore.status==='saved',refresh,toast,enter:c=>{battle=null;switchStage(c.stage,c.forest);},operatorToken:()=>plaza.operatorToken(),publicPeers:()=>plaza.players(),invite:(peerId,code,token)=>plaza.invite(peerId,code,token),declineInvite:invite=>plaza.declineInvite(invite)});friendAdventure=party;
 const audio = new Sound(), STORAGE = 'berry-forest-save-v1', RANKING_STORAGE = 'berry-forest-local-expedition-ranking-v1';
 let ambienceTimer: ReturnType<typeof setTimeout> | undefined;
 const refreshAmbience = (change = false) => {
@@ -592,7 +594,7 @@ const saveStore = new SafeSaveStore<Save>(() => localStorage, STORAGE, validateS
 saved = saveStore.load(); storageError = saveStore.status === 'error';
 function renderSaveStatus() {
   const el = document.querySelector<HTMLElement>('#save-status'); if (!el) return;
-  const label = saveStore.status === 'error' ? '⚠ 저장 실패 · 설정에서 파일 보관' : saveStore.status === 'stale' ? '⚠ 다른 창에 더 높은 기록 있음 · 새로고침' : saveStore.status === 'recovered' ? '↩ 정상 기록 복구됨' : '✓ 저장됨';
+  const label = saveStore.status === 'error' ? '⚠ 저장 실패 · 설정에서 파일 보관' : saveStore.status === 'stale' ? '⚠ 다른 창에서 변경 · 파일 보관' : saveStore.status === 'recovered' ? '↩ 정상 기록 복구됨' : '✓ 저장됨';
   if (el.textContent !== label) el.textContent = label;
   el.dataset.state = saveStore.status;
 }
@@ -639,7 +641,7 @@ function persistState(force: boolean) {
     if (!state.teacherMode) { try { const raw = JSON.stringify(updateLocalRanks(parseLocalRanks(localStorage.getItem(RANKING_STORAGE)), state.nickname, state.expedition.completed)); if (localStorage.getItem(RANKING_STORAGE) !== raw) localStorage.setItem(RANKING_STORAGE, raw); } catch { /* Rank storage cannot invalidate the game save. */ } }
   }
   if (saveStore.status === 'error' && !storageError) toast('자동 저장에 실패했어요. 설정에서 저장 파일을 내려받아 주세요.');
-  if (saveStore.status === 'stale' && !staleSaveError) toast('다른 창에 더 높은 레벨 기록이 있어 덮어쓰지 않았어요. 새로고침해 이어서 해 주세요!');
+  if (saveStore.status === 'stale' && !staleSaveError) toast('다른 창에서 기록이 바뀌어 덮어쓰기를 멈췄어요. 현재 기록을 파일로 보관하고 한 창만 열어 주세요.');
   storageError = saveStore.status === 'error'; staleSaveError = saveStore.status === 'stale'; renderSaveStatus();
   if(!storageError && !staleSaveError)account.changed(operatorCheckpoint(state));
 }
@@ -1120,7 +1122,7 @@ function recordAdaptive(correct: boolean) {
 }
 function practicePickerHtml() {
   const choice = state!.settings.practice, ops: [string, string, string][] = [['auto', '🎲', '자동'], ...operationsForGrade(state!.grade).map(op => [op, OPERATION_INFO[op].icon, OPERATION_INFO[op].name] as [string, string, string])];
-  return `<div class="practice-picker"><p class="practice-title">마을 시합장에서 어떤 계산을 연습할까요?</p><div class="practice-chips" role="radiogroup" aria-label="연습할 계산">${ops.map(([id, icon, name]) => `<button type="button" class="practice-chip ${choice.operation === id ? 'selected' : ''}" data-practice-op="${id}" role="radio" aria-checked="${choice.operation === id}"><span aria-hidden="true">${icon}</span>${name}</button>`).join('')}</div><div class="practice-tiers" ${choice.operation === 'auto' ? 'hidden' : ''}><p class="practice-title">난이도는요?</p><div class="practice-chips" role="radiogroup" aria-label="난이도">${PRACTICE_TIER_NAMES.map((name, tier) => `<button type="button" class="practice-chip tier ${!adaptiveEnabled() && choice.tier === tier ? 'selected' : ''}" data-practice-tier="${tier}" role="radio" aria-checked="${!adaptiveEnabled() && choice.tier === tier}">${['🌱', '🌿', '🌳'][tier]} ${name}</button>`).join('')}<button type="button" class="practice-chip tier ${adaptiveEnabled() ? 'selected' : ''}" data-practice-adaptive role="radio" aria-checked="${adaptiveEnabled()}">✨ 자동</button></div></div><p class="practice-note" id="practice-note">${practiceNote(choice)}</p><p class="practice-note">힌트를 보고 푼 시합은 통과하지만 베리·경험치·점수는 받지 않아요.${state!.grade >= 3 ? " 100보다 작은 덧셈·뺄셈도 보상 없는 연습이에요." : ""}</p></div>`;
+  return `<div class="practice-picker"><p class="practice-title">마을 시합장에서 어떤 계산을 연습할까요?</p><div class="practice-chips" role="radiogroup" aria-label="연습할 계산">${ops.map(([id, icon, name]) => `<button type="button" class="practice-chip ${choice.operation === id ? 'selected' : ''}" data-practice-op="${id}" role="radio" aria-checked="${choice.operation === id}"><span aria-hidden="true">${icon}</span>${name}</button>`).join('')}</div><div class="practice-tiers" ${choice.operation === 'auto' ? 'hidden' : ''}><p class="practice-title">난이도는요?</p><div class="practice-chips" role="radiogroup" aria-label="난이도">${PRACTICE_TIER_NAMES.map((name, tier) => `<button type="button" class="practice-chip tier ${!adaptiveEnabled() && choice.tier === tier ? 'selected' : ''}" data-practice-tier="${tier}" role="radio" aria-checked="${!adaptiveEnabled() && choice.tier === tier}">${['🌱', '🌿', '🌳'][tier]} ${name}</button>`).join('')}<button type="button" class="practice-chip tier ${adaptiveEnabled() ? 'selected' : ''}" data-practice-adaptive role="radio" aria-checked="${adaptiveEnabled()}">✨ 자동</button></div></div><p class="practice-note" id="practice-note">${practiceNote(choice)}</p><p class="practice-note">힌트를 보고 푼 시합은 통과하지만 베리·경험치·점수는 받지 않아요.${state!.grade >= 3 ? " 쉬움 단계와 100보다 작은 덧셈·뺄셈은 보상 없는 연습이에요." : ""}</p></div>`;
 }
 function bindPracticePicker(root: ParentNode) {
   if (!state) return;
@@ -1145,17 +1147,19 @@ function openNoticeBoard() {
   if (!state) return;
   rememberMenu('notices', openNoticeBoard);
   if (!state) return;
-  const show = (id?: string) => {
+  const show = (id?: string, news = false) => {
     const notices = VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive());
     const notice = notices.find(n => n.id === id);
-    openModal(title('마을 광장', '운영자 소식') + (notice ? noticeDetailHtml(notice) : '<section class="forest-paper" id="forest-newspaper"></section><section id="forest-newspaper-critical"></section>'+christmasNotice()+mathLearningNotice(state!.level)+noticeListHtml(notices)), 'notice-modal');
+    const tabs = `<div class="notice-tabs" role="group" aria-label="읽을 소식"><button class="secondary" data-board="notices" aria-pressed="${!news}">운영자 공지</button><button class="secondary" data-board="news" aria-pressed="${news}">우리 동네 소식통</button></div>`;
+    openModal(title('마을 광장', news ? '우리 동네 소식통' : '운영자 소식') + tabs + (news ? townNewsHtml(state!) + '<section class="forest-paper" id="forest-newspaper"></section><section id="forest-newspaper-critical"></section>' : notice ? noticeDetailHtml(notice) : noticeListHtml(notices)), 'notice-modal');
+    document.querySelectorAll<HTMLButtonElement>('[data-board]').forEach(button => button.onclick = () => { show(undefined, button.dataset.board === 'news'); document.querySelector<HTMLButtonElement>(`[data-board="${button.dataset.board}"]`)?.focus(); });
     const paper=document.getElementById('forest-newspaper');if(paper)mountNewspaper(paper);
-    const critPaper=document.getElementById('forest-newspaper-critical');if(critPaper&&state)mountNewspaperCriticalBox(critPaper,state,{persist,refresh,toast,openDetective:()=>{if(state)showCriticalDetective(state,{open:openModal,persist,refresh,toast,back:openFinanceHub});}});
+    const critPaper=document.getElementById('forest-newspaper-critical');if(critPaper&&state)mountNewspaperCriticalBox(critPaper,state,{persist,refresh,toast,openDetective:()=>{if(state)showCriticalDetective(state,{open:openModal,persist,refresh,toast,back:()=>show(undefined,true)});}});
     document.querySelectorAll<HTMLButtonElement>('[data-notice]').forEach(button => button.onclick = () => show(button.dataset.notice));
     const back = document.getElementById('notice-back');
     if (back) back.onclick = () => { show(); Array.from(document.querySelectorAll<HTMLButtonElement>('[data-notice]')).find(b => b.dataset.notice === id)?.focus(); };
     if (notice) $('#notice-title').focus();
-    else document.querySelector<HTMLButtonElement>('[data-notice]')?.focus();
+    else document.querySelector<HTMLButtonElement>(news ? '[data-board="news"]' : '[data-notice]')?.focus();
     $('#modal-content').scrollTop = 0; $('#modal').scrollTop = 0;
   };
   show();
@@ -1535,15 +1539,20 @@ async function loadGlobalRankingPanel(s: Save) {
     if (current) current.innerHTML = `<p class="ranking-unavailable" role="status">${uiIcon('cloud')} 전체 랭킹에 연결하지 못했어요. 인터넷 확인 후 게시판을 다시 열어 주세요.</p>`;
   }
 }
+function showExpeditionPreparation() {
+  if (!state) return;
+  openModal(title('별빛 원정', '나눗셈을 익히며 준비해요') + `<p>${expeditionPreparation(state)}</p><button id="expedition-unlock-map" class="primary wide">내 모험 지도 보기</button><button class="secondary wide" data-close>돌아가기</button>`, 'expedition-modal');
+  $('#expedition-unlock-map').onclick = () => openStageMap();
+}
 function openExpeditionBoard() {
   if (!state) return;
   rememberMenu('expeditions', openExpeditionBoard);
   if (!state) return;
-  if (!expeditionUnlocked(state)) { openModal(title('별빛 원정', '입장 준비')+'<p>3학년 이상에서 나눗셈숲 1~10단계를 모두 마치면 열려요. 사냥 레벨과 수학숲 진도는 서로 달라요.</p><button id="expedition-unlock-map" class="primary wide">수학숲 진도 확인하기</button><button class="secondary wide" data-close>돌아가기</button>'); $('#expedition-unlock-map').onclick=openAdventureMap; return; }
+  if (!expeditionUnlocked(state)) { showExpeditionPreparation(); return; }
   const s = state, mission = s.expedition.active, next = expeditionLayout(s.expedition.completed);
   const localRanks = parseLocalRanks(localStorage.getItem(RANKING_STORAGE)), ranking = localRanks.length ? `<ol class="local-ranking">${localRanks.map((rank, id) => `<li class="${rank.nickname === s.nickname ? 'mine' : ''}"><b>${id + 1}</b><span>${escape(rank.nickname)}</span><strong>✦ ${rank.completed}회</strong></li>`).join('')}</ol>` : '<p class="note">이 기기에 원정 기록이 없어요. 새 원정을 완수해 기록을 남겨 보세요.</p>';
   const rewardStage = mission?.stage ?? next.stage;
-  openModal(title('연태쌤의 별빛 게시판', '별빛 원정') + `<p>10개의 숲을 새로운 목표로 다시 걸어요. 언제든 다시 도전할 수 있고, 틀려도 손해가 없어요.</p><p class="expedition-note">이번 원정: <b>${mission ? `${mission.stage}단계 · ${STAGES[mission.stage - 1].name}` : `${next.stage}단계 · ${STAGES[next.stage - 1].name}`}</b><br>별빛 표식 3개 · 몬스터 시합 2번 · 출구의 이야기 문제 1개<br><small>완주하면 🍓 ${expeditionBerryReward(rewardStage)}베리!</small></p>${mission ? `<p>지금까지 표식 ${mission.stars.length}/3 · 시합 ${mission.monsters.length}/2</p>` : ''}<button id="expedition-start" class="primary wide">${mission ? '진행 중인 원정 이어가기' : '새 원정 떠나기'} →</button><h3 class="title-heading">🏅 나의 칭호 · 원정 ${s.expedition.completed}번 완수</h3><div class="title-list">${EXPEDITION_TITLES.map((item, id) => `<button data-title="${id}" class="secondary ${s.selectedTitleId === 'expedition-'+id ? 'selected' : ''}" ${s.expedition.completed < item.need ? 'disabled' : ''}>${s.expedition.completed < item.need ? '🔒' : '✦'} ${item.name}<small>${item.need}번 완수${s.selectedTitleId === 'expedition-'+id ? ' · 표시 중' : ''}</small></button>`).join('')}</div><h3 class="title-heading">🏆 별빛 원정 랭킹</h3><div class="ranking-tabs" role="tablist"><button class="active" data-rank-tab="global" role="tab" aria-selected="true">🌍 전체 랭킹</button><button data-rank-tab="local" role="tab" aria-selected="false">📱 이 기기</button></div><section id="global-ranking-panel" role="tabpanel"><p class="ranking-loading">✨ 전체 탐험가 기록을 불러오는 중…</p></section><section id="local-ranking-panel" role="tabpanel" hidden><p class="ranking-note">같은 브라우저에서 플레이한 닉네임별 최고 기록이에요.</p>${ranking}</section><p class="ranking-note">전체 랭킹에는 닉네임과 별빛 원정 완료 횟수만 올라가요. 선생님 모드 기록은 제외돼요.</p>`);
+  openModal(title('연태쌤의 별빛 게시판', '별빛 원정') + `<p>10개의 숲을 새로운 목표로 다시 걸어요. 언제든 다시 도전할 수 있고, 틀려도 손해가 없어요.</p><p class="expedition-note">이번 원정: <b>${mission ? `${mission.stage}단계 · ${STAGES[mission.stage - 1].name}` : `${next.stage}단계 · ${STAGES[next.stage - 1].name}`}</b><br>별빛 표식 3개 · 몬스터 시합 2번 · 출구의 이야기 문제 1개<br><small>완주하면 🍓 ${expeditionBerryReward(rewardStage)}베리!</small></p>${mission ? `<p>지금까지 별빛 표식 ${mission.stars.length}/3 · 시합 ${mission.monsters.length}/2<br><small>완료한 목표는 저장돼요. 상점에 다녀와도 이어갈 수 있어요.</small></p>` : ''}<button id="expedition-start" class="primary wide">${mission ? '진행 중인 원정 이어가기' : '새 원정 떠나기'} →</button><h3 class="title-heading">🏅 나의 칭호 · 원정 ${s.expedition.completed}번 완수</h3><div class="title-list">${EXPEDITION_TITLES.map((item, id) => `<button data-title="${id}" class="secondary ${s.selectedTitleId === 'expedition-'+id ? 'selected' : ''}" ${s.expedition.completed < item.need ? 'disabled' : ''}>${s.expedition.completed < item.need ? '🔒' : '✦'} ${item.name}<small>${item.need}번 완수${s.selectedTitleId === 'expedition-'+id ? ' · 표시 중' : ''}</small></button>`).join('')}</div><h3 class="title-heading">🏆 별빛 원정 랭킹</h3><div class="ranking-tabs" role="tablist"><button class="active" data-rank-tab="global" role="tab" aria-selected="true">🌍 전체 랭킹</button><button data-rank-tab="local" role="tab" aria-selected="false">📱 이 기기</button></div><section id="global-ranking-panel" role="tabpanel"><p class="ranking-loading">✨ 전체 탐험가 기록을 불러오는 중…</p></section><section id="local-ranking-panel" role="tabpanel" hidden><p class="ranking-note">같은 브라우저에서 플레이한 닉네임별 최고 기록이에요.</p>${ranking}</section><p class="ranking-note">전체 랭킹에는 닉네임과 별빛 원정 완료 횟수만 올라가요. 선생님 모드 기록은 제외돼요.</p>`, 'expedition-modal');
   $('#expedition-start').onclick = beginExpedition;
   document.querySelectorAll<HTMLButtonElement>('[data-title]').forEach(b => b.onclick = () => { if (selectExpeditionTitle(s, Number(b.dataset.title))) { selectTitle(s,('expedition-'+b.dataset.title) as import('./titles').TitleId);refresh(); persist(); openExpeditionBoard(); } });
   document.querySelectorAll<HTMLButtonElement>('[data-rank-tab]').forEach(button => button.onclick = () => {
@@ -1555,11 +1564,12 @@ function openExpeditionBoard() {
 }
 function beginExpedition() {
   if (!state) return;
-  if (!expeditionUnlocked(state)) { openModal(title('별빛 원정', '입장 준비')+'<p>3학년 이상에서 나눗셈숲 1~10단계를 모두 마치면 열려요. 사냥 레벨과 수학숲 진도는 서로 달라요.</p><button id="expedition-unlock-map" class="primary wide">수학숲 진도 확인하기</button><button class="secondary wide" data-close>돌아가기</button>'); $('#expedition-unlock-map').onclick=openAdventureMap; return; }
+  if (!expeditionUnlocked(state)) { showExpeditionPreparation(); return; }
+  const resuming = !!state.expedition.active;
   state.forest = 'division';
   const resumeHere = !!state.expedition.active && state.expedition.active.stage === state.journey.stage && world.isPublicForest;
   if (!startExpedition(state)) return;
-  world.loadStage(state, !resumeHere); closeModal(); refresh(); persist(); toast('✦ 별빛 원정이 시작됐어요! 표식을 찾아보세요.');
+  world.loadStage(state, !resumeHere); closeModal(); refresh(); persist(); toast(resuming ? '✦ 별빛 원정을 이어가요! 남은 표식과 시합을 확인해 보세요.' : '✦ 별빛 원정이 시작됐어요! 표식을 찾아보세요.');
 }
 function switchStage(stage: number, forest: ForestKind = state?.forest ?? 'division', hub?: NewCurriculumUnitId) {
   if (!state || !canEnter(state, stage, forest)) return; state.world2.location=null;state.career.location=null;state.homestead.inside=false; state.forest = forest; state.hub = stage === 0 ? hub : undefined; journeyFor(state).stage = stage; state.position = stage === 0 ? { x: 0, z: 8 } : { x: 0, z: 26 }; world.loadStage(state, true); closeModal(); refresh(); persist(); toast(stage ? `${FOREST_INFO[forest].name} ${stage}단계 · ${STAGES[stage - 1].name}에 도착했어요!` : '중앙 광장에 도착했어요.');
@@ -2225,7 +2235,7 @@ $<HTMLInputElement>('#import-file').onchange = async e => {
 let saveTick = 0;
 setInterval(() => {
   refreshChristmas();
-  if (state && world.active && !document.hidden && (!($('#modal') as HTMLDialogElement).open || battle || curriculumRun)) {
+  if (state && world.active && !document.hidden && ((!($('#modal') as HTMLDialogElement).open && !tradeDialog.isOpen) || battle || curriculumRun)) {
     sessionElapsed++; state.learning.elapsedSeconds++;
     const limit = state.settings.sessionMinutes * 60;
     if (limit > 0 && sessionElapsed >= limit && !sessionExpired) { sessionExpired = true; if (!battle && !curriculumRun && !storyActivityOpen) showSessionSummary(); else toast('수업 시간이 다 되었어요. 지금 문제를 마치면 오늘 기록을 보여줄게요.'); }
@@ -2241,7 +2251,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureConte
 }
 
 if ((import.meta as unknown as { env?: { DEV?: boolean; VITE_BROWSER_TEST?: string } }).env?.DEV || import.meta.env.VITE_BROWSER_TEST === '1') {
-  const devApi = { getWorld:()=>world, openFishing, openDonation, openBank:openEnhancedBank, openStockMarket:openEnhancedStockMarket, openFinanceHub, enterFinanceForest, leaveFinanceForest, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
+  const devApi = { getWorld:()=>world, openFishing, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openStockMarket:openEnhancedStockMarket, openFinanceHub, enterFinanceForest, leaveFinanceForest, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
   Object.assign(window, { __berry: devApi }); void import('./dev-audit').then(module => module.installAudit(devApi as never));
 }
 
