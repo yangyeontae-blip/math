@@ -1,3 +1,4 @@
+import { painted, paintFloor } from './watercolor';
 import * as T from 'three';
 import { makeContactShadow, storybookMaterial } from './storybook-art';
 
@@ -46,7 +47,7 @@ export class StorybookScene {
     const otherworld=scene.children.some(o=>o.name==='world2-planetary-landscape');
     this.scene=scene;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scene.fog = null;
+    if (!painted(scene)) scene.fog = null;
     scene.updateMatrixWorld(true);
     scene.traverse(o => {
       if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial) || o.material.transparent || o.userData.xray) return;
@@ -56,12 +57,14 @@ export class StorybookScene {
       if((p.height??9)<=1.2&&(((p.width??0)>1&&(p.depth??0)>1)||(p.radiusTop??0)>3)) {
         const bounds=new T.Box3().setFromObject(o);if(bounds.max.y<2.5)this.floors.push(bounds);
       }
+      if (o.material.userData.wcGround) return;
       if (!otherworld && (p.width ?? 0) > 25 && (p.height ?? 9) <= 1.2) o.material = storybookMaterial('grass', color);
       else if (!otherworld && (p.width ?? 0) > 3 && (p.depth ?? 0) > 1 && (p.height ?? 9) < .2) o.material = storybookMaterial(indoor ? 'wood' : 'stone', color);
       // Restrict water recognition to existing large blue horizontal surfaces, not puzzles or signs.
       if ([0x59b9bf,0x8dcfc6,0xa0ded4,0x7ccada,0x7bc9dc,0x8ed4df,0x86cbd9,0x83c5d5,0x83cbd8,0x80c5db,0x79c8dc,0x75c3d5,0x89d1d9,0x88c9de,0x73c4db,0x80c9dc].includes(color) && ((p.width ?? 0) > 2 || (p.radiusTop ?? 0) > .5)) {
         o.material = storybookMaterial('water', color);
         const bounds = new T.Box3().setFromObject(o), at = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3());
+        if (painted(scene)) paintFloor(o, 'water', size.x, size.z);
         this.waterSpots.push({x:at.x,y:bounds.max.y+.025,z:at.z,radius:Math.max(.05,Math.min(1.4,Math.min(size.x,size.z)*.25))});
       }
     });

@@ -1,3 +1,4 @@
+import { classic, winterSky, tile } from './watercolor';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seasonalParticleAt } from './storybook-art';
@@ -28,8 +29,7 @@ export class ChristmasOverlay {
     this.camera = options.camera;
     this.root.name = 'christmas-overlay'; this.root.userData.christmas = true;
     this.winterScenery(scene, skip);
-    const background = scene.background; scene.background = new T.Color(0xe4e6ee);
-    this.cleanups.push(() => { scene.background = background; });
+    this.cleanups.push(winterSky(scene));
     scene.traverse(o => {
       if (!(o instanceof T.HemisphereLight || o instanceof T.DirectionalLight)) return;
       const color = o.color.clone();
@@ -241,14 +241,25 @@ export class ChristmasOverlay {
       if (o instanceof T.Mesh && o.material instanceof T.MeshStandardMaterial) {
         const original = o.material; original.color.getHSL(hsl); bounds.setFromObject(o);
         // 연못·분수 물(파란빛)은 눈으로 덮지 않고 살짝 언 물빛만 줘요.
-        const water = hsl.h > .45 && hsl.h < .72 && hsl.s > .15;
+        const kind = original.userData.wcGround;
+        const water = kind ? kind === 'water' : hsl.h > .45 && hsl.h < .72 && hsl.s > .15;
         const ground = !water && bounds.max.y < .4 && bounds.min.y < .25;
         const foliage = !water && hsl.h > .16 && hsl.h < .46 && hsl.s > .12;
         if (ground || foliage || water) {
           const key = original.uuid + (water ? '-water' : ground ? '-ground' : '-foliage'); let winter = tint.get(key);
           if (!winter) {
-            winter = original.clone(); winter.userData = {};
-            winter.color.lerp(new T.Color(water ? 0xd8eef6 : ground ? 0xf5f5f0 : 0xe7efec), water ? .3 : ground ? .94 : .72);
+            winter = original.clone(); winter.userData = kind ? {wcGround:kind} : {};
+            if (ground && kind === 'grass' && original.map) {
+              winter.map = tile('snow',original.map.repeat.x*8,original.map.repeat.y*8);
+              winter.color.setHex(0xe2efd5);
+              winter.userData.snowfield=true;
+            } else if (ground && kind === 'path') winter.color.setHex(0xe2a38f).lerp(original.color,.32);
+            else if (ground && kind === 'sand') winter.color.setHex(0xe4c7b3);
+            else if (ground && kind === 'dirt') winter.color.setHex(0x976f59);
+            else if (!classic && ground && !kind && hsl.h < .16 && hsl.s > .12) {
+              winter.color.lerp(new T.Color(0xd7b995),.48);
+            } else if (ground && kind) winter.color.lerp(new T.Color(0xb5c9dd),.52);
+            else winter.color.lerp(new T.Color(water ? 0xd8eef6 : ground ? 0xf5f5f0 : 0xe7efec), water ? .3 : ground ? .94 : .72);
             tint.set(key, winter); this.materials.push(winter);
           }
           this.originals.push({ mesh: o, material: original }); o.material = winter;

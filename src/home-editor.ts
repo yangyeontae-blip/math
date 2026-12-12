@@ -1,3 +1,4 @@
+import { disposeSky, mountSky, applyWatercolorScene, paperLayer, paintFloor } from './watercolor';
 import {decorateItemCatalog} from './item-rarity';
 import * as T from 'three';
 import { HOME_ITEMS, STARTER_BLUEPRINTS, GARDEN_PRESETS, applyGardenPreset, availableHome, blueprintIds, presetReady, type HomeObject } from './homestead';
@@ -13,18 +14,20 @@ export function showHomeEditor(s:Save,h:HomeHooks,initialKind?:number){
   h.open(`<section data-home-editor><header class="editor-header"><button id="editor-back" class="secondary">← 이전 메뉴</button><div><span>내 손으로 꾸미는 정원</span><h2>정원 꾸미기</h2></div><button id="editor-finish" class="primary">완료 · 걸어 보기</button></header><div class="editor-body"><aside class="editor-catalog"><h3>한 번에 꾸미기</h3><div id="editor-presets" class="editor-presets"></div><h3>놓을 물건</h3><label class="editor-filter">종류 <select id="editor-category"><option>전체</option><option>길·울타리</option><option>식물</option><option>생활 시설</option><option>장식</option></select></label><div id="editor-items"></div><p id="editor-wallet"></p></aside><main class="editor-stage"><div class="editor-view" id="editor-view" tabindex="0" role="group" aria-label="3D 마을 배치 화면. 물건을 고르고 바닥을 누르세요. 방향키로 위치를 고르고 Enter로 배치할 수도 있어요."></div><div class="editor-camera"><button id="editor-camera-left" aria-label="마을 보기 왼쪽 회전">↶</button><button id="editor-camera-right" aria-label="마을 보기 오른쪽 회전">↷</button><button id="editor-zoom-in" aria-label="마을 확대">＋</button><button id="editor-zoom-out" aria-label="마을 축소">−</button><button id="editor-fit">전체 보기</button><button id="editor-grid" aria-pressed="true">격자 숨기기</button></div><div class="editor-instruction" id="editor-message" role="status" aria-live="polite">① 물건 고르기 → ② 원하는 바닥 누르기</div><div class="editor-tools"><b id="editor-selection">놓인 물건을 누르면 옮기거나 보관할 수 있어요.</b><div class="editor-controls"><button id="editor-place" class="primary">여기에 놓기</button><button id="editor-rotate">↻ 물건 회전</button><button id="editor-store">보관</button><button id="editor-cancel">선택 해제</button><button id="editor-undo">↶ 되돌리기</button></div><div id="editor-nudge" class="editor-nudge" aria-label="키보드 대신 한 칸 이동"><button data-nudge="-1,0" aria-label="배치 왼쪽 한 칸">←</button><button data-nudge="0,-1" aria-label="배치 위로 한 칸">↑</button><button data-nudge="0,1" aria-label="배치 아래로 한 칸">↓</button><button data-nudge="1,0" aria-label="배치 오른쪽 한 칸">→</button><button id="editor-craft">만들기</button></div></div></main></div></section>`);
   const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E;
   const host=$('editor-view'),dialog=host.closest('dialog')!;
-  const scene=new T.Scene();scene.background=new T.Color(0xd9eddd);
+  const scene=new T.Scene();
   const camera=new T.OrthographicCamera(-22,22,22,-22,.1,140),ray=new T.Raycaster(),point=new T.Vector2();
   let renderer:T.WebGLRenderer;
-  try{renderer=new T.WebGLRenderer({antialias:true,alpha:false});}catch{host.textContent='3D 꾸미기를 열지 못했어요. 그래픽 가속을 켠 브라우저에서 다시 열어 주세요.'; $('editor-back').onclick=h.back; $('editor-finish').onclick=h.enter;return;}
+  try{renderer=new T.WebGLRenderer({antialias:true,alpha:true});}catch{host.textContent='3D 꾸미기를 열지 못했어요. 그래픽 가속을 켠 브라우저에서 다시 열어 주세요.'; $('editor-back').onclick=h.back; $('editor-finish').onclick=h.enter;return;}
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;host.append(renderer.domElement);
+  host.style.position='relative';mountSky(scene,host);applyWatercolorScene(scene,0xd9eddd);paperLayer(scene,host,s.settings.lowQuality);
   scene.add(new T.HemisphereLight(0xfff6dc,0x8fba9a,2.5));const sun=new T.DirectionalLight(0xffffff,2.4);sun.position.set(-10,25,18);scene.add(sun);
   const ownedMaterials:T.Material[]=[];
   const material=(color:number)=>{const m=new T.MeshStandardMaterial({color,roughness:.9});ownedMaterials.push(m);return m;};
   const ground=new T.Mesh(new T.BoxGeometry(25,.5,25),material(0xbcd49d));ground.position.y=-.29;scene.add(ground);
   const lawn=new T.Mesh(new T.PlaneGeometry(24,24),material(0xd7e4b8));lawn.rotation.x=-Math.PI/2;lawn.position.y=-.01;scene.add(lawn);
+  paintFloor(ground,'grass',25,25);paintFloor(lawn,'grass',24,24);
   const grid=new T.GridHelper(24,12,0x8ea678,0xaabc91);grid.position.y=.015;scene.add(grid);
-  const entry=new T.Mesh(new T.BoxGeometry(3.8,.08,1.8),material(0xe4c79a));entry.position.set(0,.03,11);scene.add(entry);
+  const entry=new T.Mesh(new T.BoxGeometry(3.8,.08,1.8),material(0xe4c79a));entry.position.set(0,.03,11);scene.add(entry);paintFloor(entry,'path',3.8,1.8);
   const root=new T.Group();scene.add(root);let ghost:T.Group|null=null,ghostKind=-1,angle=Math.PI/4,zoom=1,frame=0,disposed=false,category='전체';
   const focus=new T.Vector3();
   const markMaterial=new T.MeshBasicMaterial({color:0x4c946c,transparent:true,opacity:.42,depthWrite:false});ownedMaterials.push(markMaterial);
@@ -93,6 +96,6 @@ export function showHomeEditor(s:Save,h:HomeHooks,initialKind?:number){
   $('editor-back').onclick=()=>{edit.cancel();dispose();h.back();};$('editor-finish').onclick=()=>{edit.cancel();dispose();h.enter();};
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);
   const observer=new MutationObserver(()=>{if(!host.isConnected||!dialog.open)dispose();});observer.observe(dialog,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
-  function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();observer.disconnect();disposeGroup(root);if(ghost)disposeGroup(ghost,true);for(const o of [ground,lawn,grid,entry,mark]){o.geometry.dispose();}ownedMaterials.forEach(m=>m.dispose());(Array.isArray(grid.material)?grid.material:[grid.material]).forEach(m=>m.dispose());renderer.dispose();}
+  function dispose(){if(disposed)return;disposed=true;disposeSky(scene);cancelAnimationFrame(frame);resizeObserver.disconnect();observer.disconnect();disposeGroup(root);if(ghost)disposeGroup(ghost,true);for(const o of [ground,lawn,grid,entry,mark]){o.geometry.dispose();}ownedMaterials.forEach(m=>m.dispose());(Array.isArray(grid.material)?grid.material:[grid.material]).forEach(m=>m.dispose());renderer.dispose();}
   rebuild();catalog();presets();if(initialKind!==undefined){edit.choose(initialKind);focusSelection();}updatePreview();resize();
 }

@@ -247,3 +247,53 @@
 ### 지시 3 — 선생님께 물을 것
 
 - 추가 결정이 필요한 항목은 없습니다. 학습 중 자동 거절은 상대에게 기존 일반 거절 문구로 표시하며, 기존 상점거리 거래도 한가한 상태에서는 유지했습니다.
+
+## 지시 G2
+
+2026-12-12 · feat/berry-2.0-graphics · 기준 3e2bc76. A 광장·수련장과 기존 화면 4장을 비교했다. 작업 결과는 로컬에만 있다. 커밋·푸시·배포는 하지 않았다.
+
+### 변경 파일
+
+- 신설한 `src/watercolor.ts`에서 기존 하늘색을 장면 키로 쓴다. 같은 색을 쓰는 장면은 SCENES.md에서 원경도 같다. 배경은 장면 진입 시 SRGB로 읽고 완료 전에는 기존 색을 유지한다. 이전 텍스처를 해제하고 늦게 도착한 응답은 버린다. 안개는 원경 하단 20%의 평균색을 쓰며 기존 거리와 안개가 없던 장면을 유지한다.
+- `src/world.ts`, `src/storybook-scene.ts`에서 장면 진입과 재질 처리를 연결했다. `src/village-art.ts`, `src/finance-forest-world.ts`, `src/home-editor.ts`, `src/world-two-planet.ts`, `src/christmas-overlay.ts`에서 개별 지형·행사 재질을 처리한다. 사냥터와 광장의 기본 지형은 world.ts에서 생성한다.
+- `public/sw.js`는 v5 캐시에 manifest의 WebP 19개를 사전 저장한다. `scripts/common-manifest.json`에 변경 모듈·시험·워커와 기존 G1 파일을 포함해 31개 경로의 해시를 반영했다. G1 원본은 수정하지 않았다. `tests/watercolor.test.ts`를 신설하고 이 문서에 기록했다.
+- 규칙·저장 v28·서버·실시간 통신·보호 시험은 변경하지 않았다. 기존 미추적 피드백 시험 파일 2개도 그대로 뒀다.
+
+### 적용 범위 및 선택
+
+|장면|수|처리|
+|---|---:|---|
+|마을 광장|12|마을별 원경과 잔디·길, 낚시터는 광장 원경과 연못 물·모래·선착장 목재 공유|
+|나눗셈숲|10|단계별 원경, 8단계 눈밭|
+|곱셈·덧셈·뺄셈숲|3|각 10단계가 gold·spring·autumn을 공유. 부속 활동은 해당 숲을 유지|
+|사냥터|4|autumn·canyon·moon·canyon, 잔디·모래·흙과 캠프 길|
+|상점거리·아카데미·금융의 숲·수련장·집 마당·집 실내·편집기·크리스마스|8|실내는 외곽만 원경, 수련장은 모래와 잔디, 겨울은 공개 광장·상점거리에서 푸른 눈과 기존 길 대비 유지|
+|세계 2 지역·보스·별 공부 숲|19|13+3+3. 기존 행성 색과 광맥을 유지하고 중성에 가까운 눈 타일을 바탕으로 쓰며 협곡·수림은 흙·잔디 사용|
+|합계|56|표 기준 예외 없음. 연산숲 실제 단계는 총 40개|
+
+수채 모드는 울타리 너머 원경이 보이도록 연산숲 바깥 잔디의 추가 폭을 80에서 3으로 줄였다. 이동 영역·충돌·문·HUD는 그대로다. 7종 타일의 반복 비율을 지형 크기에 맞추고 같은 타일은 소스를 공유한다. 일반 품질에서 기존 잎·행성 셰이더에 안료 효과를 연결하고 캔버스 바로 뒤에 포인터 입력을 받지 않는 종이 레이어를 둔다. 저사양은 새 안료 효과·종이만 끈다. 새 애니메이션은 없다. `?look=classic`은 기존 재질·단색·바깥 잔디 폭을 복원한다. leaf_shadow는 사전 저장만 하며 별도 수관 레이어는 추가하지 않았다.
+
+### 검증 및 남은 확인
+
+- 최초 pnpm 실행에서 저장소 경로 차이로 node_modules 재설치가 시작돼 DNS 차단으로 실패했다. 온라인 설치 승인 요청도 실패했다. 잠금 파일 SHA-1이 같은 로컬 사본에서 패키지를 작업 폴더에 복원했다. 재설치를 피하려고 아래 세 명령에만 pnpm 옵션 `--config.verify-deps-before-run=false`를 사용했다. 프로젝트 설정·잠금 파일은 그대로다.
+- `pnpm exec tsc --noEmit` 통과. `pnpm test` 634/634 통과, 건너뜀 0. 신규 5개는 56행 대응과 진입 코드, 경로·용량, 겨울 전환 응답 순서, classic, 저사양과 셰이더 소스 연결을 검사한다. `pnpm build` 성공, 500 kB 초과 청크 경고가 있다.
+- wc2 전체 3,021,850바이트. 원본과 dist/art/wc2 일치. node --check public/sw.js와 git diff --check 통과. 빌드한 서비스 워커를 Node VM에서 모의 캐시로 실행해 오프라인 WebP 19개 모두 적중했다. 실제 브라우저의 설치·갱신은 미확인이다.
+- `node scripts/check-common.mjs`는 작업 전후 동일하게 src/expedition.ts에서 실패한다. 기존 불일치는 이 파일과 src/feedback-view.ts, src/notices.ts, src/save-storage.ts, tests/notices.test.ts, src/village-boards.css, src/forest-newspaper.ts 총 7개다. 이들 해시와 검사 규칙은 변경하지 않았다. 다른 저장소와 동기화하지 않았다.
+- 팀장 화면 확인이 필요하다. 실제 WebGL 컴파일·프레임·모바일 메모리는 미검증이다. 눈 광장과 상점거리에서 길·연못 대비와 행사 해제, 수련장 모래와 잔디, 네 숲 가장자리와 나눗셈 8단계, 사냥터 3·4와 행성 보스의 어두운 지형, 실내·편집기의 격자와 버튼, 모바일 세로 원경 및 품질 재전환 시 HUD 순서를 classic과 비교한다.
+
+## 지시 G3
+
+- 지형 타일은 로드 시 명암을 정규화하고 숲 바닥은 기존색 65%와 숲별 보정색 35%를 섞었다. 조명 전 틴트는 덧셈 #A6CB84, 뺄셈 #D89C78, 곱셈 #DDC889, 나눗셈 1~10단계 순서로 #64C9A7 #66C2A9 #79CBB4 #5EC2BD #7AC0A5 #78D2CF #67ACD3 #A2D7E4 #68B8C3 #6ACCB4다.
+- 일반 사냥터는 HUNT_ZONES 기준 0~3이다. 인덱스 4부터 세계 2 행성이다. 달빛·별빛 사냥터와 행성은 어두운 바닥, 밝은 길, 더 밝은 야영지 순으로 구성했다. 수련장은 모래·잔디의 기존 색을 사용한다. 겨울 광장·상점거리는 크림 눈에 청회색 음영과 따뜻한 포장색을 넣었다. 옆면 명암과 정적 안개 평면은 일반 품질에 적용한다. classic은 기존 경로를 유지한다.
+- src/watercolor.ts, src/world.ts, src/world-two-planet.ts, src/christmas-overlay.ts, tests/watercolor.test.ts 및 해당 scripts/common-manifest.json 해시를 갱신했다. 저장 v28, 규칙, 서버, 보호 시험과 원본 그림은 유지했다.
+- pnpm --config.verify-deps-before-run=false 옵션으로 exec tsc --noEmit, test 636/636, build 통과. 500 kB 초과 청크 경고가 있다. 숲 간 sRGB 거리 40 이상과 야간 HSL 명도 상한을 검사한다. check-common은 기존 src/expedition.ts 불일치로 실패한다. Chromium 실행 권한과 추가 승인 요청 실패로 G3 실제 화면·모바일 성능은 미확인이다.
+
+## 지시 G4
+- 비교 사진 4~6과 PC·모바일 개별 사진, 목표 시안을 참고해 배경 채도 73%, 상하 비네트, HUD 대비를 조정했다. 지정색 계산 대비는 8.87:1 이상이다.
+- 배경 이미지를 투명 WebGL 캔버스 뒤에 두고 문제 창에서 그림만 0.25초 감광한다. 첫 그림은 1초 페이드인한다.
+- 흙빛 옆면, 안개와 접지 그림자, 겨울 광장 눈·잔디 및 분홍 석재 길을 보강했다.
+- 설정 보통·약하게·끄기는 berry-look에 저장한다. 끄기는 기존 하늘과 바닥 질감을 유지하며 ?look=classic은 전체 옛 룩을 우선한다. 첫 안내는 4초다.
+- 장면별 요청과 텍스처 해제, 모바일·저사양 1024×576 JPEG 9개와 SW v6 사전 캐시, 모바일 종이 레이어 생략을 적용했다.
+- 변경 파일은 src/{main,look,watercolor,world,home-editor,village-art,christmas-overlay,world-two-planet}.ts, src/watercolor.css, public/sw.js, public/art/wc2/*_1024.jpg, tests/look.test.ts와 이 문서다.
+- pnpm 저장소 재설치 중 DNS 차단으로 동일 잠금 파일의 로컬 의존성을 복원했다. --config.verify-deps-before-run=false로 tsc, test 638/638, build 통과. 번들 크기 경고가 있다.
+- 브라우저 실행 권한 차단과 승인 요청 실패로 빌드 화면·실기기 성능은 미확인이다. 커밋·푸시·배포 없음.

@@ -1,3 +1,4 @@
+import { paintFloor } from './watercolor';
 import * as T from 'three';
 import { storybookMaterial } from './storybook-art';
 
@@ -63,11 +64,11 @@ export function gardenLamp(g:T.Object3D,x:number,z:number){
  const cap=piece(g,0x6f7377,new T.ConeGeometry(.42,.32,4),x,3,z);cap.rotation.y=Math.PI/4;orb(g,0xaeb042,x,3.22,z,.12,1.3);
 }
 export function stoneLane(g:T.Object3D,x:number,z:number,width:number,length:number){
- const a=VILLAGE_ART;block(g,a.edge,x,.035,z,width+.24,.07,length+.24);block(g,a.cream,x,.08,z,width,.08,length);
+ const a=VILLAGE_ART;block(g,a.edge,x,.035,z,width+.24,.07,length+.24);paintFloor(block(g,a.cream,x,.08,z,width,.08,length),'path',width,length);
  // Broad paving stones rather than dense geometric noise.
  for(let row=0;row<Math.floor(length/1.4);row++)for(let col=0;col<Math.floor(width/1.45);col++){
   const px=x-width/2+.73+col*1.45,pz=z-length/2+.7+row*1.4;
-  block(g,(row+col)%3===0?0xefdfbf:0xf8ecd5,px,.127,pz,1.35,.015,1.28);
+  paintFloor(block(g,(row+col)%3===0?0xefdfbf:0xf8ecd5,px,.127,pz,1.35,.015,1.28),'path',1.35,1.28);
  }
  const edging:{x:number;y:number;z:number;scaleX:number;scaleZ:number;angle:number}[]=[];
  // Small irregular shoulders soften the straight strip without covering its walking surface.
@@ -80,7 +81,8 @@ export function stoneLane(g:T.Object3D,x:number,z:number,width:number,length:num
 export function plazaGarden(){
  const g=new T.Group(),a=VILLAGE_ART;
  const disc=piece(g,a.edge,new T.CylinderGeometry(7.8,7.8,.12,64),0,.06,2);
- disc.receiveShadow=true;piece(g,a.cream,new T.CylinderGeometry(7.55,7.55,.09,64),0,.16,2);
+ disc.receiveShadow=true;
+ paintFloor(piece(g,a.cream,new T.CylinderGeometry(7.55,7.55,.09,64),0,.16,2),'path',15.1,15.1);
  for(let i=0;i<40;i++){const angle=i*Math.PI/20;const stone=block(g,i%2?a.trim:a.edge,Math.cos(angle)*7.6,.23,2+Math.sin(angle)*7.6,.78,.12,.3);stone.rotation.y=-angle+Math.PI/2;}
  // Inset arcs provide paving detail without obscuring navigation.
  for(const r of [3.4,5.5]){const ring=piece(g,0xe3d0ab,new T.TorusGeometry(r,.025,4,64),0,.215,2);ring.rotation.x=Math.PI/2;ring.castShadow=false;}
@@ -93,7 +95,8 @@ export function plazaGarden(){
 export function lotusLake(halfX:number,halfZ:number,corner:number){
  const g=new T.Group();
  const shape=(hx:number,hz:number,r:number)=>{const s=new T.Shape();s.moveTo(-hx+r,-hz);s.lineTo(hx-r,-hz);s.quadraticCurveTo(hx,-hz,hx,-hz+r);s.lineTo(hx,hz-r);s.quadraticCurveTo(hx,hz,hx-r,hz);s.lineTo(-hx+r,hz);s.quadraticCurveTo(-hx,hz,-hx,hz-r);s.lineTo(-hx,-hz+r);s.quadraticCurveTo(-hx,-hz,-hx+r,-hz);return s;};
- const flat=(hx:number,hz:number,r:number,c:number,y:number)=>{const m=piece(g,c,new T.ShapeGeometry(shape(hx,hz,Math.max(.2,r)),12),0,y,0);m.rotation.x=-Math.PI/2;m.castShadow=false;return m;};
+ const flat=(hx:number,hz:number,r:number,c:number,y:number)=>{const m=piece(g,c,new T.ShapeGeometry(shape(hx,hz,Math.max(.2,r)),12),0,y,0);m.rotation.x=-Math.PI/2;m.castShadow=false;
+ paintFloor(m,c===0xe9d8aa?'sand':c===0x9fc98b?'grass':'water');return m;};
  flat(halfX+.65,halfZ+.65,corner+.65,0xe9d8aa,.035); // 모래 둑
  flat(halfX+.2,halfZ+.2,corner+.2,0x9fc98b,.05); // 물가 풀
  flat(halfX,halfZ,corner,0x86d3d0,.075); // 얕은 물
@@ -224,8 +227,8 @@ export function academyBuilding(){
 }
 export function academyInterior(){
  const g=new T.Group(),a=VILLAGE_ART;
- block(g,a.wood,0,-.35,0,19,.7,15);block(g,0xf1e3c3,0,.025,0,18,.05,14);
- for(let i=0;i<22;i++)block(g,i%3?0xdac29a:0xcdb089,-8.55+i*.8,.065,0,.76,.03,13.7);
+ paintFloor(block(g,a.wood,0,-.35,0,19,.7,15),'wood',19,15);paintFloor(block(g,0xf1e3c3,0,.025,0,18,.05,14),'wood',18,14);
+ for(let i=0;i<22;i++)paintFloor(block(g,i%3?0xdac29a:0xcdb089,-8.55+i*.8,.065,0,.76,.03,13.7),'wood',0.76,13.7);
  block(g,0xf4e7cb,0,2.7,-7,19,5.4,.35);block(g,0x527e6e,0,.8,-6.78,18,1.6,.12);
  for(let i=0;i<19;i++)block(g,0xc9bd8c,-8.6+i*.95,.8,-6.66,.07,1.55,.06);
  block(g,0xd8bd7b,0,1.63,-6.6,18,.12,.15);

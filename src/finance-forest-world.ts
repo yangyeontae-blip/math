@@ -1,3 +1,4 @@
+import { paintFloor, type Ground } from './watercolor';
 import * as T from 'three';
 
 export const FINANCE_FOREST_GATE_SPOT = {
@@ -36,11 +37,13 @@ function addBox(
   w: number,
   h: number,
   d: number,
+  kind?: Ground,
 ) {
   const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(color));
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
+  if (kind) paintFloor(m,kind,w,d);
   parent.add(m);
   return m;
 }
@@ -250,20 +253,20 @@ export function buildFinanceForestScene(): {
   const staticGroup = new T.Group();
 
   // 잔디 바닥과 흙 단면
-  addBox(staticGroup, 0x86ba7c, 0, -0.55, 0, 42, 1.1, 38);
-  addBox(staticGroup, 0x8a6d4b, 0, -1.3, 0, 41, 0.5, 37);
+  addBox(staticGroup, 0x86ba7c, 0, -0.55, 0, 42, 1.1, 38, 'grass');
+  addBox(staticGroup, 0x8a6d4b, 0, -1.3, 0, 41, 0.5, 37, 'dirt');
 
   // 중앙 원형 돌광장과 다섯 갈래 산책길 + 디딤돌 포인트
   addCyl(staticGroup, 0xe7dcc0, 0, 0.04, 0, 4.7, 4.9, 0.08, 24);
   addCyl(staticGroup, 0xd8c8a3, 0, 0.055, 0, 1.65, 1.75, 0.05, 18); // 광장 중앙 문양 돌
-  addBox(staticGroup, 0xe7dcc0, 0, 0.035, 6.2, 3.2, 0.07, 12.5);
-  addBox(staticGroup, 0xe7dcc0, 0, 0.035, -2.5, 2.8, 0.07, 5.4);
-  addBox(staticGroup, 0xe7dcc0, -5.6, 0.035, 2.2, 10.5, 0.07, 2.4);
-  addBox(staticGroup, 0xe7dcc0, 5.6, 0.035, 2.2, 10.5, 0.07, 2.4);
-  addBox(staticGroup, 0xe7dcc0, -5.6, 0.035, -5.5, 10.5, 0.07, 2.2);
-  addBox(staticGroup, 0xe7dcc0, 5.6, 0.035, -5.5, 10.5, 0.07, 2.2);
-  addBox(staticGroup, 0xe7dcc0, -9.2, 0.035, -2.0, 2.2, 0.07, 8.8);
-  addBox(staticGroup, 0xe7dcc0, 9.2, 0.035, -2.0, 2.2, 0.07, 8.8);
+  addBox(staticGroup, 0xe7dcc0, 0, 0.035, 6.2, 3.2, 0.07, 12.5, 'path');
+  addBox(staticGroup, 0xe7dcc0, 0, 0.035, -2.5, 2.8, 0.07, 5.4, 'path');
+  addBox(staticGroup, 0xe7dcc0, -5.6, 0.035, 2.2, 10.5, 0.07, 2.4, 'path');
+  addBox(staticGroup, 0xe7dcc0, 5.6, 0.035, 2.2, 10.5, 0.07, 2.4, 'path');
+  addBox(staticGroup, 0xe7dcc0, -5.6, 0.035, -5.5, 10.5, 0.07, 2.2, 'path');
+  addBox(staticGroup, 0xe7dcc0, 5.6, 0.035, -5.5, 10.5, 0.07, 2.2, 'path');
+  addBox(staticGroup, 0xe7dcc0, -9.2, 0.035, -2.0, 2.2, 0.07, 8.8, 'path');
+  addBox(staticGroup, 0xe7dcc0, 9.2, 0.035, -2.0, 2.2, 0.07, 8.8, 'path');
 
   // 마을 밀도와 온기를 채우는 꽃밭·낮은 울타리·그루터기·피크닉 소품
   const flowers: [number, number, number][] = [

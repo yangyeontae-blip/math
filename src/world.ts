@@ -1,3 +1,4 @@
+import { setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
 import {createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
 import {OUTFIT_ART} from './equipment-art';
 import {itemRarity,ITEM_RARITIES} from './item-rarity';
@@ -90,7 +91,12 @@ function mesh(geo: T.BufferGeometry, color: number, x = 0, y = 0, z = 0, parent?
 function ball(p: T.Object3D, color: number, x: number, y: number, z: number, sx = 1, sy = sx, sz = sx) {
   const m = mesh(activeSphere, color, x, y, z, p); m.scale.set(sx, sy, sz); return m;
 }
-function box(p: T.Object3D, color: number, x: number, y: number, z: number, w: number, h: number, d: number) { return mesh(cachedBox(w, h, d), color, x, y, z, p); }
+function box(p: T.Object3D, color: number, x: number, y: number, z: number, w: number, h: number, d: number, kind?: Ground) {
+  const floor = mesh(cachedBox(w, h, d), color, x, y, z, p);
+  if (kind) paintFloor(floor,kind,w,d);
+  if (kind && h >= .8 && y >= -.55 && p instanceof T.Scene) edgeMist(p,w,d,z,y-h/2-.12);
+  return floor;
+}
 function cylinder(p: T.Object3D, color: number, x: number, y: number, z: number, top: number, bottom: number, h: number, sides = 16) { return mesh(cachedCylinder(top, bottom, h, sides), color, x, y, z, p); }
 
 const skywardKit:SkywardKit={ball,box,cylinder,mesh};
@@ -695,10 +701,13 @@ export class World {
   active = false; paused = true; inRoom = false; onCollect = (_id: number) => {}; onStar = (_id: number) => {}; onInteract = (_id: string) => {}; onAttack = (_id: string | null) => {}; onNear = (_name: string | null, _id: string | null) => {}; onJump = () => {}; onRescue = () => {}; onStageLoaded = (_stage: number) => {};
   private roomActivity:{id:number;kind:RoomActionKind;stand:T.Vector3;book:T.Group|null;page:number;bench?:string}|null=null;
   private roomActivityPanel!:HTMLDivElement;
-  constructor(private container: HTMLElement) {
-    this.scene.background = new T.Color(0xd0eade); this.scene.fog = new T.Fog(0xd0eade, 58, 112);
+  constructor(private container: HTMLElement, initialLow=false) {
+    this.lowQuality=initialLow;
+    mountSky(this.scene,container);
+    applyWatercolorScene(this.scene, 0xd0eade, 58, 112);
     const touchDevice = matchMedia('(pointer: coarse)').matches;
-    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: false, powerPreference: 'high-performance' }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
+    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: true, powerPreference: 'high-performance' }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
+    paperLayer(this.scene,container,initialLow);
     this.camera = new T.OrthographicCamera(-18, 18, 14, -14, .1, 140);
     this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure;
     this.scene.add(new T.HemisphereLight(STORYBOOK_LIGHTING.sky, STORYBOOK_LIGHTING.ground, STORYBOOK_LIGHTING.hemisphereIntensity)); this.sun = new T.DirectionalLight(STORYBOOK_LIGHTING.sun, STORYBOOK_LIGHTING.sunIntensity); this.sun.position.set(-15, 30, 15); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -34, right: 34, top: 32, bottom: -30, far: 85 }); this.sun.shadow.normalBias = .035; this.sun.shadow.bias = -.00015; this.scene.add(this.sun);
@@ -763,11 +772,11 @@ export class World {
     };
   }
   private buildVillage(theme: VillageTheme = VILLAGE_THEMES.division) {
-    this.scene.background=new T.Color(theme.sky);this.scene.fog=new T.Fog(theme.sky,58,112);
-    box(this.scene,theme.ground,0,-.55,0,51,1.1,41);box(this.scene,theme.groundDeep,0,-1.3,0,50,.5,40);
-    box(this.scene,theme.path,0,.02,5,4,.06,29);box(this.scene,theme.path,-7,.025,2,14,.07,4);box(this.scene,theme.path,12,.025,-2,25,.07,4);
+    applyWatercolorScene(this.scene, theme.sky, 58, 112);
+    box(this.scene,theme.ground,0,-.55,0,51,1.1,41, 'grass');box(this.scene,theme.groundDeep,0,-1.3,0,50,.5,40, 'dirt');
+    box(this.scene,theme.path,0,.02,5,4,.06,29, 'path');box(this.scene,theme.path,-7,.025,2,14,.07,4, 'path');box(this.scene,theme.path,12,.025,-2,25,.07,4, 'path');
     stoneLane(this.scene,0,6,4.4,27);stoneLane(this.scene,-7,2,14,4);stoneLane(this.scene,12,-2,24,4);
-    for (const end of Object.values(PLAZA_COMBAT_GATES)) { const dx = end.x + 11, dz = end.z - 2, path = box(this.scene, theme.path, (-11 + end.x) / 2, .04, (2 + end.z) / 2, 3.8, .08, Math.hypot(dx, dz)); path.rotation.y = Math.atan2(dx, dz); }
+    for (const end of Object.values(PLAZA_COMBAT_GATES)) { const dx = end.x + 11, dz = end.z - 2, path = box(this.scene, theme.path, (-11 + end.x) / 2, .04, (2 + end.z) / 2, 3.8, .08, Math.hypot(dx, dz), 'path'); path.rotation.y = Math.atan2(dx, dz); }
     this.scene.add(plazaGarden());districtBorder(this.scene,49,39);
     PLAZA_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchPlaza'+i,x,z,r));
     const fountain=fountainModel();fountain.position.set(-3,0,0);this.scene.add(fountain);this.colliders.push({x:-3,z:0,r:1.95});
@@ -777,7 +786,7 @@ export class World {
     cylinder(this.scene,0xf1deb4,arena.x,.08,arena.z,2.4,2.4,.1,32);
     this.addEntity('arena','신비 · 수학 시합',arena.x,arena.z,makeCharacter(3,8,4));
     // 광장 연못 서쪽 선착장 옆 낚시터: 낚싯대 거치대, 미끼 바구니, 작은 간판. 수학자 카드를 다 모으면 황금 낚싯대와 명패가 생겨요.
-    {const dock=new T.Group();box(dock,0x9a7650,0,.08,0,1.5,.16,1.1);cylinder(dock,0x7b5a3e,-.55,.6,-.35,.06,.07,1.1,8);cylinder(dock,0x7b5a3e,.55,.6,-.35,.06,.07,1.1,8);box(dock,0x8a6448,0,1.12,-.35,1.3,.08,.1);
+    {const dock=new T.Group();box(dock,0x9a7650,0,.08,0,1.5,.16,1.1, 'wood');cylinder(dock,0x7b5a3e,-.55,.6,-.35,.06,.07,1.1,8);cylinder(dock,0x7b5a3e,.55,.6,-.35,.06,.07,1.1,8);box(dock,0x8a6448,0,1.12,-.35,1.3,.08,.1);
      const rod=new T.Group();rod.position.set(.15,.55,.1);rod.rotation.z=-.9;cylinder(rod,0x6b4a2f,0,0,0,.025,.035,1.9,6);rod.userData.fishingRod=true;dock.add(rod);
      const gold=new T.Group();gold.position.set(-.35,.55,.1);gold.rotation.z=.9;cylinder(gold,0xf2c14e,0,0,0,.03,.045,1.9,6);ball(gold,0xffe08a,0,.95,0,.07);box(gold,0xe0a832,0,-.95,0,.12,.12,.12);gold.visible=this.fishingTrophyOn;gold.userData.goldenRod=true;dock.add(gold);
      const plaque=box(dock,0xe8b84a,.55,.42,.42,.5,.3,.05);plaque.visible=this.fishingTrophyOn;plaque.userData.goldenRod=true;
@@ -814,8 +823,8 @@ export class World {
   }
   enterMarket(s:Save) {
     this.clearInput();this.clearMap();this.inMarket=true;this.inRoom=false;s.room.inside=false;s.homestead.inside=false;this.stage=0;this.forest=s.forest;this.platforms=[];
-    this.scene.background=new T.Color(0xd4e9df);this.scene.fog=new T.Fog(0xd4e9df,58,112);
-    box(this.scene,VILLAGE_ART.grass,0,-.55,0,51,1.1,41);box(this.scene,VILLAGE_ART.earth,0,-1.3,0,50,.5,40);this.buildMarket();this.scene.add(marketGarden());MARKET_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchMarket'+i,x,z,r));
+    applyWatercolorScene(this.scene, 0xd4e9df, 58, 112);
+    box(this.scene,VILLAGE_ART.grass,0,-.55,0,51,1.1,41, 'grass');box(this.scene,VILLAGE_ART.earth,0,-1.3,0,50,.5,40, 'dirt');this.buildMarket();this.scene.add(marketGarden());MARKET_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchMarket'+i,x,z,r));
     this.addEntity('weapon', shopInteraction(0) + ' · 강지후', MARKET_SHOPS[0].x, MARKET_SHOPS[0].z+MARKET_DOOR_OFFSET, makeCharacter(1, 6, 1));
     this.addEntity('outfit', shopInteraction(1) + ' · 오지후', MARKET_SHOPS[1].x, MARKET_SHOPS[1].z+MARKET_DOOR_OFFSET, makeCharacter(2, 4, 2));
     this.addEntity('ride', shopInteraction(3) + ' · 나현이', MARKET_SHOPS[3].x, MARKET_SHOPS[3].z+MARKET_DOOR_OFFSET, makeCharacter(0, 10, 6));
@@ -856,14 +865,14 @@ export class World {
   /** Different silhouettes and generous lanes make each merchant easy to recognise and approach. */
   private buildMarket() {
     const wood=0x886348,cream=0xf7e7c8,stone=0x9eaa9b;
-    box(this.scene,0xe3d2ad,0,.045,-8,43,.07,20);
+    box(this.scene,0xe3d2ad,0,.045,-8,43,.07,20, 'sand');
     // Two simple streets with no overhead flags, flower crates or repeated signs.
-    for(const z of [.4,-9.8])box(this.scene,0xf0e5ce,0,.095,z,43,.025,3.4);
+    for(const z of [.4,-9.8])box(this.scene,0xf0e5ce,0,.095,z,43,.025,3.4, 'path');
     for(const {x,z,kind}of MARKET_SHOPS){
       const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(MARKET_SCALE);this.scene.add(g);
       const accent=[0x638e8b,0xda9da7,0x8cae77,0xc6a272,0xb29ac9,0x729a91][kind];
       // Shared stone plinth, window garden and small paved doorstep unify the district.
-      box(g,VILLAGE_ART.edge,0,.1,0,4.6,.2,4.2);
+      box(g,VILLAGE_ART.edge,0,.1,0,4.6,.2,4.2,'wood');
       flowerBed(g,-2.3,-1.4,1.4,Math.PI/2);
       flowerBed(g,2.3,-1.4,1.4,Math.PI/2);
       const block=(color:number,px:number,y:number,pz:number,w:number,h:number,d:number)=>box(g,color,px,y,pz,w,h,d);
@@ -973,14 +982,17 @@ export class World {
     if (gate) { gate.name = '별빛 원정 출구'; gate.label.textContent = gate.name; }
   }
   private buildHunt(stage: number) {
-    const base = STAGES[stage - 1], palette = FOREST_PALETTES[this.forest], spec = palette ? { ...base, ...palette } : base, size = stageSize(stage); this.platforms = stagePlatforms(stage); this.scene.background = new T.Color(spec.sky); this.scene.fog = new T.Fog(spec.sky, 55, 120);
-    box(this.scene, spec.ground, 0, -.55, 0, size.x * 2, 1.1, size.z * 2); box(this.scene, 0x708f71, 0, -1.3, 0, size.x * 2 - 1, .5, size.z * 2 - 1);
-    // 숲 가장자리: 바깥 들판과 덤불 울타리를 둘러 빈 공간이 보이지 않게 해요.
-    box(this.scene, new T.Color(spec.ground).multiplyScalar(.85).getHex(), 0, -.62, 0, size.x * 2 + 80, 1.1, size.z * 2 + 80);
+    const base = STAGES[stage - 1], palette = FOREST_PALETTES[this.forest], spec = palette ? { ...base, ...palette } : base, size = stageSize(stage); this.platforms = stagePlatforms(stage); applyWatercolorScene(this.scene, spec.sky, 55, 120);
+    const surface = spec.sky === 0xd9e9f4 ? 'snow' : 'grass';
+    const ground = classic ? spec.ground : forestTint(this.forest,spec.ground);
+    box(this.scene, ground, 0, -.55, 0, size.x * 2, 1.1, size.z * 2, surface); box(this.scene, 0x708f71, 0, -1.3, 0, size.x * 2 - 1, .5, size.z * 2 - 1, 'dirt');
+    // 수채 원경이 울타리 너머로 보이도록 외곽 잔디만 좁혀요.
+    const fringe = classic ? 80 : 3;
+    box(this.scene, new T.Color(ground).multiplyScalar(.85).getHex(), 0, -.62, 0, size.x * 2 + fringe, 1.1, size.z * 2 + fringe, surface);
     for (let x = -size.x; x <= size.x; x += 2.6) for (const z of [-size.z + .4, size.z - .4]) ball(this.scene, spec.foliage, x, .4, z, 1.15, .8, 1.15);
     for (let z = -size.z + 2.6; z < size.z; z += 2.6) for (const x of [-size.x + .4, size.x - .4]) ball(this.scene, spec.foliage, x, .4, z, 1.15, .8, 1.15);
-    box(this.scene, spec.accent, 0, .02, 0, 3.8, .06, size.z * 2 - 5); for (const z of [14, 0, -15]) box(this.scene, spec.accent, 0, .025, z, size.x * 2 - 10, .06, 2.6);
-    this.platforms.forEach(p => { box(this.scene, 0xa8a88c, p.x, p.h / 2, p.z, p.w, p.h, p.d); box(this.scene, spec.accent, p.x, p.h + .02, p.z, p.w + .05, .08, p.d + .05); });
+    box(this.scene, spec.accent, 0, .02, 0, 3.8, .06, size.z * 2 - 5, 'path'); for (const z of [14, 0, -15]) box(this.scene, spec.accent, 0, .025, z, size.x * 2 - 10, .06, 2.6, 'path');
+    this.platforms.forEach(p => { box(this.scene, 0xa8a88c, p.x, p.h / 2, p.z, p.w, p.h, p.d); box(this.scene, spec.accent, p.x, p.h + .02, p.z, p.w + .05, .08, p.d + .05, 'path'); });
     this.addEntity('village', '베리숲 마을로 돌아가기', 0, size.z - 5, this.gate(0x6eb7a1)); this.addEntity('next', stage === 10 ? (this.forest === 'multiplication' ? '구구단 햇살문' : this.forest === 'division' ? '마지막 축하문' : '완주 축하문') : `다음 길 · ${STAGES[stage].name}`, 0, -size.z + 5, this.gate(FOREST_GATES[this.forest]));
     // 숲·단계마다 몬스터 배치를 뒤집거나 돌려서 어느 숲이나 똑같아 보이지 않게 해요(번호와 보상은 그대로).
     const variant = (Math.max(0, ['addition', 'subtraction', 'multiplication', 'division'].indexOf(this.forest)) * 3 + stage) % 8, choppable = stageTrees(stage);
@@ -1030,6 +1042,8 @@ export class World {
   private mergeStaticScenery() {
     this.storybook.prepare(this.scene,this.inRoom||this.inAcademy,this.inMarket||this.inFinanceForest,this.stage>0,VILLAGE_THEMES[this.forest].foliage??0x75a669);
     this.storybook.quality(this.lowQuality);
+    const mist = this.scene.getObjectByName('wc-edge-mist');
+    if (mist) mist.visible = !this.lowQuality;
     this.trimSmallShadows();
     const keep = new Set<T.Object3D>();
     const note = (value: unknown) => { if (value instanceof T.Object3D) keep.add(value); else if (value && typeof value === 'object' && 'mesh' in value && (value as { mesh: unknown }).mesh instanceof T.Object3D) keep.add((value as { mesh: T.Object3D }).mesh); };
@@ -1070,7 +1084,7 @@ export class World {
   }
   loadStage(s: Save, fresh = false) {
     this.clearInput(); this.clearMap(); this.inRoom = false; s.room.inside = false; s.homestead.inside=false; this.forest = s.forest; const journey = journeyFor(s); this.stage = journey.stage;
-    this.scene.background = new T.Color(0xd0eade); this.scene.fog = new T.Fog(0xd0eade, 58, 112); this.platforms = this.stage===0 ? [] : stagePlatforms(this.stage);
+    this.platforms = this.stage===0 ? [] : stagePlatforms(this.stage);
     if (this.stage === 0) this.buildVillage(VILLAGE_THEMES[villageThemeId(s)]); else this.buildHunt(this.stage);
     if (this.stage === 0) { this.updateStoryVillage(s); const gate=this.gate(0xd7b06c);this.sign(gate,'나의 집',0,4.8,0,6);this.addEntity('homesteadGate','🏡 나의 집 · 오른쪽 길',VILLAGE_SPOTS.home.x,VILLAGE_SPOTS.home.z,gate); }
     this.mergeStaticScenery();
@@ -1097,7 +1111,7 @@ export class World {
   }
   enterAcademy(s:Save){
     this.clearInput();this.clearMap();this.inAcademy=true;this.inRoom=false;s.room.inside=false;s.homestead.inside=false;this.stage=0;this.platforms=[];
-    this.scene.background=new T.Color(0xe9dfc5);this.scene.fog=new T.Fog(0xe9dfc5,42,90);this.scene.add(academyInterior());
+    applyWatercolorScene(this.scene, 0xe9dfc5, 42, 90);this.scene.add(academyInterior());
     this.addEntity('academyTeacher','모험학교 선생님 · 스킬 배우기',-1,-4,makeCharacter(0,6,0));
     this.addEntity('academyBook','배움의 서가 · 스킬 배우기',-4,-2,new T.Group());
     this.addEntity('academyPractice','수련 마당 · 스킬 연습하기',4,-1,new T.Group());
@@ -1119,7 +1133,7 @@ export class World {
   exitMarket(s: Save) { this.loadStage(s, true); this.placeAt(PLAZA_COMBAT_GATES.market.x + 2.8, PLAZA_COMBAT_GATES.market.z); }
   enterFinanceForest(s: Save, coopChoice: string | null = null) {
     this.clearInput(); this.clearMap(); this.inFinanceForest = true; this.inRoom = false; s.room.inside = false; s.homestead.inside = false; this.stage = 0; this.forest = s.forest; this.platforms = [];
-    this.scene.background = new T.Color(0xd2ebdc); this.scene.fog = new T.Fog(0xd2ebdc, 50, 100);
+    applyWatercolorScene(this.scene, 0xd2ebdc, 50, 100);
     const built = buildFinanceForestScene();
     this.scene.add(built.staticGroup); this.scene.add(built.coopDecor); this.financeCoopDecor = built.coopDecor;
     this.sign(built.booths.seed, '새싹 지원소 · 비상금', 0, 3.35, 0.6, 3.6, '#2f6a43', true);
@@ -1165,11 +1179,12 @@ export class World {
     if (!Number.isInteger(zone) || !HUNT_ZONES[zone] || !operatorAccess() && s.level < HUNT_ZONES[zone].level ||world2&&!canEnterWorldTwo(s.world2,s.level,world2.region,world2.boss,operatorAccess())) return false;
     this.clearMap(); this.inHunting = true; this.inWorldTwo=world2??null;this.combatSave = s; this.stage = 0; this.platforms = []; s.room.inside = s.homestead.inside = false;
     // 구역마다 다른 하늘·안개·바닥과 장식. 야영지(아래쪽 모래밭)는 밝게 남겨 안전한 곳임을 보여 줘요.
-    const visualZone=world2?4+planetThemeIndex(world2.region,world2.boss):zone;const theme = HUNT_THEMES[visualZone]; this.scene.background = new T.Color(theme.sky); this.scene.fog = new T.Fog(theme.fog, 48, 95);
-    if(world2){this.planetVisual=planetaryTerrain(world2.region,world2.boss);this.scene.add(this.planetVisual);this.scene.background=new T.Color(PLANET_THEMES[planetThemeIndex(world2.region,world2.boss)].sky);}else{
-    box(this.scene, theme.ground, 0, -.5, -3, 43, 1, 49);
-    box(this.scene, 0xe3d0a4, 0, .025, 8.5, 35, .05, 9); box(this.scene, theme.path, 0, .03, -8, 4.4, .06, 30);
-    for (let i = 0; i < 12; i++) box(this.scene, new T.Color(theme.path).multiplyScalar(1.18).getHex(), (i % 2 ? .9 : -.9), .07, -21.5 + i * 2.4, 1.5, .03, 1.2);
+    const visualZone=world2?4+planetThemeIndex(world2.region,world2.boss):zone;const theme = HUNT_THEMES[visualZone]; applyWatercolorScene(this.scene, world2 ? PLANET_THEMES[visualZone-4].sky : theme.sky, 48, 95, theme.fog);
+    if(world2){this.planetVisual=planetaryTerrain(world2.region,world2.boss);this.scene.add(this.planetVisual);}else{
+    const night = !classic && zone >= 2 ? nightPalette(theme.ground) : undefined;
+    box(this.scene, night?.floor ?? theme.ground, 0, -.5, -3, 43, 1, 49, zone === 1 ? 'sand' : zone === 0 ? 'grass' : 'dirt');
+    box(this.scene, night?.camp ?? 0xe3d0a4, 0, .025, 8.5, 35, .05, 9, 'sand'); box(this.scene, night?.path ?? theme.path, 0, .03, -8, 4.4, .06, 30, 'path');
+    for (let i = 0; i < 12; i++) box(this.scene, new T.Color(night?.path ?? theme.path).multiplyScalar(1.18).getHex(), (i % 2 ? .9 : -.9), .07, -21.5 + i * 2.4, 1.5, .03, 1.2);
     for (const side of [-1, 1]) for (let i = 0; i < 7; i++) this.tree(side * (18 + i % 2), -21 + i * 6, 1.1, false, theme.foliage);
     this.scene.add(huntingScenery(visualZone));
     const tent = new T.Group(); tent.position.set(-11, 0, 10); const roof = mesh(new T.ConeGeometry(2.3, 3.2, 4), 0xd2ad72, 0, 1.7, 0, tent); roof.rotation.y = Math.PI / 4; box(tent, 0x5c6951, 0, .65, 1.25, 1.2, 1.2, .1); this.scene.add(tent);
@@ -1186,7 +1201,7 @@ export class World {
   }
   enterAstralStudy(s:Save,location:AstralLocation){
     const l={...location};this.clearInput();this.clearMap();this.inAstralStudy=l;this.astralSave=s;s.astralStudy.location=l;this.inRoom=false;this.stage=0;this.forest=s.forest;this.platforms=[];s.room.inside=s.homestead.inside=false;
-    this.planetVisual=planetaryTerrain(l.forest);this.scene.add(this.planetVisual);this.scene.background=new T.Color(PLANET_THEMES[l.forest].sky);this.scene.fog=null;
+    this.planetVisual=planetaryTerrain(l.forest);this.scene.add(this.planetVisual);applyWatercolorScene(this.scene, PLANET_THEMES[l.forest].sky);
     const book=new T.Group();cylinder(book,0x859eaa,0,.3,0,1.1,1.3,.6,10);for(const side of [-1,1]){const cover=box(book,0xc3a768,side*.45,1.3,0,.85,.12,1.2);cover.rotation.z=side*-.2;const page=box(book,0xffecc2,side*.42,1.4,0,.75,.08,1.05);page.rotation.z=side*-.2;}ball(book,0xd9f1c0,0,2.05,0,.18,.18,.18);this.addEntity('astralQuestion','별문제 책 · '+(l.stage+1)+'단계 문제 풀기',0,-4,book);this.sign(book,'내 학년 심화 · 5문제',0,3.4,0,5.5,'#335b56',true);
     const next=this.astralGateway=worldTwoGateway();this.addEntity('astralNext',l.stage===9?'수학숲 완주 · 군도 지도':'다음 단계 · 문제를 풀어 길 열기',0,-17.5,next);this.sign(next,l.stage===9?'별길 완주':'다음 별길',0,4.1,0,5,'#585282',true);
     const exit=worldTwoGateway();this.addEntity('astralExit','중앙 광장으로 돌아가기',0,15.5,exit);this.sign(exit,'광장으로 돌아가기',0,4.1,0,5,'#335b56',true);this.sign(this.scene,ASTRAL_FORESTS[l.forest].name+' · '+(l.stage+1)+'/10단계',0,5.4,-21,7,'#335b56',true);
@@ -1199,7 +1214,7 @@ export class World {
     this.trainingStats = { mode: options.mode, skill: options.skill ?? null, damage: 0, hits: 0, casts: 0, targetsHit: 0, elapsed: 0, complete: false, blocked: 0, rooted: 0 }; this.trainingTargets.clear(); this.trainingHitSkills.clear();
     const practiceSpawn = options.job === 'ranger' && options.mode === 'multi' ? { x: -5, z: 0 } : { x: 0, z: 2.2 };
     this.trainingEffects.clear(); this.trainingSkillTargets.clear(); this.trainingCastAt = {}; this.trainingWindDistance = 0; this.trainingLast.set(practiceSpawn.x, 0, practiceSpawn.z);
-    this.scene.background = new T.Color(0xe4ddc2); box(this.scene, 0xd7c99f, 0, -.4, 0, 19, .8, 20); box(this.scene, 0x86a985, 0, .02, -1, 14, .04, 9);
+    applyWatercolorScene(this.scene, 0xe4ddc2); box(this.scene, 0xd7c99f, 0, -.4, 0, 19, .8, 20, 'sand'); box(this.scene, 0x86a985, 0, .02, -1, 14, .04, 9, 'grass');
     for (const side of [-1, 1]) for (let i = 0; i < 4; i++) cylinder(this.scene, 0x9a7957, side * 8.7, .6, -7 + i * 4, .09, .12, 1.2, 8);
     this.sign(this.scene, options.mode === 'single' ? '하나씩 맞혀 보는 연습' : options.mode === 'multi' ? '여러 허수아비 함께 맞히기' : '예고 공격 피하고 막기', 0, 4, -5, 7, '#345641', true);
     this.addEntity('trainingExit', '배움의 홀 · 수련 마치기', 0, 6, new T.Group()); this.sign(this.scene, '배움의 홀로 돌아가기', 0, 2.5, 6, 5, '#345641', true);
@@ -1283,8 +1298,8 @@ export class World {
   }
   enterHomestead(s:Save,preserve=false){
     const pos=preserve?s.homestead.position:{x:0,z:12};this.clearInput();this.clearMap();this.inRoom=false;this.inHomestead=true;s.room.inside=false;s.homestead.inside=true;this.stage=0;this.platforms=[];this.homeSave=s;
-    this.scene.background=new T.Color(0xd5eddb);this.scene.fog=new T.Fog(0xd5eddb,40,85);
-    box(this.scene,VILLAGE_ART.grass,0,-.5,8,29,1,43);this.scene.add(homesteadGarden());box(this.scene,0xe5d0a5,0,.02,20,3.8,.04,16);box(this.scene,0xe5d0a5,0,.02,12,4,.04,2);box(this.scene,0x8daf76,0,.2,-12.7,26,.4,.5);for(const side of [-1,1]){box(this.scene,0x8daf76,side*12.7,.2,0,.5,.4,26);box(this.scene,0x8daf76,side*8,.2,12.7,10,.4,.5);}
+    applyWatercolorScene(this.scene, 0xd5eddb, 40, 85);
+    box(this.scene,VILLAGE_ART.grass,0,-.5,8,29,1,43, 'grass');this.scene.add(homesteadGarden());box(this.scene,0xe5d0a5,0,.02,20,3.8,.04,16, 'path');box(this.scene,0xe5d0a5,0,.02,12,4,.04,2, 'path');box(this.scene,0x8daf76,0,.2,-12.7,26,.4,.5);for(const side of [-1,1]){box(this.scene,0x8daf76,side*12.7,.2,0,.5,.4,26);box(this.scene,0x8daf76,side*8,.2,12.7,10,.4,.5);}
 
     const built=homeScenery(s.homestead.objects);this.homeRoot=built.root;this.scene.add(built.root);this.craftAnimated.push(...built.rotors);
     for(const o of s.homestead.objects){const item=HOME_ITEMS[o.kind],cells=objectCells(o),w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,x=(o.column+(w-1)/2-5.5)*2,z=(o.row+(h-1)/2-5.5)*2;
@@ -1292,7 +1307,7 @@ export class World {
       if(item.interactive)this.addEntity(`homeObject${o.uid}`,`${item.icon} ${item.name}`,x,z,new T.Group());
     }
     const editor=new T.Group();cylinder(editor,0xb98a62,0,.55,0,.6,.6,1.1,8);box(editor,0xf8ebbe,0,1.2,0,1.4,.12,1);this.addEntity('homeEditor','📐 마을 꾸미기 책상',-3,12,editor);
-    this.house(-8,16.7,0x739e91,0xffedc9);box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8);this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
+    this.house(-8,16.7,0x739e91,0xffedc9);box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
     const projects=new T.Group();projects.position.z=10;this.scene.add(projects);this.storyScenery=projects;this.buildVillageProjects(projects,s,10);
     this.addEntity('homeExit','🚪 길 끝 · 마을로 돌아가기',HOME_EXIT.x,HOME_EXIT.z,this.gate(0x739e91));
     this.sign(this.scene,'마을로 돌아가기',HOME_EXIT.x,4.4,HOME_EXIT.z,6);
@@ -1573,9 +1588,9 @@ export class World {
   enterRoom(s: Save, preservePosition = false) {
     const roomPosition = preservePosition ? this.player.position.clone() : new T.Vector3(0, 0, 2.7);
     this.clearInput(); this.clearMap(); this.inRoom = true; s.room.inside = true; this.stage = 0; this.platforms = [];
-    this.scene.background = new T.Color(0xf1dfc5); this.scene.fog = new T.Fog(0xf1dfc5, 35, 65);
-    box(this.scene, 0xa9845e, 0, -.58, 0, 15, 1.15, 12);
-    box(this.scene, 0xd8bd94, 0, .02, 0, 14.4, .08, 11.4);
+    applyWatercolorScene(this.scene, 0xf1dfc5, 35, 65);
+    box(this.scene, 0xa9845e, 0, -.58, 0, 15, 1.15, 12, 'wood');
+    box(this.scene, 0xd8bd94, 0, .02, 0, 14.4, .08, 11.4, 'wood');
     box(this.scene, 0xe4ecda, 0, 2.3, -5.8, 15, 4.6, .4);
     // Low front and side walls let the camera see furniture inside the room.
     box(this.scene, 0xe7c6b4, -7.3, .58, 0, .4, 1.16, 12);
@@ -1858,9 +1873,10 @@ export class World {
     if (shouldRun && !this.animationRunning) { this.animationRunning = true; this.clock.start(); this.renderer.setAnimationLoop(() => this.frame()); }
     else if (!shouldRun && this.animationRunning) { this.animationRunning = false; this.renderer.setAnimationLoop(null); if (!document.hidden) this.renderOnce(); }
   }
-  private renderOnce() { if (!document.hidden) { this.scene.fog=null;this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
+  private renderOnce() { if (!document.hidden) { this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
-  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); const touchDevice = matchMedia('(pointer: coarse)').matches; this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? (this.container.clientWidth >= 1000 ? .75 : 1) : touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
+  setBackground(value:Parameters<typeof setLook>[1]) { setLook(this.scene,value); }
+  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; paperLayer(this.scene,this.container,low); this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); const touchDevice = matchMedia('(pointer: coarse)').matches; this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? (this.container.clientWidth >= 1000 ? .75 : 1) : touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
   textInputFocus=false;
   setTextInputFocus(focused:boolean){this.textInputFocus=focused;if(focused)this.clearInput();}
   clearInput() { this.keys.clear(); this.stick = { x: 0, z: 0 }; }
@@ -2110,7 +2126,7 @@ export class World {
     if (this.player.userData.sparkles) this.player.userData.sparkles.rotation.y += dt;
     for (let i = this.particles.length - 1; i >= 0; i--) { const q = this.particles[i]; q.life -= dt; q.v.y -= dt * 5; q.mesh.position.addScaledVector(q.v, dt); q.mesh.scale.setScalar(Math.max(0, q.life)); if (q.life <= 0) { this.scene.remove(q.mesh); this.particles.splice(i, 1); } }
     const target = this.storyActivityFocus ?? (this.active ? p : this.cameraTarget.set(0, 0, -1)); this.follow.lerp(target, 1 - Math.exp(-dt * (this.storyActivityFocus ? 8 : 6))); if (this.active && !this.storyActivityFocus && (this.occlusionTick++ & 7) === 0) this.updateOcclusion();
-    this.camera.position.copy(this.follow).add(this.storyActivityFocus ? this.cameraTarget.set(0, 13, 16) : this.inRoom || this.inAcademy ? ROOM_CAMERA_OFFSET : CAMERA_OFFSET); this.camera.lookAt(this.follow); this.updateGuide();this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);this.scene.fog=null;this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
+    this.camera.position.copy(this.follow).add(this.storyActivityFocus ? this.cameraTarget.set(0, 13, 16) : this.inRoom || this.inAcademy ? ROOM_CAMERA_OFFSET : CAMERA_OFFSET); this.camera.lookAt(this.follow); this.updateGuide();this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
   }
   private updateGuide() {
     const target = this.guideTarget;

@@ -1,3 +1,4 @@
+import { classic, tile, nightPalette, edgeMist } from './watercolor';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 /** Visual themes only: coordinates, encounters, progression and rewards remain in World Two rules. */
@@ -62,7 +63,9 @@ export function planetaryScenery(region:number,boss=false){const index=planetThe
   else if(index===9){a.put(a.geo('clock-stem',()=>new T.CylinderGeometry(.2,.35,3,6)),t.side,x,1.5,z);const clock=a.ring(t.glow,x,3.2,z,1.1,.12);a.float(clock,i,.18);for(let k=0;k<6;k++)a.crystal(t.plant,x+Math.cos(k*Math.PI/3)*1.1,3.2+Math.sin(k*Math.PI/3)*1.1,z,.16,.28,.16);}
   else if(index===10){a.put(a.geo('root-tree',()=>new T.CylinderGeometry(.2,.55,3.2,8)),t.side,x,1.6,z);for(let k=0;k<3;k++){a.orb([0xd3ade8,0xa1dcd3,0xf1cf9e][k],x+Math.cos(k*2.1)*.6,3+k*.35,z+Math.sin(k*2.1)*.6,.9);}const halo=a.ring(t.glow,x,4.7,z,1.5,.05);halo.rotation.x=Math.PI/2;a.float(halo,i);}
   else if(index===0){const stalk=a.put(a.geo('stem',()=>new T.CylinderGeometry(.09,.2,2.4,7)),0x6b5999,x,1.2,z);stalk.rotation.z=side*.18;const crown=a.put(a.geo('crown',()=>new T.SphereGeometry(1,12,8)),i%2?0xe8b6de:0xf3d9a8,x,2.4,z);crown.scale.set(1.35,.34,1.1);a.ring(t.glow,x,2.36,z,1.3,.04).rotation.x=Math.PI/2;a.orb(t.glow,x,2.78,z,.16,true);}
-  else if(index===1){const pool=a.put(a.geo('pool',()=>new T.CircleGeometry(2.3,32)),t.water,x,.07,z);pool.rotation.x=-Math.PI/2;pool.scale.y=.7;for(let k=0;k<3;k++){const shard=a.crystal(k%2?t.plant:0xb3cbed,x+(k-1)*.7,.95+k*.2,z,.5,1.5+k*.4,.55);shard.rotation.z=(k-1)*.25;}a.float(a.put(a.geo('droplet',()=>new T.SphereGeometry(.2,10,8)),0xb5f5ef,x+.8,2.9,z,true),i,.08);}
+  else if(index===1){const pool=a.put(a.geo('pool',()=>new T.CircleGeometry(2.3,32)),t.water,x,.07,z);pool.rotation.x=-Math.PI/2;pool.scale.y=.7;
+    if (!classic && typeof document !== 'undefined') (pool.material as T.MeshStandardMaterial).map=tile('water',4.6,3.22);
+    for(let k=0;k<3;k++){const shard=a.crystal(k%2?t.plant:0xb3cbed,x+(k-1)*.7,.95+k*.2,z,.5,1.5+k*.4,.55);shard.rotation.z=(k-1)*.25;}a.float(a.put(a.geo('droplet',()=>new T.SphereGeometry(.2,10,8)),0xb5f5ef,x+.8,2.9,z,true),i,.08);}
   else if (index===4) {
    for (let k=0;k<3;k++) {const branch=a.crystal(k===1?t.glow:t.plant,x+(k-1)*.7,1.6,z,.32,2.2-k*.3,.4);branch.rotation.z=(k-1)*.45;}
    a.orb(t.glow,x,3.3,z,.18,true);
@@ -89,6 +92,21 @@ export function planetaryTerrain(region:number,boss=false){const index=planetThe
  const geometry=new T.ExtrudeGeometry(rounded(23,26,5),{depth:1.8,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.35,bevelThickness:.2,curveSegments:8});geometry.translate(0,0,-2.0);const ground=new T.Mesh(geometry,[surface,a.material(t.side)]);ground.rotation.x=-Math.PI/2;ground.position.z=-3;ground.receiveShadow=true;ground.name='planetary-continent';a.root.add(ground);
  const path=new T.Shape();for(let i=0;i<=24;i++){const z=-23+i*1.3,x=Math.sin(z*.15)*.6-2.2;i?path.lineTo(x,-z):path.moveTo(x,-z);}for(let i=24;i>=0;i--){const z=-23+i*1.3;path.lineTo(Math.sin(z*.15)*.6+2.2,-z);}path.closePath();const lane=a.put(new T.ShapeGeometry(path,6),t.path,0,.035,0);lane.rotation.x=-Math.PI/2;lane.name='planetary-main-trail';
  const camp=a.put(new T.ShapeGeometry(rounded(17.5,4.5,2),8),boss?0xadc7c7:region===0?0xb3b9ce:0xa7ccda,0,.05,8.5);camp.rotation.x=-Math.PI/2;camp.name='planetary-safe-camp';
+ // ExtrudeGeometry and ShapeGeometry use world units for their UVs.
+ if (!classic && typeof document !== 'undefined') {
+   const night=nightPalette(t.ground);
+   edgeMist(a.root,46,52,-3,-2.3);
+   const earth=(ground.material[1] as T.MeshStandardMaterial).clone();
+   earth.color.setHex(0x89634f);
+   earth.map=tile('dirt');
+   ground.material[1]=earth;
+   surface.color.setHex(night.floor);
+   surface.map=tile(index===8?'grass':'dirt');
+   (lane.material as T.MeshStandardMaterial).color.setHex(night.path);
+   (camp.material as T.MeshStandardMaterial).color.setHex(night.camp);
+   (lane.material as T.MeshStandardMaterial).map=tile('path');
+   (camp.material as T.MeshStandardMaterial).map=tile('sand');
+ }
  for(const r of [2.2,2.6]){const ring=a.ring(t.glow,0,.075,10,r,.035);ring.rotation.x=-Math.PI/2;}
  const pod=a.put(new T.SphereGeometry(1,16,12),0xc7d9e0,-11,1.3,10);pod.scale.set(2.5,1.4,1.9);const door=a.put(new T.SphereGeometry(1,12,8),0x496c85,-11,1.18,11.6);door.scale.set(1.05,1.15,.16);a.ring(t.glow,-11,2.65,10,1.6,.06).rotation.x=Math.PI/2;
  a.crystal(t.side,10,.7,10,1.2,.7,1.2);a.float(a.put(new T.OctahedronGeometry(.5),t.glow,10,2.2,10,true),1,.15);
