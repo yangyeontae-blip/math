@@ -2108,26 +2108,17 @@ export class World {
     const viewW = this.container.clientWidth, viewH = this.container.clientHeight;
     const phone = viewW <= 600 || viewH <= 500;
     const reserved: {x:number;top:number;bottom:number;width:number}[] = [];
-    // 친구 이름보다 가까운 장소와 내 캐릭터의 자리를 먼저 비워 둬요.
-    const playerScreen = this.tempProjection.copy(p).project(this.camera);
-    const playerScreenX = (.5 + playerScreen.x * .5) * viewW;
-    const playerScreenY = (.5 - playerScreen.y * .5) * viewH;
-    if (this.active) reserved.push({x:playerScreenX,top:playerScreenY-72,bottom:playerScreenY+12,width:phone?96:112});
     const placeLabel = (label: HTMLElement, v: T.Vector3, hidden: boolean) => {
-      hidden ||= v.z < -1 || v.z > 1;
       if (label.hidden !== hidden) label.hidden = hidden;
       if (hidden) return;
-      const x = Math.max(90, Math.min(viewW - 90, (v.x * .5 + .5) * viewW));
-      let y = (-v.y * .5 + .5) * viewH;
-      if (Math.abs(x-playerScreenX)<140 && y>playerScreenY-72 && y-40<playerScreenY+12) y=playerScreenY-80;
-      const transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      const transform = `translate(-50%, -100%) translate(${Math.round((v.x * .5 + .5) * viewW)}px, ${Math.round((-v.y * .5 + .5) * viewH)}px)`;
       if (label.style.transform !== transform) label.style.transform = transform;
     };
-    for (const marker of this.activityMarkers) placeLabel(marker.label, this.tempProjection.copy(marker.at).project(this.camera), !this.active || Math.hypot(marker.at.x-p.x,marker.at.z-p.z)>(phone?5:7));
+    for (const marker of this.activityMarkers) placeLabel(marker.label, this.tempProjection.copy(marker.at).project(this.camera), false);
     for (const star of this.stars) {
       star.mesh.rotation.y += dt * 1.9; star.mesh.position.y = star.y + Math.sin(this.time * 3 + star.id) * .16;
       const v = this.tempProjection.set(star.mesh.position.x, 2, star.mesh.position.z).project(this.camera);
-      placeLabel(star.label, v, !this.active || !star.mesh.visible || Math.hypot(star.mesh.position.x-p.x,star.mesh.position.z-p.z)>(phone?4:6) || Math.abs(v.x) > 1 || Math.abs(v.y) > 1);
+      placeLabel(star.label, v, !this.active || !star.mesh.visible || Math.abs(v.x) > 1.15 || Math.abs(v.y) > 1.1);
     }
     let near: Entity | undefined, distance = 2.8;
     // 나무는 조금 멀게 쳐서, 빛씨앗·몬스터처럼 할 일이 옆에 있으면 그쪽을 먼저 보여 줘요.
@@ -2147,12 +2138,10 @@ export class World {
       }); }
       const d = Math.hypot(p.x - e.x, p.z - e.z), r = reach(e); if (e.mesh.visible && r < distance) { near = e; distance = r; }
       const v = this.tempProjection.set(e.x, e.id.startsWith('monster') ? 2 : 2.6, e.z).project(this.camera);
-      placeLabel(e.label, v, e.id==='championStatue' || !!this.storyActivityFocus || !this.active || d>(phone?2.4:2.6) || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1 || Math.abs(v.y)>1);
+      placeLabel(e.label, v, e.id==='championStatue' || !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
       if (phone && !e.label.hidden) {
-        const x = Math.max(90,Math.min(viewW-90,(.5+v.x*.5)*viewW));
-        let bottom = (.5-v.y*.5)*viewH;
-        if(Math.abs(x-playerScreenX)<140 && bottom>playerScreenY-72 && bottom-40<playerScreenY+12)bottom=playerScreenY-80;
-        reserved.push({x, top:bottom - 40, bottom, width:170});
+        const bottom = (.5 - v.y * .5) * viewH;
+        reserved.push({x:(.5 + v.x * .5) * viewW, top:bottom - 40, bottom, width:170});
       }
       const isNear = d < 2.8; if (e.label.classList.contains('near') !== isNear) e.label.classList.toggle('near', isNear);
     }
