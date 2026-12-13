@@ -340,9 +340,11 @@ function pigment(m:T.Material, enabled:boolean) {
         wcAt = mvPosition.xyz * mat3(viewMatrix);
         wcAt += cameraPosition;`);
       shader.uniforms.wcStrength=strength;
+      shader.uniforms.wcOutlinePixels={value:1.5 * (renderer.getPixelRatio?.() ?? 1)};
       shader.fragmentShader = `
         varying vec3 wcAt;
         uniform float wcStrength;
+        uniform float wcOutlinePixels;
         float wcHatch(vec2 p, float frequency) {
           float phase=p.x*frequency + .83*sin(p.y*5.1+p.x*3.2)+.36*sin(p.y*11.7);
           float grain=fract(52.982*fract(dot(floor(p*vec2(59.,18.)),vec2(.06711,.00584))));
@@ -367,13 +369,17 @@ function pigment(m:T.Material, enabled:boolean) {
         outgoingLight += vec3(.3,.34,.42)*smoothstep(.73,.94,wash)*wcStrength*topFace*(1.-shade);`
           : `outgoingLight *= 1.+wcStrength*.34*wash;`}`
         : `float rim=1.-abs(dot(normal,isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition)));
+        // Derivative width is measured in framebuffer pixels. Scale by DPR so
+        // phone and desktop contours both occupy 1.5 CSS pixels, without shells.
+        float contourWidth=max(fwidth(rim)*wcOutlinePixels,.0001);
+        float contour=smoothstep(1.-contourWidth,1.-contourWidth*.15,rim);
         // Linear RGB equivalents of leaf #ACBF58 and berry #C83A42.
         float green=max(0.,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
         float red=max(0.,diffuseColor.r-2.*max(diffuseColor.g,diffuseColor.b));
         outgoingLight=mix(outgoingLight,vec3(.413,.521,.098),wcStrength*min(.09,green*.45));
         outgoingLight=mix(outgoingLight,vec3(.578,.042,.054),wcStrength*min(.06,red*.18));
         outgoingLight *= 1.+wcStrength*.21*wash;
-        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),wcStrength*.53*smoothstep(.47,.93,rim));`}
+        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),min(1.,wcStrength*1.4)*.82*contour);`}
         outgoingLight = max(vec3(0.),mix(vec3(dot(outgoingLight,vec3(.213,.715,.072))),outgoingLight,1.+.075*wcStrength));
         #include <opaque_fragment>`);
     };
