@@ -144,17 +144,20 @@ export function salonFaceModel(face:number){
  // 인형 눈: 진한 테두리 + 아래로 밝아지는 눈동자 + 큰·작은 하이라이트 두 개 + 바깥으로 살짝 올라간 속눈썹.
  // 속눈썹은 깜빡임 목록에 넣지 않아 눈을 감아도 감은 눈 선으로 남아요.
  const dotEyes=(wide=.047,tall=.066,color=ink)=>{for(const side of [-1,1]){const x=side*.19;
-  b.eye(b.oval(`eye-${side}`,color,x,1.49,.43,wide*1.45,tall*1.38,.03));
-  b.eye(b.oval(`eye-iris-${side}`,0x6b4a3a,x,1.47,.452,wide*1.05,tall*.86,.014));
-  b.eye(b.oval(`eye-glint-${side}`,0xfffbed,x-.024,1.525,.47,.032,.038,.009));
-  b.eye(b.oval(`eye-glint-small-${side}`,0xffffff,x+.024,1.448,.468,.014,.014,.007));
-  line(`eye-lash-${side}`,ink,[[side*.12,1.55,.447],[x,1.585,.458],[side*.262,1.56,.437],[side*.295,1.585,.41]],.015);}};
+  // 광장 거리(작은 화면)에서도 눈이 읽히게 진한 눈 덩어리와 큰 하이라이트를 한 단계 키웠어요.
+  b.eye(b.oval(`eye-${side}`,color,x,1.485,.425,wide*1.75,tall*1.62,.032));
+  b.eye(b.oval(`eye-iris-${side}`,0x6b4a3a,x,1.462,.45,wide*1.22,tall*.98,.014));
+  b.eye(b.oval(`eye-glint-${side}`,0xfffbed,x-.03,1.53,.468,.043,.05,.01));
+  b.eye(b.oval(`eye-glint-small-${side}`,0xffffff,x+.03,1.432,.466,.019,.019,.007));
+  line(`eye-lash-${side}`,ink,[[side*.11,1.565,.447],[x,1.6,.458],[side*.272,1.575,.433],[side*.31,1.6,.402]],.017);}};
+ // 색 있는 눈(별·하트·번개·꽃 등) 뒤에 진한 눈 테두리를 깔아 광장 거리에서도 눈 자리가 또렷하게 보여요.
+ const rim=(side:number,y:number,sx:number,sy:number,z=.416,x=side*.19)=>b.eye(b.oval(`eye-rim-${side}`,ink,x,y,z,sx,sy,.022));
  // 입꼬리가 살짝 말려 올라간 웃음.
  const smile=(width=.09,depth=.045)=>line('smile',lip,[[-width-.02,1.373,.439],[-width,1.36,.446],[0,1.36-depth,.456],[width,1.36,.446],[width+.02,1.373,.439]],.012);
  const openMouth=(width=.07,height=.055)=>b.oval('open-mouth',0x70444b,0,1.33,.45,width,height,.014);
  if(face===0){dotEyes();cheeks();smile();}
  if(face===1){
-  for(const side of [-1,1]){b.eye(b.oval(`wide-eye-white-${side}`,0xfff9ec,side*.19,1.5,.427,.098,.113,.025));b.eye(b.oval(`wide-pupil-${side}`,0x514b43,side*.19,1.486,.453,.073,.087,.014));for(const [dx,dy,r]of [[-.027,.04,.024],[.027,-.025,.012]])b.eye(b.oval(`wide-glint-${side}-${dx}`,0xffffff,side*.19+dx,1.49+dy,.47,r,r,.005));brow(side,-.026);}
+  for(const side of [-1,1]){rim(side,1.5,.114,.13);b.eye(b.oval(`wide-eye-white-${side}`,0xfff9ec,side*.19,1.5,.427,.098,.113,.025));b.eye(b.oval(`wide-pupil-${side}`,0x514b43,side*.19,1.486,.453,.073,.087,.014));for(const [dx,dy,r]of [[-.027,.04,.024],[.027,-.025,.012]])b.eye(b.oval(`wide-glint-${side}-${dx}`,0xffffff,side*.19+dx,1.49+dy,.47,r,r,.005));brow(side,-.026);}
   cheeks(0xf0b7b7,.09);openMouth(.037,.037);
  }
  if(face===2){
@@ -162,12 +165,12 @@ export function salonFaceModel(face:number){
   cheeks(0xe5b18f,.05);line('confident-smirk',lip,[[-.08,1.32,.445],[.02,1.33,.456],[.1,1.37,.445]],.015);
  }
  if(face===3){
-  for(const side of [-1,1]){b.eye(b.shape('cat-eye',0x735a6d,s=>{s.moveTo(-1,0);s.quadraticCurveTo(0,1,1,0);s.quadraticCurveTo(0,-.5,-1,0);},side*.19,1.5,.445,.085,.08));line(`cat-lash-${side}`,ink,[[side*.23,1.53,.449],[side*.3,1.57,.418]],.012);for(const dy of [0,.055])line(`whisker-${side}-${dy}`,0xa87878,[[side*.3,1.38+dy,.417],[side*.44,1.35+dy,.33]],.01);}
+  for(const side of [-1,1]){rim(side,1.505,.1,.07);b.eye(b.shape('cat-eye',0x735a6d,s=>{s.moveTo(-1,0);s.quadraticCurveTo(0,1,1,0);s.quadraticCurveTo(0,-.5,-1,0);},side*.19,1.5,.445,.085,.08));line(`cat-lash-${side}`,ink,[[side*.23,1.53,.449],[side*.3,1.57,.418]],.012);for(const dy of [0,.055])line(`whisker-${side}-${dy}`,0xa87878,[[side*.3,1.38+dy,.417],[side*.44,1.35+dy,.33]],.01);}
   b.shape('cat-nose',0xe795a4,s=>{s.moveTo(-1,.4);s.lineTo(1,.4);s.lineTo(0,-1);s.closePath();},0,1.39,.469,.035);
   line('cat-mouth',lip,[[-.1,1.34,.446],[-.045,1.31,.456],[0,1.35,.46],[.045,1.31,.456],[.1,1.34,.446]],.012);
  }
  if(face===4){
-  for(const side of [-1,1]){b.eye(b.shape('star-eye',0xecc34e,starPath,side*.19,1.5,.45,.108));b.shape('star-cheek-spark',0xffd978,starPath,side*.36,1.37,.382,.045);brow(side,-.03);}
+  for(const side of [-1,1]){rim(side,1.5,.1,.105);b.eye(b.shape('star-eye',0xecc34e,starPath,side*.19,1.5,.45,.108));b.shape('star-cheek-spark',0xffd978,starPath,side*.36,1.37,.382,.045);brow(side,-.03);}
   openMouth(.075,.064);b.oval('happy-tongue',0xee8da1,0,1.3,.468,.048,.023,.007);
  }
  if(face===5){
@@ -175,9 +178,9 @@ export function salonFaceModel(face:number){
   cheeks(0xc4b6dc,.065);openMouth(.025,.044);
  }
  if(face===6){dotEyes(.049,.082);cheeks(0xf4aaba,.099);openMouth(.094,.065);for(const side of [-1,1])b.box(`bunny-tooth-${side}`,0xfffbec,side*.029,1.345,.472,.05,.071,.012);}
- if(face===7){for(const side of [-1,1])b.eye(b.shape('heart-eye',0xea7098,heartPath,side*.19,1.5,.449,.105));cheeks(0xf3b1ba,.092);line('kiss-lips',lip,[[-.035,1.37,.456],[.035,1.345,.466],[-.025,1.32,.456]],.017);}
+ if(face===7){for(const side of [-1,1]){rim(side,1.495,.1,.1);b.eye(b.shape('heart-eye',0xea7098,heartPath,side*.19,1.5,.449,.105));}cheeks(0xf3b1ba,.092);line('kiss-lips',lip,[[-.035,1.37,.456],[.035,1.345,.466],[-.025,1.32,.456]],.017);}
  if(face===8){
-  for(const side of [-1,1]){b.eye(b.shape('lightning-eye',0xf1c85b,s=>{s.moveTo(.2,1);s.lineTo(-.85,-.05);s.lineTo(-.05,-.05);s.lineTo(-.3,-1);s.lineTo(.9,.22);s.lineTo(.1,.22);s.closePath();},side*.19,1.5,.451,.084,.1));brow(side,.065);}
+  for(const side of [-1,1]){rim(side,1.5,.09,.105);b.eye(b.shape('lightning-eye',0xf1c85b,s=>{s.moveTo(.2,1);s.lineTo(-.85,-.05);s.lineTo(-.05,-.05);s.lineTo(-.3,-1);s.lineTo(.9,.22);s.lineTo(.1,.22);s.closePath();},side*.19,1.5,.451,.084,.1));brow(side,.065);}
   line('brave-grin',lip,[[-.08,1.34,.448],[.035,1.33,.458],[.09,1.35,.445]],.015);cheeks(0xf0c884,.055);
  }
  if(face===9){
@@ -189,19 +192,20 @@ export function salonFaceModel(face:number){
   smile(.075,.025);
  }
  if(face===11){
-  for(const side of [-1,1]){b.eye(b.shape('honey-drop-eye',0xb67d32,s=>{s.moveTo(0,1);s.bezierCurveTo(-1.3,-.3,-.7,-1,0,-1);s.bezierCurveTo(.7,-1,1.3,-.3,0,1);s.closePath();},side*.19,1.51,.448,.071,.097));b.eye(b.oval('honey-glint',0xffefd2,side*.19-.02,1.52,.461,.016,.023,.007));for(let i=0;i<2;i++)b.oval('honey-freckle',0xd7a257,side*(.29+i*.07),1.365+(i%2)*.035,.405-i*.035,.015,.015,.007);}
+  for(const side of [-1,1]){rim(side,1.505,.085,.108);b.eye(b.shape('honey-drop-eye',0xb67d32,s=>{s.moveTo(0,1);s.bezierCurveTo(-1.3,-.3,-.7,-1,0,-1);s.bezierCurveTo(.7,-1,1.3,-.3,0,1);s.closePath();},side*.19,1.51,.448,.071,.097));b.eye(b.oval('honey-glint',0xffefd2,side*.19-.02,1.52,.461,.016,.023,.007));for(let i=0;i<2;i++)b.oval('honey-freckle',0xd7a257,side*(.29+i*.07),1.365+(i%2)*.035,.405-i*.035,.015,.015,.007);}
   line('honey-smile',lip,[[-.09,1.34,.445],[-.02,1.305,.46],[.08,1.35,.446]],.014);
  }
  if(face===12){
-  for(const side of [-1,1]){for(let i=0;i<6;i++){const a=i*Math.PI/3;b.eye(b.oval(`flower-eye-petal-${side}-${i}`,0xf4ca5a,side*.19+Math.cos(a)*.064,1.51+Math.sin(a)*.064,.444,.041,.041,.012));}b.eye(b.oval(`flower-eye-center-${side}`,0x795636,side*.19,1.51,.461,.039,.044,.01));brow(side,-.04);}
+  for(const side of [-1,1]){rim(side,1.51,.112,.112,.41);for(let i=0;i<6;i++){const a=i*Math.PI/3;b.eye(b.oval(`flower-eye-petal-${side}-${i}`,0xf4ca5a,side*.19+Math.cos(a)*.064,1.51+Math.sin(a)*.064,.444,.041,.041,.012));}b.eye(b.oval(`flower-eye-center-${side}`,0x795636,side*.19,1.51,.461,.039,.044,.01));brow(side,-.04);}
   cheeks(0xf2b7a4,.07);smile(.105,.052);
  }
  if(face===13){
-  for(const side of [-1,1]){b.eye(b.oval(`forest-eye-${side}`,0x44745e,side*.19,1.5,.439,.077,.092,.023));b.eye(b.shape('forest-star-pupil',0xffe09a,s=>starPath(s,4),side*.19,1.51,.467,.046,.065));brow(side,.038);const leaf=b.shape('forest-cheek-leaf',0x87b49a,leafPath,side*.34,1.37,.39,.044,.026);leaf.rotation.z=side*.5;}
+  for(const side of [-1,1]){rim(side,1.5,.093,.108,.41);b.eye(b.oval(`forest-eye-${side}`,0x44745e,side*.19,1.5,.439,.077,.092,.023));b.eye(b.shape('forest-star-pupil',0xffe09a,s=>starPath(s,4),side*.19,1.51,.467,.046,.065));brow(side,.038);const leaf=b.shape('forest-cheek-leaf',0x87b49a,leafPath,side*.34,1.37,.39,.044,.026);leaf.rotation.z=side*.5;}
   line('forest-courage-smile',lip,[[-.09,1.335,.447],[0,1.31,.458],[.11,1.365,.439]],.016);
  }
  if (face === 14) {
   b.eye(line('comet-wink', ink, [[-.29,1.47,.432],[-.19,1.54,.456],[-.10,1.48,.443]], .019));
+  rim(1,1.5,.09,.088);
   b.eye(b.shape('comet-eye', 0x9671c6, starPath, .19, 1.5, .452, .09));
   line('comet-tail', 0xd69ed9, [[-.44,1.43,.353],[-.35,1.41,.405],[-.27,1.38,.429]], .017);
   cheeks(); smile(.103, .048);
