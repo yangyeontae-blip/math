@@ -1,0 +1,127 @@
+#start-screen.start-layer {
+  background: radial-gradient(ellipse at 28% 16%, #ffefab88, transparent 45%),
+    url('/art/crayon/bg_spring.webp') center/cover no-repeat, #ebefce !important;
+  padding: 16px;
+  align-items: flex-start;
+  isolation: isolate;
+}
+#start-screen.start-layer::before { display: none }
+#start-screen .welcome-card { margin: auto; padding: 10px; row-gap: 18px }
+.forest-landscape { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
+.forest-landscape::before, .forest-landscape::after {
+  content: ''; position: absolute; width: 125%; height: 32%; bottom: -17%; left: -14%;
+  border-radius: 50% 70% 0 0; transform: rotate(5deg);
+  background: url('/art/crayon/paper_grain.webp') repeat, #adc967;
+  background-blend-mode: multiply; box-shadow: 0 -4px #f6ed9f88;
+}
+.forest-landscape::after {
+  bottom: -20%; transform: rotate(-6deg); background-color: #72a877;
+  box-shadow: 0 -5px #cedf8688;
+}
+.forest-landscape i {
+  position: absolute; width: 7px; height: 7px; background: #fffed0;
+  border-radius: 50%; box-shadow: 0 0 9px 3px #fff087;
+}
+.forest-landscape i:nth-child(odd) {
+  width: 15px; height: 9px; border-radius: 90% 10% 85% 15%;
+  background: linear-gradient(40deg,#f69283,#fff1da); box-shadow: 0 2px 2px #974e3822;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #start-screen:not(.still-forest) .forest-landscape i { animation: forest-float 8s ease-in-out infinite alternate }
+  #start-screen:not(.still-forest) .forest-landscape::after { animation: meadow 14s ease-in-out infinite alternate }
+}
+@keyframes forest-float { to { transform: translate(24px,-60px) rotate(155deg) } }
+@keyframes meadow { to { transform: translateX(2%) rotate(-6deg) } }
+
+#start-screen .start-story { align-items: center; padding: 0; text-align: center }
+#start-screen .start-berry {
+  width: clamp(110px,12vw,160px); margin: 0 0 -5px;
+  filter: drop-shadow(2px 3px 0 #fff9da) drop-shadow(0 5px 4px #764c3666);
+}
+#start-screen .welcome-card h1 {
+  position: relative; margin: 0; line-height: 1.12; white-space: nowrap;
+  font-size: min(6.6vw,80px) !important; color: #285d40 !important;
+  -webkit-text-stroke: .115em #fff9dc; paint-order: stroke fill;
+  text-shadow: 1px 1px #fff9dc, -1px 2px #fff7cf !important;
+  filter: url(#crayon-edge) drop-shadow(0 3px 0 #af793d) drop-shadow(0 5px 4px #78432b40);
+  transform: rotate(-3deg);
+}
+#start-screen.still-forest h1 { filter: drop-shadow(0 3px 0 #af793d) }
+#start-screen h1 b { color: #bd4038; font: inherit; paint-order: stroke fill }
+#start-screen .welcome-card h1 span {
+  color: #80401d !important; font-size: 1em !important; paint-order: stroke fill;
+}
+#start-screen h1::before, #start-screen h1::after {
+  content: ''; position: absolute; right: -.23em; top: -.18em;
+  width: .41em; height: .24em; border-radius: 90% 0;
+  background: linear-gradient(150deg,#9bc755 48%,#568742 50%);
+  box-shadow: 0 0 0 .04em #fff9dc; transform: rotate(-12deg);
+}
+#start-screen h1::after { right: .14em; top: -.28em; transform: rotate(80deg) scale(.78) }
+#start-screen .start-story .intro, #start-screen .start-world-caption {
+  color: #50371f; background: #fff9e8ef !important; border-radius: 22px;
+  padding: 8px 15px; font-size: clamp(15px,1.6vw,21px); margin-top: 24px;
+}
+#start-screen .start-world-caption { font-size: 14px; margin-top: 10px }
+#start-screen :is(.start-departure,.returning-adventure) {
+  border: 2px solid #af782e !important; border-image: none !important;
+  border-radius: 28px; padding: 22px;
+  background: linear-gradient(145deg,#fffef6fa,#fff8e4f5) !important;
+  box-shadow: inset 0 0 0 4px #fffceb,inset 0 0 0 5px #e1bb6c,
+    0 4px 0 #8f6226,0 14px 25px #503a2240 !important;
+}
+#start-screen .departure-kicker h2 { display: flex; align-items: center; gap: 6px; color: #315c42 }
+#start-screen .departure-kicker h2::before {
+  content: ''; width: 34px; height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 32'%3E%3Cg fill='%23537b4e'%3E%3Cpath id='l' d='M17 29Q7 29 4 22Q11 22 17 29M10 24Q1 22 1 14Q7 16 10 24M6 17Q0 11 5 6Q8 11 6 17M7 11Q6 4 13 2Q12 8 7 11'/%3E%3Cuse href='%23l' transform='translate(36) scale(-1 1)'/%3E%3C/g%3E%3Cpath fill='%23e7a832' stroke='%23a16820' d='M18 5L20 11L26 12L22 16L23 22L18 19L13 22L14 16L10 12L16 11Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#start-screen :is(.save-note,.departure-kicker>span,.character-stage-label,.selected-character-info small) { color: #536044 }
+#start-screen .character-stage { background: radial-gradient(circle at 25% 38%,#fffbd5,#e3f0d4 55%,#f3f5de); border-color: #c2ce98 }
+#start-screen :is(#new-game,#continue).primary {
+  border: 2px solid #94601b !important; border-image: none !important; border-radius: 99px !important;
+  background: linear-gradient(115deg, transparent 20%,#fff9c76e 32%, transparent 45%),
+    linear-gradient(#fff5ad,#f9cd63 48%,#efb442 51%,#ffdc80) !important;
+  box-shadow: inset 0 0 0 2px #fff5b6,inset 0 0 0 3px #c28a2e,0 4px #926027,0 7px 9px #7e4c2526 !important;
+  color: #55300c !important; text-shadow: 0 1px #fff2ae !important; min-height: 54px;
+}
+#start-screen :is(#new-game,#continue).primary::before { content: '✦'; margin-right: 8px; color: #895114 }
+#start-screen :is(#new-game,#continue).primary:active { transform: translateY(2px) }
+#start-screen .welcome-card .start-support {
+  background: #fff9e9 !important; padding: 4px 16px; border-radius: 20px; justify-content: space-evenly;
+  box-shadow: 0 3px 8px #473b2133;
+}
+#start-screen .start-tools { justify-content: center }
+#start-screen .welcome-card .start-support button { color: #384b31 !important; opacity: 1 }
+#start-screen .start-support button:hover { text-decoration: underline }
+#start-screen .start-tools .ui-icon { color: #537043 }
+.frame-hint {
+  position: fixed; z-index: 1000; bottom: max(12px,env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); width: max-content; max-width: 96vw; display: flex; align-items: center;
+  padding: 10px 12px; border-radius: 20px; border: 2px solid #cca458; background: #fff9e9;
+  color: #34482b; box-shadow: 0 5px 18px #44382744; font: 16px/1.5 var(--font-body);
+}
+.frame-hint button { padding: 5px 9px; min-height: 40px; background: #336045; color: white; border-radius: 14px; font-size: 16px }
+.frame-hint > button { min-width: 40px; background: transparent; color: #384b31; font-size: 24px; box-shadow: none }
+@media (max-width: 800px) {
+  #start-screen.start-layer { padding: 12px }
+  #start-screen .welcome-card { padding: 2px; gap: 14px }
+  #start-screen .start-story { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 6px }
+  #start-screen .start-berry { width: 78px; margin: 0 }
+  #start-screen .welcome-card h1 { font-size: clamp(28px,8.6vw,40px) !important }
+  #start-screen .welcome-card h1 br { display: none }
+  #start-screen .start-world-caption { grid-column: 1/-1 }
+  #start-screen .welcome-card h1 span { display: block; margin-left: 0 }
+  #start-screen .start-story .intro { grid-column: 1/-1; margin: 6px 0 0; padding: 4px 12px }
+  #start-screen :is(.start-departure,.returning-adventure) { padding: 16px }
+  #start-screen .departure-kicker h2 { font-size: 18px }
+  #start-screen .departure-kicker h2::before { width: 26px; height: 26px }
+  #start-screen .welcome-card .start-support { padding: 5px }
+  #start-screen .start-tools { gap: 0 9px }
+}
+@media (min-width: 801px) and (max-height: 520px) {
+  #start-screen .start-story { position: sticky; top: 0; align-self: start }
+  #start-screen .start-berry { width: 92px }
+  #start-screen .welcome-card h1 { font-size: 45px !important }
+  #start-screen .start-story .intro { margin-top: 14px }
+  #start-screen .start-world-caption { display: none }
+}

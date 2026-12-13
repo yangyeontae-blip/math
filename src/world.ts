@@ -1894,10 +1894,11 @@ export class World {
   clearPlazaSpeech(filter:{messageId?:string;senderId?:string}){this.plazaVisual.clearSpeech(filter);}
   setActive(active: boolean) { this.active = active; this.paused = !active; if (!active) this.clearInput(); this.syncAnimation(); }
   setPaused(paused: boolean) { this.paused = paused; if (paused) this.clearInput(); this.syncAnimation(); }
+  onFrameSeconds?: (seconds: number) => void;
   private syncAnimation() {
     const shouldRun = this.active && !this.paused && !document.hidden;
     if (shouldRun && !this.animationRunning) { this.animationRunning = true; this.clock.start(); this.renderer.setAnimationLoop(() => this.frame()); }
-    else if (!shouldRun && this.animationRunning) { this.animationRunning = false; this.renderer.setAnimationLoop(null); if (!document.hidden) this.renderOnce(); }
+    else if (!shouldRun && this.animationRunning) { this.animationRunning = false; this.onFrameSeconds?.(0); this.renderer.setAnimationLoop(null); if (!document.hidden) this.renderOnce(); }
   }
   private renderOnce() { if (!document.hidden) { this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
@@ -1993,6 +1994,7 @@ export class World {
   private frame() {
     if (document.hidden || this.paused || !this.active) return;
     const frame = this.clock.getDelta(), dt = Math.min(frame, .04); this.time += dt;
+    this.onFrameSeconds?.(frame);
     const combatReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.combatWorld?.setQuality({ lowQuality: this.lowQuality, reducedMotion: combatReduced });
     this.combatVfx?.setQuality({ lowQuality: this.lowQuality, reducedMotion: combatReduced });
