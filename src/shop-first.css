@@ -81,6 +81,7 @@
   order:0;min-width:0;max-height:clamp(180px,32dvh,280px);
   gap:8px;scroll-padding:6px;
  }
+}
 
 /* Keep the rank on the frame, clear of the upgrade and worn badges. */
 [data-slot-rarity=common]{--slot-edge:#595565;--rim:1px;--stars:""}
