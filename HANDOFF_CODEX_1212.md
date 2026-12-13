@@ -361,3 +361,11 @@
 - 신규 파일은 src/world-four.ts, src/world-four-ui.ts, src/world-four.css, tests/world-four.test.ts다. 기존 src/world-two.ts, src/world-two-rules.ts, src/world-two-ui.ts, src/career-controller.ts, src/main.ts에 연결했다.
 - tsc --noEmit, pnpm test 679개, pnpm build 통과. 공유 의존성의 자동 설치를 끄고 빌드 중에만 작업 폴더 안에서 의존성 링크를 분리한 후 원복했다. 번들 크기 경고가 있다.
 - Chromium 실행 권한 요청이 실패해 실제 화면은 미검증이다. 합치기 전 좁은 화면의 그림그래프와 보기 배치, 저장 후 재접속 및 지도 복귀를 확인하면 된다. common-manifest.json은 건드리지 않았다.
+## 지시 P1
+
+- `feat/polish-1213`의 `3ef4b1c` 기준. 무기·의상·펫·탈것 상점의 상단 패딩을 8px로 줄이고 홍보 세 곳을 한 줄로 접었다. 폰에서는 상품 목록을 먼저 보여 주고 카드를 누르면 상세 정보로 이동한다. 기존 등급 다섯 개와 색상은 유지하고 색 점과 보통·귀함·아주 귀함을 표시한다.
+- 부족한 베리는 미보유 상품 중 베리로 살 수 있는 최저가와 잔액으로 계산한다. 새 기록 기준 무기 80, 옷 40, 펫 400, 탈것 300베리다. `src/daily.ts`의 미션 한 건은 40~120베리다. 25는 베리 줍기 목표 중 하나여서 실제 미수령 미션의 목표와 보상을 표시했다.
+- 폰 상단과 오른쪽 버튼 8개에 이름을 붙였다. 작은 화면에서 다른 사람의 레벨·칭호를 숨기고 조용한 친구는 가까운 두 명까지 표시한다. 대화와 몸짓은 우선 표시한다. 설정 설명 세 곳을 줄이고 스크롤 안내를 추가했다. 이사 공지는 파일 설명과 어른에게 도움을 받는 문구를 넣고 3단계를 유지했다.
+- 변경 파일은 `src/main.ts`, `src/shop-budget.ts`, `src/shop-first.css`, `src/dawn-collection.ts`, `src/skyward-collection.ts`, `src/item-rarity.ts`, `src/forest-hud.css`, `src/plaza-world.ts`, `src/notices.ts`, `tests/shop-first.test.ts`, 이 문서다. 시작 코드, 게임 규칙, 저장 형식, 세계 관련 파일, 공용 매니페스트는 그대로다.
+- `pnpm exec tsc --noEmit`, `pnpm test` 677개, `pnpm build`, `git diff --check` 통과. 연결된 node_modules의 외부 경로 쓰기를 피하기 위해 자동 설치를 끄고 빌드는 작업 폴더 안에서 원본과 대조한 검증용 사본으로 실행했다. Vite의 큰 청크 경고가 있다.
+- 참고 화면 6장과 빌드 CSS 순서를 확인했다. macOS 샌드박스가 브라우저 실행을 차단했고 권한 요청도 실패했다. 1280×800과 폰에서 상점 첫 줄, 상세 이동, 설정 스크롤, 광장 이름표 겹침은 실화면 확인이 남았다. 커밋·푸시·배포는 하지 않았다.
