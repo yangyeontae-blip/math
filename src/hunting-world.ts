@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {worldTwoScenery} from './world-two-models';
 import {PLANET_THEMES} from './world-two-planet';
 import { skillInfo, type JobId, type SkillId } from './academy';
@@ -94,7 +95,9 @@ export function huntingScenery(zone: number): T.Group {
   const wash = new T.Group(); wash.name = 'hunt-watercolor-floor'; wash.userData.huntingWash = true; g.add(wash);
   const disc = new T.CircleGeometry(1, 20), petal = new T.CircleGeometry(1, 10);
   const soft = (c: number, o: number) => { const key = `wash:${c}:${o}`; if (!cache.has(key)) cache.set(key, new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false })); return cache.get(key)!; };
-  const lay = (geo: T.BufferGeometry, m: T.Material, x: number, z: number, sx: number, sz: number, y: number, r = 0) => { const mesh = new T.Mesh(geo, m); mesh.position.set(x, y, z); mesh.rotation.set(-Math.PI / 2, 0, r); mesh.scale.set(sx, sz, 1); mesh.renderOrder = 1; wash.add(mesh); return mesh; };
+  // 같은 물감(재질)끼리 한 덩어리로 합쳐 그려요: 조각 52개 → 그리기 몇 번.
+  const batches = new Map<T.Material, T.BufferGeometry[]>(), place = new T.Object3D();
+  const lay = (geo: T.BufferGeometry, m: T.Material, x: number, z: number, sx: number, sz: number, y: number, r = 0) => { place.position.set(x, y, z); place.rotation.set(-Math.PI / 2, 0, r); place.scale.set(sx, sz, 1); place.updateMatrix(); const piece = geo.clone().applyMatrix4(place.matrix); batches.set(m, [...(batches.get(m) ?? []), piece]); };
   // 밤 지역에서도 핏자국처럼 보이지 않게 종이 크림 쪽으로 밝힌 물감색만 써요.
   const tones = [theme.glow, theme.path, theme.foliage].map(c => new T.Color(c).lerp(new T.Color(0xfff3d8), .35).getHex());
   for (let i = 0; i < 10; i++) {
@@ -105,6 +108,8 @@ export function huntingScenery(zone: number): T.Group {
     lay(disc, soft(c, .05), x + (rnd() - .5) * 1.2, z + (rnd() - .5) * 1.2, r * .4, r * .36, .038, rnd() * 3);
   }
   for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; lay(petal, soft(i % 2 ? theme.glow : 0xf2be58, .24), Math.cos(a) * 10.4, -8 + Math.sin(a) * 12.2, .28, .7, .04, a + Math.PI / 2); }
+  for (const [m, pieces] of batches) { const merged = mergeGeometries(pieces); for (const piece of pieces) piece.dispose(); if (!merged) continue; const mesh = new T.Mesh(merged, m); mesh.renderOrder = 1; mesh.receiveShadow = false; mesh.castShadow = false; wash.add(mesh); }
+  disc.dispose(); petal.dispose();
   return g;
 }
 
@@ -157,7 +162,7 @@ export class HuntingWorld {
   private cameraQuaternion = new T.Quaternion();
   private outlineMaterial: T.MeshBasicMaterial;
   private bossTextures: T.Texture[] = [];
-  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.spells = new SpellShapes(options); this.outlineMaterial = new T.MeshBasicMaterial({ color: 0x4a3328, side: T.BackSide }); this.materials.add(this.outlineMaterial); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
+  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.spells = new SpellShapes(options); this.outlineMaterial = new T.MeshBasicMaterial({ color: 0x3a2638, side: T.BackSide }); this.materials.add(this.outlineMaterial); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
   setQuality(options: { lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); Object.assign(this.spells.quality, options); this.bursts.setQuality(options); }
   private glowing = new Map<number, T.MeshBasicMaterial>();
   private glow(color: number) { let m = this.glowing.get(color); if (!m) { m = new T.MeshBasicMaterial({ color }); this.glowing.set(color, m); this.materials.add(m); } return m; }
@@ -258,7 +263,9 @@ export class HuntingWorld {
     root.userData.monsterBody = body; body.userData.restScale = body.scale.clone(); root.userData.phase = index * 1.7;
     if (boss) { const aura = new T.Mesh(this.ring, this.material(HUNT_THEMES[this.zone].glow, .36)); aura.rotation.x = -Math.PI / 2; aura.position.y = .06; aura.scale.setScalar(2.6); root.add(aura); root.userData.bossAura = aura; root.userData.entry = 0; }
     const flash = new T.Mesh(this.sphere, this.material(0xffefc9)); flash.scale.setScalar(boss ? 1.6 : .73); flash.position.y = boss ? 1.8 : .75; flash.visible = false; root.add(flash); root.userData.hitFlash = flash;
-    const bar = new T.Group(); bar.position.y = boss ? this.zone===11?4.4:4.9 : this.training ? 2.5 : 2.95; root.add(bar);
+    // 체력 막대는 커진 그림의 맨 위(왕관·귀·양털 포함)보다 조금 위에 둬요.
+    const top = boss || this.training ? 0 : new T.Box3().setFromObject(body).max.y - root.position.y;
+    const bar = new T.Group(); bar.position.y = boss ? this.zone===11?4.4:4.9 : this.training ? 2.5 : Math.max(2.95, top + .35); root.add(bar);
     const background = new T.Mesh(this.plane, this.material(0x473d39)); background.scale.set(1.5, .16, 1); bar.add(background);
     const hp = new T.Mesh(this.plane, this.material(0x87bd76)); hp.position.z = .009; hp.scale.set(1.44, .105, 1); bar.add(hp);
     const target = new T.Mesh(this.ring, this.material(0xffda6e, .9)); target.rotation.x = -Math.PI / 2; target.position.y = .045; target.visible = false; root.add(target);
@@ -282,6 +289,8 @@ export class HuntingWorld {
     this.damageClock += dt;
     if (this.damageClock >= .12) { this.damageClock = 0; for (const [id, damage] of this.pendingDamage) { const enemy = snapshot.enemies.find(value => value.id === id); if (enemy) this.damageNumber(damage, enemy.x, enemy.z, this.criticalDamage.has(id)); } this.pendingDamage.clear(); this.criticalDamage.clear(); }
     this.cameraQuaternion.copy(camera.quaternion);
+    // 윤곽선은 카메라에 가까운 네 마리만 그려요(뒷줄은 작게 보여 선이 뭉개지고 그리기 횟수만 늘어요).
+    const inkRank = new Map(snapshot.enemies.filter(e => e.state !== 'defeated').map(e => [e.id, camera.position.distanceToSquared(new T.Vector3(e.x, 0, e.z))] as const).sort((a, b) => a[1] - b[1]).map(([id], rank) => [id, rank]));
     for (const [index, enemy] of snapshot.enemies.entries()) {
       const visual = this.enemies.get(enemy.id) ?? this.enemy(enemy.id, index);
       const root = visual.root, reduced = !!this.options.reducedMotion;
@@ -296,7 +305,7 @@ export class HuntingWorld {
       const far = index >= 6 || camera.position.distanceTo(root.position) > 24;
       if (studio) { for (const detail of studio.userData.monsterDetails as T.Object3D[]) detail.visible = !this.options.lowQuality && !far;
         studio.userData.monsterInks ??= (() => { const inks: T.Object3D[] = []; studio.traverse(o => { if (o.userData.monsterInk) inks.push(o); }); return inks; })();
-        for (const inkPart of studio.userData.monsterInks as T.Object3D[]) inkPart.visible = !(this.options.lowQuality && far); }
+        const inkOn = !(this.options.lowQuality && far) && (inkRank.get(enemy.id) ?? 0) < 4; for (const inkPart of studio.userData.monsterInks as T.Object3D[]) inkPart.visible = inkOn; }
       visual.body.traverse(part => { if (part.userData.huntRest) part.visible = true; const rest = part.userData.huntRest; if (rest && part instanceof T.Mesh) {
         part.geometry = rest.geometry; part.position.copy(rest.position); part.scale.copy(rest.scale); part.rotation.copy(rest.rotation);
       } });

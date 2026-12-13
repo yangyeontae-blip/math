@@ -63,17 +63,17 @@ export function monsterModel(type: number, color: number, kit: Kit) {
   // 윤곽은 모델을 다 만든 뒤(회전·표시가 정해진 뒤) 한 번에 맞춰요.
   const inks: [T.Mesh, T.Mesh, number][] = [];
   const ink = (m: T.Mesh, grow = 1.08) => {
-    if (!kit.outline) return m;
+    // 발·앞발·뿌리 같은 작은 조각(굵기 1.12)은 윤곽 없이 둬요: 그리기 횟수를 아끼고 선이 뭉개지지 않게.
+    if (!kit.outline || grow >= 1.11) return m;
     const o = new T.Mesh(m.geometry, kit.outline()); o.userData.monsterInk = true; o.castShadow = false; body.add(o); inks.push([m, o, grow]); return m;
   };
   const syncInks = () => { for (const [m, o, grow] of inks) {
-    const k = 1 + (grow - 1) * 1.4; // 폰 거리에서도 보이는 굵기
-    o.position.copy(m.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale).multiplyScalar(k);
-    if (m.geometry !== kit.sphere) {
-      // 오려 낸 조각은 원점이 밑동이라 가운데를 기준으로 부풀려야 테두리가 고르게 둘러요.
-      m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox!.getCenter(new T.Vector3());
-      o.position.add(c.multiply(m.scale).applyEuler(m.rotation).multiplyScalar(1 - k)); o.position.z -= .012;
-    }
+    // 굵기는 비율이 아니라 같은 두께(.045)로 더해요: 납작한 타원도 한쪽만 두꺼워지지 않아요.
+    m.geometry.computeBoundingBox(); const box = m.geometry.boundingBox!, half = box.getSize(new T.Vector3()).multiplyScalar(.5), c = box.getCenter(new T.Vector3());
+    const line = .045, k = new T.Vector3(1 + line / Math.max(.02, half.x * Math.abs(m.scale.x)), 1 + line / Math.max(.02, half.y * Math.abs(m.scale.y)), 1 + line / Math.max(.02, half.z * Math.abs(m.scale.z)));
+    o.position.copy(m.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale).multiply(k);
+    // 원점이 가운데가 아닌 조각(잎·꼬리)은 가운데를 기준으로 부풀려야 테두리가 한쪽으로 쏠리지 않아요.
+    o.position.add(c.clone().multiply(m.scale).sub(c.clone().multiply(o.scale)).applyEuler(m.rotation));
     for (const flag of inkFlags) if (m.userData[flag] !== undefined) o.userData[flag] = m.userData[flag];
   } };
   const cream = 0xffedcb, dark = 0x293c4b, blush = 0xf4a1aa, tint = new T.Color(color).lerp(new T.Color(0xffffff), .13).getHex(), deep = new T.Color(color).lerp(new T.Color(0x624739), .35).getHex();
@@ -159,7 +159,7 @@ export function monsterModel(type: number, color: number, kit: Kit) {
     const gill = put(kit.cone, 0xe8cfa6, 0, capY - .1, -.04, 1.26, .3, 1); gill.rotation.x = Math.PI; gill.name = 'gill-skirt';
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, ridge = box(0xb99272, Math.cos(a) * .62, capY - .19, Math.sin(a) * .5 - .04, .5, .022, .03); ridge.rotation.y = -a; ridge.userData.monsterDetail = true; }
     const cap = ink(ball(0xc85a7a, 0, capY, -.04, 1.34, .3, 1), 1.05); cap.userData.monsterCap = true; cap.name = 'wide-cap';
-    ink(ball(0xf2829c, 0, capY + .2, -.04, 1.12, .42, .86), 1.04).userData.monsterCap = true;
+    ball(0xf2829c, 0, capY + .2, -.04, 1.12, .42, .86).userData.monsterCap = true;
     for (const [x, y, z, r] of [[-.5, .34, .38, .22], [.42, .42, .22, .16], [.02, .56, -.18, .26], [-.14, .3, .6, .12], [.62, .22, .42, .13], [-.72, .16, -.1, .15], [.3, .5, -.5, .14]]) ball(r > .2 ? 0xfff3e6 : cream, x, capY + y - .1, z, r, r * .34, r * .86);
     ball(0xffc0cf, -.3, capY + .48, .3, .3, .06, .22).userData.monsterDetail = true; // 번진 물감 얼룩
   } else if (kind === 2) { // 토끼: 서로 다른 각도의 긴 귀 + 솜뭉치 꼬리 + 앞발
@@ -169,7 +169,7 @@ export function monsterModel(type: number, color: number, kit: Kit) {
       ear.rotation.z = tilt; ear.userData.monsterEar = side; ear.name = long ? 'tall-ear' : 'bent-ear';
       const inner = ball(0xf8b5d2, side * .24, cy + by + height * .62, .04, .08, height * .72, .03);
       inner.rotation.z = tilt; inner.userData.monsterEar = side;
-      if (!long) { const tip = ink(ball(tint, side * .62, cy + by + height * 1.12, -.06, .14, .3, .12), 1.1); tip.rotation.z = -1.5; tip.userData.monsterEar = side; } // 꺾인 귀 끝
+      if (!long) { const tip = ball(tint, side * .62, cy + by + height * 1.12, -.06, .14, .3, .12); tip.rotation.z = -1.5; tip.userData.monsterEar = side; } // 꺾인 귀 끝
       const paw = ink(ball(cream, side * .17, cy - by * .42, front(side * .17, cy - by * .42) + .04, .12, .1, .12), 1.12); paw.userData.monsterArm = side; paw.name = 'front-paw';
     }
     const tail = ink(ball(0xffffff, 0, cy - by * .4, -bz - .08, .27), 1.08); tail.userData.monsterTail = true; tail.name = 'cotton-tail';
@@ -183,7 +183,7 @@ export function monsterModel(type: number, color: number, kit: Kit) {
     const band = ball(0x6aa84f, 0, cy + by * .3, 0, bx * 1.04, .1, bz * 1.04); band.name = 'leaf-scarf';
     for (const [side, c, rz, s] of [[-1, 0x7cbc56, 2.1, .8], [1, 0xe09a45, -2.2, .7]] as const) {
       // 목도리 끝 잎 두 장: 얼굴을 가리지 않게 양옆으로 늘어져요.
-      const scarf = put(LEAF(kit.cone), c, side * (bx * .78), cy + by * .32, front(side * bx * .78, cy + by * .3) - .12, s * .62, s, .35); scarf.rotation.z = rz; scarf.userData.monsterLeaf = side; ink(scarf, 1.08);
+      const scarf = put(LEAF(kit.cone), c, side * (bx * .78), cy + by * .32, front(side * bx * .78, cy + by * .3) - .12, s * .62, s, .35); scarf.rotation.z = rz; scarf.userData.monsterLeaf = side;
     }
   } else if (kind === 4) { // 꿀벌: 통통한 줄무늬 몸 + 반투명 쌍날개
     for (const y of [.08, -.12, -.32]) { const r = Math.sqrt(Math.max(0, 1 - (y / by) ** 2)) * 1.02; ball(0x6b4f33, 0, cy + y, 0, bx * r, .085, bz * r); }

@@ -25,7 +25,7 @@ export const spellPhase = (t: number): SpellPhase => t < SPELL_TIMING.cast ? 'ca
 export const SPELL_TEXTURES = { brush: 'art/remaster/spell-brush-arc.png', glow: 'art/remaster/spell-soft-glow.png', ring: 'art/remaster/spell-watercolor-ring.png' } as const;
 type TexKey = keyof typeof SPELL_TEXTURES;
 
-type Role = 'sigil' | 'missile' | 'trail' | 'drop' | 'burst' | 'rise' | 'glow' | 'linger' | 'bind' | 'line' | 'wave';
+type Role = 'hero' | 'sigil' | 'missile' | 'trail' | 'drop' | 'burst' | 'rise' | 'glow' | 'linger' | 'bind' | 'line' | 'wave';
 type Part = {
   role: Role; x?: number; y?: number; z?: number; s?: number; sy?: number; sz?: number; delay?: number; arc?: number; lag?: number; spin?: number; out?: number; h?: number;
   face?: boolean; flat?: boolean; yaw?: number; bob?: number; detail?: boolean; keep?: boolean; to?: [number, number]; opacity?: number; tilt?: number; ry?: number; bindHold?: boolean; span?: boolean;
@@ -158,7 +158,7 @@ export class SpellShapes {
         [g.plane, c, 'ring', A, { role: 'sigil', s: 1.5 }],
         ...P.map(([x, z], i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.star, a, null, A, { role: 'drop', s: .38, x, z, h: .3, face: true, delay: i * .015, keep: i < 2, bindHold: true }]),
         ...P.map(([x, z], i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.plane, i % 2 ? a : c, null, A, { role: 'line', x, z, to: P[(i + 1) % 7], s: .05, delay: i * .02, opacity: .85, keep: i === 0 }]),
-        ...[0, 2, 4].map((k, i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.plane, c, null, A, { role: 'line', x: P[k][0], z: P[k][1], to: P[(k + 3) % 7], s: .035, delay: .12 + i * .02, opacity: .6, detail: true }]),
+        ...[0, 3].map((k, i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.plane, c, null, A, { role: 'line', x: P[k][0], z: P[k][1], to: P[(k + 3) % 7], s: .035, delay: .12 + i * .02, opacity: .6, detail: true }]),
         [g.plane, c, 'ring', N, { role: 'bind', s: 2.18, opacity: .55, keep: true }],
         [g.glow, 0, null, A, { role: 'glow', s: 3.2, y: .6 }],
       ] }; }
@@ -253,6 +253,22 @@ export class SpellShapes {
       if (['missile', 'trail', 'burst', 'glow', 'drop'].includes(part.role) && !part.flat) { (mesh.material as T.Material).depthTest = false; }
       mesh.userData.spell = part; mesh.renderOrder = blending === T.AdditiveBlending ? 7 : 6; mesh.castShadow = false; mesh.frustumCulled = false; group.add(mesh);
     }
+    // 명중 순간 0.1초: 직업 상징(별·왕관·깃털·잎·꽃·음표…)을 크게 한 번 띄워요. 범위 공격은 범위만 한 바닥 물감도 깔아요.
+    const emblem = spec.parts.find(([geometry, , , , part]) => part.role === 'sigil' && geometry !== this.g.plane) ?? spec.parts.find(([geometry]) => geometry !== this.g.plane && geometry !== (this.g.glow as unknown));
+    if (emblem) {
+      // 뒤에 번지는 빛(그림 자산) → 직업색을 어둡게 한 크레용 테두리 → 밝은 상징 순서로 겹쳐요.
+      const ink = new T.Color(spec.color).lerp(new T.Color(0x3a2638), .55).getHex(), face = new T.Color(emblem[1]).lerp(new T.Color(0xffffff), .18).getHex();
+      const glow = new T.Mesh(this.g.plane, this.mat(spec.color, 'glow', T.AdditiveBlending, .95)); (glow.material as T.Material).depthTest = false;
+      glow.userData.spell = { role: 'hero', s: 2.4, face: true } satisfies Part; glow.renderOrder = 8; glow.castShadow = false; glow.frustumCulled = false; group.add(glow);
+      for (const [color, size, order] of [[ink, 1.16, 9], [face, 1, 10]] as const) {
+        const hero = new T.Mesh(emblem[0], this.mat(color, null, T.NormalBlending, 1)); (hero.material as T.Material).depthTest = false;
+        hero.userData.spell = { role: 'hero', s: size, face: true } satisfies Part; hero.renderOrder = order; hero.castShadow = false; hero.frustumCulled = false; group.add(hero);
+      }
+    }
+    if (spec.area) {
+      const floor = new T.Mesh(this.g.plane, this.mat(spec.color, 'glow', T.NormalBlending, .42)); floor.userData.spell = { role: 'bind', s: 2.2, keep: false } satisfies Part;
+      floor.renderOrder = 3; floor.castShadow = false; floor.frustumCulled = false; group.add(floor);
+    }
     return group;
   }
   /** 새 효과 시작: 작은 장식 조각은 전투 입자 예산에서 자리를 빌려요(모자라면 오래된 장식부터 빠져요). */
@@ -269,7 +285,7 @@ export class SpellShapes {
   /** 시간(초)에 따른 모양. origin은 목표 기준 시전자의 상대 위치. 같은 시간이면 항상 같은 모양이에요. */
   pose(group: T.Group, elapsed: number, duration: number, radius: number, origin: { x: number; z: number } | null, camera?: T.Quaternion) {
     const t = Math.max(0, elapsed), reduced = !!this.quality.reducedMotion, low = !!this.quality.lowQuality, area = !!group.userData.spellArea;
-    const R = area ? Math.max(2.2, Math.min(4.8, radius * .6)) : 1, end = area ? Math.max(SPELL_TIMING.afterglow, duration) : SPELL_TIMING.afterglow + .15;
+    const R = area ? Math.max(2.6, Math.min(7.6, radius * .93)) : 1, end = area ? Math.max(SPELL_TIMING.afterglow, duration) : SPELL_TIMING.afterglow + .15;
     const o = origin && Number.isFinite(origin.x) && Number.isFinite(origin.z) && Math.hypot(origin.x, origin.z) > .05 ? origin : { x: 0, z: 2 };
     const yaw = Math.atan2(-o.x, -o.z);
     group.userData.spellPhase = reduced ? 'impact' : spellPhase(t);
@@ -287,6 +303,7 @@ export class SpellShapes {
         if (p.role === 'linger') { x = 0; z = 0; }
         alpha = .55;
       } else switch (p.role) {
+        case 'hero': { const u = seg(t, .34, .4); visible = t >= .34 && t < .54; k = (area ? Math.max(1.9, R * .3) : 1.5) * (.4 + .6 * back(u)); y = (area ? 3.9 : 3.4) + .3 * u; alpha = 1 - seg(t, .46, .54); x = 0; z = 0; break; }
         case 'sigil': { visible = t < .32; x = o.x + (p.x ?? 0); z = o.z + (p.z ?? 0); k = .4 + .6 * easeOut(seg(t, 0, .1)); alpha = 1 - seg(t, .18, .32); break; }
         case 'missile': case 'trail': {
           const u = seg(t - (p.lag ?? 0), .1, .28); visible = t < .3 && (p.role === 'missile' || u > 0);
