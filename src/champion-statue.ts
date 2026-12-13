@@ -24,11 +24,11 @@ function bake(source: T.Group, low: boolean, gold = false) {
     if (geo.index) { const flat = geo.toNonIndexed(); geo.dispose(); geo = flat; }
     geo.applyMatrix4(o.matrixWorld);
     if (!geo.getAttribute('normal')) geo.computeVertexNormals();
-    for (const key of Object.keys(geo.attributes)) if (!['position', 'normal'].includes(key)) geo.deleteAttribute(key);
-    const color = material.color?.clone() ?? new T.Color(0xe9c77f);
-    if (gold) color.lerp(new T.Color(0xe8bd64), .78);
+    const painted = material.vertexColors ? geo.getAttribute('color') : null; // 리마스터 옷처럼 꼭짓점 색으로 칠한 부분은 그 색을 지켜요.
+    for (const key of Object.keys(geo.attributes)) if (!['position', 'normal', ...(painted ? ['color'] : [])].includes(key)) geo.deleteAttribute(key);
+    const base = material.color?.clone() ?? new T.Color(0xe9c77f), color = new T.Color();
     const colors = new Float32Array(geo.getAttribute('position').count * 3);
-    for (let i = 0; i < colors.length; i += 3) { colors[i] = color.r; colors[i + 1] = color.g; colors[i + 2] = color.b; }
+    for (let i = 0; i < colors.length; i += 3) { color.copy(base); if (painted) color.setRGB(painted.getX(i / 3), painted.getY(i / 3), painted.getZ(i / 3)); if (gold) color.lerp(new T.Color(0xe8bd64), .78); colors[i] = color.r; colors[i + 1] = color.g; colors[i + 2] = color.b; }
     geo.setAttribute('color', new T.BufferAttribute(colors, 3)); parts.push(geo);
   });
   const geometry = mergeGeometries(parts); parts.forEach(g => g.dispose());

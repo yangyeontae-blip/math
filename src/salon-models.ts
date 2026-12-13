@@ -50,6 +50,8 @@ export function salonHairModel(style:number,hairColor:number,accent:number){
  if (style === 10) return g; // The character’s own head is the entire shaved style.
  const cap=b.mesh('hair-crown',hair,shared('hair-cap',()=>new T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI*.455)),0,1.51,-.04);cap.scale.set(.555,style===3?.63:.57,.49);
  const lock=(name:string,p:Point[],width=.12,color=hair)=>b.curve(`hair${style}:${name}`,color,p,width,true);
+ // 정수리 윤기: 머리 곡면을 따라 좌우로 흐르는 밝은 띠(작은 화면에서도 머리카락 결이 보여요).
+ const crownShine=(lift=1)=>{for(const side of [-1,1]){const p:Point[]=[];for(let i=0;i<6;i++){const phi=side*(.5+i*.17),theta=.68+i*.035;p.push([Math.sin(phi)*Math.sin(theta)*.555*1.03,1.51+Math.cos(theta)*.57*lift*1.03,-.04+Math.cos(phi)*Math.sin(theta)*.49*1.03]);}b.curve(`hair${style}:crown-shine-${side}`,tint(hair,0xfff3d8,.3),p,.015);}};
  const fringe=(sweep=0)=>{for(let i=0;i<3;i++){const x=-.3+i*.28;lock(`fringe-${i}`,[[x-sweep,1.99,.22],[x,1.88,.36],[x+sweep,1.67+(i%2)*.06,.41]],.14);}};
  const bow=(x:number,y:number,z:number)=>{for(const side of [-1,1]){const wing=b.shape(`hair-bow-${side}`,accent,s=>{s.moveTo(0,0);s.lineTo(side, .65);s.quadraticCurveTo(side*1.3,0,side,-.65);s.closePath();},x,y,z,.11);wing.rotation.z=side*.12;}b.oval('bow-knot',accent,x,y,z+.015,.045,.055,.045);};
  const band=(name:string,x:number,y:number,z:number,r:number,color=accent)=>{const m=b.mesh(name,color,shared('hair-band',()=>new T.TorusGeometry(1,.15,6,18)),x,y,z);m.scale.setScalar(r);return m;};
@@ -123,6 +125,7 @@ export function salonHairModel(style:number,hairColor:number,accent:number){
    b.shape('falling-star', 0xffd88f, starPath, side * .41, 1.88, .28, .075);
   }
  }
+ crownShine(style===3?.63/.57:1);
  return g;
 }
 
@@ -133,8 +136,16 @@ export function salonFaceModel(face:number){
  const line=(name:string,color:number,points:Point[],radius=.012)=>b.curve(`face${face}:${name}`,color,points,radius);
  const brow=(side:number,slope=0,color=ink)=>line(`brow-${side}`,color,[[side*.29,1.64+slope,.421],[side*.19,1.66,.438],[side*.1,1.64-slope,.437]],.016);
  const cheeks=(color=0xf0a1a0,width=.077)=>{for(const side of [-1,1])b.oval(`cheek-${side}`,color,side*.31,1.37,.394,width,.035,.013);};
- const dotEyes=(wide=.047,tall=.066,color=ink)=>{for(const side of [-1,1]){b.eye(b.oval(`eye-${side}`,color,side*.19,1.5,.435,wide,tall,.023));b.eye(b.oval(`eye-glint-${side}`,0xfffbed,side*.19-.013,1.52,.456,.012,.017,.007));}};
- const smile=(width=.09,depth=.045)=>line('smile',lip,[[-width,1.36,.446],[0,1.36-depth,.456],[width,1.36,.446]],.012);
+ // 인형 눈: 진한 테두리 + 아래로 밝아지는 눈동자 + 큰·작은 하이라이트 두 개 + 바깥으로 살짝 올라간 속눈썹.
+ // 속눈썹은 깜빡임 목록에 넣지 않아 눈을 감아도 감은 눈 선으로 남아요.
+ const dotEyes=(wide=.047,tall=.066,color=ink)=>{for(const side of [-1,1]){const x=side*.19;
+  b.eye(b.oval(`eye-${side}`,color,x,1.5,.435,wide*1.12,tall*1.1,.023));
+  b.eye(b.oval(`eye-iris-${side}`,0x6b4a3a,x,1.486,.452,wide*.78,tall*.66,.012));
+  b.eye(b.oval(`eye-glint-${side}`,0xfffbed,x-.017,1.523,.466,.024,.029,.008));
+  b.eye(b.oval(`eye-glint-small-${side}`,0xffffff,x+.018,1.468,.465,.011,.011,.006));
+  line(`eye-lash-${side}`,ink,[[side*.135,1.548,.447],[x,1.572,.456],[side*.245,1.556,.443],[side*.272,1.575,.425]],.011);}};
+ // 입꼬리가 살짝 말려 올라간 웃음.
+ const smile=(width=.09,depth=.045)=>line('smile',lip,[[-width-.02,1.373,.439],[-width,1.36,.446],[0,1.36-depth,.456],[width,1.36,.446],[width+.02,1.373,.439]],.012);
  const openMouth=(width=.07,height=.055)=>b.oval('open-mouth',0x70444b,0,1.33,.45,width,height,.014);
  if(face===0){dotEyes();cheeks();smile();}
  if(face===1){
