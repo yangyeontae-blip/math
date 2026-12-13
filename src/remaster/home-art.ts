@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { storybookMaterial } from '../storybook-art';
-import { REMASTER_PALETTE as P, mergeByMaterial, paint, remasterTexture, outlineFor, fxGroup, flowerShape, flatShape, rand } from './village-details';
+import { REMASTER_PALETTE as P, mergeByMaterial, paint, remasterTexture, outlineFor, fxGroup, flowerShape, rand } from './village-details';
 
 /**
  * 베리숲 2.0 · 나의 집(집 밖 오두막, 집 안 방, 방 가구) 모델.
@@ -32,15 +32,14 @@ export function windowForestTexture(){
 }
 function rugTexture(){
  return remasterTexture('home-flower-rug.png',[512,512],(c,w,h)=>{
-  c.fillStyle='#f8ecd2';c.fillRect(0,0,w,h);c.translate(w/2,h/2);
-  const ring=(n:number,inner:number,outer:number,fill:string,rot=0)=>{for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2+rot);c.fillStyle=fill;c.beginPath();c.moveTo(0,inner);c.bezierCurveTo(outer*.35,inner+(outer-inner)*.25,outer*.25,outer*.95,0,outer);c.bezierCurveTo(-outer*.25,outer*.95,-outer*.35,inner+(outer-inner)*.25,0,inner);c.fill();c.restore();}};
-  c.fillStyle='#8a5a44';c.beginPath();c.arc(0,0,240,0,Math.PI*2);c.fill();c.fillStyle='#fbf0da';c.beginPath();c.arc(0,0,222,0,Math.PI*2);c.fill();
-  ring(16,120,215,'#5f9a5d',Math.PI/16);ring(12,40,170,'#e06f84');ring(12,40,120,'#fde4e8');
-  c.fillStyle='#f2be58';c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.fill();c.fillStyle='#e9788b';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;c.beginPath();c.arc(Math.cos(a)*22,Math.sin(a)*22,6,0,Math.PI*2);c.fill();}
+  c.clearRect(0,0,w,h);c.translate(w/2,h/2);
+  const flower=(r:number,fill:string,stroke:string,lw:number)=>{c.beginPath();for(let i=0;i<=360;i++){const a=i/360*Math.PI*2,rr=r*(.72+.28*Math.pow(Math.abs(Math.cos(3*a)),.6));i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();};
+  flower(248,'#c79a6c','#8a5a44',6);flower(232,'#fbf0da','#c79a6c',3);
+  c.setLineDash([10,9]);flower(205,'rgba(0,0,0,0)','#b07a52',3);c.setLineDash([]);
+  for(let i=0;i<6;i++){c.save();c.rotate(i/6*Math.PI*2+Math.PI/6);c.fillStyle='#f6c6cd';c.beginPath();c.ellipse(0,130,34,58,0,0,Math.PI*2);c.fill();c.restore();}
+  c.fillStyle='#e9a23b';c.beginPath();c.arc(0,0,62,0,Math.PI*2);c.fill();c.strokeStyle='#c27c22';c.lineWidth=4;for(let r=14;r<60;r+=12){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();}
   c.setTransform(1,0,0,1,0,0);
-  // 짠 결
-  for(let y=0;y<h;y+=4){c.fillStyle=y%8?'rgba(98,71,57,.05)':'rgba(255,255,255,.12)';c.fillRect(0,y,w,1.5);}
-  for(let x=0;x<w;x+=6){c.fillStyle='rgba(98,71,57,.035)';c.fillRect(x,0,1.2,h);}
+  for(let y=0;y<h;y+=5){c.fillStyle='rgba(98,71,57,.04)';c.fillRect(0,y,w,1.5);}
  });
 }
 function sunbeamTexture(){
@@ -163,7 +162,7 @@ export function createRoomShell(parent:T.Object3D){
  for(const [x,w,h,y0] of windows){
   const glassGeo=new T.ShapeGeometry(archShape(w,h),16);
   // 창밖 그림 UV: 큰 창은 그림 전체, 작은 창은 가장자리 일부
-  {const uv=glassGeo.getAttribute('uv'),pos=glassGeo.getAttribute('position');for(let i=0;i<pos.count;i++){const u=(pos.getX(i)+x+7)/14,v=pos.getY(i)/3.2;uv.setXY(i,Math.min(1,Math.max(0,u)),Math.min(1,v*.9+.05));}}
+  {const uv=glassGeo.getAttribute('uv'),pos=glassGeo.getAttribute('position');for(let i=0;i<pos.count;i++){const u=(pos.getX(i)+x+7)/14,v=(pos.getY(i)+y0-1)/7+.15;uv.setXY(i,Math.min(1,Math.max(0,u)),Math.min(1,Math.max(0,v)));}}
   const glass=mk(raw,glassGeo,glassMat,x,y0,-5.57);glass.castShadow=false;
   const frame=mk(raw,new T.ExtrudeGeometry(archRing(w,h,.18),{depth:.16,bevelEnabled:false,curveSegments:16}),wood(0x8d6a4e),x,y0,-5.62);frame.castShadow=false;
   bx(raw,0x8d6a4e,x,y0+(h-w/2)*.55,-5.5,w,.07,.06).castShadow=false;
@@ -185,11 +184,9 @@ export function createRoomShell(parent:T.Object3D){
  // 벽 선반 + 액자(뒤 벽 오른쪽 위, 가구 자리와 겹치지 않는 높이)
  for(const x of [-6.4,6.4]){mk(raw,new T.BoxGeometry(1,.08,.4),wood(0x9e795e),x,3.45,-5.4);bx(raw,0xc98a63,x-.25,3.62,-5.4,.18,.26,.18);sp(raw,0x7fb26b,x-.25,3.86,-5.4,.16,1,.8,1,7);bx(raw,[0xd88984,0x83b6ae,0xefd18c][0],x+.15,3.72,-5.4,.12,.45,.28);bx(raw,0x83b6ae,x+.3,3.7,-5.4,.12,.4,.28);}
  // 꽃잎 러그(꽃 모양 테두리 + 짠 꽃 그림)
- const rugMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1});const rt=rugTexture();if(rt)rugMat.map=rt;else rugMat.color.setHex(0xf3d6d4);rugMat.userData.sharedStorybookAsset=true;
- const rugBorder=flatShape(flowerShape(3.45,10,.12),paint(0x8a5a44,{rough:1}),.105,raw,10);rugBorder.scale.set(1.25,.85,1);rugBorder.castShadow=false;
- const rugGeo=new T.ShapeGeometry(flowerShape(3.3,10,.12),12);{const uv=rugGeo.getAttribute('uv'),pos=rugGeo.getAttribute('position');for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/6.9+.5,pos.getY(i)/6.9+.5);}
- const rug=new T.Mesh(rugGeo,rugMat);rug.rotation.x=-Math.PI/2;rug.position.y=.12;rug.scale.set(1.25,.85,1);rug.receiveShadow=true;raw.add(rug);
- for(let i=0;i<20;i++){const a=i/20*Math.PI*2;sp(raw,0xf3e3c2,Math.cos(a)*3.55*1.25,.13,Math.sin(a)*3.55*.85,.1,1,.4,1,5).castShadow=false;}
+ const rugMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,alphaTest:.4});const rt=rugTexture();if(rt)rugMat.map=rt;else rugMat.color.setHex(0xf3d6d4);rugMat.userData.sharedStorybookAsset=true;
+ // 꽃 모양 러그(그림 테두리 그대로, 바깥은 alphaTest로 비워요)
+ const rug=new T.Mesh(new T.PlaneGeometry(7.4,7.4),rugMat);rug.rotation.x=-Math.PI/2;rug.position.y=.12;rug.scale.set(1.12,.8,1);rug.receiveShadow=true;raw.add(rug);
  // 출입문: 아치 문틀 + 덩굴
  for(const x of [-1.35,1.35])mk(raw,new T.BoxGeometry(.24,2.5,.28),wood(0x9e795e),x,1.25,5.48);
  to(raw,0x9e795e,0,2.5,5.48,1.35,.13,Math.PI,18);
@@ -266,7 +263,8 @@ export function roomFurnitureModel(id:number){
   for(const s of [-1,1]){const bow=sp(g,0xe9788b,s*.1,.86,.27,.09,1.3,.8,.6,6);bow.rotation.z=s*.4;}sp(g,0xd65a76,0,.86,.29,.045,1,1,1,5);
  }else if(id===3){ // 둥근 창문: 받침대 위 둥근 창(창밖 숲 그림)
   const tex=windowForestTexture();
-  const glass=mk(g,new T.CircleGeometry(.62,24),new T.MeshBasicMaterial({color:tex?0xffffff:0xbfe2ee,map:tex??null,toneMapped:false}),0,1.55,.02);glass.castShadow=false;
+  const winGeo=new T.CircleGeometry(.62,24);{const uv=winGeo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,.25+uv.getX(i)*.5,uv.getY(i));}
+  const glass=mk(g,winGeo,new T.MeshBasicMaterial({color:tex?0xffffff:0xbfe2ee,map:tex??null,toneMapped:false}),0,1.55,.02);glass.castShadow=false;
   o(to(g,0x8c6957,0,1.55,0,.66,.09,Math.PI*2,24));bx(g,0x8c6957,0,1.55,.05,.05,1.25,.04);bx(g,0x8c6957,0,1.55,.05,1.25,.05,.04);
   bx(g,0xa98063,0,.86,.08,1.2,.1,.32);for(let k=0;k<3;k++)sp(g,[0xf3a9b4,0xfff0b8,0xb987c2][k],-.35+k*.35,.98,.12,.09,1,.8,1,6);
   o(cy(g,0x8c6957,0,.42,0,.06,.08,.8,8));cy(g,0x8c6957,0,.04,0,.4,.45,.08,12);

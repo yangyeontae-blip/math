@@ -39,7 +39,7 @@ const textures = new Map<string, T.Texture>();
  * public/art/remaster/<name> 을 불러와요. 불러오기 전과 실패 때는 draw()로 그린 캔버스를 보여 줘요.
  * DOM이 없으면 null(시험 환경).
  */
-export function remasterTexture(name:string, size:[number,number], draw:(ctx:CanvasRenderingContext2D,w:number,h:number)=>void, repeat=false){
+export function remasterTexture(name:string, size:[number,number], draw:(ctx:CanvasRenderingContext2D,w:number,h:number)=>void, repeat=false, load=true){
  if(!hasDom())return null;
  const cached=textures.get(name);if(cached)return cached;
  const canvas=document.createElement('canvas');canvas.width=size[0];canvas.height=size[1];
@@ -47,7 +47,7 @@ export function remasterTexture(name:string, size:[number,number], draw:(ctx:Can
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.userData.sharedStorybookAsset=true;
  if(repeat)texture.wrapS=texture.wrapT=T.RepeatWrapping;
  textures.set(name,texture);
- if(typeof Image!=='undefined'){
+ if(load&&typeof Image!=='undefined'){
   const image=new Image();image.decoding='async';
   image.onload=()=>{texture.image=image;texture.needsUpdate=true;};
   image.src='./art/remaster/'+name;
@@ -125,8 +125,17 @@ export function mergeByMaterial(src:T.Group){
 
 // ---------- 광장: 꽃잎 포장 ----------
 const PLAZA_CENTER={x:0,z:2},PLAZA_R=7.8,FOUNTAIN={x:-3,z:0};
-function plazaFloorTexture(){
+function petalRosetteTexture(){
  return remasterTexture('plaza-petal-floor.png',[512,512],(c,w,h)=>{
+  c.clearRect(0,0,w,h);c.translate(w/2,h/2);const R=w/2-6;
+  const petal=(n:number,inner:number,outer:number,width:number,fill:string,rot:number)=>{for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2+rot);c.beginPath();c.moveTo(0,inner);c.bezierCurveTo(width,inner+(outer-inner)*.25,width*.8,inner+(outer-inner)*.9,0,outer);c.bezierCurveTo(-width*.8,inner+(outer-inner)*.9,-width,inner+(outer-inner)*.25,0,inner);c.fillStyle=fill;c.fill();c.lineWidth=7;c.strokeStyle='#624739';c.stroke();c.restore();}};
+  c.fillStyle='#f6e3c4';c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.lineWidth=8;c.strokeStyle='#624739';c.stroke();
+  petal(10,R*.38,R*.98,R*.2,'#f5d58e',Math.PI/10);petal(10,R*.34,R*.86,R*.17,'#f2a3ad',0);petal(10,R*.3,R*.62,R*.1,'#f8c9cf',Math.PI/10);
+  c.fillStyle='#f6e3c4';c.beginPath();c.arc(0,0,R*.3,0,Math.PI*2);c.fill();
+ });
+}
+function plazaFloorTexture(){
+ return remasterTexture('plaza-paper-floor',[512,512],(c,w,h)=>{
   c.fillStyle='#f6e8c9';c.fillRect(0,0,w,h);
   // 수채 얼룩
   for(let i=0;i<140;i++){const x=rand(i)*w,y=rand(i+50)*h,r=18+rand(i+90)*60;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i%3?'rgba(236,214,174,.35)':'rgba(255,246,226,.5)');g.addColorStop(1,'rgba(236,214,174,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
@@ -135,7 +144,7 @@ function plazaFloorTexture(){
   for(const [count,inner,outer] of [[10,40,150],[20,150,250]] as const)for(let i=0;i<count;i++){c.save();c.rotate(i/count*Math.PI*2+(count===20?Math.PI/20:0));c.beginPath();c.moveTo(0,inner);c.bezierCurveTo(outer*.32,inner+(outer-inner)*.3,outer*.24,outer*.9,0,outer);c.bezierCurveTo(-outer*.24,outer*.9,-outer*.32,inner+(outer-inner)*.3,0,inner);c.stroke();c.restore();}
   c.setTransform(1,0,0,1,0,0);
   for(let i=0;i<900;i++){c.fillStyle=i%2?'rgba(98,71,57,.06)':'rgba(255,255,255,.18)';c.fillRect(rand(i+7)*w,rand(i+11)*h,2,1);}
- });
+ },false,false);
 }
 /**
  * 광장 바닥: 꽃 모양 외곽(10잎) + 분수 둘레 꽃잎 상감 + 목적지별 색 돌길 + 불규칙한 풀 가장자리.
@@ -153,19 +162,12 @@ export function plazaPetalPaving(g:T.Object3D){
  // 그림의 가운데가 분수 자리에 오도록 UV를 맞춰요(그림 한 장 = 지름 16칸).
  {const uv=floorGeo.getAttribute('uv'),pos=floorGeo.getAttribute('position');for(let i=0;i<pos.count;i++){const x=pos.getX(i)+PLAZA_CENTER.x,z=-pos.getY(i)+PLAZA_CENTER.z;uv.setXY(i,(x-FOUNTAIN.x)/16+.5,1-((z-FOUNTAIN.z)/16+.5));}}
  const floor=new T.Mesh(floorGeo,floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=.225;floor.receiveShadow=true;root.add(floor);
- // 2) 분수 둘레 큰 꽃잎 상감(10장, 두 가지 밝기) — 흑백으로 봐도 별 모양이 보여요.
- //    색은 꼭짓점 색으로 칠해요: 겨울 장식이 재질 색만 바꿔도 꽃잎 색은 남아요.
- const fx=FOUNTAIN.x-PLAZA_CENTER.x,fz=FOUNTAIN.z-PLAZA_CENTER.z,inlay:T.BufferGeometry[]=[];
- const petalGeo=(w:number,l:number,offset:number,y:number,angle:number,color:number)=>{const g=new T.ShapeGeometry(petalShape(w,l),10);g.translate(0,offset,0);g.rotateX(-Math.PI/2);g.rotateY(angle);g.translate(fx,y,fz);
-  const c=new T.Color(color),n=g.getAttribute('position').count,arr=new Float32Array(n*3);for(let i=0;i<n;i++){arr[i*3]=c.r;arr[i*3+1]=c.g;arr[i*3+2]=c.b;}g.setAttribute('color',new T.BufferAttribute(arr,3));inlay.push(g.index?g.toNonIndexed():g);};
- for(let i=0;i<10;i++){
-  const a=i/10*Math.PI*2+Math.PI/10;
-  petalGeo(1.15,2.5,2.02,.232,a,P.crayon);
-  petalGeo(.98,2.22,2.12,.238,a,i%2?0xf2a3ad:0xf5d58e);
-  petalGeo(.14,1.6,2.3,.243,a,i%2?0xe07888:0xe2ae55);
- }
- const inlayGeo=mergeGeometries(inlay);inlay.forEach(g=>g.dispose());
- if(inlayGeo){const m=new T.Mesh(inlayGeo,vertexPaint());m.receiveShadow=true;m.castShadow=false;root.add(m);}
+ // 2) 분수 둘레 꽃잎 장미창(그림 plaza-petal-floor.png, 없으면 같은 구도의 캔버스 그림)
+ //    흰 재질 + 그림이라 겨울 장식이 재질 색을 바꿔도 꽃잎 색이 남아요. alphaTest라 불투명 병합 대상이에요.
+ const fx=FOUNTAIN.x-PLAZA_CENTER.x,fz=FOUNTAIN.z-PLAZA_CENTER.z;
+ const rosetteMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.95,alphaTest:.4});rosetteMat.userData.sharedStorybookAsset=true;
+ const rosetteTex=petalRosetteTexture();if(rosetteTex)rosetteMat.map=rosetteTex;else rosetteMat.color.setHex(0xf3c9b8);
+ const rosette=new T.Mesh(new T.CircleGeometry(4.5,48),rosetteMat);rosette.rotation.x=-Math.PI/2;rosette.position.set(fx,.236,fz);rosette.receiveShadow=true;root.add(rosette);
  // 분수 바로 둘레의 금빛 고리 돌
  const ring:T.Vector3[]=[];for(let i=0;i<30;i++){const a=i/30*Math.PI*2;ring.push(new T.Vector3(fx+Math.cos(a)*2.12,.24,fz+Math.sin(a)*2.12));}
  instancedStones(root,ring,0xe6c27a,.2,.13);

@@ -28,11 +28,12 @@ test('garden fountain item is a static, smaller bloom that fits its 2x2 cells', 
   const g = homeItemModel(12); assert.ok(finite(g) > 20); assert.ok(groundRadius(g, 1.2) <= 2);
 });
 
-test('petal paving is flat, needs no DOM texture and keeps vertex colours for winter', () => {
+test('petal paving is flat, needs no DOM texture and keeps opaque (mergeable) materials', () => {
   const g = new T.Group(); plazaPetalPaving(g); assert.ok(finite(g) > 3);
   const box = new T.Box3(); g.traverse(o => { if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh)) box.expandByObject(o); }); assert.ok(box.max.y < .35, 'only flat inlays, nothing to trip over');
   g.traverse(o => { if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh)) assert.ok(!(o.material as T.MeshStandardMaterial).map); });
-  let coloured = false; g.traverse(o => { if (o instanceof T.Mesh && o.geometry.getAttribute('color')) coloured = true; }); assert.ok(coloured);
+  g.traverse(o => { if (o instanceof T.Mesh) assert.ok(!(o.material as T.Material).transparent, 'no transparent floor pieces'); });
+  let rosette = false; g.traverse(o => { if (o instanceof T.Mesh && (o.material as T.Material).alphaTest > 0) rosette = true; }); assert.ok(rosette, 'petal rosette decal uses alphaTest');
 });
 
 test('academy crown adds a tall spire silhouette', () => {
