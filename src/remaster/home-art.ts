@@ -55,7 +55,7 @@ function wallpaperTexture(){
   c.fillStyle='#fbefd6';c.fillRect(0,0,w,h);
   for(const [x,y] of [[32,32],[96,96]]){c.strokeStyle='#9cbf86';c.lineWidth=3;c.beginPath();c.moveTo(x-10,y+12);c.quadraticCurveTo(x,y,x+8,y-12);c.stroke();c.fillStyle='#b5d39a';c.beginPath();c.ellipse(x-4,y+2,6,3,-.6,0,Math.PI*2);c.fill();c.fillStyle='#e9788b';c.beginPath();c.arc(x+9,y-13,4.5,0,Math.PI*2);c.fill();}
   for(let i=0;i<60;i++){c.fillStyle='rgba(98,71,57,.05)';c.fillRect(rand(i)*w,rand(i+2)*h,2,2);}
- },true);
+ },true,false);
 }
 
 // ---------- 집 밖: 베리 오두막 ----------

@@ -725,7 +725,7 @@
     "public/art/vfx/defeat-sparkle.png": "c492b938530b78baac05d35da736bfbbbe078c93d427f800672b9475f49c5f75",
     "tests/pixel-burst.test.ts": "8e4c4864893a621153da14cc16dd6b960b7c65de7521a604d9b8b9aa51df876a",
     "src/remaster/village-details.ts": "b57a8aaa76911dc872ff13135665a1538a82ad9c0617d734f08f74613c394223",
-    "src/remaster/home-art.ts": "f5c3287d80b1ecbcae86c6ef60a2753b8f8b99c595e4d9187622c492b51e0a94",
+    "src/remaster/home-art.ts": "4d6519f0ed90f19683f590b837bc57922147a6225692c0941a46c40c46b64387",
     "tests/remaster-env.test.ts": "9e313bd994dbc42d39548b81e2baf04d989553b0938ba661abce7e4aad25c994",
     "src/remaster/spell-shapes.ts": "9b04525ad3554ba210e09ebdb13347d42bffdbf1e067227bc2b9bf6e0b3a3bea",
     "tests/spell-shapes.test.ts": "017af948c7389494f545033296d1f67b08259f271879dcfacc9f8252ae0aaef2"
