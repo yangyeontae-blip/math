@@ -8,14 +8,16 @@ let refreshActive = () => {};
 export function showFeedback(open: (html: string, cls?: string) => void, heading: (kicker: string, name: string) => string, back: () => void) {
   const version = ++revision;
   open(heading('운영자에게 의견 보내기', '함께 베리숲을 다듬어요') + `<form id="feedback-form" class="feedback-form">
-    <p>불편했던 점이나 바라는 기능을 알려 주세요. 보내주신 글은 공개 게시판 대신 운영자 메일로 전달돼요.</p>
-    <p class="note">종류에 맞게 어디서 무엇을 하다 어떻게 됐는지 적어 주세요. 베리·돌을 달라는 부탁은 들어줄 수 없어요. 같은 글은 한 번만 보내고, 구체적인 칭찬과 응원도 적어 주세요. 선생님께 힘이 돼요.</p>
-    <p class="note">이름·학교·학급·연락처는 적지 마세요. 닉네임·학습 기록·저장 파일은 첨부하지 않아요. 답장 기능은 없어요.</p>
+    <p>좋았던 점이나 불편한 점을 알려 주세요.<br>이름·학교·학급·연락처는 적지 마세요.</p>
+    <details><summary>자세히 보기</summary>
+      <p>종류에 맞게 어디서 무엇을 하다 어떻게 됐는지 적어 주세요. 같은 글은 한 번만 보내요. 칭찬과 응원도 선생님께 힘이 돼요. 베리나 돌은 드릴 수 없어요.</p>
+      <p>글은 보내기 버튼을 누를 때만 메일로 가요. 다른 친구는 볼 수 없어요. 별명과 공부 기록, 저장 파일은 보내지 않아요. 답장은 받을 수 없어요.</p>
+      <p>이 창을 닫아도 쓴 글은 남아요. 게임을 새로 열거나 끝내면 사라져요.</p>
+    </details>
     <label for="feedback-category">어떤 의견인가요?</label><select id="feedback-category">${FEEDBACK_CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select>
-    <label for="feedback-message">보내실 내용</label><textarea id="feedback-message" minlength="5" maxlength="1000" rows="6" placeholder="어느 화면에서 어떤 점이 불편했는지 알려 주세요." required></textarea>
+    <label for="feedback-message">보낼 글</label><textarea id="feedback-message" minlength="5" maxlength="1000" rows="6" placeholder="어느 화면에서 어떤 점이 불편했는지 알려 주세요." required></textarea>
     <small id="feedback-count">0 / 1,000자</small>
-    <label class="feedback-consent"><input id="feedback-consent" type="checkbox" required><span>작성한 의견과 분류를 운영자 이메일로 보내는 데 동의합니다. 보호자와 함께 확인해 주세요.</span></label>
-    <p class="note">전송할 때만 메일 발송 서비스(Resend)를 통해 전달됩니다. 초안은 창을 닫았다 다시 열어도 유지되지만, 게임 새로고침·종료 시 사라집니다.</p>
+    <label class="feedback-consent"><input id="feedback-consent" type="checkbox" required><span>내 글과 고른 종류를 게임을 만든 분께 메일로 보내도 좋아요. 보호자와 함께 확인해 주세요.</span></label>
     <p id="feedback-result" role="status" aria-live="polite"></p><button id="feedback-submit" class="primary wide" type="submit">의견 보내기</button>
   </form>`, 'feedback-modal');
   document.querySelector<HTMLButtonElement>('#modal-back')!.onclick = back;

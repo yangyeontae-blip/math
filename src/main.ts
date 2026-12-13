@@ -139,6 +139,7 @@ import './art-fixes.css';
 import './battle-skin.css';
 import './forest-hud.css';
 import './start-forest.css';
+import { checkForestGraphics, readChoices, rememberChoices, moveDismissed, dismissMove } from './start-session';
 import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 
@@ -761,8 +762,15 @@ function startScreenError(message:string){
   const warning=document.querySelector<HTMLElement>('#start-save-warning');
   if(warning)warning.textContent=creation&&!creation.open?message:'';
 }
+let forestReady = false;
+function showFriendPicture(target: HTMLElement, index: number) {
+  target.dataset.previewCharacter = String(index);
+  target.setAttribute('aria-label', CHARACTERS[index].name + ' · 친구 그림');
+  target.innerHTML = `<img class="start-friend-picture" src="${import.meta.env.BASE_URL}art/ui-icons/friends.webp" alt="모험 친구들">`;
+}
 async function showStartPreview(index: number) {
   const request = ++startPreviewRequest, target = $('#start-avatar');
+  if (!forestReady) return showFriendPicture(target, index);
   if (!startPreview) target.innerHTML = '<span class="start-preview-loading">3D 캐릭터를 불러오는 중…</span>';
   try {
     const module = await import('./world');
@@ -780,7 +788,10 @@ async function showStartPreview(index: number) {
       });
     } catch { /* Character names and the large animated 3D preview remain available. */ }
   } catch {
-    if (request === startPreviewRequest) target.innerHTML = '<span class="start-preview-loading">3D 미리보기를 표시할 수 없어요. 그래픽 가속을 켜고 새로고침해 주세요.</span>';
+    if (request !== startPreviewRequest) return;
+    startPreview?.dispose();
+    startPreview = null;
+    showFriendPicture(target, index);
   }
 }
 function disposeStartPreviews(){
@@ -790,6 +801,7 @@ function disposeStartPreviews(){
 async function showReturningPreview(s:Save){
   const target=document.getElementById('returning-avatar'),request=++returningPreviewRequest;
   if(!target)return;
+  if(!forestReady)return showFriendPicture(target, s.character);
   try{
     const module=await import('./world');
     if(request!==returningPreviewRequest||$('#start-screen').hidden||target!==document.getElementById('returning-avatar'))return;
@@ -800,10 +812,13 @@ async function showReturningPreview(s:Save){
   }catch{
     if(request!==returningPreviewRequest)return;
     returningPreview?.dispose();returningPreview=null;
-    target.innerHTML='<span class="start-preview-loading">모습을 불러오지 못했어요.<br>이어서 모험하기는 사용할 수 있어요.</span>';
+    showFriendPicture(target, s.character);
   }
 }
 function showStart() {
+  forestReady = !!world || checkForestGraphics();
+  const choices = readChoices(CHARACTERS.length);
+  if (choices) { selected = choices.character; selectedGrade = choices.grade; }
   stopAmbienceCycle(); if (world!) { world.setActive(false); } disposeStartPreviews(); $('#hud').hidden = true; $('#start-screen').hidden = false;
   const still = saved?.settings.lowQuality || navigator.hardwareConcurrency <= 4 ||
     ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
@@ -815,6 +830,14 @@ function showStart() {
     </filter></svg>
     ${Array.from({length: 16}, (_, i) => `<i style="left:${(i*37+4)%100}%;top:${(i*23+6)%95}%;animation-delay:-${i*1.7}s"></i>`).join('')}
   </div><section class="welcome-card">
+    <div class="start-ribbon" id="move-ribbon" ${moveDismissed() ? 'hidden' : ''}>
+      <button id="move-guide">1월 1일부터 새 주소로 이사해요. 설정 → 저장 파일 내려받기를 꼭 해 두세요.</button>
+      <button id="move-close" aria-label="이사 소식 닫기">×</button>
+    </div>
+    <div class="start-ribbon" id="forest-warning" role="alert" ${forestReady ? 'hidden' : ''}>
+      <span>이 기기에서는 숲 그림을 못 그려요. 선생님께 다른 기기를 부탁해 보세요.</span>
+      <button class="secondary" id="forest-retry">다시 시도</button>
+    </div>
     <div class="start-story"><div class="start-wordmark"><span class="logo-mark" aria-hidden="true">${uiIcon('leaf')}</span> BERRY FOREST · 모험 수첩</div>
       <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1><b>베리</b>의 숲<br><span>모험학교</span></h1>
       <p class="intro">수학으로 작은 약속을 풀어 보세요.</p>
@@ -825,7 +848,7 @@ function showStart() {
     <div class="start-actions">
       ${saved ? `<section class="returning-adventure" aria-label="저장된 모험"><div class="returning-heading">${uiIcon('book')} 이 기기에 저장된 모험</div><div class="returning-character-stage"><div id="returning-avatar" role="img" aria-label="저장된 캐릭터의 현재 옷차림"><span class="start-preview-loading">내 캐릭터를 불러오는 중…</span></div></div><div class="returning-player"><strong>${escape(saved.nickname)}</strong><span>${saved.grade}학년 · Lv.${saved.level}</span></div><button class="primary wide" id="continue">이어서 모험하기</button></section>` : ''}
       <p id="start-save-warning" class="start-save-warning" role="alert"></p>
-      <details class="start-new-adventure" id="start-new-adventure" data-has-save="${!!saved}" ${saved ? '' : 'open'}><summary>${uiIcon('leaf')} 새로운 모험 만들기 <span>＋</span></summary>
+      <details class="start-new-adventure" id="start-new-adventure" data-has-save="${!!saved}" ${saved && !choices ? '' : 'open'}><summary>${uiIcon('leaf')} 새로운 모험 만들기 <span>＋</span></summary>
       <div class="start-departure"><div class="departure-kicker"><h2>함께 떠날 친구</h2><span>마음에 드는 모습을 골라요</span></div>
         <section class="character-selection" aria-label="모험 친구 선택">
           <div class="character-stage"><div id="start-avatar" class="start-avatar" data-preview-character="${selected}"></div><div class="selected-character-info"><span class="character-stage-label">나의 모험 친구</span><strong id="start-character-name">${CHARACTERS[selected].name}</strong><p id="character-desc">${CHARACTERS[selected].desc}</p><small>모습만 달라요<br>능력은 모두 같아요</small></div></div>
@@ -845,13 +868,32 @@ function showStart() {
       : `${uiIcon('cloud')} 날씨를 받지 못했어요. 인터넷 확인 후 새로고침해 주세요.<small>모험은 바로 시작할 수 있어요.</small>`;
   });
   else $('#start-weather').innerHTML = `${uiIcon('leaf')} 숲의 날씨로 모험해요.<small>실제 날씨는 설정에서 켤 수 있어요.</small>`;
+  $('#start-screen').scrollTop = 0;
+  $('#move-close').onclick = () => { dismissMove(); $('#move-ribbon').hidden = true; };
+  $('#move-guide').onclick = () => {
+    openModal(title('베리숲 이사', '모험을 새 주소로 옮겨요') + `<ol class="move-steps">
+      <li>오른쪽 위 설정(⚙)을 눌러요.</li>
+      <li>“저장 파일 내려받기”를 눌러 파일을 보관해요.</li>
+      <li>새 주소에서 시작 화면 아래 “저장 파일 불러오기”를 눌러 그 파일을 골라요.</li>
+    </ol><button class="primary wide" data-close>알겠어요</button>`);
+  };
+  $('#forest-retry').onclick = () => location.reload();
+  const nameField = $<HTMLInputElement>('#nickname-input');
+  nameField.value = choices?.nickname ?? '';
+  const remember = () => rememberChoices({ nickname: nameField.value, grade: selectedGrade, character: selected });
+  nameField.oninput = remember;
+  if (!forestReady) {
+    $<HTMLButtonElement>('#new-game').disabled = true;
+    if (saved) $<HTMLButtonElement>('#continue').disabled = true;
+  }
   const creation=$<HTMLDetailsElement>('#start-new-adventure');
   if(saved)void showReturningPreview(saved);
   if(creation.open)void showStartPreview(selected);
   creation.addEventListener('toggle',()=>{startScreenError($('#start-error').textContent??'');if(creation.open)void showStartPreview(selected);else{startPreviewRequest++;startPreview?.dispose();startPreview=null;}});
-  document.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(button => button.onclick = () => { selectedGrade = Number(button.dataset.grade) as SchoolGrade; document.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(item => { const on = item === button; item.classList.toggle('selected', on); item.setAttribute('aria-checked', String(on)); }); });
-  document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach(b => b.onclick = () => { selected = Number(b.dataset.character); document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach(x => { x.classList.toggle('selected', x === b); x.setAttribute('aria-pressed', String(x === b)); }); $('#character-desc').textContent=CHARACTERS[selected].desc;$('#start-character-name').textContent=CHARACTERS[selected].name; void showStartPreview(selected); });
+  document.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(button => button.onclick = () => { selectedGrade = Number(button.dataset.grade) as SchoolGrade; remember(); document.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(item => { const on = item === button; item.classList.toggle('selected', on); item.setAttribute('aria-checked', String(on)); }); });
+  document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach(b => b.onclick = () => { selected = Number(b.dataset.character); remember(); document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach(x => { x.classList.toggle('selected', x === b); x.setAttribute('aria-pressed', String(x === b)); }); $('#character-desc').textContent=CHARACTERS[selected].desc;$('#start-character-name').textContent=CHARACTERS[selected].name; void showStartPreview(selected); });
   $('#new-game').onclick = () => {
+    remember();
     const nickname = $('#nickname-input') as HTMLInputElement; let next: Save;
     try { next = newSave(nickname.value, selected, selectedGrade); } catch (e) { startScreenError((e as Error).message); nickname.focus(); return; }
     if (saved) confirmAction('새 모험을 시작할까요?', '현재 저장된 모험이 새 모험으로 바뀌어요. 먼저 저장 파일을 내려받을 수도 있어요.', () => begin(next, true), true); else begin(next, true);
@@ -868,8 +910,18 @@ function showStart() {
 }
 async function begin(s: Save, fresh: boolean, imported = false) {
   if(fresh||imported)account.detach();
-  const launch = document.querySelector<HTMLButtonElement>(fresh?'#new-game':'#continue')??document.querySelector<HTMLButtonElement>('#new-game, #continue'); if (launch) { launch.disabled = true; launch.textContent = '숲을 준비하고 있어요…'; }
-  try { await loadWorld(s.settings.lowQuality); } catch { startScreenError('3D 숲을 열지 못했어요. 최신 Chrome 또는 Edge에서 다시 시도해 주세요.'); if (launch) launch.disabled = false; return; }
+  const launch = document.querySelector<HTMLButtonElement>(fresh?'#new-game':'#continue')??document.querySelector<HTMLButtonElement>('#new-game, #continue');
+  const launchLabel = launch?.textContent ?? '';
+  if (launch) { launch.disabled = true; launch.textContent = '숲을 준비하고 있어요…'; }
+  try { await loadWorld(s.settings.lowQuality); }
+  catch {
+    if (launch) { launch.disabled = false; launch.textContent = launchLabel; }
+    openModal(title('베리숲', '숲을 그리지 못했어요') +
+      '<p>다시 열어 보세요. 그래도 안 되면 선생님께 다른 기기를 부탁해 보세요.</p><button id="forest-reopen" class="primary wide">다시 열기</button><button class="secondary wide" data-close>시작 화면으로</button>');
+    $('#forest-reopen').onclick = () => location.reload();
+    return;
+  }
+  rememberChoices(null);
   if (fresh || imported || saveStore.status === 'recovered') { try { resetLearningRecords(localStorage); } catch { /* optional history */ } }
   adaptiveLevels.clear();
   sessionExpired = false; sessionElapsed = 0; sessionCorrect = 0; sessionWrong = 0;
@@ -1031,26 +1083,22 @@ function setLightGraphics(low: boolean) {
 
 async function loadWorld(lowQuality:boolean) {
   if (world!) return;
-  try {
-    const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
-    const dialog = $<HTMLDialogElement>('#modal');
-    world.onFrameSeconds = frameHint(
-      () => !!state && !state.settings.lowQuality && !battle && !dialog.open && !world.paused && !document.hidden,
-      () => setLightGraphics(true),
-    );
-    mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{if(state)state.settings.lowQuality=true;world.quality(true);refresh();},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
-    world.onCollect = id => { if (!state) return; const value = collectBerry(state, id); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🍓 베리 +${value}`); };
-    world.onStar = id => { if (!state || !collectExpeditionStar(state, id)) return; audio.play('berry'); refresh(); persist(); toast(`✦ 별빛 표식 ${state.expedition.active!.stars.length} / 3`); };
-    world.onPetWalk = distance => { if (state && walkWithPet(state, distance)) { persist(); const friend = petFriend(state); if ([3, 8, 12].includes(friend.bond)) toast(`🐾 펫과 더 친해졌어요! 인벤토리에서 새 재주와 목걸이를 확인해요.`); } };
-    world.onStageLoaded = () => { syncShadows(); refreshChristmas(); };
-    world.onJump = () => audio.play('jump'); world.onRescue = () => toast('폭신한 길로 돌아왔어요. 다시 가 볼까요?');
-    world.onNear = (name, id) => { if((id==='huntingGate'||id==='world2Gate'||id==='shopStreet')&&matchMedia('(max-width:600px)').matches)setQuestCollapsed(true); nearNpcName = name || nearNpcName; $('#interact').hidden = !name; const verb = actionVerb(id); $('#interact').textContent = name ? id?.startsWith('tree') ? `${name} · F로 휘두르기` : `${name} · ${verb} E` : ''; $('#touch-talk').textContent = verb; $('#touch-attack').hidden = !id?.startsWith('tree'); };
-    world.onAttack = id => { if (!state) return; if (!id) { audio.play('swing'); return; } const result = world.hitTree(id, treeDamage(state)); if (!result) return; audio.play('chop'); if (!result.fell) { toast(`통통! 나무가 흔들렸어요 · ${result.remaining}만큼 남았어요`); return; } const reward = (2 + Math.floor(Math.random() * 3)) as 2 | 3 | 4, value = fellTree(state, Number(id.slice(4)), reward); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🌳 나무를 베었어요! 🍓 +${value}베리`); };
-    world.onInteract = id => { if (!state || bubbleOpen()) return; if (id === 'storyFriend') { openModal(title('편지 친구 · 솜이', '네 편지를 받고 찾아왔어!') + '<p>흩어진 편지를 모아 줘서 고마워. 이제 마을에서 자주 만나자! 호수 다리와 별빛 쉼터도 함께 구경하고 싶어.</p><button class="primary wide" data-close>또 만나!</button>'); return; } const line = greetingFor(id, Math.random, { ...lineContext(), christmas: christmasActive() }); if (line) { world.setPaused(true); world.clearInput(); showBubble(nearNpcName || '마을 친구', line, () => { world.setPaused(!state); world.clearInput(); handleInteract(id); }, index => audio.talk(index)); return; } handleInteract(id); };
-    const handleInteract = (id: string) => { if (!state) return;if(id==='championStatue'){hall.show();return;}if(id==='postbox'){openPostbox();return;}if(id==='donationBox'){openDonation();return;}if(id==='stockExchange'){openEnhancedStockMarket();return;}if(id==='berryBank'){openEnhancedBank();return;}if(id==='financeForestGate'){enterFinanceForest();return;}if(id==='financeForestExit'){leaveFinanceForest();return;}if(id==='finSeedBooth'){showSeedBooth(state,finBoothHooks());return;}if(id==='finGoalBooth'){showBudgetLedger(state,finBoothHooks());return;}if(id==='finJuiceBooth'){showJuiceShop(state,finBoothHooks());return;}if(id==='finDetectiveBooth'){showCriticalDetective(state,finBoothHooks());return;}if(id==='finCoopBooth'){showCoopBudget(state,{...finBoothHooks(),onCoopChanged:c=>{world.refreshFinanceForestCoop(c, state?.finSoc?.builtProps, state?.finSoc?.flowerBeds);world.celebrate();}});return;}if(id==='finForestBoard'){openFinanceHub();return;}if(id.startsWith('bench')){world.sitOnBench(id);return;}if(id==='berryMachine'){openBerryMachine();return;}if(id==='potionWorkshop'){openPotionWorkshop();return;}if(id==='fishingDock'){openFishing();return;}if(astral.onInteract(id))return; if(id.startsWith('roomUse')){world.beginRoomActivity(Number(id.slice(7)));return;}if(id==='world2Gate'||id==='world2Board'){career.showWorldTwo();return;}if(id.startsWith('world2Beacon')){career.lightWorldTwoBeacon(Number(id.slice(12)));return;}if(id==='huntingGate'){career.showHunting();return;}if(id==='huntingExit'){career.exitHunting();return;}if(id.startsWith('huntingZone')){career.enterHunting(Number(id.slice(11)));return;}if(id==='trainingExit'){career.exitTraining();return;}if(id==='academyPractice'){career.showPractice();return;} if(id==='academyGate'){enterAcademy();return;}if(id==='academyExit'){leaveAcademy();return;}if(id==='academyTeacher'||id==='academyBook'){openAcademyMenu();return;}if(id==='academyRecords'){openAcademyMenu(true);return;} const journey = journeyFor(state); if (id === 'homesteadGate') {if(enterHomeGarden())closeModal();} else if (id === 'homeEditor') openHomestead(); else if (id === 'shopStreet') enterShopStreet(); else if(id==='marketExit'){world.exitMarket(state);syncAvatar();closeModal();refresh();persist();} else if (id === 'homeExit') {persist();switchStage(0);} else if (id.startsWith('homeVisitor')) openHomeVisitor(Number(id.slice(11))); else if (id.startsWith('homeObject')) interactHomeObject(Number(id.slice(10))); else if (id === 'discovery') openCurrentDiscovery(); else if (id.startsWith('forestWork')) openForestWork(Number(id.slice(10))); else if (id.startsWith('trailSeed')) { if (collectTrailSeed(state, Number(id.slice(9)))) { persist(); world.refreshForestTrail(state); refresh(); audio.play('berry'); toast(`✦ 빛씨앗 묶음 ${state.forestTrail.seeds.length}/6 · 나무 등불로 가져가요!`); } } else if (id.startsWith('trailLamp')) openTrailLamp(Number(id.slice(9))); else if (id.startsWith('tree')) world.attack(); else if (id.startsWith('villageProject')) openVillageProjects(); else if (id === 'storyMailbox') openStoryBoard(); else if (id.startsWith('storyClue')) collectStoryClue(Number(id.slice('storyClue'.length))); else if (id === 'storyPuzzle') void startStoryQuestion(); else if (id === 'guide') openPlazaWelcome(); else if (id === 'shepherd') openGarden(); else if (id === 'weapon' || id === 'outfit') openShop(id); else if (id === 'ride') openRideShop(); else if (id === 'pet') openPetShop(); else if (id === 'potion') openPotionShop(); else if (id === 'beauty') openBeauty(); else if (id === 'secretMerchant') openSecretMerchant(); else if (id === 'arena') openArena(); else if (id === 'journey') openAdventureMap(); else if (id === 'room') enterMyRoom(); else if (id === 'roomDecor') openRoom(); else if (id === 'roomExit') { state.room.inside=false; world.enterHomestead(state,true); closeModal(); refresh(); persist(); toast('내 정원으로 돌아왔어요!'); } else if (id === 'village') switchStage(0); else if (id === 'noticeBoard') openNoticeBoard(); else if (id === 'hallGuide') hall.show(); else if (id === 'unit') openVillageBoard(); else if (id === 'next') openNextGate(); else if (id.startsWith('expMonster')) { const monsterId = Number(id.slice('expMonster'.length)), monster = stageMonsters(state.journey.stage)[monsterId]; if (state.forest === 'division' && state.expedition.active && monster) startBattle(monster.type, false, id); } else if (id.startsWith('shadow')) { const mistake = shadowList[Number(id.slice(6))]; if (mistake) void startCurriculumReview(mistake.unit, mistake); } else if (id.startsWith('monster')) { const huntId = Number(id.slice(7)); beginHuntBattle(stageMonsters(journey.stage)[huntId].type, id); } };
-  } catch (e) {
-    root.innerHTML = `<div class="fallback"><h1>숲을 그리지 못했어요</h1><p>3D 화면을 지원하는 최신 Chrome 또는 Edge에서 열어 주세요. 브라우저의 그래픽 가속이 켜져 있는지도 확인해 주세요.</p><button onclick="location.reload()">다시 열기</button></div>`; throw e;
-  }
+  const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
+  const dialog = $<HTMLDialogElement>('#modal');
+  world.onFrameSeconds = frameHint(
+    () => !!state && !state.settings.lowQuality && !battle && !dialog.open && !world.paused && !document.hidden,
+    () => setLightGraphics(true),
+  );
+  mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{if(state)state.settings.lowQuality=true;world.quality(true);refresh();},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
+  world.onCollect = id => { if (!state) return; const value = collectBerry(state, id); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🍓 베리 +${value}`); };
+  world.onStar = id => { if (!state || !collectExpeditionStar(state, id)) return; audio.play('berry'); refresh(); persist(); toast(`✦ 별빛 표식 ${state.expedition.active!.stars.length} / 3`); };
+  world.onPetWalk = distance => { if (state && walkWithPet(state, distance)) { persist(); const friend = petFriend(state); if ([3, 8, 12].includes(friend.bond)) toast(`🐾 펫과 더 친해졌어요! 인벤토리에서 새 재주와 목걸이를 확인해요.`); } };
+  world.onStageLoaded = () => { syncShadows(); refreshChristmas(); };
+  world.onJump = () => audio.play('jump'); world.onRescue = () => toast('폭신한 길로 돌아왔어요. 다시 가 볼까요?');
+  world.onNear = (name, id) => { if((id==='huntingGate'||id==='world2Gate'||id==='shopStreet')&&matchMedia('(max-width:600px)').matches)setQuestCollapsed(true); nearNpcName = name || nearNpcName; $('#interact').hidden = !name; const verb = actionVerb(id); $('#interact').textContent = name ? id?.startsWith('tree') ? `${name} · F로 휘두르기` : `${name} · ${verb} E` : ''; $('#touch-talk').textContent = verb; $('#touch-attack').hidden = !id?.startsWith('tree'); };
+  world.onAttack = id => { if (!state) return; if (!id) { audio.play('swing'); return; } const result = world.hitTree(id, treeDamage(state)); if (!result) return; audio.play('chop'); if (!result.fell) { toast(`통통! 나무가 흔들렸어요 · ${result.remaining}만큼 남았어요`); return; } const reward = (2 + Math.floor(Math.random() * 3)) as 2 | 3 | 4, value = fellTree(state, Number(id.slice(4)), reward); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🌳 나무를 베었어요! 🍓 +${value}베리`); };
+  world.onInteract = id => { if (!state || bubbleOpen()) return; if (id === 'storyFriend') { openModal(title('편지 친구 · 솜이', '네 편지를 받고 찾아왔어!') + '<p>흩어진 편지를 모아 줘서 고마워. 이제 마을에서 자주 만나자! 호수 다리와 별빛 쉼터도 함께 구경하고 싶어.</p><button class="primary wide" data-close>또 만나!</button>'); return; } const line = greetingFor(id, Math.random, { ...lineContext(), christmas: christmasActive() }); if (line) { world.setPaused(true); world.clearInput(); showBubble(nearNpcName || '마을 친구', line, () => { world.setPaused(!state); world.clearInput(); handleInteract(id); }, index => audio.talk(index)); return; } handleInteract(id); };
+  const handleInteract = (id: string) => { if (!state) return;if(id==='championStatue'){hall.show();return;}if(id==='postbox'){openPostbox();return;}if(id==='donationBox'){openDonation();return;}if(id==='stockExchange'){openEnhancedStockMarket();return;}if(id==='berryBank'){openEnhancedBank();return;}if(id==='financeForestGate'){enterFinanceForest();return;}if(id==='financeForestExit'){leaveFinanceForest();return;}if(id==='finSeedBooth'){showSeedBooth(state,finBoothHooks());return;}if(id==='finGoalBooth'){showBudgetLedger(state,finBoothHooks());return;}if(id==='finJuiceBooth'){showJuiceShop(state,finBoothHooks());return;}if(id==='finDetectiveBooth'){showCriticalDetective(state,finBoothHooks());return;}if(id==='finCoopBooth'){showCoopBudget(state,{...finBoothHooks(),onCoopChanged:c=>{world.refreshFinanceForestCoop(c, state?.finSoc?.builtProps, state?.finSoc?.flowerBeds);world.celebrate();}});return;}if(id==='finForestBoard'){openFinanceHub();return;}if(id.startsWith('bench')){world.sitOnBench(id);return;}if(id==='berryMachine'){openBerryMachine();return;}if(id==='potionWorkshop'){openPotionWorkshop();return;}if(id==='fishingDock'){openFishing();return;}if(astral.onInteract(id))return; if(id.startsWith('roomUse')){world.beginRoomActivity(Number(id.slice(7)));return;}if(id==='world2Gate'||id==='world2Board'){career.showWorldTwo();return;}if(id.startsWith('world2Beacon')){career.lightWorldTwoBeacon(Number(id.slice(12)));return;}if(id==='huntingGate'){career.showHunting();return;}if(id==='huntingExit'){career.exitHunting();return;}if(id.startsWith('huntingZone')){career.enterHunting(Number(id.slice(11)));return;}if(id==='trainingExit'){career.exitTraining();return;}if(id==='academyPractice'){career.showPractice();return;} if(id==='academyGate'){enterAcademy();return;}if(id==='academyExit'){leaveAcademy();return;}if(id==='academyTeacher'||id==='academyBook'){openAcademyMenu();return;}if(id==='academyRecords'){openAcademyMenu(true);return;} const journey = journeyFor(state); if (id === 'homesteadGate') {if(enterHomeGarden())closeModal();} else if (id === 'homeEditor') openHomestead(); else if (id === 'shopStreet') enterShopStreet(); else if(id==='marketExit'){world.exitMarket(state);syncAvatar();closeModal();refresh();persist();} else if (id === 'homeExit') {persist();switchStage(0);} else if (id.startsWith('homeVisitor')) openHomeVisitor(Number(id.slice(11))); else if (id.startsWith('homeObject')) interactHomeObject(Number(id.slice(10))); else if (id === 'discovery') openCurrentDiscovery(); else if (id.startsWith('forestWork')) openForestWork(Number(id.slice(10))); else if (id.startsWith('trailSeed')) { if (collectTrailSeed(state, Number(id.slice(9)))) { persist(); world.refreshForestTrail(state); refresh(); audio.play('berry'); toast(`✦ 빛씨앗 묶음 ${state.forestTrail.seeds.length}/6 · 나무 등불로 가져가요!`); } } else if (id.startsWith('trailLamp')) openTrailLamp(Number(id.slice(9))); else if (id.startsWith('tree')) world.attack(); else if (id.startsWith('villageProject')) openVillageProjects(); else if (id === 'storyMailbox') openStoryBoard(); else if (id.startsWith('storyClue')) collectStoryClue(Number(id.slice('storyClue'.length))); else if (id === 'storyPuzzle') void startStoryQuestion(); else if (id === 'guide') openPlazaWelcome(); else if (id === 'shepherd') openGarden(); else if (id === 'weapon' || id === 'outfit') openShop(id); else if (id === 'ride') openRideShop(); else if (id === 'pet') openPetShop(); else if (id === 'potion') openPotionShop(); else if (id === 'beauty') openBeauty(); else if (id === 'secretMerchant') openSecretMerchant(); else if (id === 'arena') openArena(); else if (id === 'journey') openAdventureMap(); else if (id === 'room') enterMyRoom(); else if (id === 'roomDecor') openRoom(); else if (id === 'roomExit') { state.room.inside=false; world.enterHomestead(state,true); closeModal(); refresh(); persist(); toast('내 정원으로 돌아왔어요!'); } else if (id === 'village') switchStage(0); else if (id === 'noticeBoard') openNoticeBoard(); else if (id === 'hallGuide') hall.show(); else if (id === 'unit') openVillageBoard(); else if (id === 'next') openNextGate(); else if (id.startsWith('expMonster')) { const monsterId = Number(id.slice('expMonster'.length)), monster = stageMonsters(state.journey.stage)[monsterId]; if (state.forest === 'division' && state.expedition.active && monster) startBattle(monster.type, false, id); } else if (id.startsWith('shadow')) { const mistake = shadowList[Number(id.slice(6))]; if (mistake) void startCurriculumReview(mistake.unit, mistake); } else if (id.startsWith('monster')) { const huntId = Number(id.slice(7)); beginHuntBattle(stageMonsters(journey.stage)[huntId].type, id); } };
 }
 $('#interact').onclick = () => world.interact(); $('#touch-talk').onclick = () => world.interact(); $('#touch-attack').onpointerdown = e => { e.preventDefault(); world.attack(); }; $('#touch-jump').onpointerdown = e => { e.preventDefault(); world.jump(); };
 function openStoryBoard() {
@@ -2288,6 +2336,12 @@ $('#codex-open').onclick = openNotebook;
 $<HTMLInputElement>('#import-file').onchange = async e => {
   const input = e.target as HTMLInputElement, file = input.files?.[0]; input.value = ''; if (!file) return;
   try { if (file.size > 100000) throw new Error('파일이 너무 커요. 베리숲 저장 파일을 골라 주세요.'); pendingImport = validateSave(JSON.parse(await file.text()));
+    if (!forestReady && !state) {
+      openModal(title('저장 파일', '모험을 찾았어요') +
+        `<p>${escape(pendingImport.nickname)} · ${pendingImport.level}레벨</p><p>이 기기에서는 숲을 열 수 없어요. 다른 기기에서 이 파일을 다시 골라 주세요. 여기 있던 모험은 그대로예요.</p><button class="primary wide" data-close>알겠어요</button>`);
+      pendingImport = null;
+      return;
+    }
     confirmAction('저장된 모험을 불러올까요?', `${escape(pendingImport.nickname)} · 레벨 ${pendingImport.level}의 모험으로 바뀌어요. 현재 모험은 덮어쓰게 됩니다.`, () => { const incoming = pendingImport!; pendingImport = null; begin(incoming, false, true); }, !!(state ?? saved));
   } catch (error) { toast(error instanceof SyntaxError ? '베리숲 저장 파일이 아니에요. 다른 파일을 골라 주세요.' : (error as Error).message); }
 };

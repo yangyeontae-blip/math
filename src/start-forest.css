@@ -125,3 +125,39 @@
   #start-screen .start-story .intro { margin-top: 14px }
   #start-screen .start-world-caption { display: none }
 }
+
+#start-screen .start-ribbon:not([hidden]) {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: #fff4cf;
+  color: #583b1c;
+  border: 2px solid #bd8747;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #805a3033;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+#start-screen .start-ribbon button { min-height: 44px; flex-shrink: 0 }
+#start-screen #move-ribbon button { background: transparent; color: inherit; box-shadow: none; border: none; padding: 6px }
+#start-screen #move-guide { flex: 1; line-height: 1.5; white-space: normal; word-break: keep-all }
+#start-screen #move-close { width: 44px; font-size: 24px }
+#start-screen #forest-warning { background: #ffead8; padding: 12px }
+.move-steps li { margin-bottom: 12px; line-height: 1.6; word-break: keep-all }
+#start-screen .start-friend-picture { display: block; width: 100%; height: 100%; object-fit: contain }
+@media (max-width: 800px) {
+  #start-screen.start-layer {
+    overflow-y: auto;
+    touch-action: pan-y pinch-zoom;
+    max-height: 100dvh;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  #start-screen .welcome-card { min-width: 0; height: auto; max-height: none }
+  #start-screen .welcome-card .start-support { padding-bottom: 16px }
+}
+@media (max-width: 800px) {
+  #start-screen .start-avatar canvas { touch-action: pan-y pinch-zoom }
+}

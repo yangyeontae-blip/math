@@ -342,3 +342,12 @@
 - `tests/v2-collection.test.ts`에 데이터·그림·구매·재장착·저장 복원·모델 검사를 추가했다. 기존 rules·skyward-collection의 총수를 갱신하고 dawn-release는 기존 10종 범위를 명시했다.
 - tsc 및 pnpm test 672개 통과. 공유 node_modules 자동 설치를 끄고 실행했다. 기본 빌드는 연결 폴더의 .vite-temp 쓰기 권한으로 실패했고 Vite에 --configLoader runner를 전달한 pnpm build는 통과했다. 브라우저 실행 제한으로 실제 화면과 모바일 조작은 미확인이다.
 - 시작부·CSS·수학 규칙·서버·랭킹·공용 매니페스트·세계 4는 작업하지 않았다. 커밋·푸시·배포하지 않았다.
+
+## 지시 F5
+
+- feat/fix5-1213, 로컬 origin/main 3ef4b1c 기준. 시작 화면에서 WebGL 2를 확인하고 실패하면 다시 시도와 파일 불러오기를 남긴다. 이때 파일은 검증 후 별명과 레벨만 표시하며 기존 기록을 덮어쓰지 않는다. 새 모험과 이어하기의 3D 미리보기 실패 시 공통 친구 얼굴 그림 `public/art/ui-icons/friends.webp`을 쓴다.
+- 이사 띠를 누르면 move-2027-01-01과 같은 3단계 안내가 열린다. 닫기와 이름·학년·친구 선택은 탭의 sessionStorage에만 둔다. 숲 열기에 성공하면 임시 선택을 지운다. 숲 열기 실패 시 다시 열기와 시작 화면으로 돌아가기를 제공한다.
+- 의견 안내는 두 줄과 자세히 보기로 나눴다. 보관창 첫 화면에 파일 옮기기를 먼저 보여 주고 아이디 만들기를 아래로 내렸다. 폰에서는 세로 스크롤과 하단 안전 여백을 확보했다.
+- 변경 파일은 src/main.ts, src/start-session.ts, src/start-forest.css, src/account-view.ts, src/feedback-view.ts, tests/start-session.test.ts, 이 문서다. 게임 저장 형식과 규칙, 지정 보호 파일 및 common-manifest.json은 그대로다.
+- pnpm exec tsc --noEmit, pnpm test 677개, pnpm build 통과. 연결된 의존성의 자동 설치를 끄고 빌드 중 Vite 임시 파일만 이 폴더에 쓰도록 처리한 뒤 기존 node_modules 링크를 복원했다. 빌드 산출물의 안내 문구, 버튼 ID, 대체 그림을 확인했다.
+- Chromium 실행 권한 요청 실패로 390×844 화면과 실제 터치 동작은 확인하지 못했다. 브라우저에서 하단 저작권까지 스크롤, WebGL 차단 후 파일 선택, 다시 열기 뒤 입력 복원을 확인할 것. 커밋·푸시·배포 없음.
