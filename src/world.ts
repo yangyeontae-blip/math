@@ -7,6 +7,8 @@ import {itemRarity,ITEM_RARITIES} from './item-rarity';
 import { COMBAT_ART, attackStyle, attackPose, type AttackStyle } from './combat-art';
 import { CombatVfx } from './combat-vfx';
 import { monsterModel, animateMonster } from './combat-monsters';
+import {paintWeapon,paintOutfit,paintRide,paintPet} from './v2-art';
+import {V2_START} from './v2-collection';
 import {createDawnWeapon,createDawnOutfit,createDawnPet,createDawnRide} from './dawn-art';
 import {operatorAccess} from './operator-access';
 import {safeLanding} from './safe-landing';
@@ -144,8 +146,10 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
    if(weapon===40){const arc=mesh(new T.TorusGeometry(.4,.07,6,18,Math.PI*1.4),c,.15,1.02,0,w);arc.rotation.z=-.5;mesh(new T.ConeGeometry(.11,.36,6),0xe8f9dd,.5,.81,0,w).rotation.z=2.4;}
    if(weapon===41){for(const side of [-1,1]){const cover=box(w,c,side*.18,1,0,.34,.46,.1);cover.rotation.y=side*-.3;box(w,0xfff1d4,side*.18,1,.06,.3,.4,.05);}mesh(new T.OctahedronGeometry(.14),0xbfeef9,0,1.33,.05,w);}
   }
-  if(weapon>=42){w.clear();w.add(createDawnWeapon(weapon,skywardKit));}
-  if(outfit>=32)body.add(createDawnOutfit(outfit,skywardKit,o.color,o.accent));
+  if(weapon>=V2_START.weapon) w.add(paintWeapon(weapon,skywardKit));
+  else if(weapon>=42){w.clear();w.add(createDawnWeapon(weapon,skywardKit));}
+  if(outfit>=V2_START.outfit) body.add(paintOutfit(outfit,skywardKit));
+  else if(outfit>=32)body.add(createDawnOutfit(outfit,skywardKit,o.color,o.accent));
   if (outfit >= 26 && outfit < 29) body.add(worldTwoEquipmentModel('outfit',outfit,o.color,o.accent));
   if(outfit>=29&&outfit<32)body.add(createSkywardOutfit(outfit,skywardKit,o.color,o.accent));
   if (outfit === 8) { box(body, 0xf55f74, 0, .82, .39, .3, .34, .08); for (const side of [-1, 1]) box(body, 0xf8d9a0, side * .18, .98, .36, .06, .42, .04); }
@@ -225,7 +229,8 @@ function makeYeontae() {
 
 const makeRide = smoothModel(buildRide);
 function buildRide(id: number) {
-  if(id>=24)return createDawnRide(id,skywardKit);
+  if(id>=V2_START.ride) return paintRide(id,skywardKit);
+  else if(id>=24)return createDawnRide(id,skywardKit);
   if(id>=19)return createSkywardRide(id,skywardKit);
   const g = new T.Group(), ride = RIDES[id]; g.userData.rideModel = true;
   // 동물 탈것 공통 부품: 눈, 다리, 깃털 날개, 안장. 머리는 목을 세워 앞쪽 위에 두어 탄 사람에게 가려지지 않게 해요.
@@ -389,7 +394,8 @@ function buildRide(id: number) {
 
 const makePet = smoothModel(buildPet);
 function buildPet(id: number) {
-  if(id>=24)return createDawnPet(id,skywardKit);
+  if(id>=V2_START.pet) return paintPet(id,skywardKit);
+  else if(id>=24)return createDawnPet(id,skywardKit);
   if(id>=21)return createSkywardPet(id,skywardKit);
   if(id===PPOJJAK_PET_ID)return createPpojjakiPet();
   const g = new T.Group(), pet = PETS[id];

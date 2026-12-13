@@ -5,7 +5,9 @@ export const PLAZA_VERSION = 1;
 export const PLAZA_ROOM = 'central-plaza-v1';
 export const PLAZA_CAPACITY = 128;
 export const PLAZA_AVATAR_CATALOG=5;
-export const AVATAR_LIMITS = {character:4,outfit:35,weapon:45,hairstyle:13,face:17,pet:26,ride:26} as const;
+// Catalogue 5 remains the wire format until the plaza supports the new models.
+const WIRE_LIMITS = {character:4,outfit:35,weapon:45,hairstyle:13,face:17,pet:26,ride:26} as const;
+export const AVATAR_LIMITS = {...WIRE_LIMITS,outfit:41,weapon:51,pet:32,ride:30} as const;
 export const JOB_TITLES=CAREER_TITLES;
 export const ADVENTURE_TITLES = ['모험가','첫 발자국','숲길 길잡이','반짝임 수집가','별사탕 해결사','별빛 탐험가','달빛 개척자','해바라기 수호대','베리의 숲 수호자','두 숲의 전설','영원한 별빛 영웅'] as const;
 export const PLAZA_EMOTES = {wave:'안녕! 👋',heart:'반가워! 💛',cheer:'멋지다! ✨',play:'함께 놀자! 🌿'} as const;
@@ -52,7 +54,7 @@ export function parsePlazaProfile(value:unknown,operator=false):PlazaProfile|nul
  if(p.job==='novice'&&Number(p.rank)>3)return null;
  if(typeof p.job!=='string'||!Object.hasOwn(JOB_TITLES,p.job)||!integer(p.rank,0,5)||!integer(p.achievement,0,ADVENTURE_TITLES.length-1)||!integer(p.gradeTitle,0,6)||typeof p.multiplicationTitle!=='boolean'||!integer(p.outfitLevel,0,3)||!integer(p.weaponLevel,0,3))return null;
  const result={nickname:p.nickname,level:p.level,job:p.job,rank:p.rank,achievement:p.achievement,gradeTitle:p.gradeTitle,multiplicationTitle:p.multiplicationTitle,outfitLevel:p.outfitLevel,weaponLevel:p.weaponLevel} as PlazaProfile;
- for(const [key,count] of Object.entries(AVATAR_LIMITS)){const id=p[key],min=key==='pet'||key==='ride'?-1:0;if(!integer(id,min,count-1))return null;(result as unknown as Record<string,unknown>)[key]=id;}
+ for(const [key,count] of Object.entries(WIRE_LIMITS)){const id=p[key],min=key==='pet'||key==='ride'?-1:0;if(!integer(id,min,count-1))return null;(result as unknown as Record<string,unknown>)[key]=id;}
  if(p.selectedTitleId!==undefined){const t=titleDefinition(p.selectedTitleId);if(p.selectedTitleId!==null&&!t)return null;if(!operator&&(t?.level&&Number(p.level)<t.level||t?.id==='ppojjaki'&&p.pet!==20||t?.grade&&p.gradeTitle!==t.grade||t?.id==='multiplication'&&!p.multiplicationTitle))return null;result.selectedTitleId=p.selectedTitleId as TitleId|null;}
  return result;
 }

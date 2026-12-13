@@ -1,3 +1,4 @@
+import {V2_WEAPONS,V2_OUTFITS,V2_PETS,V2_RIDES} from './v2-collection';
 import {emptyBank,validBank,type BankSave} from './bank';
 import { emptyMarket, validMarket, type MarketSave } from './stock-market';
 import {DAWN_WEAPONS,DAWN_OUTFITS,DAWN_PETS,DAWN_RIDES,dawnItem} from './dawn-collection';
@@ -57,6 +58,7 @@ export const WEAPONS = [
  {name:'달그늘 초승달 낫',price:78000,bonus:86,multiplier:11.6,treePower:26,icon:'🌒',color:0x88c8b4},
  {name:'별서리 마도서',price:120000,bonus:86,multiplier:11.6,treePower:30,icon:'📖',color:0xa59bde},
 ...DAWN_WEAPONS,
+...V2_WEAPONS,
 ] as const;
 export const OUTFITS = [
   { name: '새싹 탐험복', price: 0, color: 0x4d9c78, accent: 0xffe4a3, desc: '처음 떠나는 모험의 설렘', effect: '추가 효과가 없는 기본 옷이에요.', berryBonus: 0, xpBonus: 0, clearBonus: 0 },
@@ -88,6 +90,7 @@ export const OUTFITS = [
 ...WORLD_TWO_OUTFITS,
 ...SKYWARD_OUTFITS,
 ...DAWN_OUTFITS,
+...V2_OUTFITS,
 ] as const;
 export const CHARACTERS = [
   { name: '봄이', desc: '동글동글 양 갈래', hair: 0x623d2e, skin: 0xffd8b1, style: 0 },
@@ -129,6 +132,7 @@ export const RIDES = [
   { name: '베리혜성 썰매', price: 50000, speed: 4.7, flying: true, icon: '☄️', color: 0xea7192, desc: '베리빛 꼬리를 그리며 가장 빠르게 날아가요' },
   ...SKYWARD_RIDES,
 ...DAWN_RIDES,
+...V2_RIDES,
 ] as const;
 export function riderHeight(id: number) { const ride = RIDES[id]; return 'riderY' in ride ? ride.riderY : ride.flying ? 1.03 : .78; }
 export const PLAYER_MOVE_SPEED = 8.45;
@@ -161,6 +165,7 @@ export const PETS = [
   { name: '귀염둥이 뽀짝이', price: 150000, radius: 22, flying: false, icon: '🐩', color: 0xc9864b, desc: '살구빛 곱슬털의 전설 친구. 장착하면 사냥 공격력 45%·체력 35%·베리 50%·경험치 40% 증가, 받는 피해 20% 감소로 모험을 지켜요' },
   ...SKYWARD_PETS,
 ...DAWN_PETS,
+...V2_PETS,
 ] as const;
 export const PPOJJAK_PET_ID = 20;
 export const SHINBI_STAR_PET_ID = 8;

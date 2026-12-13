@@ -321,3 +321,12 @@
 - DOM과 이벤트는 유지했다. 작은 버튼은 가상 요소로 터치 영역을 48px까지 확장하도록 했다.
 - tsc 통과, pnpm test 666개 통과. pnpm build는 연결된 node_modules/.vite-temp 쓰기 권한 오류가 발생했다. vite build --configLoader runner와 나머지 빌드 단계는 통과했다.
 - Chromium 실행 권한 제한으로 변경 후 화면과 터치 범위는 실측하지 못했다. PC·모바일 광장 및 수련장, 접기 전후 확인이 남았다.
+
+## 지시 I1
+
+- 2.0 기념 상시 코너를 무기·의상·펫·탈것 상점에 연결했다. 버튼을 누르면 딸기 테마부터 새 목록을 보여 준다. 기존 베리로 구매하며 모자는 망토와 함께 입는다.
+- v28 필드와 기존 ID를 유지했다. 종류별 숫자 ID 뒤에 무기 45~50, 의상 35~40, 펫 26~31, 탈것 26~29를 추가했다. 기존 광장 형식으로 보낼 때 새 외형은 기존 모델로 대체한다.
+- `src/v2-collection.ts`, `src/v2-art.ts`, `src/rules.ts`, `src/world.ts`, `src/main.ts` 상점·도감, `src/item-icon-paths.ts`, `src/plaza-identity.ts`, `src/plaza-protocol.ts`를 작업했다. `public/art/berry-items-v1~v3`에 아이콘 66개(430,252바이트)를 추가했다.
+- `tests/v2-collection.test.ts`에 데이터·그림·구매·재장착·저장 복원·모델 검사를 추가했다. 기존 rules·skyward-collection의 총수를 갱신하고 dawn-release는 기존 10종 범위를 명시했다.
+- tsc 및 pnpm test 672개 통과. 공유 node_modules 자동 설치를 끄고 실행했다. 기본 빌드는 연결 폴더의 .vite-temp 쓰기 권한으로 실패했고 Vite에 --configLoader runner를 전달한 pnpm build는 통과했다. 브라우저 실행 제한으로 실제 화면과 모바일 조작은 미확인이다.
+- 시작부·CSS·수학 규칙·서버·랭킹·공용 매니페스트·세계 4는 작업하지 않았다. 커밋·푸시·배포하지 않았다.

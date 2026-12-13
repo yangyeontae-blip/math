@@ -45,7 +45,13 @@ export const ITEM_ICON_PATHS = {
     "art/berry-items-v2/weapon-41.svg",
     "art/berry-items-v2/dawn-weapon-42.svg",
     "art/berry-items-v2/dawn-weapon-43.svg",
-    "art/berry-items-v2/dawn-weapon-44.svg"
+    "art/berry-items-v2/dawn-weapon-44.svg",
+    "art/berry-items-v2/v2-weapon-45.svg",
+    "art/berry-items-v2/v2-weapon-46.svg",
+    "art/berry-items-v2/v2-weapon-47.svg",
+    "art/berry-items-v2/v2-weapon-48.svg",
+    "art/berry-items-v2/v2-weapon-49.svg",
+    "art/berry-items-v2/v2-weapon-50.svg"
   ],
   "outfit": [
     "art/berry-items-v2/outfit-0.svg",
@@ -82,7 +88,13 @@ export const ITEM_ICON_PATHS = {
     "art/berry-items-v2/skyward-outfit-31.svg",
     "art/berry-items-v2/dawn-outfit-32.svg",
     "art/berry-items-v2/dawn-outfit-33.svg",
-    "art/berry-items-v2/dawn-outfit-34.svg"
+    "art/berry-items-v2/dawn-outfit-34.svg",
+    "art/berry-items-v2/v2-outfit-35.svg",
+    "art/berry-items-v2/v2-outfit-36.svg",
+    "art/berry-items-v2/v2-outfit-37.svg",
+    "art/berry-items-v2/v2-outfit-38.svg",
+    "art/berry-items-v2/v2-outfit-39.svg",
+    "art/berry-items-v2/v2-outfit-40.svg"
   ],
   "pet": [
     "art/berry-items-v2/pet-0.svg",
@@ -110,7 +122,13 @@ export const ITEM_ICON_PATHS = {
     "art/berry-items-v2/skyward-pet-22.svg",
     "art/berry-items-v2/skyward-pet-23.svg",
     "art/berry-items-v2/dawn-pet-24.svg",
-    "art/berry-items-v2/dawn-pet-25.svg"
+    "art/berry-items-v2/dawn-pet-25.svg",
+    "art/berry-items-v2/v2-pet-26.svg",
+    "art/berry-items-v2/v2-pet-27.svg",
+    "art/berry-items-v2/v2-pet-28.svg",
+    "art/berry-items-v2/v2-pet-29.svg",
+    "art/berry-items-v2/v2-pet-30.svg",
+    "art/berry-items-v2/v2-pet-31.svg"
   ],
   "ride": [
     "art/berry-items-v2/ride-0.svg",
@@ -138,7 +156,11 @@ export const ITEM_ICON_PATHS = {
     "art/berry-items-v2/skyward-ride-22.svg",
     "art/berry-items-v2/skyward-ride-23.svg",
     "art/berry-items-v2/dawn-ride-24.svg",
-    "art/berry-items-v2/dawn-ride-25.svg"
+    "art/berry-items-v2/dawn-ride-25.svg",
+    "art/berry-items-v2/v2-ride-26.svg",
+    "art/berry-items-v2/v2-ride-27.svg",
+    "art/berry-items-v2/v2-ride-28.svg",
+    "art/berry-items-v2/v2-ride-29.svg"
   ],
   "potion": [
     "art/berry-items-v2/potion-0.svg",
