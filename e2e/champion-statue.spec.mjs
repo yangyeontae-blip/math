@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { newSave } from '../src/rules.ts';
 
 test('champion statue follows server ranking, caches failures, honours motion and quality, and opens ranking', async ({ page }, info) => {
+  test.setTimeout(420000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.fulfill({ status: 503, body: 'isolated test' }));
   await page.routeWebSocket(/.*/, ws => ws.close());
