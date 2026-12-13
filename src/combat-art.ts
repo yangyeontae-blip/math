@@ -17,6 +17,18 @@ export const COMBAT_ART: Record<SkillId, CombatArt> = {
   dawnCrown: art(0xffca63, 0xfff8ce, 'crown', 7), galaxyNova: art(0xae81ff, 0xffb8ed, 'galaxy', 9), skyTempest: art(0x85ddff, 0xe2ffed, 'arrow', 8),
   solarOath: art(0xffc254, 0xfff8db, 'blade', 12, -.2), cosmicGenesis: art(0xc29aff, 0x8df3ff, 'planet', 9, .6), celestialHunt: art(0x9acaff, 0xfff3cf, 'arrow', 11), everbloom: art(0xffa6d8, 0xb5ffd7, 'flower', 12), astralCrucible: art(0x9af3e7, 0xffd39f, 'flask', 10),
   noteBolt: art(0xffa5d8, 0xffdc78, 'note', 3), chordRing: art(0xffafd6, 0xffecaf, 'flower', 5), moonSonata: art(0xbbbdff, 0xffe7af, 'moon', 5), auroraAnthem: art(0x96efdf, 0xffbaff, 'note', 7), starlitFinale: art(0xffd56f, 0xffb7eb, 'star', 9), oceanSymphony: art(0x88dbff, 0xffd5ee, 'wave', 10),
+  sunBlade: art(0xffb447, 0xfff5ba, 'blade', 5, 0.3),
+  crownBell: art(0xffb447, 0xcafaff, 'crown', 10, -0.4),
+  starPearl: art(0xbb95ff, 0xfff5ba, 'planet', 5, 0.3),
+  galaxyNet: art(0xbb95ff, 0xcafaff, 'galaxy', 10, -0.4),
+  eagleShot: art(0x85daff, 0xfff5ba, 'arrow', 5, 0.3),
+  skyNet: art(0x85daff, 0xcafaff, 'arrow', 10, -0.4),
+  thornSeed: art(0x9ee985, 0xfff5ba, 'leaf', 5, 0.3),
+  flowerVine: art(0x9ee985, 0xcafaff, 'flower', 10, -0.4),
+  flashDrop: art(0x7beade, 0xfff5ba, 'flask', 5, 0.3),
+  iceJar: art(0x7beade, 0xcafaff, 'crystal', 10, -0.4),
+  highNote: art(0xff98cf, 0xfff5ba, 'note', 5, 0.3),
+  waveSong: art(0xff98cf, 0xcafaff, 'wave', 10, -0.4),
 };
 
 export type AttackStyle = 'slash' | 'heavy' | 'thrust' | 'bow' | 'cast' | 'throw' | 'music';
