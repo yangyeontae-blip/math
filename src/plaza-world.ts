@@ -182,10 +182,13 @@ export class PlazaWorld {
    if(aActive!==bActive)return bActive-aActive;
    return a.position.distanceToSquared(player.position)-b.position.distanceToSquared(player.position);
   });
+  // 작은 화면에서는 가까운 두 친구와 말하거나 손짓하는 친구를 먼저 보여 줘요.
+  let quietLabels = 0;
   for(const actor of labelOrder){
    const p=actor.state.profile;
-   const visible = (width > 600 && height > 500) || actor.position.distanceToSquared(player.position) <= 100
-    || this.speeches.has(actor.label) || !actor.bubble.hidden;
+   const visible = (width > 600 && height > 500) || this.speeches.has(actor.label) || !actor.bubble.hidden
+    || (actor.position.distanceToSquared(player.position) <= 100 && quietLabels < 2);
+   if (visible && actor.bubble.hidden && !this.speeches.has(actor.label)) quietLabels++;
    this.place(actor.label,actor.position,p.ride>=0?4.4:3,camera,width,height,active && visible,occupied);
   }
   const cached=sorted.filter(a=>a.model&&!a.model.root.visible).reverse();let total=sorted.filter(a=>a.model).length;for(const a of cached){if(total<=(low?8:14))break;a.model!.root.removeFromParent();a.model!.dispose();a.model=null;total--;}
