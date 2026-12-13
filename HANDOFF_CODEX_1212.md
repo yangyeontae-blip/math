@@ -328,3 +328,11 @@
 - src/world.ts에서 시간 보정 전 프레임 간격을 src/frame-hint.ts로 전달한다. 약 1초씩 3구간 연속 20fps 미만이면 탭 세션에서 한 번 6초간 안내한다. 문제 풀이와 일시정지 중에는 안내를 닫고 측정을 초기화한다. 설정과 안내 버튼이 기존 lowQuality 적용·저장 함수를 공유하며 그림책 배경 값은 유지한다.
 - tests/frame-hint.test.ts 추가. 타입 검사와 pnpm test 671개 통과. 공유 node_modules가 쓰기 제한 경로에 연결돼 pnpm build는 작업 폴더 안 격리 사본에서 통과했다. 본 폴더에서도 Vite --configLoader runner로 빌드와 후속 검사 통과. 모의 DOM에서 안내 적용·닫기·세션 제한 확인.
 - Chromium 실행 권한이 없어 PC 및 390×844, 844×390 화면과 실제 기기에서의 저장 동작은 미확인. 기존 느려짐 공지의 ‘가벼운 화면’은 설정의 ‘그래픽 가볍게’와 같은 항목이다. 공지 및 공통 매니페스트는 변경하지 않았다.
+## 지시 I1
+
+- 2.0 기념 상시 코너를 무기·의상·펫·탈것 상점에 연결했다. 버튼을 누르면 딸기 테마부터 새 목록을 보여 준다. 기존 베리로 구매하며 모자는 망토와 함께 입는다.
+- v28 필드와 기존 ID를 유지했다. 종류별 숫자 ID 뒤에 무기 45~50, 의상 35~40, 펫 26~31, 탈것 26~29를 추가했다. 기존 광장 형식으로 보낼 때 새 외형은 기존 모델로 대체한다.
+- `src/v2-collection.ts`, `src/v2-art.ts`, `src/rules.ts`, `src/world.ts`, `src/main.ts` 상점·도감, `src/item-icon-paths.ts`, `src/plaza-identity.ts`, `src/plaza-protocol.ts`를 작업했다. `public/art/berry-items-v1~v3`에 아이콘 66개(430,252바이트)를 추가했다.
+- `tests/v2-collection.test.ts`에 데이터·그림·구매·재장착·저장 복원·모델 검사를 추가했다. 기존 rules·skyward-collection의 총수를 갱신하고 dawn-release는 기존 10종 범위를 명시했다.
+- tsc 및 pnpm test 672개 통과. 공유 node_modules 자동 설치를 끄고 실행했다. 기본 빌드는 연결 폴더의 .vite-temp 쓰기 권한으로 실패했고 Vite에 --configLoader runner를 전달한 pnpm build는 통과했다. 브라우저 실행 제한으로 실제 화면과 모바일 조작은 미확인이다.
+- 시작부·CSS·수학 규칙·서버·랭킹·공용 매니페스트·세계 4는 작업하지 않았다. 커밋·푸시·배포하지 않았다.
