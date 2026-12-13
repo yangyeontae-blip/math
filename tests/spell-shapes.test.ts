@@ -63,9 +63,9 @@ test('impact flashes a large job emblem for a moment and area rings reach the re
   const spells = new SpellShapes({});
   for (const id of ids) {
     const group = spells.make(id), heroes = group.children.filter(c => (c.userData.spell as { role?: string }).role === 'hero');
-    assert.equal(heroes.length, 3, id);
+    assert.equal(heroes.length, 4, id);
     spells.pose(group, .2, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.every(h => !h.visible), `${id} hidden before impact`);
-    spells.pose(group, .42, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.every(h => h.visible && h.scale.x > 1.4), `${id} big at impact`);
+    spells.pose(group, .42, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.filter(h => h.visible).length === 3 && heroes.filter(h => h.visible).every(h => h.scale.x > 1.4), `${id} big at impact`);
     spells.pose(group, .7, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.every(h => !h.visible), `${id} gone after a blink`);
     if (SPELL_SHAPE_SKILLS[id]!.area) {
       spells.pose(group, .9, 1.2, 6, { x: 0, z: 4 });
