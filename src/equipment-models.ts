@@ -1,20 +1,18 @@
 import * as T from 'three';
-import {WEAPON_ART,OUTFIT_ART,weaponMaterial} from './equipment-art';
+import {WEAPON_ART,OUTFIT_ART,weaponMaterial,bladeLengths} from './equipment-art';
 import {WEAPONS,OUTFITS} from './rules';
 import {ITEM_RARITIES,itemRarity} from './item-rarity';
 import type {SkywardKit} from './skyward-art';
 
-const ink=0x30263e,gold=0xffd05b,cream=0xfff3cf;
-const ramp=new T.DataTexture(new Uint8Array([90,180,255]),3,1,T.RedFormat);
-ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
+import {PAL,ramp,equipmentPlate} from './equipment-style';
+const {ink,gold,cream}=PAL;
 const colors=new Map<number,T.MeshToonMaterial>();
 const rim=new T.MeshBasicMaterial({color:ink,side:T.BackSide});
 function toon(color:number){let m=colors.get(color);if(!m){m=new T.MeshToonMaterial({color,gradientMap:ramp,side:T.DoubleSide});colors.set(color,m);}return m;}
 function plate(k:SkywardKit,g:T.Group,color:number,points:number[][],z=0,depth=.09){
-  const shape=new T.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  return k.mesh(new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:.018,bevelThickness:.015,bevelSegments:1,steps:1}),color,0,0,z-depth/2,g);
+  return k.mesh(equipmentPlate(points,depth),color,0,0,z-depth/2,g);
 }
-function star(k:SkywardKit,g:T.Group,x:number,y:number,size:number,color=gold,z=.1){
+function star(k:SkywardKit,g:T.Group,x:number,y:number,size:number,color:number=gold,z=.1){
   return plate(k,g,color,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5+Math.PI/2,r=i%2?size*.46:size;return [x+Math.cos(a)*r,y+Math.sin(a)*r];}),z,.055);
 }
 /** Same catalogue silhouette as the SVG. Advanced collection models keep their bespoke geometry. */
@@ -25,10 +23,13 @@ export function createInventoryWeapon(id:number,k:SkywardKit){
   const shaft=()=>{k.cylinder(g,weaponMaterial(id)==='wood'?0x91613d:0x8878a5,0,.55,0,.055,.065,1.25,8);k.cylinder(g,gold,0,.22,0,.09,.09,.075,8);};
   if(shape==='sword'||shape==='twin'){
     grip();const sides=shape==='twin'?[-1,1]:[0];
-    for(const side of sides){plate(k,g,c,[[side*.14-.13,.4],[side*.14-.17,1.22],[side*.14,1.48],[side*.14+.17,1.22],[side*.14+.13,.4]]);plate(k,g,cream,[[side*.14-.07,.48],[side*.14-.1,1.19],[side*.14,1.4],[side*.14+.025,.48]],.065,.02);}
+    const blade=new T.Group();g.add(blade);
+    blade.scale.y=bladeLengths[id]??1;
+    blade.position.y=.4*(1-blade.scale.y);
+    for(const side of sides){plate(k,blade,c,[[side*.14-.13,.4],[side*.14-.17,1.22],[side*.14,1.48],[side*.14+.17,1.22],[side*.14+.13,.4]]);plate(k,blade,cream,[[side*.14-.07,.48],[side*.14-.1,1.19],[side*.14,1.4],[side*.14+.025,.48]],.065,.02);}
     plate(k,g,gold,[[-.4,.35],[-.32,.47],[0,.4],[.32,.47],[.4,.35],[.24,.29],[0,.34],[-.24,.29]]);
     star(k,g,0,.38,.12,id===0?0x84b863:gold,.12);
-    if(id===0){for(const x of [-.07,.07])k.box(g,0x755033,x,.9,.075,.018,.44,.012);}
+    if(id===0){for(const x of [-.07,.07])k.box(blade,0x755033,x,.9,.075,.018,.44,.012);}
   }else if(shape==='hammer'){
     grip();shaft();if(id===1||id===23){k.ball(g,c,0,1,0,.42,.32,.28);k.cylinder(g,0x754b37,0,1.19,0,.38,.43,.19,10);k.cylinder(g,0x754b37,.03,1.34,0,.04,.05,.16,6);}
     else k.box(g,c,0,1.04,0,.85,.42,.32);
@@ -73,8 +74,10 @@ export function addInventoryOutfit(body:T.Group,id:number,k:SkywardKit){
   k.cylinder(g,ink,0,.5,0,.39,.43,.1,12);k.box(g,o.accent,0,.5,.41,.19,.13,.06);k.box(g,ink,0,.5,.45,.09,.06,.02);
   for(const side of [-1,1]){k.box(g,o.accent,side*.19,.16,.24,.26,.065,.04);if(rank>=2){k.ball(g,o.accent,side*.43,1.02,.01,.22,.1,.22);k.box(g,cream,side*.43,1.055,.17,.23,.035,.08);}}
   if(['cloak','queen','armor','wizard','ranger','bard','suit'].includes(type)&&id<26){
-    const cape=plate(k,g,o.color,[[-.29,1.05],[-.58,.18],[-.24,.09],[0,.22],[.24,.09],[.58,.18],[.29,1.05]],-.35,.055);
-    cape.rotation.x=.12;plate(k,g,o.accent,[[-.48,.23],[-.24,.16],[0,.29],[.24,.16],[.48,.23],[.5,.17],[.24,.1],[0,.22],[-.24,.1],[-.5,.17]],-.39,.025);
+    const hinge=new T.Group();g.add(hinge);hinge.position.y=1.05;hinge.userData.capeSwing=true;
+    const cloth=new T.Group();hinge.add(cloth);cloth.position.y=-1.05;
+    const cape=plate(k,cloth,o.color,[[-.29,1.05],[-.58,.18],[-.24,.09],[0,.22],[.24,.09],[.58,.18],[.29,1.05]],-.35,.055);
+    cape.rotation.x=.12;plate(k,cloth,o.accent,[[-.48,.23],[-.24,.16],[0,.29],[.24,.16],[.48,.23],[.5,.17],[.24,.1],[0,.22],[-.24,.1],[-.5,.17]],-.39,.025);
   }
   if(type==='armor'){plate(k,g,o.accent,[[-.28,.99],[0,.88],[.28,.99],[.24,.65],[0,.56],[-.24,.65]],.35,.05);star(k,g,0,.78,.12,o.color,.42);}
   else if(['suit','bard','ranger'].includes(type)){const sash=k.box(g,o.accent,-.025,.8,.35,.13,.48,.04);sash.rotation.z=.55;}
@@ -87,13 +90,48 @@ export function styleEquipment(root:T.Object3D,rank:number,glowColor:number){
   const meshes:T.Mesh[]=[];root.traverse(o=>{if(o instanceof T.Mesh)meshes.push(o);});
   for(const m of meshes){const old=m.material;if(!(old instanceof T.MeshStandardMaterial)||old.transparent)continue;
     m.material=toon(old.color.getHex());
-    const outline=new T.Mesh(m.geometry,rim);outline.name='equipment-outline';outline.scale.setScalar(1.065);outline.userData.equipmentOutline=true;m.add(outline);
+    const outline=new T.Mesh(m.geometry,rim);outline.name='equipment-outline';outline.scale.setScalar(1.035);
+    if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
+    outline.position.copy(m.geometry.boundingSphere!.center).multiplyScalar(-.035);
+    outline.userData.equipmentOutline=true;m.add(outline);
   }
   if(rank>=3){const sparkles=new T.Group();sparkles.name='equipment-glow';sparkles.userData.equipmentEffect=true;
     for(let i=0;i<(rank===4?4:2);i++){const m=new T.Mesh(new T.OctahedronGeometry(.045),toon(glowColor));m.position.set(Math.cos(i*2.4)*.42,.6+i*.22,.17+Math.sin(i*2.4)*.14);sparkles.add(m);}root.add(sparkles);}
 }
-export function updateEquipmentEffects(root:T.Object3D,time:number,low=false,reduced=false){
-  let effects=root.userData.equipmentEffects as T.Object3D[]|undefined;
-  if(!effects){effects=[];root.traverse(o=>{if(o.userData.equipmentEffect)effects!.push(o);});root.userData.equipmentEffects=effects;}
-  for(const g of effects){g.visible=!low;g.rotation.y=reduced?0:Math.sin(time*.7)*.15;g.children.forEach((m,i)=>{m.rotation.z=reduced?Math.PI/4:time*.5+i;m.scale.setScalar(reduced?1:.85+Math.sin(time*2+i)*.15);});}
+export function toonCompanion(model:T.Group){
+  model.traverse(o=>{
+    if(o instanceof T.Mesh && o.material instanceof T.MeshStandardMaterial && !o.material.transparent)
+      o.material=toon(o.material.color.getHex());
+  });
+  return model;
+}
+
+function collectEquipment(root:T.Object3D){
+  const outlines:T.Object3D[]=[],effects:T.Object3D[]=[],capes:T.Object3D[]=[];
+  root.traverse(o=>{
+    if(o.userData.equipmentOutline)outlines.push(o);
+    if(o.userData.equipmentEffect)effects.push(o);
+    if(o.userData.capeSwing)capes.push(o);
+  });
+  return {outlines,effects,capes,low:false};
+}
+
+export function updateEquipmentEffects(root:T.Object3D,time:number,low=false,reduced=false,weight=0){
+  const parts:ReturnType<typeof collectEquipment>=root.userData.equipmentParts??=collectEquipment(root);
+  if(parts.low!==low){
+    // Keep the mesh available to plaza batching, but exclude it from camera passes.
+    for(const shell of parts.outlines)low?shell.layers.disableAll():shell.layers.enable(0);
+    parts.low=low;
+  }
+  const breath=reduced?0:Math.sin(time*2.1)*.008;
+  const sway=reduced?0:breath+Math.sin(time*9)*.035*weight;
+  const weapon=root.userData.weaponSwing as T.Group|undefined;
+  if(weapon){weapon.scale.y=1+breath;weapon.rotation.z=sway;}
+  for(const hinge of parts.capes)hinge.rotation.x=sway*1.6;
+  for(const g of parts.effects){
+    g.visible=!low;
+    if(low)continue;
+    g.rotation.y=reduced?0:Math.sin(time*.7)*.15;
+    g.children.forEach((m,i)=>{m.rotation.z=reduced?Math.PI/4:time*.5+i;m.scale.setScalar(reduced?1:.85+Math.sin(time*2+i)*.15);});
+  }
 }

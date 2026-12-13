@@ -1,3 +1,4 @@
+import {PAL,ramp} from './equipment-style';
 import * as T from 'three';
 
 type PetParts = { body: T.Group; ears: T.Group[]; legs: T.Group[]; tail: T.Group; curls: T.InstancedMesh[] };
@@ -26,13 +27,13 @@ export function createPpojjakiPet(): T.Group {
   const root = new T.Group(), body = new T.Group(); root.add(body);
   root.name = '뽀짝이'; root.userData.petModel = true; root.userData.petBody = body;
   const sphere = new T.SphereGeometry(1, 18, 12), curlGeometry = new T.SphereGeometry(1, 10, 8);
-  const fur = new T.MeshStandardMaterial({ color: 0xc4703f, roughness: .9 });
-  const earFur = new T.MeshStandardMaterial({ color: 0xb9653d, roughness: .92 });
-  const cream = new T.MeshStandardMaterial({ color: 0xe8c5a0, roughness: .86 });
-  const dark = new T.MeshStandardMaterial({ color: 0x261f1c, roughness: .21 });
+  const fur = new T.MeshToonMaterial({color:PAL.pet.fur,gradientMap:ramp});
+  const earFur = new T.MeshToonMaterial({color:PAL.pet.earFur,gradientMap:ramp});
+  const cream = new T.MeshToonMaterial({color:PAL.pet.cream,gradientMap:ramp});
+  const dark = new T.MeshToonMaterial({color:PAL.pet.dark,gradientMap:ramp});
   const shine = new T.MeshBasicMaterial({ color: 0xfffaf0 });
-  const gold = new T.MeshStandardMaterial({ color: 0xf1c76e, metalness: .45, roughness: .38 });
-  const pink = new T.MeshStandardMaterial({ color: 0xe98d91, roughness: .7 });
+  const gold = new T.MeshToonMaterial({color:PAL.pet.gold,gradientMap:ramp});
+  const pink = new T.MeshToonMaterial({color:PAL.pet.pink,gradientMap:ramp});
   const ball = (parent: T.Object3D, material: T.Material, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) => {
     const mesh = new T.Mesh(sphere, material); mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; parent.add(mesh); return mesh;
   };
@@ -93,8 +94,8 @@ export function createPpojjakiPet(): T.Group {
 export function createPpojjakiAura(_ride = -1): T.Group {
   const root = new T.Group(), flower = new T.Group(); flower.position.y = .24; root.add(flower); root.name = '뽀짝이 꽃빛';
   const sphere = new T.SphereGeometry(1, 8, 6), ring = new T.TorusGeometry(1, .032, 5, 40);
-  const gold = new T.MeshBasicMaterial({ color: 0xf6b52a, transparent: true, opacity: .75, depthWrite: false, depthTest: false, toneMapped: false });
-  const cream = new T.MeshBasicMaterial({ color: 0xffe8ac, transparent: true, opacity: .75, depthWrite: false, depthTest: false, toneMapped: false });
+  const gold = new T.MeshBasicMaterial({ color: 0xf6b52a, transparent: true, opacity: .46, depthWrite: false, depthTest: true, toneMapped: false });
+  const cream = new T.MeshBasicMaterial({ color: 0xffe8ac, transparent: true, opacity: .46, depthWrite: false, depthTest: true, toneMapped: false });
   for (const radius of [.8, 1.08]) { const hoop = new T.Mesh(ring, gold); hoop.rotation.x = Math.PI / 2; hoop.scale.setScalar(radius); flower.add(hoop); }
   const crown = new T.Mesh(ring, gold); crown.rotation.x = Math.PI / 2; crown.scale.setScalar(.42); crown.position.y = 2.25; root.add(crown);
   const petals = new T.InstancedMesh(sphere, gold, 8), dummy = new T.Object3D();
@@ -132,11 +133,15 @@ export function animatePpojjakiPet(group: T.Group, time: number, moving: boolean
 
 export function animatePpojjakiAura(group: T.Group, time: number, low: boolean, reduced: boolean) {
   const parts = group.userData.ppoAuraParts as AuraParts | undefined; if (!parts) return;
+  const skip = low && !reduced && group.userData.skipAura;
+  group.userData.skipAura = low && !reduced && !skip;
+  if (skip) return;
+  parts.flower.children[1].visible = !low;
   const t = reduced || !Number.isFinite(time) ? 0 : time, { dummy } = parts;
   parts.flower.rotation.y = t * .1; parts.flower.scale.setScalar(reduced ? 1 : 1 + Math.sin(t * 1.4) * .025);
   parts.paws.count = low || reduced ? 10 : 20; parts.stars.count = low || reduced ? 2 : 4;
-  for (let paw = 0; paw < 4; paw++) {
-    const a = paw * Math.PI / 2 + t * .28, x = Math.cos(a) * .83, z = Math.sin(a) * .83, y = .42 + (paw % 2) * .42 + Math.sin(t * 1.3 + paw) * .035;
+  for (let paw = 0; paw < parts.stars.count; paw++) {
+    const a = paw * Math.PI * 2 / parts.stars.count + t * .28, x = Math.cos(a) * .83, z = Math.sin(a) * .83, y = .42 + (paw % 2) * .42 + Math.sin(t * 1.3 + paw) * .035;
     for (let pad = 0; pad < 5; pad++) {
       const toe = (pad - 1) * .7 - 1.05;
       dummy.position.set(x + (pad ? Math.sin(toe) * .075 : 0), y + (pad ? .08 + Math.cos(toe) * .025 : 0), z);

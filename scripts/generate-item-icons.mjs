@@ -2,7 +2,8 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {WEAPONS,OUTFITS,PETS,RIDES,POTIONS} from '../src/rules.ts';
 import {itemRarity,ITEM_RARITIES} from '../src/item-rarity.ts';
-import {WEAPON_ART,OUTFIT_ART,OUTFIT_MOTIFS,weaponMaterial} from '../src/equipment-art.ts';
+import {WEAPON_ART,OUTFIT_ART,OUTFIT_MOTIFS,weaponMaterial,bladeLengths} from '../src/equipment-art.ts';
+import {ITEM_ICON_PATHS} from '../src/item-icon-paths.ts';
 const out='public/art/berry-items-v2';mkdirSync(out,{recursive:true});
 const ink='#30263e',cream='#fff5d9',gold='#ffcc56',pink='#ff9ab5';
 const P=(d,fill='url(#body)',extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
@@ -24,7 +25,7 @@ const bow=(x,y,fill=pink)=>P(`M${x} ${y}Q${x-18} ${y-15} ${x-17} ${y+3}Q${x-15} 
 function hex(n){return '#'+n.toString(16).padStart(6,'0');}
 function mix(color,other,amount){const c=parseInt(color.slice(1),16),o=parseInt(other.slice(1),16);return '#'+[16,8,0].map(n=>Math.round(((c>>n)&255)*(1-amount)+((o>>n)&255)*amount).toString(16).padStart(2,'0')).join('');}
 
-function sword(mark='star',variant=0){const blade=variant===1?P('M53 70L50 30Q59 14 77 10L72 69Z'):P('M54 72L51 29L64 12L77 29L74 72Z');return G(R(58,77,12,31,4,'#ac7588')+C(64,109,7,'url(#gold)')+blade+P('M64 18L58 33L62 66L66 33Z','#fff','stroke="none" opacity=".8"')+P('M37 71Q49 63 64 70Q79 63 91 71L87 79Q72 82 64 77Q55 83 41 79Z','url(#gold)')+motif(mark,64,73,8)+L('M60 87L68 90M60 96L68 99','#e7bbce',2),`rotate(31 64 64)`);}
+function sword(mark='star',variant=0,id=-1){const blade=id===27?P('M56 72Q29 44 64 11Q99 44 72 72Z'):id===30?P('M54 72L40 36L64 10L88 36L74 72Z'):variant===1?P('M53 70L50 30Q59 14 77 10L72 69Z'):P('M54 72L51 29L64 12L77 29L74 72Z');return G(R(58,77,12,31,4,'#ac7588')+C(64,109,7,'url(#gold)')+G(blade+P('M64 18L58 33L62 66L66 33Z','#fff','stroke="none" opacity=".8"'),`translate(0 72) scale(1 ${bladeLengths[id]??1}) translate(0 -72)`)+P('M37 71Q49 63 64 70Q79 63 91 71L87 79Q72 82 64 77Q55 83 41 79Z','url(#gold)')+motif(mark,64,73,8)+L('M60 87L68 90M60 96L68 99','#e7bbce',2),`rotate(31 64 64)`);}
 function staff(mark='star',orbit=false){return G(R(59,39,11,70,5,'#b486b7')+R(56,80,17,7,3,gold)+C(64,109,6,gold)+(orbit?E(64,33,29,12,'none','stroke="#ffcf66" stroke-width="4" transform="rotate(-25 64 33)"'):'')+P('M43 37Q44 57 64 55Q84 56 85 36L77 40Q65 50 51 39Z','url(#gold)')+C(64,31,20,'url(#body)')+motif(mark,64,30,13)+L('M52 21Q57 15 64 17','#fff',3.2),`rotate(26 64 64)`);}
 function hammer(mark='star',acorn=false){return G(R(59,53,12,57,5,'#b77d64')+R(56,94,18,9,3,gold)+(acorn?E(64,43,31,24)+P('M29 35Q35 17 64 20Q93 17 99 35L95 45Q65 36 32 45Z','#b78259')+R(61,14,7,10,3,'#a0714c'):R(29,25,70,35,11)+R(28,25,10,35,5,gold)+R(90,25,10,35,5,gold))+motif(mark,64,43,12)+L('M42 30H82','#fff',3),`rotate(30 64 64)`);}
 function archery(mark='star',feather=false){return G(P('M54 14Q106 64 54 112L43 100Q81 63 43 27Z','url(#gold)')+L('M48 21L38 64L48 105',cream,2.5)+R(51,53,13,24,4,'#986c98')+L('M22 62H105','#875b58',3)+P('M107 62L95 53V71Z',cream)+(feather?[-1,1].map(s=>G(P('M63 30Q81 11 95 24L81 29L89 34L72 40Z','#d9f6ff'),`translate(0 ${s===1?61:0})`)).join(''):'')+motif(mark,68,37,8),`rotate(15 64 64)`);}
@@ -32,7 +33,7 @@ function book(open=false,mark='star'){return G((open?P('M16 31Q40 24 64 38Q88 24
 const weaponSpecs=WEAPON_ART;
 function weaponArt(id){const [shape,mark,v]=weaponSpecs[id];
  if(shape==='sword'){
-  let art=id===36?G(R(58,77,12,31,4,'#ac7588')+P('M51 72Q30 36 77 10Q52 37 77 64L71 74Z')+L('M64 23Q45 44 61 65',cream,3)+P('M39 72Q64 61 89 72L84 80H44Z','url(#gold)')+moon(64,74,9)+C(64,109,7,gold),'rotate(31 64 64)'):sword(mark,v);
+  let art=id===36?G(R(58,77,12,31,4,'#ac7588')+P('M51 72Q30 36 77 10Q52 37 77 64L71 74Z')+L('M64 23Q45 44 61 65',cream,3)+P('M39 72Q64 61 89 72L84 80H44Z','url(#gold)')+moon(64,74,9)+C(64,109,7,gold),'rotate(31 64 64)'):sword(mark,v,id);
   if([26,33,42].includes(id))art+=G(P('M46 69Q25 49 24 63L34 76L30 83L51 80Z','url(#gold)')+P('M82 69Q103 49 104 63L94 76L98 83L77 80Z','url(#gold)')+gem(64,74,9,id===42?'#ffb1ad':'#b6c3ff')+(id===33?E(64,29,21,8,'none','stroke="#ffd46d" stroke-width="3"'):'')+(id===26?P('M54 49L50 37L61 42L65 32L71 42L82 37L77 49Z',gold):''),'rotate(31 64 64)');
   if(id===27)art+=G(leaf(45,75,10,'#b9e38f',-40)+leaf(84,75,10,'#b9e38f',40),'rotate(31 64 64)');
   if(id===0)art+=G(L('M59 33L60 60M68 26L69 53','#704d37',2)+leaf(80,68,8,'#92d66a',50),'rotate(31 64 64)');
@@ -154,18 +155,23 @@ function potionArt(id){if(id===6)return C(64,66,42,'#dfad75')+C(64,66,34,'#f4cf9
 }
 const data={weapon:WEAPONS,outfit:OUTFITS,pet:PETS,ride:RIDES,potion:POTIONS};const draw={weapon:weaponArt,outfit:outfitArt,pet:petArt,ride:rideArt,potion:potionArt};
 const sky={weapon:[36,38],outfit:[29,31],pet:[21,23],ride:[19,23]},dawn={weapon:[42,44],outfit:[32,34],pet:[24,25],ride:[24,25]};
-const paths={};let total=0;
-for(const [kind,items]of Object.entries(data)){paths[kind]=[];for(const [id,item]of items.entries()){
+let total=0;
+for(const [kind,items]of Object.entries(data)){for(const [id,item]of items.entries()){
+ // The later v2-* paintings are maintained separately. Never renumber the catalogue.
+ const path=ITEM_ICON_PATHS[kind][id];
+ if(!path || path.includes('/v2-'))continue;
+ const dawnArt=path.includes('/dawn-');
+ if(process.argv.includes('--thumbnails') && !dawnArt && kind!=='weapon')continue;
  const material=kind==='weapon'?weaponMaterial(id):'steel';
  const original=hex(item.color??[0xef86aa,0xf3c25b,0x8cce92,0x9987c9,0x9da2df,0xe9bf69,0xd9a776,0xf2cc9b,0x80c8ab,0xb4a0dd][id]);
- const base=kind==='weapon'&&id===0?'#ba854d':original,accent=hex(item.accent??0xffd882),dark=mix(base,ink,.46),light=mix(base,'#fff9df',.53);
+ const base=kind==='weapon'&&id===0?'#ba854d':original,accent=hex(item.accent??0xffd882),dark=mix(base,ink,dawnArt?.64:.46),light=mix(base,'#fff9df',.53);
  const rarity=itemRarity(kind,id,item.price),rank=ITEM_RARITIES.findIndex(r=>r.id===rarity.id),edge=['#7d8b87','#41a478','#5b9cde','#b778e0','#edb852'][rank];
  const file=(sky[kind]&&id>=sky[kind][0]&&id<=sky[kind][1]?'skyward-':dawn[kind]&&id>=dawn[kind][0]&&id<=dawn[kind][1]?'dawn-':'')+kind+'-'+id+'.svg';
  const stepped=(key,a,b,c)=>`<linearGradient id="${key}" x1="0" y1="0" x2=".65" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".36" stop-color="${a}"/><stop offset=".36" stop-color="${b}"/><stop offset=".72" stop-color="${b}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
  const spark=(x,y,r)=>P(`M${x} ${y-r}L${x+2} ${y-2}L${x+r} ${y}L${x+2} ${y+2}L${x} ${y+r}L${x-2} ${y+2}L${x-r} ${y}L${x-2} ${y-2}Z`,'#fff6cc',`stroke="${edge}" stroke-width="1"`);
  const gems=Array.from({length:rank},(_,i)=>spark([104,22,102,28][i],[24,91,92,22][i],i%2?4:6)).join('');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" data-rarity="${rarity.id}" data-material="${material}"><title>Berry Forest original ${kind} ${id}</title><defs>${stepped('body',light,base,dark)}${stepped('shade',base,dark,mix(dark,ink,.2))}${stepped('trim',mix(accent,'#fff',.45),accent,mix(accent,ink,.28))}${stepped('gold','#fff3ad','#ffd05b','#c78836')}<radialGradient id="aura"><stop stop-color="${edge}" stop-opacity="${.1+rank*.07}"/><stop offset="1" stop-color="${edge}" stop-opacity="0"/></radialGradient></defs><rect x="4" y="4" width="120" height="120" rx="22" fill="#252239" stroke="${edge}" stroke-width="3"/><rect x="8" y="8" width="112" height="112" rx="18" fill="${mix(edge,'#fff9ea',.87)}" stroke="#fff9e7" stroke-width="1.5"/><circle cx="64" cy="62" r="54" fill="url(#aura)"/>${rank>=3?P('M64 13L77 43L111 54L83 75L92 109L64 92L35 109L44 75L17 54L51 43Z',edge,'opacity=".11"'):''}<ellipse cx="64" cy="110" rx="33" ry="5" fill="${ink}" opacity=".18"/><g transform="translate(10 9) scale(.84)" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${draw[kind](id)}</g>${gems}<path d="M17 29V18h11M100 111h11v-11" fill="none" stroke="${edge}" stroke-width="2" stroke-linecap="round"/></svg>`;
- writeFileSync(out+'/'+file,svg+'\n');paths[kind].push('art/berry-items-v2/'+file);total++;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" data-rarity="${rarity.id}" data-material="${material}"><title>Berry Forest original ${kind} ${id}</title><defs>${stepped('body',light,base,dark)}${stepped('shade',base,dark,mix(dark,ink,.2))}${stepped('trim',mix(accent,'#fff',.45),accent,mix(accent,ink,.28))}${stepped('gold','#fff3ad','#ffd05b','#c78836')}<radialGradient id="aura"><stop stop-color="${edge}" stop-opacity="${.1+rank*.07}"/><stop offset="1" stop-color="${edge}" stop-opacity="0"/></radialGradient></defs><rect x="4" y="4" width="120" height="120" rx="22" fill="#252239" stroke="${edge}" stroke-width="3"/><rect x="8" y="8" width="112" height="112" rx="18" fill="${dawnArt?'#a5c7de':mix(edge,'#fff9ea',.87)}" stroke="#fff9e7" stroke-width="1.5"/><circle cx="64" cy="62" r="54" fill="url(#aura)"/>${rank>=3?P('M64 13L77 43L111 54L83 75L92 109L64 92L35 109L44 75L17 54L51 43Z',edge,'opacity=".11"'):''}<ellipse cx="64" cy="110" rx="33" ry="5" fill="${ink}" opacity=".18"/><g transform="translate(6 6) scale(.9)" stroke="${ink}" stroke-width="${dawnArt?4.8:3.8}" stroke-linecap="round" stroke-linejoin="round">${draw[kind](id)}</g>${gems}<path d="M17 29V18h11M100 111h11v-11" fill="none" stroke="${edge}" stroke-width="2" stroke-linecap="round"/></svg>`;
+ if(path!=='art/berry-items-v2/'+file)throw new Error('Unexpected icon path '+path);
+ writeFileSync(out+'/'+file,svg+'\n');total++;
 }}
-writeFileSync('src/item-icon-paths.ts','// Generated by scripts/generate-item-icons.mjs. Catalogue order preserves saved item IDs.\nexport const ITEM_ICON_PATHS = '+JSON.stringify(paths,null,2)+' as const;\n');
-console.log(`Prepared ${total} original cel-shaded RPG icons: ${Object.entries(paths).map(([k,v])=>k+' '+v.length).join(', ')}`);
+console.log('Prepared '+total+' original cel-shaded RPG icons');
