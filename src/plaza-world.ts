@@ -1,4 +1,4 @@
-import {renderTitle,type TitleDefinition} from './titles';
+import {renderTitle,titleDefinition,type TitleDefinition} from './titles';
 import {createTitleAura} from './title-aura';
 import {nameFontState} from './name-font';
 import {animateSkywardTree} from './skyward-art';
@@ -60,6 +60,15 @@ export function placePlazaLabel(x:number,y:number,width:number,height:number,vie
 }
 export class PlazaWorld {
  private titleAuras=new Map<string,{id:string;art:ReturnType<typeof createTitleAura>}>();
+ /** Browser-test builds only (VITE_BROWSER_TEST=1): force the own title aura so offline captures can show it. undefined = normal rules. */
+ private debugOwnTitle:TitleDefinition|null|undefined=undefined;
+ private installTitleTestHook(){
+  if(import.meta.env?.VITE_BROWSER_TEST!=='1'||typeof window==='undefined')return;
+  const force=(id:string|null|undefined)=>{this.debugOwnTitle=id===undefined?undefined:id===null?null:titleDefinition(id)??null;const own=this.own.title;if(this.debugOwnTitle!==undefined)own.innerHTML=renderTitle(this.debugOwnTitle);return this.debugOwnTitle?.id??null;};
+  const target=window as unknown as {__berryTitleAura?:typeof force;__berry?:Record<string,unknown>};
+  target.__berryTitleAura=force;
+  const attach=()=>{if(target.__berry)target.__berry.forceTitleAura=force;else setTimeout(attach,250);};attach();
+ }
  private ownAuraPosition=new T.Vector3();
  private hudBoxes:LabelRect[]=[];private hudKey='';private hudDirty=true;
  private hudObserver?:ResizeObserver;private observedHud=new WeakSet<Element>();
@@ -90,7 +99,7 @@ export class PlazaWorld {
  private peers=new Map<string,Actor>();private speeches=new Map<HTMLElement,Speech>();private self:T.Group|null=null;private own:ReturnType<PlazaWorld['label']>;private selfProfile:PlazaProfile|null=null;private selfSignature='';
  private farRoot=new T.Group();private far:{mesh:T.InstancedMesh;offset:T.Vector3;scale:T.Vector3;color:(p:PlazaProfile)=>number}[]=[];private matrix=new T.Matrix4();private quaternion=new T.Quaternion();private projected=new T.Vector3();private targetPosition=new T.Vector3();private partPosition=new T.Vector3();private partColor=new T.Color();private clock=0;
  constructor(private scene:T.Scene,private layer:HTMLElement,private factory:(p:PlazaProfile)=>Model,private colors:(p:PlazaProfile)=>{body:number;hair:number;skin:number}){
-  this.own=this.label(true);
+  this.own=this.label(true);this.installTitleTestHook();
   const part=(geometry:T.BufferGeometry,offset:T.Vector3,scale:T.Vector3,color:(p:PlazaProfile)=>number)=>{const mesh=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({roughness:.9}),PLAZA_CAPACITY);mesh.count=0;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;this.farRoot.add(mesh);this.far.push({mesh,offset,scale,color});};
   part(new T.CylinderGeometry(.31,.46,.88,10),new T.Vector3(0,.67,0),new T.Vector3(1,1,1),p=>colors(p).body);
   part(new T.SphereGeometry(.53,12,8),new T.Vector3(0,1.5,0),new T.Vector3(1,.98,.87),p=>colors(p).skin);
@@ -149,9 +158,10 @@ export class PlazaWorld {
 
  update(dt:number,camera:T.Camera,player:T.Group,showPeers:boolean,active:boolean,low:boolean,reduced:boolean,reserved:readonly LabelRect[]=[]){
   this.clock+=dt;const now=performance.now();for(const [label,speech] of this.speeches)if(speech.expires<=now)this.removeSpeech(label);const width=this.layer.clientWidth,height=this.layer.clientHeight;const occupied:LabelRect[]=[...this.hudObstacles(width,height),...reserved];
-  const ownEffect=active&&!low&&!reduced;
+  const forced=this.debugOwnTitle!==undefined;
+  const ownEffect=forced?!reduced:active&&!low&&!reduced;
   const ownMoving=this.ownAuraPosition.distanceToSquared(player.position)>.000004;this.ownAuraPosition.copy(player.position);
-  this.updateTitleAura('self',this.selfProfile?profileTitles(this.selfProfile).definition:null,player.position,ownEffect,ownMoving,(this.selfProfile?.ride??-1)>=0);
+  this.updateTitleAura('self',forced?this.debugOwnTitle:this.selfProfile?profileTitles(this.selfProfile).definition:null,player.position,ownEffect,ownMoving,(this.selfProfile?.ride??-1)>=0);
   if(this.own.root.classList.contains('has-title-effects')!==ownEffect)this.own.root.classList.toggle('has-title-effects',ownEffect);
   this.own.bubble.hidden=Number(this.own.bubble.dataset.until??0)<=this.clock;
   if(this.selfProfile)this.place(this.own.root,player.position,this.selfProfile.ride>=0?4.4:3,camera,width,height,active,occupied);

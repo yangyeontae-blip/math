@@ -78,11 +78,30 @@ void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);float ink=0.;
  #include <colorspace_fragment>
 }`;
 
+/** Per-emission caps from the 2.0 particle budget (design 4-3): one main skill ≤16 (light 6),
+ * an extra hit decoration ≤6 (light 2). The shared 64/24/0 pool limit still applies on top. */
+const EMIT_CAP = { cast: [16, 6], hit: [6, 2], defeat: [16, 6], basic: [6, 2] } as const;
+/** A soft four-petal sparkle (8 triangles) instead of a square card: reads as paint, not as a pixel. */
+function petalSparkGeometry() {
+  const positions: number[] = [], uvs: number[] = [];
+  const push = (x: number, y: number) => { positions.push(x, y, 0); uvs.push(x + .5, y + .5); };
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2, b = a + Math.PI / 4, c = a - Math.PI / 4;
+    push(0, 0); push(Math.cos(c) * .16, Math.sin(c) * .16); push(Math.cos(a) * .5, Math.sin(a) * .5);
+    push(0, 0); push(Math.cos(a) * .5, Math.sin(a) * .5); push(Math.cos(b) * .16, Math.sin(b) * .16);
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 /** A bounded presentation timeline. Every cue and spark slot is reused. */
 export class CombatVfx {
   readonly root = new T.Group();
   private plane = new T.PlaneGeometry(1, 1);
-  private sparkGeometry = new T.PlaneGeometry(1, 1);
+  private sparkGeometry = petalSparkGeometry();
   private sparkMaterial = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, transparent: true, opacity: .9, depthWrite: false, toneMapped: false });
   private sparks = new T.InstancedMesh(this.sparkGeometry, this.sparkMaterial, 64);
   private slots: Spark[] = Array.from({ length: 64 }, () => ({ active: false, age: 0, duration: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, color: new T.Color() }));
@@ -109,22 +128,26 @@ export class CombatVfx {
     if (this.cues.length >= limit) this.recycle(this.cues.shift()!);
     const root = this.pool.pop() ?? this.makeCue(); this.root.add(root);
     const cue: Cue = { root, age: 0, duration: kind === 'cast' ? .85 + rank * .12 : kind === 'defeat' ? .8 : .46, art, rank, origin: { ...origin }, target: { ...target }, kind, angle };
-    for (const object of root.children) { const u = ((object as T.Mesh).material as T.ShaderMaterial).uniforms; u.tint.value.setHex(art.color); u.accent.value.setHex(art.accent); u.petals.value = art.petals; u.motif.value = motifs.indexOf(art.motif); }
+    const motif = motifs.indexOf(art.motif), paper = kind === 'cast' ? 0 : 1, blending = kind === 'cast' ? T.AdditiveBlending : T.NormalBlending;
     for (const object of root.children) {
-      const material = (object as T.Mesh<T.PlaneGeometry, T.ShaderMaterial>).material;
-      material.uniforms.paper.value = kind === 'cast' ? 0 : 1;
-      const blending = kind === 'cast' ? T.AdditiveBlending : T.NormalBlending;
-      if (material.blending !== blending) { material.blending = blending; material.needsUpdate = true; }
+      const material = (object as T.Mesh<T.PlaneGeometry, T.ShaderMaterial>).material, u = material.uniforms;
+      u.tint.value.setHex(art.color); u.accent.value.setHex(art.accent); u.petals.value = art.petals; u.motif.value = motif; u.paper.value = paper;
+      // Blending is render state, not part of the shader program: switching it needs no recompile.
+      material.blending = blending;
     }
     this.cues.push(cue);
-    if (!this.quality.reducedMotion) this.emit(target, art, kind === 'cast' ? 8 + rank * 4 : kind === 'defeat' ? 30 : 12, kind === 'defeat' ? 3 : 1.8);
+    if (!this.quality.reducedMotion) {
+      const [normal, light] = EMIT_CAP[kind];
+      const requested = kind === 'cast' ? 8 + rank * 4 : kind === 'defeat' ? 30 : 12;
+      this.emit(target, art, Math.min(requested, this.quality.lowQuality ? light * 4 : normal), kind === 'defeat' ? 3 : 1.8);
+    }
     this.pose(cue);
   }
   cast(id: SkillId, origin: Point, target: Point) { const art = COMBAT_ART[id]; this.cue('cast', art, origin, target, skillInfo(id).rank || 1, art.twist); }
   hit(id: SkillId | 'basic', point: Point) { this.cue('hit', id === 'basic' ? COMBAT_ART.crescent : COMBAT_ART[id], point); }
   defeat(point: Point, color = 0xffd882) { this.cue('defeat', { ...COMBAT_ART.starbolt, color }, point); }
   private emit(point: Point, art: CombatArt, requested: number, power: number) {
-    const count = this.quality.lowQuality ? Math.ceil(requested / 4) : requested;
+    const count = Math.min(this.particleBudget.limit, this.quality.lowQuality ? Math.ceil(requested / 4) : requested);
     for (let i = 0; i < count; i++) {
       const slot = this.slots[this.cursor++ % this.slots.length], a = i * 2.399 + this.cursor * .13;
       slot.release?.();
