@@ -156,7 +156,8 @@ export function applyWatercolorScene(scene: T.Scene, sky: number, near?: number,
 export function winterSky(scene: T.Scene) {
   const previous = scenes.get(scene), background = scene.background, originalFog = scene.fog;
   const fog = originalFog instanceof T.Fog ? originalFog : null;
-  applyWatercolorScene(scene, 0xe4e6ee, fog?.near, fog?.far);
+  // Camera distance is ~39. Keep the plaza clear and soften the far tree line.
+  applyWatercolorScene(scene, 0xe4e6ee, fog ? Math.min(48,fog.near) : undefined, fog ? Math.min(86,fog.far) : undefined);
   return () => {
     if (previous) applyWatercolorScene(scene, previous.sky, fog?.near, fog?.far, previous.fog);
     else {
@@ -329,8 +330,9 @@ function pigment(m:T.Material, enabled:boolean) {
     originals.set(m,{compile,key:m.customProgramCacheKey});
     const floor = !!m.userData.wcGround;
     const snow = !!m.userData.snowfield || m.userData.wcGround==='snow';
+    const water = !!m.userData.winterWater || m.userData.wcGround==='water';
     const across = !!m.userData.wcAcross;
-    m.customProgramCacheKey = () => key + (snow ? '/crayon-snow' : across ? '/crayon-x' : floor ? '/crayon-floor' : '/crayon');
+    m.customProgramCacheKey = () => key + (water ? '/crayon-water' : snow ? '/crayon-snow' : across ? '/crayon-x' : floor ? '/crayon-floor' : '/crayon');
     m.onBeforeCompile = (shader,renderer) => {
       compile.call(m,shader,renderer);
       shader.vertexShader = 'varying vec3 wcAt;\n' + shader.vertexShader.replace('#include <project_vertex>',`
@@ -344,17 +346,25 @@ function pigment(m:T.Material, enabled:boolean) {
         float wcHatch(vec2 p, float frequency) {
           float phase=p.x*frequency + .83*sin(p.y*5.1+p.x*3.2)+.36*sin(p.y*11.7);
           float grain=fract(52.982*fract(dot(floor(p*vec2(59.,18.)),vec2(.06711,.00584))));
-          float fade=1.-smoothstep(1.4,3.8,fwidth(phase));
-          return fade*sin(phase)*(.62+.32*sin(p.y*7.3+p.x*12.)+.4*grain);
+          float fade=1.-smoothstep(.95,2.85,fwidth(phase));
+          return fade*sin(phase)*(.62+.32*sin(p.y*7.3+p.x*12.)+.22*grain);
         }
       ` + shader.fragmentShader.replace('#include <opaque_fragment>',`
         vec2 wcP = wcAt.xz + wcAt.y * vec2(.57,.81);
         vec2 wcD = vec2(wcP.x-wcP.y,wcP.x+wcP.y)*.7071;
         float wash = .61*wcHatch(wcD,24.) + .39*wcHatch(wcD.yx,32.);
-        ${floor ? `wash += .55*wcHatch(${across?'wcP.yx':'wcP'},28.);
+        ${water ? `
+        // Use the existing world-space strokes for narrow, stable reflected light.
+        float crest = smoothstep(.18,.58,wash) * max(0.,(normal * mat3(viewMatrix)).y);
+        outgoingLight = outgoingLight * vec3(.82,.96,1.) + vec3(.33,.44,.48)*crest*wcStrength;`
+        : floor ? `wash += .55*wcHatch(${across?'wcP.yx':'wcP'},28.);
         float topFace=abs((normal * mat3(viewMatrix)).y);
         outgoingLight=mix(vec3(.25,.125,.065)*(.85+.25*diffuseColor.r),outgoingLight,topFace);
-        ${snow ? `outgoingLight=mix(outgoingLight,vec3(1.,1.,1.06),wcStrength*topFace*clamp(.19+.32*wash,0.,.62));`
+        // Reuse the shadowed direct light, without a second shadow-map lookup.
+        float shade = 1.-smoothstep(.015,.22,dot(reflectedLight.directDiffuse,vec3(.3,.6,.1)));
+        outgoingLight *= 1.-vec3(.17,.13,.07)*shade*topFace*wcStrength;
+        ${snow ? `outgoingLight=mix(outgoingLight,vec3(.92,.94,1.),wcStrength*topFace*clamp(.055+.26*wash,0.,.32));
+        outgoingLight += vec3(.3,.34,.42)*smoothstep(.73,.94,wash)*wcStrength*topFace*(1.-shade);`
           : `outgoingLight *= 1.+wcStrength*.34*wash;`}`
         : `float rim=1.-abs(dot(normal,isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition)));
         // Linear RGB equivalents of leaf #ACBF58 and berry #C83A42.
@@ -363,7 +373,8 @@ function pigment(m:T.Material, enabled:boolean) {
         outgoingLight=mix(outgoingLight,vec3(.413,.521,.098),wcStrength*min(.09,green*.45));
         outgoingLight=mix(outgoingLight,vec3(.578,.042,.054),wcStrength*min(.06,red*.18));
         outgoingLight *= 1.+wcStrength*.21*wash;
-        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),wcStrength*.42*smoothstep(.53,.96,rim));`}
+        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),wcStrength*.53*smoothstep(.47,.93,rim));`}
+        outgoingLight = max(vec3(0.),mix(vec3(dot(outgoingLight,vec3(.213,.715,.072))),outgoingLight,1.+.075*wcStrength));
         #include <opaque_fragment>`);
     };
   }

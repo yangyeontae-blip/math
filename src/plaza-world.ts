@@ -70,7 +70,7 @@ export class PlazaWorld {
   this.hudDirty=false;this.hudKey=key;
   if(!this.hudObserver&&typeof ResizeObserver!=='undefined')this.hudObserver=new ResizeObserver(()=>{this.hudDirty=true;});
   this.hudBoxes=[];
-  for(const node of document.querySelectorAll<HTMLElement>('#hud .player-card,#hud .top-actions,#hud .brand-mini,#hud .display-controls,#hud .plaza-tools,#hud .plaza-chat,#hud .location-pill')){
+  for(const node of document.querySelectorAll<HTMLElement>('#hud .player-card,#hud .top-actions,#hud .brand-mini,#hud .display-controls,#hud .plaza-tools,#hud .plaza-chat,#hud .location-pill,#joystick,.touch-actions')){
    if(!this.observedHud.has(node)){this.hudObserver?.observe(node);this.observedHud.add(node);}
    const r=node.getBoundingClientRect();if(r.width>0&&r.height>0)this.hudBoxes.push({x:r.x+r.width/2,top:r.top-6,bottom:r.bottom+6,width:r.width+12,soft:node.classList.contains('plaza-chat')});
   }
@@ -147,8 +147,8 @@ export class PlazaWorld {
   if(label.hidden!==hidden)label.hidden=hidden;if(placed){const transform='translate(-50%,-100%) translate('+Math.round(placed.x)+'px,'+Math.round(placed.y)+'px)';if(label.style.transform!==transform)label.style.transform=transform;occupied.push({x:placed.x,top:placed.y-actualHeight,bottom:placed.y,width:actualWidth});}
  }
 
- update(dt:number,camera:T.Camera,player:T.Group,showPeers:boolean,active:boolean,low:boolean,reduced:boolean){
-  this.clock+=dt;const now=performance.now();for(const [label,speech] of this.speeches)if(speech.expires<=now)this.removeSpeech(label);const width=this.layer.clientWidth,height=this.layer.clientHeight;const occupied:LabelRect[]=[...this.hudObstacles(width,height)];
+ update(dt:number,camera:T.Camera,player:T.Group,showPeers:boolean,active:boolean,low:boolean,reduced:boolean,reserved:readonly LabelRect[]=[]){
+  this.clock+=dt;const now=performance.now();for(const [label,speech] of this.speeches)if(speech.expires<=now)this.removeSpeech(label);const width=this.layer.clientWidth,height=this.layer.clientHeight;const occupied:LabelRect[]=[...this.hudObstacles(width,height),...reserved];
   const ownEffect=active&&!low&&!reduced;
   const ownMoving=this.ownAuraPosition.distanceToSquared(player.position)>.000004;this.ownAuraPosition.copy(player.position);
   this.updateTitleAura('self',this.selfProfile?profileTitles(this.selfProfile).definition:null,player.position,ownEffect,ownMoving,(this.selfProfile?.ride??-1)>=0);
@@ -184,7 +184,9 @@ export class PlazaWorld {
   });
   for(const actor of labelOrder){
    const p=actor.state.profile;
-   this.place(actor.label,actor.position,p.ride>=0?4.4:3,camera,width,height,active,occupied);
+   const visible = (width > 600 && height > 500) || actor.position.distanceToSquared(player.position) <= 100
+    || this.speeches.has(actor.label) || !actor.bubble.hidden;
+   this.place(actor.label,actor.position,p.ride>=0?4.4:3,camera,width,height,active && visible,occupied);
   }
   const cached=sorted.filter(a=>a.model&&!a.model.root.visible).reverse();let total=sorted.filter(a=>a.model).length;for(const a of cached){if(total<=(low?8:14))break;a.model!.root.removeFromParent();a.model!.dispose();a.model=null;total--;}
   for(const part of this.far){part.mesh.count=farCount;part.mesh.instanceMatrix.needsUpdate=true;if(part.mesh.instanceColor)part.mesh.instanceColor.needsUpdate=true;}

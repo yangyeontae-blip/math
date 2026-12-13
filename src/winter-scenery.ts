@@ -17,12 +17,12 @@ export function frost(material:T.MeshStandardMaterial, surface:'snow'|'canopy') 
       vec2 drift = driftAt.xz;
       ${surface === 'snow' ? `
         float rolls = sin(drift.x*.78+sin(drift.y*.63)) + .7*cos(dot(drift,vec2(.42,.87))) + .22*sin(drift.y*2.1);
-        diffuseColor.rgb *= mix(vec3(.485,.571,.768), vec3(1.,.882,.747), smoothstep(-1.6,1.2,rolls));`
+        diffuseColor.rgb *= mix(vec3(.355,.485,.705), vec3(.92,.833,.70), smoothstep(-1.6,1.2,rolls));`
       : `
         float slope = (normalize(vNormal) * mat3(viewMatrix)).y;
         float scallop = .12*sin(drift.x*8.)+.09*cos(drift.y*11.);
-        diffuseColor.rgb *= .73+.34*slope;
-        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.923,.863,.776),smoothstep(.27,.53,slope+scallop));`}
+        diffuseColor.rgb *= .64+.39*slope;
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.81,.805,.78),smoothstep(.29,.58,slope+scallop));`}
     `);
   };
 }

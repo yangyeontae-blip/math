@@ -321,3 +321,10 @@
 - DOM과 이벤트는 유지했다. 작은 버튼은 가상 요소로 터치 영역을 48px까지 확장하도록 했다.
 - tsc 통과, pnpm test 666개 통과. pnpm build는 연결된 node_modules/.vite-temp 쓰기 권한 오류가 발생했다. vite build --configLoader runner와 나머지 빌드 단계는 통과했다.
 - Chromium 실행 권한 제한으로 변경 후 화면과 터치 범위는 실측하지 못했다. PC·모바일 광장 및 수련장, 접기 전후 확인이 남았다.
+
+## 지시 M1
+
+- feat/mobile-1213에서 src/world.ts, src/forest-hud.css, src/plaza-world.ts를 수정했다. 390×844 기본 광장 가로 시야를 17칸에서 23칸으로 확대했다. 세로 안내는 중앙 아래, 가로 안내는 중앙 위에 놓았다. 이름표 배치는 안내·NPC·터치 조작부 영역을 피하며, 10칸 밖 친구는 말하거나 감정 표현을 할 때만 이름표를 표시한다.
+- src/watercolor.ts, src/winter-scenery.ts, src/christmas-overlay.ts에서 눈과 나뭇잎 명암, 물결 반사, 그림자, 윤곽선, 원경 안개, 조명과 반짝임을 조정했다. 일반 화질 소형 터치 화면의 픽셀 비율은 최대 1.125로 올렸다. 저화질에서는 추가 해상도와 수채화 셰이더 효과를 끈다.
+- tsc --noEmit, pnpm test 669개, git diff --check 통과. 공유 node_modules 링크로 인해 pnpm 자동 설치를 끄고 실행했다. 기본 pnpm build는 Vite 임시 설정 파일 쓰기 권한 오류로 중단됐다. vite build --configLoader runner로 대체한 뒤 copy-legal, build-worker, node --check dist/server/index.js까지 통과했다.
+- 390×844와 844×390에서 예시 장애물 좌표로 이름표 배치 함수를 확인했다. 실제 기기와 Chromium 화면은 미확인이다. 팀장 확인 시 광장 입장 직후 왼쪽 간판 가독성, HUD 펼침·접힘과 회전, 주변 친구 채팅 중 안내 겹침, 눈 지면 이동 시 떨림과 일반·저화질 프레임을 비교한다.

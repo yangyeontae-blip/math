@@ -256,18 +256,18 @@ export class ChristmasOverlay {
   private lightPoints(halos:T.Vector3[], lamps:number) {
     const canvas=document.createElement('canvas'); canvas.width=canvas.height=64;
     const ctx=canvas.getContext('2d')!, glow=ctx.createRadialGradient(32,32,0,32,32,32);
-    glow.addColorStop(0,'#fff'); glow.addColorStop(.24,'#ffffff88'); glow.addColorStop(1,'#ffffff00');
+    glow.addColorStop(0,'#fff'); glow.addColorStop(.16,'#ffffffaa'); glow.addColorStop(.48,'#ffffff34'); glow.addColorStop(1,'#ffffff00');
     ctx.fillStyle=glow; ctx.fillRect(0,0,64,64);
     const map=new T.CanvasTexture(canvas); this.textures.push(map);
     const plane=new T.PlaneGeometry(); this.geometries.add(plane);
-    const amber=new T.MeshBasicMaterial({map,color:0xffc77a,transparent:true,opacity:.68,blending:T.AdditiveBlending,depthWrite:false});
+    const amber=new T.MeshBasicMaterial({map,color:0xffac56,transparent:true,opacity:.48,blending:T.AdditiveBlending,depthWrite:false});
     this.materials.push(amber);
     const lights=new T.InstancedMesh(plane,amber,halos.length);
     lights.name='winter-glow';
     const at=new T.Object3D();
     at.lookAt(18,25,24);
     halos.forEach((p,i)=>{
-      at.position.copy(p); at.scale.setScalar(i<lamps?2.45:1.12); at.updateMatrix(); lights.setMatrixAt(i,at.matrix);
+      at.position.copy(p); at.scale.setScalar(i<lamps?2.55:1.04); at.updateMatrix(); lights.setMatrixAt(i,at.matrix);
     });
     this.root.add(lights);
     if(this.reduced) return;
@@ -321,10 +321,11 @@ export class ChristmasOverlay {
               winter.color.setHex(0xffc77a); winter.emissive.setHex(0xff9c42); winter.emissiveIntensity=.68;
             } else if(water) {
               winter.color.setHex(kind==='water'?0xade8ef:0x54c6d1);
-              winter.roughness=.19; winter.emissive.setHex(0x124359);
+              winter.userData.winterWater=true;
+              winter.roughness=.24; winter.emissive.setHex(0x124359);
             } else if (ground && (kind === 'grass' || (!kind && foliage))) {
               if(original.map && kind==='grass') winter.map = tile('snow',original.map.repeat.x*8,original.map.repeat.y*8);
-              winter.color.setHex(0xffffff);
+              winter.color.setHex(0xf9f6ed);
               winter.userData.snowfield=true;
               frost(winter,'snow');
             } else if (ground && kind === 'path') winter.color.setHex(original.userData.wcAcross?0xd4aa88:0xe4c29e);
@@ -354,7 +355,7 @@ export class ChristmasOverlay {
       for(let i=0;i<this.glitter.count;i++){
         const pulse=Math.max(0,Math.sin(time*1.85+i*7.1));
         this.dummy.position.set(21*Math.sin(i*17.3),.095,17*Math.cos(i*4.7));
-        this.dummy.scale.setScalar(.105*pulse**6); this.dummy.updateMatrix();
+        this.dummy.scale.setScalar(.135*pulse**5); this.dummy.updateMatrix();
         this.glitter.setMatrixAt(i,this.dummy.matrix);
       }
       this.glitter.instanceMatrix.needsUpdate=true;

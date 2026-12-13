@@ -713,7 +713,7 @@ export class World {
     mountSky(this.scene,container);
     applyWatercolorScene(this.scene, 0xd0eade, 58, 112);
     const touchDevice = matchMedia('(pointer: coarse)').matches;
-    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: true, powerPreference: 'high-performance' }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
+    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: true, powerPreference: 'high-performance' }); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
     paperLayer(this.scene,container,initialLow);
     this.camera = new T.OrthographicCamera(-18, 18, 14, -14, .1, 140);
     this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure;
@@ -1798,6 +1798,7 @@ export class World {
   setChristmas(on: boolean) {
     on = on && (this.isPublicPlaza || this.isPublicMarket);
     if (on === !!this.christmas) return;
+    this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure * (on ? (matchMedia('(pointer: coarse)').matches ? .88 : .94) : 1);
     this.christmas?.dispose(); this.christmas = null;
     if (on) this.christmas = new ChristmasOverlay(this.scene, this.lowQuality,
       new Set<T.Object3D>([this.player, ...this.entities.filter(e => !e.id.startsWith('tree')).map(e => e.mesh), ...this.coins.map(c => c.mesh), ...(this.petModel ? [this.petModel] : []), ...(this.weatherMesh ? [this.weatherMesh] : []), ...(this.astralGateway ? [this.astralGateway] : [])]),
@@ -1902,7 +1903,7 @@ export class World {
   private renderOnce() { if (!document.hidden) { this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
   setBackground(value:Parameters<typeof setLook>[1]) { setLook(this.scene,value); }
-  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; this.championStatue?.quality(low); paperLayer(this.scene,this.container,low); this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); const touchDevice = matchMedia('(pointer: coarse)').matches; this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? (this.container.clientWidth >= 1000 ? .75 : 1) : touchDevice ? 1 : 1.25)); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
+  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; this.championStatue?.quality(low); paperLayer(this.scene,this.container,low); this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); this.resize(); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
   textInputFocus=false;
   setTextInputFocus(focused:boolean){this.textInputFocus=focused;if(focused)this.clearInput();}
   clearInput() { this.keys.clear(); this.stick = { x: 0, z: 0 }; }
@@ -1971,14 +1972,33 @@ export class World {
     return Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<bounds.x-1.6&&Math.abs(z)<bounds.z-1.6&&(!this.inHomestead||z>=-12.8)&&!this.water(x,z)&&!this.colliders.some(c=>(!c.id||this.entities.find(e=>e.id===c.id)?.mesh.visible)&&Math.hypot(x-c.x,z-c.z)<c.r+.4)&&!this.platforms.some(t=>Math.abs(x-t.x)<t.w/2+.3&&Math.abs(z-t.z)<t.d/2+.3);
   }
   private landSafely(){const p=safeLanding(this.player.position,this.lastSafe,(x,z)=>this.groundValid(x,z));this.player.position.set(p.x,0,p.z);this.lastSafe.copy(this.player.position);this.follow.copy(this.player.position);this.vy=0;this.grounded=true;this.placePetNearPlayer();}
+  private plazaView = false;
   private resize() {
+    this.plazaView = this.isPublicPlaza;
     const w = this.container.clientWidth, h = this.container.clientHeight, span = (w < 700 ? 13 : 14.5)*this.viewScale;
+    if (!w || !h) return;
+    // Spend spare pixels on small phone displays only. Keep tablets at 1x.
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const phoneRatio = T.MathUtils.clamp(Math.sqrt(420000 / (w * h)), 1, 1.125);
+    const ratio = Math.min(devicePixelRatio, this.lowQuality ? (w >= 1000 ? .75 : 1) : touch ? phoneRatio : 1.25);
+    if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
     if (this.storyActivityFocus) {
       const landscape = w / h > 1.6 && h < 600, width = landscape ? 19 : 11.8, height = width * h / w;
       this.camera.left = landscape ? -6 : -width / 2; this.camera.right = landscape ? 13 : width / 2;
       this.camera.top = height * (landscape ? .5 : .34); this.camera.bottom = -height * (landscape ? .5 : .66);
-    } else { const half = Math.max(span * w / h, 8.5*this.viewScale), tall = half * h / w; this.camera.left = -half; this.camera.right = half; this.camera.top = Math.max(span, tall); this.camera.bottom = -Math.max(span, tall); } // 세로 휴대폰에서도 좌우가 최소 17칸은 보여요.
-    this.camera.updateProjectionMatrix(); this.renderer.setSize(w, h);
+    } else {
+      // 직교 카메라의 가로 폭만 넓히고 실내와 전투의 배율은 유지한다.
+      const aspect = w / h;
+      const portrait = this.plazaView && w <= 600 ? T.MathUtils.smoothstep(1 - aspect, 0, .5) : 0;
+      const half = Math.max(span * aspect, (8.5 + 3 * portrait) * this.viewScale);
+      this.camera.left = -half;
+      this.camera.right = half;
+      this.camera.top = half / aspect;
+      this.camera.bottom = -this.camera.top;
+    }
+    this.camera.updateProjectionMatrix();
+    const canvas = this.renderer.domElement;
+    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio) || canvas.style.width !== w + 'px' || canvas.style.height !== h + 'px') this.renderer.setSize(w,h);
   }
   /** 베리·꽃·눈알처럼 작은 조각은 그림자가 거의 보이지 않아요. 그림자 그리기에서 빼서 태블릿의 그리기 횟수를 크게 줄여요. */
   private trimSmallShadows() {
@@ -1992,6 +2012,7 @@ export class World {
   }
   private frame() {
     if (document.hidden || this.paused || !this.active) return;
+    if (this.plazaView !== this.isPublicPlaza) this.resize();
     const frame = this.clock.getDelta(), dt = Math.min(frame, .04); this.time += dt;
     const combatReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.combatWorld?.setQuality({ lowQuality: this.lowQuality, reducedMotion: combatReduced });
@@ -2081,6 +2102,8 @@ export class World {
     for (const c of this.coins) { c.mesh.rotation.y += dt; c.mesh.position.y = c.y + Math.sin(this.time * 2.8 + c.mesh.position.x) * .12; }
     // 화면 크기는 한 프레임에 한 번만 읽어요. 이름표마다 읽으면 그때마다 페이지 배치를 다시 계산해 태블릿에서 버벅여요.
     const viewW = this.container.clientWidth, viewH = this.container.clientHeight;
+    const phone = viewW <= 600 || viewH <= 500;
+    const reserved: {x:number;top:number;bottom:number;width:number}[] = [];
     const placeLabel = (label: HTMLElement, v: T.Vector3, hidden: boolean) => {
       if (label.hidden !== hidden) label.hidden = hidden;
       if (hidden) return;
@@ -2112,6 +2135,10 @@ export class World {
       const d = Math.hypot(p.x - e.x, p.z - e.z), r = reach(e); if (e.mesh.visible && r < distance) { near = e; distance = r; }
       const v = this.tempProjection.set(e.x, e.id.startsWith('monster') ? 2 : 2.6, e.z).project(this.camera);
       placeLabel(e.label, v, e.id==='championStatue' || !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
+      if (phone && !e.label.hidden) {
+        const bottom = (.5 - v.y * .5) * viewH;
+        reserved.push({x:(.5 + v.x * .5) * viewW, top:bottom - 40, bottom, width:170});
+      }
       const isNear = d < 2.8; if (e.label.classList.contains('near') !== isNear) e.label.classList.toggle('near', isNear);
     }
     if (!this.storyActivityFocus && (near?.id ?? null) !== this.selectedId) {
@@ -2152,7 +2179,15 @@ export class World {
     if (this.player.userData.sparkles) this.player.userData.sparkles.rotation.y += dt;
     for (let i = this.particles.length - 1; i >= 0; i--) { const q = this.particles[i]; q.life -= dt; q.v.y -= dt * 5; q.mesh.position.addScaledVector(q.v, dt); q.mesh.scale.setScalar(Math.max(0, q.life)); if (q.life <= 0) { this.scene.remove(q.mesh); this.particles.splice(i, 1); } }
     const target = this.storyActivityFocus ?? (this.active ? p : this.cameraTarget.set(0, 0, -1)); this.follow.lerp(target, 1 - Math.exp(-dt * (this.storyActivityFocus ? 8 : 6))); if (this.active && !this.storyActivityFocus && (this.occlusionTick++ & 7) === 0) this.updateOcclusion();
-    this.camera.position.copy(this.follow).add(this.storyActivityFocus ? this.cameraTarget.set(0, 13, 16) : this.inRoom || this.inAcademy ? ROOM_CAMERA_OFFSET : CAMERA_OFFSET); this.camera.lookAt(this.follow); this.updateGuide();this.championStatue?.update(this.time,p,this.camera,this.container.clientWidth,this.container.clientHeight,this.isPublicPlaza,combatReduced);this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
+    this.camera.position.copy(this.follow).add(this.storyActivityFocus ? this.cameraTarget.set(0, 13, 16) : this.inRoom || this.inAcademy ? ROOM_CAMERA_OFFSET : CAMERA_OFFSET); this.camera.lookAt(this.follow); this.updateGuide();
+    if (phone && !this.guideElement.hidden) {
+      const y = this.phoneGuideY(viewW,viewH);
+      reserved.push({x:viewW/2, top:y-25, bottom:y+25, width:166});
+    }
+    this.championStatue?.update(this.time,p,this.camera,this.container.clientWidth,this.container.clientHeight,this.isPublicPlaza,combatReduced);this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches,reserved);this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
+  }
+  private phoneGuideY(width:number,height:number) {
+    return width > height ? 68 : Math.min(height - 155, height * .65);
   }
   private updateGuide() {
     const target = this.guideTarget;
@@ -2162,9 +2197,10 @@ export class World {
     if (distance < target.arrivalDistance) { this.clearGuide(); return; }
     const projected = this.tempProjection.copy(this.tempWorld).project(this.camera), width = this.container.clientWidth, height = this.container.clientHeight;
     const rawX = (projected.x * .5 + .5) * width, rawY = (-projected.y * .5 + .5) * height;
-    const inset=Math.min(124,width/2), x=Math.min(width-inset,Math.max(inset,rawX));
+    const inset=Math.min(124,width/2); let x=Math.min(width-inset,Math.max(inset,rawX));
     let y=Math.min(height-170,Math.max(106,rawY));
     if(x<350&&y<340)y=Math.min(350,height-170);
+    if (width <= 600 || height <= 500) { x = width / 2; y = this.phoneGuideY(width,height); }
     const angle = Math.atan2(rawY - height / 2, rawX - width / 2) * 180 / Math.PI;
     this.guideElement.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
     (this.guideElement.querySelector('span') as HTMLElement).style.transform = `rotate(${angle}deg)`;
