@@ -213,7 +213,7 @@ export class HuntingWorld {
     }
     root.userData.bossFan = fan;
     // 몸 실루엣 변화: 머리 위로 갈라져 뻗은 큰 뿔 한 쌍(가지 두 개씩). 일반 몬스터에게는 없어요.
-    const hornColor = new T.Color(theme.glow).lerp(new T.Color(0xfff3d8), .45).getHex(), horns = new T.Group(); horns.name = 'boss-antlers'; horns.position.y = height * .86; body.add(horns);
+    const hornColor = new T.Color(theme.glow).lerp(new T.Color(0xfff3d8), .45).getHex(), horns = new T.Group(); horns.name = 'boss-antlers'; body.updateMatrixWorld(true); const crown = new T.Box3(); body.children.forEach(child => { if (child !== fan) crown.expandByObject(child); }); horns.position.y = Number.isFinite(crown.max.y) ? (crown.max.y - body.position.y) / body.scale.y - height * .06 : height * .86; body.add(horns);
     for (const side of [-1, 1]) {
       const prong = (x: number, y: number, len: number, lean: number, w: number) => {
         for (const [m, grow] of [[this.outlineMaterial, 1.18], [this.material(hornColor), 1]] as const) {
@@ -221,9 +221,11 @@ export class HuntingWorld {
           piece.rotation.z = -side * lean; piece.scale.set(w * grow, len * (grow > 1 ? 1.06 : 1), w * grow); piece.castShadow = grow === 1; horns.add(piece);
         }
       };
-      prong(height * .14, 0, height * .5, .55, .2); prong(height * .3, height * .2, height * .3, -.05, .12); prong(height * .38, height * .32, height * .24, .95, .1);
+      prong(height * .12, 0, height * .62, .5, .24); prong(height * .3, height * .26, height * .36, -.08, .15); prong(height * .4, height * .4, height * .3, .95, .12);
     }
     root.userData.bossHorns = horns;
+    // 보스는 그림만 1.2배 더 크게(판정·공격 원은 hunting.ts 그대로): 폰 화면에서 일반 몬스터와 한눈에 구별되게.
+    body.scale.multiplyScalar(1.2);
     // 발밑 문양: 잎·별이 둘린 두 겹 고리(캔버스 그림, 브라우저가 아니면 고리만)
     let map: T.Texture | null = null;
     if (typeof document !== 'undefined') {
