@@ -1,7 +1,7 @@
 import {CAREER_LEVELS,type CareerJob} from './career-catalog';
 import {emptyBerryMachine,validBerryMachine,type BerryMachine} from './berry-machine';
 export type JobId = CareerJob;
-export type SkillId = 'shield' | 'wind' | 'lantern' | 'crescent' | 'charge' | 'roots' | 'guardian' | 'starbolt' | 'frost' | 'vortex' | 'starfall' | 'arrow' | 'pierce' | 'trap' | 'storm' | 'acornRush' | 'vinePull' | 'dawnSlash' | 'leafOrb' | 'thunderChain' | 'comet' | 'tripleShot' | 'galeShot' | 'moonArrow' | 'earthsong' | 'moonseed' | 'bloomring' | 'ancientGrove' | 'worldroot' | 'sparkFlask' | 'frostFlask' | 'prismBurst' | 'auroraSeal' | 'starforge' | 'dawnCrown' | 'galaxyNova' | 'skyTempest' | 'solarOath' | 'cosmicGenesis' | 'celestialHunt' | 'everbloom' | 'astralCrucible' | 'noteBolt' | 'chordRing' | 'moonSonata' | 'auroraAnthem' | 'starlitFinale' | 'oceanSymphony';
+export type SkillId = 'shield' | 'wind' | 'lantern' | 'crescent' | 'charge' | 'roots' | 'guardian' | 'starbolt' | 'frost' | 'vortex' | 'starfall' | 'arrow' | 'pierce' | 'trap' | 'storm' | 'acornRush' | 'vinePull' | 'dawnSlash' | 'leafOrb' | 'thunderChain' | 'comet' | 'tripleShot' | 'galeShot' | 'moonArrow' | 'earthsong' | 'moonseed' | 'bloomring' | 'ancientGrove' | 'worldroot' | 'sparkFlask' | 'frostFlask' | 'prismBurst' | 'auroraSeal' | 'starforge' | 'dawnCrown' | 'galaxyNova' | 'skyTempest' | 'solarOath' | 'cosmicGenesis' | 'celestialHunt' | 'everbloom' | 'astralCrucible' | 'noteBolt' | 'chordRing' | 'moonSonata' | 'auroraAnthem' | 'starlitFinale' | 'oceanSymphony' | 'sunBlade' | 'crownBell' | 'starPearl' | 'galaxyNet' | 'eagleShot' | 'skyNet' | 'thornSeed' | 'flowerVine' | 'flashDrop' | 'iceJar' | 'highNote' | 'waveSong';
 export const ACADEMY_KEY='berry-forest-academy-v1';
 const COMMON_SKILLS = [
  {id:'shield',key:'1',icon:'🌿',name:'잎새 방패',subtitle:'숲의 숨결을 두르다',description:'6초 동안 받는 피해를 절반으로 줄여요.',lesson:'잎사귀를 몸 주위에 펼쳐 공격을 막아요. 몬스터의 공격 표시를 보고 방패를 펼쳐 보세요.',trial:'방패를 펼치고 수련실에서 3초 동안 유지해 보세요.',duration:6,cooldown:20,color:'#77b38a'},
@@ -65,6 +65,18 @@ export const ACADEMY_SKILLS:readonly SkillDefinition[]=[
  combatSkill("auroraAnthem","bard",3,"오로라 찬가","🎶",4.8,23,1.8,"목표 주변 6칸에 4.8배 피해를 주고 1.8초 묶어요."),
  combatSkill("starlitFinale","bard",4,"별빛 피날레","🎼",7.8,29,1.5,"목표 주변 7칸에 반짝이는 음표가 내려 7.8배 피해를 줘요."),
  combatSkill("oceanSymphony","bard",5,"별바다 교향곡","🌊",11.5,34,2,"14칸 안의 목표 주변 8칸에 별빛 파동으로 11.5배 피해를 줘요."),
+ combatSkill('sunBlade','knight',4,'햇살 베기','☀️',9,24,1,'12칸 안의 적 하나에게 9배 피해를 줘요.'),
+ combatSkill('crownBell','knight',5,'왕관의 종','🔔',9,30,2,'14칸 안의 적과 그 주변 8칸의 적에게 9배 피해를 주고 2초 동안 묶어요.'),
+ combatSkill('starPearl','mage',4,'별빛 구슬','🪐',9,24,1,'12칸 안의 적 하나에게 9배 피해를 줘요.'),
+ combatSkill('galaxyNet','mage',5,'은하수 그물','🌌',9,30,2,'14칸 안의 적과 그 주변 8칸의 적에게 9배 피해를 주고 2초 동안 묶어요.'),
+ combatSkill('eagleShot','ranger',4,'독수리 화살','🦅',9,24,1,'12칸 안의 적 하나에게 9배 피해를 줘요.'),
+ combatSkill('skyNet','ranger',5,'하늘 그물','🏹',9,30,2,'14칸 안의 적과 그 주변 8칸의 적에게 9배 피해를 주고 2초 동안 묶어요.'),
+ combatSkill('thornSeed','druid',4,'가시 씨앗','🌱',9,24,1,'12칸 안의 적 하나에게 9배 피해를 줘요.'),
+ combatSkill('flowerVine','druid',5,'꽃덩굴','🌸',9,30,2,'14칸 안의 적과 그 주변 8칸의 적에게 9배 피해를 주고 2초 동안 묶어요.'),
+ combatSkill('flashDrop','alchemist',4,'빛방울','💧',9,24,1,'12칸 안의 적 하나에게 9배 피해를 줘요.'),
+ combatSkill('iceJar','alchemist',5,'얼음 단지','🧊',9,30,2,'14칸 안의 적과 그 주변 8칸의 적에게 9배 피해를 주고 2초 동안 묶어요.'),
+ combatSkill('highNote','bard',4,'높은 음표','🎵',9,24,1,'12칸 안의 적 하나에게 9배 피해를 줘요.'),
+ combatSkill('waveSong','bard',5,'파도 노래','🌊',9,30,2,'14칸 안의 적과 그 주변 8칸의 적에게 9배 피해를 주고 2초 동안 묶어요.'),
 ];
 export type CareerRank=0|1|2|3|4|5;
 export type SkillLoadout=[SkillId|null,SkillId|null,SkillId|null,SkillId|null];

@@ -75,13 +75,13 @@ export class HuntingRuntime{
   if(!isSkill(id)||!finitePoint(player)||(this.cooldowns[id]??0)>this.time)return events;
   const definition=skillInfo(id),skill={...definition,power:definition.power*(1+Math.min(5,Math.max(0,this.options.upgrades?.[id]??0))*.08)};if(!this.options.learned?.includes(id)||skill.job&&this.options.job!==skill.job||this.options.loadout&&!this.options.loadout.includes(id))return events;
   if(skill.job&&!this.options.practice&&distance(player,HUNT_CAMP)<HUNT_CAMP_RADIUS)return events;
-  if(['earthsong','moonseed','bloomring','ancientGrove','worldroot','sparkFlask','frostFlask','prismBurst','auroraSeal','starforge','dawnCrown','galaxyNova','skyTempest',"solarOath","cosmicGenesis","celestialHunt","everbloom","astralCrucible","noteBolt","chordRing","moonSonata","auroraAnthem","starlitFinale","oceanSymphony"].includes(id)){
+  if(skill.rank>=4||['earthsong','moonseed','bloomring','ancientGrove','sparkFlask','frostFlask','prismBurst','auroraSeal','noteBolt','chordRing','moonSonata','auroraAnthem'].includes(id)){
    const range=id==='solarOath'?12:id==='celestialHunt'?16:skill.rank===5?14:id==='dawnCrown'?9:id==='skyTempest'?14:id==='moonseed'?5:12;
    const primary=this.targets(player,range,(id==='dawnCrown'||id==='solarOath')?facing:undefined)[0];if(!primary)return events;
-   const single=id==='earthsong'||id==='sparkFlask'||id==='noteBolt',radius=skill.rank===5?8:skill.rank===4?7:skill.rank===3?6:id==='frostFlask'?4:5;
+   const single=['sunBlade', 'starPearl', 'eagleShot', 'thornSeed', 'flashDrop', 'highNote'].includes(id)||id==='earthsong'||id==='sparkFlask'||id==='noteBolt',radius=skill.rank===5?8:skill.rank===4?7:skill.rank===3?6:id==='frostFlask'?4:5;
    const targets=single?[primary]:(id==='dawnCrown'||id==='solarOath')?this.targets(player,range,facing):this.targets(id==='moonseed'?player:primary,radius);
    this.cooldowns[id]=this.time+skill.cooldown;events.push({type:'cast',skill:id});this.addEffect(id,primary,radius,skill.duration,0,0,false);
-   for(const enemy of targets){this.hurt(enemy,this.options.power*skill.power,id,events);if(enemy.hp>0&&['moonseed','ancientGrove','worldroot','frostFlask','auroraSeal','chordRing','auroraAnthem','everbloom'].includes(id)){enemy.rootUntil=this.time+(this.options.encounter?.boss?.5:skill.duration);enemy.state='rooted';enemy.telegraph=undefined;if(this.options.practice)events.push({type:'practiceEffect',skill:id,kind:'root',enemyIds:[enemy.id]});}}
+   for(const enemy of targets){this.hurt(enemy,this.options.power*skill.power,id,events);if(enemy.hp>0&&['moonseed','ancientGrove','worldroot','frostFlask','auroraSeal','chordRing','auroraAnthem','everbloom','crownBell', 'galaxyNet', 'skyNet', 'flowerVine', 'iceJar', 'waveSong'].includes(id)){enemy.rootUntil=this.time+(this.options.encounter?.boss?.5:skill.duration);enemy.state='rooted';enemy.telegraph=undefined;if(this.options.practice)events.push({type:'practiceEffect',skill:id,kind:'root',enemyIds:[enemy.id]});}}
    return events;
   }
   if(['acornRush','vinePull','dawnSlash','leafOrb','thunderChain','comet','tripleShot','galeShot','moonArrow'].includes(id)){
