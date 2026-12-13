@@ -209,7 +209,7 @@
     "src/skill-art.ts": "1af62715fbf0a955f3db79f60c0619fca4d0fd37226fe038ffb79b9686fd2679",
     "src/learning-reward-view.ts": "7a9684a618354527349daf085cd1051cdc7b30cf94c958aab859a14fa8d104f4",
     "tests/dawn-release.test.ts": "ff40390dd7c59b23fc4cf103c146475dd51ffa2ecaee30a9ab4634072b91efaf",
-    "e2e/dawn-release.spec.mjs": "9835001ee4e32b39013374e19411f57dab1ea767c54f13732c1b719533d219e0",
+    "e2e/dawn-release.spec.mjs": "49dba6e8b297b9784f56e90faa5fe0f0245bb3c5b1ea42a2fbf6220b0be8984a",
     "public/art/skill-sigils-dawn-v1.webp": "5e2916c2513153f5dbfd5a3619bad60605fe3b2db8f3df8a27a82c24419ae128",
     "public/art/dawn-outfit-32.svg": "3e8102ee347f1994fb1e789575a7b4c5b5d9f7a1b5453fc2776819f751f71bfa",
     "public/art/dawn-outfit-33.svg": "6c2807d7a7a9fd13bbb5de908c598c53e9498df627701d239b343515f4c5ceaf",
@@ -725,5 +725,5 @@
     "public/art/vfx/defeat-sparkle.png": "c492b938530b78baac05d35da736bfbbbe078c93d427f800672b9475f49c5f75",
     "tests/pixel-burst.test.ts": "8e4c4864893a621153da14cc16dd6b960b7c65de7521a604d9b8b9aa51df876a"
   },
-  "generation": "a316a9a6ccadc63d34403fb42f702835fdbe7dccdf2d88df190433758d36a2ea"
+  "generation": "75cbd203cf20bd1b05ee132215d4f509fff620441f96d8f54855a785bcb29e22"
 }
