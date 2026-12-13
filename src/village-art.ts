@@ -1,7 +1,7 @@
 import { paintFloor } from './watercolor';
 import * as T from 'three';
 import { storybookMaterial } from './storybook-art';
-import { ENV_REMASTER, plazaPetalPaving } from './remaster/village-details';
+import { ENV_REMASTER, plazaPetalPaving, academyCrown } from './remaster/village-details';
 
 /** Shared architectural language. Pure scenery: no rewards, storage or interactions. */
 export const VILLAGE_ART = { grass:0xc6d99c, earth:0x9bb778, cream:0xf4e6c8, edge:0xd3bb94, wood:0x997151, mint:0x659d91, trim:0xfff4d9, leaf:0x76a866, berry:0xe36685 };
@@ -209,7 +209,7 @@ export function academyBuilding(){
  block(g,0xe6d1a6,3.2,4.1,-1,1.65,6.6,1.7);block(g,a.trim,3.2,6.2,-1,1.9,.2,1.95);
  for(const side of [-1,1])block(g,a.wood,3.2+side*.55,6.8,-.12,.12,1.2,.15);
  block(g,0x5b725c,3.2,6.85,-.12,1.1,1.15,.1);orb(g,0xeec879,3.2,6.8,0,.34,1.2);
- const cap=piece(g,0x447e72,new T.ConeGeometry(1.5,1.65,4),3.2,8,-1);cap.rotation.y=Math.PI/4;orb(g,0xe3bf70,3.2,8.95,-1,.18);
+ if(ENV_REMASTER)academyCrown(g);else{const cap=piece(g,0x447e72,new T.ConeGeometry(1.5,1.65,4),3.2,8,-1);cap.rotation.y=Math.PI/4;orb(g,0xe3bf70,3.2,8.95,-1,.18);}
  for(const side of [-1,1]){
   // Arched amber window and dark timber reveal.
   const arch=piece(g,0xc8a767,new T.TorusGeometry(.56,.075,6,20,Math.PI),side*2.15,3.1,2.59);

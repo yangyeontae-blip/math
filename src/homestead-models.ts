@@ -1,4 +1,5 @@
 import { fountainModel, gardenBench } from './village-art';
+import { ENV_REMASTER, berryBloomFountain } from './remaster/village-details';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { HOME_ITEMS, type HomeObject } from './homestead';
@@ -8,7 +9,7 @@ const box=(g:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:num
 const ball=(g:T.Group,c:number,x:number,y:number,z:number,r:number)=>piece(g,c,new T.SphereGeometry(r,8,6),x,y,z);
 const post=(g:T.Group,c:number,x:number,y:number,z:number,r:number,h:number)=>piece(g,c,new T.CylinderGeometry(r,r,h,8),x,y,z);
 export function homeItemModel(kind:number){
- if(kind===12)return fountainModel();
+ if(kind===12)return ENV_REMASTER?berryBloomFountain({animated:false,scale:.86}).root:fountainModel();
  if(kind===18){const bench=new T.Group();gardenBench(bench,0,0);return bench;}
  const g=new T.Group(),wood=0xa7815d,green=0x91ba75,cream=0xf2dfb0,pink=0xefacc3,blue=0x89ccdb;
  const flower=(x:number,z:number,c=pink)=>{post(g,green,x,.4,z,.035,.7);ball(g,c,x,.8,z,.22);ball(g,0xffe28f,x,.85,z+.08,.1);};

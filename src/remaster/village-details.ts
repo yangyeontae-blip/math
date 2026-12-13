@@ -69,9 +69,9 @@ export function flowerOutline(radius:number,lobes:number,depth=.18,steps=18){
  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=radius*(1-depth+depth*Math.pow(Math.abs(Math.cos(lobes*a/2)),.7));pts.push(new T.Vector2(Math.cos(a)*r,Math.sin(a)*r));}
  return pts;
 }
-export function flowerShape(radius:number,lobes:number,depth=.18,hole=0){
- const s=new T.Shape(flowerOutline(radius,lobes,depth));
- if(hole>0)s.holes.push(new T.Path(flowerOutline(radius*hole,lobes,depth).reverse()));
+export function flowerShape(radius:number,lobes:number,depth=.18,hole=0,steps=18){
+ const s=new T.Shape(flowerOutline(radius,lobes,depth,steps));
+ if(hole>0)s.holes.push(new T.Path(flowerOutline(radius*hole,lobes,depth,steps).reverse()));
  return s;
 }
 /** 바닥에 눕힌 모양 판(위를 봐요). */
@@ -99,12 +99,13 @@ export function outlineFor(parts:T.Mesh[],thickness=.04,root?:T.Object3D){
 }
 
 /** 움직임 묶음: 정적 병합에서 빠지고, 보일 때만 tick이 돌아요. */
-export function fxGroup(name:string,tick:(time:number,dt:number)=>void){
+export function fxGroup(name:string,tick:(time:number,dt:number,low:boolean)=>void){
  const g=new T.Group();g.name=name;g.userData.remasterFx=true;
  // 보이지 않는 작은 판 하나가 매 그림마다 tick을 불러요(그룹은 onBeforeRender가 없어서).
  const driver=new T.Mesh(new T.PlaneGeometry(.001,.001),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
  driver.frustumCulled=false;driver.renderOrder=-1;let last=-1;
- driver.onBeforeRender=()=>{const now=performance.now()/1000;const dt=last<0?0:Math.min(.1,now-last);if(now===last)return;last=now;tick(reducedMotion()?0:now,dt);};
+ // 그래픽 가볍게(그림자 끔)일 때는 low=true로 알려 작은 입자를 줄여요.
+ driver.onBeforeRender=(renderer)=>{const now=performance.now()/1000;const dt=last<0?0:Math.min(.1,now-last);if(now===last)return;last=now;tick(reducedMotion()?0:now,dt,!renderer.shadowMap.enabled);};
  g.add(driver);return g;
 }
 
@@ -221,14 +222,14 @@ export function berryBloomFountain(opts:{animated?:boolean;scale?:number}={}){
  const add=(geo:T.BufferGeometry,mat:T.Material,x:number,y:number,z:number,parent:T.Object3D=root)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
  const outlineParts:T.Mesh[]=[];
  // 수반: 8잎 겹꽃 벽(속이 빈 꽃 모양) — 장밋빛 벽 + 크림 테
- const basin=new T.Mesh(new T.ExtrudeGeometry(flowerShape(1.92,8,.2,.84),{depth:.5,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:2,curveSegments:6}),paint(0xf0b3ba,{rough:.8}));
+ const basin=new T.Mesh(new T.ExtrudeGeometry(flowerShape(1.92,8,.2,.84,9),{depth:.5,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:1,curveSegments:4}),paint(0xf0b3ba,{rough:.8}));
  basin.rotation.x=-Math.PI/2;basin.position.y=.08;basin.castShadow=basin.receiveShadow=true;root.add(basin);outlineParts.push(basin);
- const rimTop=new T.Mesh(new T.ShapeGeometry(flowerShape(1.97,8,.2,.84),6),paint(0xfff1dc,{rough:.8}));rimTop.rotation.x=-Math.PI/2;rimTop.position.y=.67;root.add(rimTop);
- const under=new T.Mesh(new T.ExtrudeGeometry(flowerShape(2.0,8,.2),{depth:.12,bevelEnabled:false,curveSegments:4}),paint(0xd9a35a));under.rotation.x=-Math.PI/2;under.rotation.z=Math.PI/8;under.position.y=.02;root.add(under);
+ const rimTop=new T.Mesh(new T.ShapeGeometry(flowerShape(1.97,8,.2,.84,9),4),paint(0xfff1dc,{rough:.8}));rimTop.rotation.x=-Math.PI/2;rimTop.position.y=.67;root.add(rimTop);
+ const under=new T.Mesh(new T.ExtrudeGeometry(flowerShape(2.0,8,.2,0,6),{depth:.12,bevelEnabled:false,curveSegments:4}),paint(0xd9a35a));under.rotation.x=-Math.PI/2;under.rotation.z=Math.PI/8;under.position.y=.02;root.add(under);
  // 수반 꽃잎 끝마다 진분홍 꽃잎 입술(밖으로 젖혀짐)
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const arm=new T.Group();arm.rotation.y=a;root.add(arm);const lip=add(new T.SphereGeometry(1,10,6),paint(i%2?0xe9788b:0xf08ea0,{rough:.75}),0,.72,1.72,arm);lip.scale.set(.46,.1,.36);lip.rotation.x=.35;outlineParts.push(lip);}
  // 물(아래층)
- const water=new T.Mesh(new T.ShapeGeometry(flowerShape(1.62,8,.2),8),paint(0x86d6cf,{rough:.35,flat:false}));water.rotation.x=-Math.PI/2;water.position.y=.55;root.add(water);
+ const water=new T.Mesh(new T.ShapeGeometry(flowerShape(1.62,8,.2,0,9),4),paint(0x86d6cf,{rough:.35,flat:false}));water.rotation.x=-Math.PI/2;water.position.y=.55;root.add(water);
  // 기둥: 잎이 감긴 높은 줄기
  outlineParts.push(add(new T.CylinderGeometry(.24,.36,1.8,12),paint(0xf6e6c8),0,1.42,0));
  for(let i=0;i<6;i++){const a=i*1.15+.4;const arm=new T.Group();arm.rotation.y=a;arm.position.y=.85+i*.24;root.add(arm);const leaf=add(new T.SphereGeometry(1,8,5),paint(i%2?P.forest:0x76a866),0,0,.32,arm);leaf.scale.set(.18,.07,.36);leaf.rotation.x=-.5;outlineParts.push(leaf);}
@@ -239,7 +240,7 @@ export function berryBloomFountain(opts:{animated?:boolean;scale?:number}={}){
  for(const [count,r,tilt,len,wid,color,tipColor,y,off] of [[8,.98,.42,1.6,.58,0xe9788b,0xfbd3d8,0,0],[8,.7,.95,1.05,.42,0xf5aab4,0xfff0f1,.1,Math.PI/8]] as const){
   for(let i=0;i<count;i++){
    const a=i/count*Math.PI*2+off,arm=new T.Group();arm.rotation.y=a;bloom.add(arm);
-   const petal=add(new T.SphereGeometry(1,14,7),paint(color,{rough:.7}),0,0,0,arm);
+   const petal=add(new T.SphereGeometry(1,10,6),paint(color,{rough:.7}),0,0,0,arm);
    petal.scale.set(wid,.08,len/2);petal.position.set(0,y+Math.sin(tilt)*len*.45,r+Math.cos(tilt)*len*.3);petal.rotation.x=-tilt;outlineParts.push(petal);
    const tip=add(new T.SphereGeometry(1,8,5),paint(tipColor,{rough:.7}),0,y+Math.sin(tilt)*len*.82+.03,r+Math.cos(tilt)*len*.62,arm);tip.scale.set(wid*.5,.06,.16);tip.rotation.x=-tilt;
   }
@@ -260,8 +261,8 @@ export function berryBloomFountain(opts:{animated?:boolean;scale?:number}={}){
  const droplets=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshStandardMaterial({color:0xd9f7f3,roughness:.2,transparent:true,opacity:.9}),8*5);
  droplets.castShadow=false;droplets.frustumCulled=false;
  const ripples:T.Mesh[]=[];const rTex=rippleTexture();
- const fx=fxGroup('berry-fountain-fx',(time)=>{
-  let n=0;
+ const fx=fxGroup('berry-fountain-fx',(time,_dt,low)=>{
+  droplets.visible=!low;let n=0;
   for(const curve of jets)for(let k=0;k<5;k++){const t=((time*.5+k/5)%1);curve.getPoint(t,at.position);const s=.075*(1-t*.4);at.scale.set(s,s*1.4,s);at.updateMatrix();droplets.setMatrixAt(n++,at.matrix);}
   droplets.instanceMatrix.needsUpdate=true;
   ripples.forEach((r,i)=>{const t=(time*.3+i/ripples.length)%1;const s=.35+t*1.15;r.scale.set(s,s,1);(r.material as T.MeshBasicMaterial).opacity=.75*(1-t);});
@@ -290,4 +291,40 @@ export function addGrandFountain(parent:T.Object3D,x:number,z:number){
  const {root,fx}=berryBloomFountain();root.position.set(x,0,z);parent.add(root);
  if(fx){fx.position.set(x,0,z);parent.add(fx);}
  return root;
+}
+
+// ---------- 광장 건물 실루엣: 모험학교 ----------
+/**
+ * 모험학교 지붕 실루엣: 휘어 오른 마법사 모자 첨탑 + 금빛 별 바람개비 + 베리색 깃발,
+ * 용마루 위 펼친 책 장식, 날개 건물의 줄무늬 천막과 처마 등불. (글자 없이도 '학교'로 보여요.)
+ * 좌표는 academyBuilding() 안쪽 기준(탑 중심 3.2,-1).
+ */
+export function academyCrown(g:T.Object3D){
+ const P=REMASTER_PALETTE,add=(geo:T.BufferGeometry,c:number,x:number,y:number,z:number,o:{emissive?:number;emissiveIntensity?:number}={})=>{const m=new T.Mesh(geo,paint(c,o));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+ // 휘어 오른 첨탑(곡선 원뿔) + 처마 고리
+ const profile=[[1.42,0],[1.3,.35],[1.02,.95],[.66,1.7],[.36,2.45],[.16,3.05],[.05,3.45],[0,3.55]].map(([r,y])=>new T.Vector2(r,y));
+ const spire=add(new T.LatheGeometry(profile,12),0x3f7768,3.2,7.15,-1);spire.rotation.z=-.06;
+ add(new T.TorusGeometry(1.36,.11,6,20),0xe3bf70,3.2,7.2,-1).rotation.x=Math.PI/2;
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(new T.SphereGeometry(.12,6,4),0xe3bf70,3.2+Math.cos(a)*1.2,7.55,-1+Math.sin(a)*1.2);}
+ // 금빛 별 바람개비
+ const star=add(new T.OctahedronGeometry(.36,0),P.gold,3.32,10.95,-1,{emissive:0xf2be58,emissiveIntensity:.45});star.scale.set(1,1.35,.4);
+ add(new T.CylinderGeometry(.03,.03,.8,5),0x8a6a3a,3.27,10.55,-1);
+ // 베리색 깃발
+ add(new T.CylinderGeometry(.035,.035,1.5,5),0x8a6a3a,1.05,6.45,-.2);
+ const flag=new T.Shape();flag.moveTo(0,0);flag.lineTo(1.0,-.22);flag.lineTo(.75,-.38);flag.lineTo(1.0,-.6);flag.lineTo(0,-.62);
+ const f=add(new T.ShapeGeometry(flag),P.berry,1.08,7.15,-.2);(f.material as T.MeshStandardMaterial).side=T.DoubleSide;
+ // 용마루 위 펼친 책(금빛 책등 + 크림 책장)
+ const book=new T.Group();book.position.set(0,5.75,.1);g.add(book);
+ for(const side of [-1,1]){const cover=new T.Mesh(new T.BoxGeometry(1.05,.07,.82),paint(0x8a3f52));cover.position.set(side*.5,.12,0);cover.rotation.z=side*.32;book.add(cover);const page=new T.Mesh(new T.BoxGeometry(.95,.08,.74),paint(0xfff3d8));page.position.set(side*.48,.18,0);page.rotation.z=side*.32;book.add(page);}
+ const spine=new T.Mesh(new T.CylinderGeometry(.07,.07,.84,6),paint(P.gold));spine.rotation.x=Math.PI/2;spine.position.y=-.02;book.add(spine);
+ const bookStar=new T.Mesh(new T.OctahedronGeometry(.2,0),paint(P.gold,{emissive:0xf2be58,emissiveIntensity:.35}));bookStar.scale.set(1,1.3,.4);bookStar.position.y=.62;book.add(bookStar);
+ book.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;}});
+ // 날개 건물 줄무늬 천막(베리·크림)과 조가비 끝단
+ for(const side of [-1,1]){
+  const aw=new T.Group();aw.position.set(side*3.55,2.55,2.05);aw.rotation.x=.42;g.add(aw);
+  for(let i=0;i<6;i++){const m=new T.Mesh(new T.BoxGeometry(.2,.05,.75),paint(i%2?0xfff3d8:0xe9788b));m.position.set(-.5+i*.2,0,0);m.castShadow=true;aw.add(m);}
+  for(let i=0;i<6;i++){const m=new T.Mesh(new T.SphereGeometry(.1,8,4,0,Math.PI*2,0,Math.PI/2),paint(i%2?0xfff3d8:0xe9788b));m.rotation.x=Math.PI;m.position.set(-.5+i*.2,-.02,.37);aw.add(m);}
+  const lamp=add(new T.SphereGeometry(.13,8,6),0xffe08a,side*3.55,2.05,2.6,{emissive:0xffc45e,emissiveIntensity:.6});lamp.castShadow=false;
+  add(new T.CylinderGeometry(.015,.015,.3,4),0x5a4131,side*3.55,2.3,2.6);
+ }
 }

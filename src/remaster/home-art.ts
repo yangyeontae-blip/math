@@ -121,7 +121,7 @@ export function createHomeExterior(){
  // ---- 움직임: 굴뚝 연기 ----
  const smokeMat=new T.MeshStandardMaterial({color:0xfffaf0,roughness:1,transparent:true,opacity:.7,depthWrite:false});
  const puffs:T.Mesh[]=[];
- const fx=fxGroup('berry-cottage-fx',time=>{puffs.forEach((p,i)=>{const t=(time*.22+i/puffs.length)%1;p.position.set(1.15+t*.5+Math.sin(time+i)*.08,5.3+t*1.8,-.85-t*.2);const s=.18+t*.42;p.scale.set(s,s*.85,s);(p.material as T.MeshStandardMaterial).opacity=.75*(1-t);});});
+ const fx=fxGroup('berry-cottage-fx',(time,_dt,low)=>{puffs.forEach((p,i)=>{p.visible=!low||i<2;const t=(time*.22+i/puffs.length)%1;p.position.set(1.15+t*.5+Math.sin(time+i)*.08,5.3+t*1.8,-.85-t*.2);const s=.18+t*.42;p.scale.set(s,s*.85,s);(p.material as T.MeshStandardMaterial).opacity=.75*(1-t);});});
  for(let i=0;i<4;i++){const p=new T.Mesh(new T.IcosahedronGeometry(1,1),smokeMat.clone());p.castShadow=false;fx.add(p);puffs.push(p);}
  // 윤곽선은 정적 병합을 막지 않게 움직임 묶음 쪽에 둬요.
  if(line)fx.add(line);
@@ -204,7 +204,8 @@ export function createRoomShell(parent:T.Object3D){
  const fgMats:T.MeshStandardMaterial[]=[];
  const motes=new T.InstancedMesh(new T.SphereGeometry(1,5,4),moteMat,28);motes.frustumCulled=false;motes.castShadow=false;
  let edit=0,checkAt=0;const at=new T.Object3D();
- const fx=fxGroup('room-sun-fx',(time,dt)=>{
+ const fx=fxGroup('room-sun-fx',(time,dt,low)=>{
+  motes.visible=!low;
   if(time===0||time-checkAt>.3||time<checkAt){checkAt=time;edit=roomEditing()?1:0;}
   const k=edit?.25:1;
   beamMat.opacity+=(.32*k-beamMat.opacity)*Math.min(1,dt*6||1);
