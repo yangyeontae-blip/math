@@ -79,3 +79,7 @@ test('standing still keeps the body scale exactly 1 so room activities return to
   for (let i = 0; i < 40; i++) applyCharacterMotion(g, 7 + i * .37, 0, null, Infinity, false, false);
   assert.deepEqual(g.userData.body.scale.toArray(), [1, 1, 1]);
 });
+test('walking keeps the body scale exactly 1 (bounce is positional only)', () => {
+  const { g } = avatar(0); bindCharacterShoulders(g);
+  for (let i = 0; i < 40; i++) { applyCharacterMotion(g, 9 + i / 60, 1.4, null, Infinity, false, false); assert.deepEqual(g.userData.body.scale.toArray(), [1, 1, 1]); }
+});

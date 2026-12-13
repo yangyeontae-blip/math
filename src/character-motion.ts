@@ -67,7 +67,7 @@ export function applyCharacterMotion(avatar: T.Group, time: number, speed: numbe
   body.rotation.set(gait.lean-q*.13-flinch*.12+settle*.11+land*.06, -q*.32+(idle ? Math.sin(time*.45)*.07 : 0), reduced ? 0 : Math.sin(gait.phase)*.035*Math.min(1,speed)+idle*Math.sin(time*1.3)*.022);
   if (!mounted) body.position.y = gait.breath - flinch*.055 + (reduced ? 0 : Math.abs(Math.sin(gait.phase))*.06*moving) + crouch - settle*.035 - land*.07;
   // 몸의 말랑한 늘고 줄기: 공격 중에는 쓰지 않아 장비가 손에서 떨어지지 않아요.
-  const squash = !live || strike ? 0 : (1-Math.abs(Math.sin(gait.phase)))*.045*moving - land*.16 + Math.abs(air)*.06 - settle*.03; // 가만히 서 있을 때는 정확히 (1,1,1): 숨쉬기는 위치로만 보여요.
+  const squash = !live || strike ? 0 : -land*.16 + Math.abs(air)*.06 - settle*.03; // 걷기·대기는 위치로만 튀어 몸 크기는 정확히 (1,1,1): 방 활동에서 돌아올 때 깨끗한 자세를 지켜요.
   body.scale.set(1/Math.sqrt(1+squash), 1+squash, 1/Math.sqrt(1+squash));
   const hair = data.hair as T.Object3D | null | undefined;
   if (hair) hair.position.set(0, live ? -Math.cos(gait.phase*2)*.014*moving + land*.03 - air*.02 : 0, live ? -.016*moving : 0);
