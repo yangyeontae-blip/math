@@ -90,7 +90,7 @@
     "src/item-rarity.ts": "3abece1a3de037e688632a91cd3f922c5c7fd0a41069ab9d8bcb4fc07bd12c2b",
     "src/item-rarity.css": "dc291327589daf1a47308758f97759edb826620ea39e0d2f59258af168450243",
     "src/legendary-pet.ts": "b97f00c4b27372e94ce525603c3c211a7687ec8e3461c69f27463a0d9c72b757",
-    "src/salon-models.ts": "5163e7485a805f81dde72368d39789c329bef3407226cf47c503d451990eddc0",
+    "src/salon-models.ts": "a68002ebb81d7ef0b4c61d19e75ca0e7fd725ed7ae64167a1a6d3bf835814c0a",
     "tests/item-rarity.test.ts": "92bd0ca07d346019962f61989723363ea4d5d4ffdf8faea0c50b49d787b185ea",
     "tests/legendary-pet.test.ts": "726ca3b3b8c40190f20ac1795f33d330dba04cd8cc0ba65b8db1b86d5e059b4c",
     "tests/salon-models.test.ts": "73e5b23cab54241d8062ba987d9a44f25c4e8c0f239ba4cebbab08e767cd8a4f",
