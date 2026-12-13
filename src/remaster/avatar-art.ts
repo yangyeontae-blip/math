@@ -20,6 +20,9 @@ export type TailorSpec = {
 const IRIS = [0x7a4b33, 0x4b3a5c, 0x4f7896, 0x8a5a2c] as const;
 const PLEATED = new Set(['armor', 'suit', 'ranger', 'samurai', 'tunic', 'overall', 'space', 'wizard', 'cloak', 'bard']);
 const GOLD = 0xf2be58, CREAM = 0xfff6e6;
+/** 인형 비율: 목(y=1.0)을 축으로 머리·머리카락·얼굴·모자를 키워요. 몸·팔·무기 자리는 그대로예요. */
+export const DOLL_HEAD = { scale: 1.22, pivotY: 1.0 } as const;
+const headMatrix = new T.Matrix4().makeTranslation(0, DOLL_HEAD.pivotY, 0).multiply(new T.Matrix4().makeScale(DOLL_HEAD.scale, DOLL_HEAD.scale, DOLL_HEAD.scale)).multiply(new T.Matrix4().makeTranslation(0, -DOLL_HEAD.pivotY, 0));
 
 const shared = <G extends T.BufferGeometry>(geometry: G) => { geometry.userData.sharedSalonAsset = true; return geometry; };
 const smoothHead = shared(new T.SphereGeometry(1, 32, 24));
@@ -163,8 +166,13 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
     }
     parts.push({ geometry: place(new T.SphereGeometry(1, 10, 8), 0, y + .04, z - .05, 0, 0, 0, .07, .07, .05), color: rank >= 3 ? GOLD : seam, outline: false });
   }
+  // 짧은 케이프 칼라: 기본 옷부터 어깨 외곽이 둥글게 퍼져 광장 크기에서도 실루엣이 달라요.
+  if (rank < 3) {
+    parts.push({ geometry: skirt(.27, .47, 1.1, .86, 7, false), color: collar === CREAM ? tint(accent, CREAM, .35) : collar, outline: true });
+    parts.push({ geometry: stitches(.44, .9, 22), color: rank >= 2 ? GOLD : tint(color, 0xffffff, .2), outline: false });
+  }
   if (rank >= 3) {
-    parts.push({ geometry: skirt(.27, .45, 1.1, .9, 10, false), color: accent, outline: true });
+    parts.push({ geometry: skirt(.27, .5, 1.1, .84, 10, false), color: accent, outline: true });
     parts.push({ geometry: stitches(.43, .93, 26), color: GOLD, outline: false });
     if (rank >= 4) parts.push({ geometry: place(new T.TorusGeometry(.46, .022, 6, 40), 0, .875, 0, Math.PI / 2), color: GOLD, outline: false });
   }
@@ -172,9 +180,10 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
   let browless = true; body.traverse(o => { if (o.name.includes('brow') || o.name.includes('glasses')) browless = false; });
   if (browless) for (const side of [-1, 1]) {
     const curve = new T.CatmullRomCurve3([new T.Vector3(side * .27, 1.635, .405), new T.Vector3(side * .19, 1.655, .438), new T.Vector3(side * .11, 1.645, .446)]);
-    parts.push({ geometry: new T.TubeGeometry(curve, 8, .013, 5, false), color: tint(spec.hair, 0x2e2420, .25), outline: false });
+    parts.push({ geometry: new T.TubeGeometry(curve, 8, .015, 5, false).applyMatrix4(headMatrix), color: tint(spec.hair, 0x2e2420, .25), outline: false });
   }
   const clothes = painted(parts); clothes.name = 'avatar-tailoring'; body.add(clothes);
+  const skip = new Set<T.Object3D>([clothes, ...(g.userData.arms ?? []), ...(g.userData.hands ?? []), ...(g.userData.feet ?? []), g.userData.weapon].filter(Boolean));
   // 6) 소매: 어깨는 볼록, 손목엔 소맷단. 팔과 같은 메시로 합쳐 흔들림·장비 위치가 그대로 따라와요.
   for (const arm of (g.userData.arms ?? []) as T.Mesh[]) {
     const sleeve = (arm.material as T.MeshStandardMaterial).color?.getHex?.() ?? color;
@@ -192,11 +201,31 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
   // 7) 얼굴 물감: 앞머리 그림자 + 볼 터치(투명, 광장 합치기에서 따로 남아요).
   const forehead = new T.Mesh(fringeShade(spec.skin, spec.hair), shade); forehead.name = 'avatar-fringe-shade'; forehead.renderOrder = 2; body.add(forehead);
   const cheeks = new T.Mesh(cheekGeometry(), blush); cheeks.name = 'avatar-blush'; cheeks.renderOrder = 3; body.add(cheeks);
+  dollHead(body, skip, g.userData.eyes ?? []);
   // 8) 캐릭터별 눈동자 색과 머리카락 손잡이(걸을 때 살짝 늦게 따라와요).
   const iris = IRIS[spec.character] ?? IRIS[0];
   body.traverse(o => { if (o instanceof T.Mesh && o.name.startsWith('eye-iris')) (o.material as T.MeshStandardMaterial).color.setHex(iris); });
   g.userData.hair = body.children.find(c => c.name.startsWith('salon-hair')) ?? null;
   return clothes;
+}
+
+/** 목 위에 있는 모든 조각(머리·귀·머리카락·얼굴·모자·귀 장식)을 목을 축으로 키워요. 옷 모델 그룹 안의 모자도 조각 단위로 옮겨요. */
+function dollHead(body: T.Group, skip: Set<T.Object3D>, eyes: T.Object3D[]) {
+  body.updateMatrixWorld(true);
+  const toBody = new T.Matrix4().copy(body.matrixWorld).invert(), center = new T.Vector3(), moved: T.Mesh[] = [];
+  body.traverse(o => {
+    if (!(o instanceof T.Mesh) || o.userData.equipmentOutline) return;
+    for (let a: T.Object3D | null = o; a && a !== body; a = a.parent) if (skip.has(a)) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    center.copy(o.geometry.boundingSphere!.center).applyMatrix4(o.matrixWorld).applyMatrix4(toBody);
+    if (center.y > 1.16) moved.push(o);
+  });
+  for (const o of moved) {
+    const parentInBody = new T.Matrix4().multiplyMatrices(toBody, o.parent!.matrixWorld), local = new T.Matrix4().copy(parentInBody).invert().multiply(headMatrix).multiply(parentInBody).multiply(o.matrix);
+    local.decompose(o.position, o.quaternion, o.scale);
+    if (eyes.includes(o)) o.userData.blinkHeight = o.scale.y;
+  }
+  body.userData.dollHead = DOLL_HEAD;
 }
 
 /** 시작 화면·가방 미리보기용 대기 동작: 숨쉬기, 살짝 흔들기, 눈 깜빡임. */

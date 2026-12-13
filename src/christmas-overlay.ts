@@ -74,6 +74,7 @@ export class ChristmasOverlay {
       // makeCharacter's head and hair belong to the animated body, without a head bone.
       const body = character.userData.body as T.Group | undefined; if (!body) return;
       const accessory = new T.Group(); accessory.name = i ? 'christmas-arena-earmuffs' : 'christmas-guide-hat'; body.add(accessory);
+      const doll = body.userData.dollHead as { scale: number; pivotY: number } | undefined; if (doll) { accessory.scale.setScalar(doll.scale); accessory.position.y = doll.pivotY * (1 - doll.scale); } // 리마스터 인형 머리 크기에 맞춰요.
       if (!i) hat(accessory, 1.99, .49);
       else {
         this.mesh(accessory, new T.TorusGeometry(.52, .045, 5, 18, Math.PI), red, 0, 1.53, 0);

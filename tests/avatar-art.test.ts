@@ -31,7 +31,7 @@ test('tailoring keeps every animation anchor, equipment slot and arm count', () 
     const clothes = g.userData.body.getObjectByName('avatar-tailoring') as T.Mesh;
     assert.ok(clothes && clothes.geometry.getAttribute('position').count > 100);
     const box = new T.Box3().setFromObject(clothes);
-    assert.ok(box.min.y > -.05 && box.max.y < 1.8 && Math.max(-box.min.x, box.max.x) < .8, 'clothes stay around the body');
+    assert.ok(box.min.y > -.05 && box.max.y < 2 && Math.max(-box.min.x, box.max.x) < .8, 'clothes stay around the body');
     assert.ok(g.userData.hair, 'hair handle for follow-through');
   }
 });
@@ -65,4 +65,21 @@ test('a fall followed by ground contact triggers the landing squash', () => {
   assert.ok(g.userData.body.scale.y < .97, 'squashed on landing');
   applyCharacterMotion(g, 3, 0, null, Infinity, false, false);
   assert.ok(Math.abs(g.userData.body.scale.y - 1) < .02, 'recovered');
+});
+test('doll proportions enlarge everything above the neck but leave arms, hands and weapon in place', () => {
+  const { g, body, head, hands, weapon } = avatar(0);
+  assert.ok(Math.abs(head.scale.x - .53 * 1.22) < 1e-9 && head.position.y > 1.6, 'bigger head');
+  assert.deepEqual(hands[1].position.toArray(), [.49, .57, .02]); assert.deepEqual(weapon.position.toArray(), [.62, .63, .12]);
+  for (const eye of g.userData.eyes as T.Mesh[]) assert.equal(eye.scale.y, eye.userData.blinkHeight);
+  assert.ok(new T.Box3().setFromObject(body).max.y > 2.15, 'taller doll silhouette');
+});
+test('standing still keeps the body scale exactly 1 so room activities return to a clean pose', () => {
+  const { g } = avatar(0); bindCharacterShoulders(g);
+  for (let i = 0; i < 30; i++) applyCharacterMotion(g, 5 + i / 60, i < 10 ? 1 : 0, null, Infinity, false, false);
+  for (let i = 0; i < 40; i++) applyCharacterMotion(g, 7 + i * .37, 0, null, Infinity, false, false);
+  assert.deepEqual(g.userData.body.scale.toArray(), [1, 1, 1]);
+});
+test('walking keeps the body scale exactly 1 (bounce is positional only)', () => {
+  const { g } = avatar(0); bindCharacterShoulders(g);
+  for (let i = 0; i < 40; i++) { applyCharacterMotion(g, 9 + i / 60, 1.4, null, Infinity, false, false); assert.deepEqual(g.userData.body.scale.toArray(), [1, 1, 1]); }
 });
