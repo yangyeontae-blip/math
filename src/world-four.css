@@ -1,19 +1,833 @@
-.cloud-sheet {text-align:center;word-break:keep-all;color:#30445c}
-.cloud-route,.cloud-answers {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:14px 0}
-.cloud-route article,.cloud-play {padding:12px;border:2px solid #c7b696;border-radius:24px 19px 27px 21px;background:#fffbee;box-shadow:0 5px 0 #88664625}
-.cloud-route article {display:flex;flex-direction:column;gap:8px}
-.cloud-route article p,.cloud-sheet h3 {margin:0}
-.cloud-route button:first-of-type {margin-top:auto}
-.cloud-sheet button:disabled {opacity:.58;filter:grayscale(.8)}
-.cloud-scene {display:grid;place-items:center;align-content:end;gap:6px;background:#bce1ea center/cover;min-height:146px;padding:10px;border-radius:17px 21px 15px 24px;box-shadow:inset 0 0 15px #fff8da}
-.cloud-scene span {display:flex;filter:drop-shadow(0 3px 2px #38466944)}
-.cloud-scene b {background:#fffceaf5;border:2px solid white;color:#60401d;border-radius:20px;padding:5px 10px;font-size:15px}
-.cloud-play {max-width:610px;margin:auto;display:grid;gap:14px}
-.cloud-play .cloud-scene {min-height:clamp(120px,26vh,240px)}
-.cloud-answers {grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-.cloud-answers button {font-size:1.2rem;min-height:55px}
-.cloud-play p {margin:0}
-@media(prefers-reduced-motion:no-preference){
- .cloud-scene span {animation:cloud-float 3s ease-in-out infinite alternate}
- @keyframes cloud-float {to{transform:translateY(-9px) rotate(6deg)}}
+/* 세계 4 · 무지개 구름 나라: 크레용 지형 표식 · 열림/잠김 색+글자 · PC 3카드 / 폰 세로 목록 */
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) {
+  --w4-paper: var(--paper, #FFF7E3);
+  --w4-ink: var(--ink, #352D26);
+  --w4-pine: var(--pine, #285940);
+  --w4-on-pine: var(--on-pine, #FFFFFF);
+  --w4-apricot: var(--apricot, #FFC477);
+  --w4-line: var(--border, #A58E6D);
+  --w4-shadow: 0 2px 0 #352D262B;
+  --w4-emblem: url('/art/cloud-route-paper/emblem-droplet-ferry.svg');
+  --w4-accent: #2D6F91;
+  --w4-border: #4D8EB1;
+  --w4-tint: #E7F5F9;
+  --w4-pill-bg: #DCEFF5;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 2px solid var(--w4-line);
+  border-radius: 22px;
+  background: var(--w4-paper) !important;
+  box-shadow: var(--w4-shadow) !important;
+  color: var(--w4-ink);
+  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+  word-break: keep-all;
+  overflow-x: clip;
+}
+
+.cloud-sheet *,
+.cloud-sheet *::before,
+.cloud-sheet *::after {
+  box-sizing: border-box;
+}
+
+/* 머리말: 모험학교 양피지·영웅 그림 간섭을 끊고 종이 바탕 한 겹으로 정리 */
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 0;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 2px solid #D1BE9B !important;
+  border-radius: 18px;
+  background: #FFFDF6 !important;
+  box-shadow: 0 2px 0 #352D2620;
+  text-align: left;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading small {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 2px solid #C68B3C;
+  border-radius: 999px;
+  background: var(--w4-apricot);
+  color: var(--w4-ink);
+  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading h2 {
+  margin: 0;
+  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--w4-ink);
+  text-shadow: none;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--w4-ink);
+  text-shadow: none;
+}
+
+/* 세 섬 모두 완수 축하 띠 */
+.cloud-sheet > h3 {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 2px solid #B67D35;
+  border-radius: 16px;
+  background: var(--w4-apricot);
+  box-shadow: 0 2px 0 #352D2624;
+  color: var(--w4-ink);
+  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* 상단 요약/지역 선택 띠(마크업이 추가될 때 자동 호환) */
+.cloud-sheet :is(.cloud-summary, .cloud-tabs, [role="tablist"]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.cloud-sheet :is(.cloud-summary, .cloud-tabs, [role="tablist"]) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2px solid var(--w4-line);
+  border-radius: 14px;
+  background: #FFFDF6;
+  box-shadow: 0 2px 0 #352D2624;
+  color: var(--w4-ink);
+  font-family: var(--font-control, 'Jua', 'Maplestory', sans-serif);
+  font-size: 15px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.cloud-sheet :is(.cloud-summary, .cloud-tabs, [role="tablist"]) button:is([aria-pressed="true"], [aria-selected="true"], [aria-current="true"], .is-selected, .is-current) {
+  border-color: #B4782D;
+  background: var(--w4-apricot);
+  color: var(--w4-ink);
+}
+
+/* 세 지역별 크레용 지형 표식과 지역 색 토큰 (순서 기본값 → data-region / 배경 명시 우선) */
+.cloud-route article:nth-of-type(1) {
+  --w4-emblem: url('/art/cloud-route-paper/emblem-droplet-ferry.svg');
+  --w4-accent: #2D6F91;
+  --w4-border: #4D8EB1;
+  --w4-tint: #E7F5F9;
+  --w4-pill-bg: #DCEFF5;
+}
+
+.cloud-route article:nth-of-type(2) {
+  --w4-emblem: url('/art/cloud-route-paper/emblem-sunset-hill.svg');
+  --w4-accent: #9A5219;
+  --w4-border: #CC7B38;
+  --w4-tint: #FFF0DB;
+  --w4-pill-bg: #FCE4C2;
+}
+
+.cloud-route article:nth-of-type(3) {
+  --w4-emblem: url('/art/cloud-route-paper/emblem-starlight-castle.svg');
+  --w4-accent: #453F82;
+  --w4-border: #665EA8;
+  --w4-tint: #EFEDFA;
+  --w4-pill-bg: #E3E0F5;
+}
+
+.cloud-route article[data-region="0"],
+.cloud-route article:has([data-region="0"]),
+.cloud-route article:has(.cloud-scene[style*="bg_river"]),
+.cloud-play:has(.cloud-scene[style*="bg_river"]) {
+  --w4-emblem: url('/art/cloud-route-paper/emblem-droplet-ferry.svg');
+  --w4-accent: #2D6F91;
+  --w4-border: #4D8EB1;
+  --w4-tint: #E7F5F9;
+  --w4-pill-bg: #DCEFF5;
+}
+
+.cloud-route article[data-region="1"],
+.cloud-route article:has([data-region="1"]),
+.cloud-route article:has(.cloud-scene[style*="bg_gold"]),
+.cloud-play:has(.cloud-scene[style*="bg_gold"]) {
+  --w4-emblem: url('/art/cloud-route-paper/emblem-sunset-hill.svg');
+  --w4-accent: #9A5219;
+  --w4-border: #CC7B38;
+  --w4-tint: #FFF0DB;
+  --w4-pill-bg: #FCE4C2;
+}
+
+.cloud-route article[data-region="2"],
+.cloud-route article:has([data-region="2"]),
+.cloud-route article:has(.cloud-scene[style*="bg_aurora"]),
+.cloud-play:has(.cloud-scene[style*="bg_aurora"]) {
+  --w4-emblem: url('/art/cloud-route-paper/emblem-starlight-castle.svg');
+  --w4-accent: #453F82;
+  --w4-border: #665EA8;
+  --w4-tint: #EFEDFA;
+  --w4-pill-bg: #E3E0F5;
+}
+
+/* PC: 세 지역 3열 카드 */
+.cloud-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.cloud-route article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 2px solid var(--w4-border);
+  border-top: 6px solid var(--w4-border);
+  border-radius: 20px;
+  background: var(--w4-paper);
+  box-shadow: var(--w4-shadow);
+  text-align: left;
+}
+
+/* 상태 배지: 색과 글자 둘 다로 열림 / 아직 잠김 / 지금 여기 표시 */
+.cloud-route article:not(:has(.cloud-status, .cloud-badge, [data-cloud-status]))::before {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-control, 'Jua', 'Maplestory', sans-serif);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.cloud-route article:is(.is-open, [data-locked="false"], :has(button.career-primary:not(:disabled))):not(:has(.cloud-status, .cloud-badge, [data-cloud-status]))::before {
+  content: '● 열림 · 갈 수 있어요';
+  border: 2px solid var(--w4-pine);
+  background: #E2F2E7;
+  color: var(--w4-pine);
+}
+
+.cloud-route article:is(.is-cleared, :has(button.career-primary:nth-of-type(2))):not(:has(.cloud-status, .cloud-badge, [data-cloud-status]))::before {
+  content: '★ 열림 · 승리 완료';
+  border: 2px solid #B67D35;
+  background: var(--w4-apricot);
+  color: var(--w4-ink);
+}
+
+.cloud-route article:is(.is-current, .is-selected, [aria-current="true"]):not(:has(.cloud-status, .cloud-badge, [data-cloud-status]))::before {
+  content: '★ 지금 여기 · 열림';
+  border: 2px solid #B67D35;
+  background: var(--w4-apricot);
+  color: var(--w4-ink);
+}
+
+.cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)):not(:has(.cloud-status, .cloud-badge, [data-cloud-status]))::before {
+  content: '🔒 아직 잠김';
+  border: 2px dashed #7D7162;
+  background: #E9E1D3;
+  color: #4A4036;
+}
+
+/* 마크업에 상태 배지 요소가 들어오는 경우에도 동일 규칙 적용 */
+.cloud-sheet :is(.cloud-status, .cloud-badge, [data-cloud-status]) {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border: 2px solid var(--w4-pine);
+  border-radius: 999px;
+  background: #E2F2E7;
+  color: var(--w4-pine);
+  font-family: var(--font-control, 'Jua', 'Maplestory', sans-serif);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)) :is(.cloud-status, .cloud-badge, [data-cloud-status]) {
+  border-style: dashed;
+  border-color: #7D7162;
+  background: #E9E1D3;
+  color: #4A4036;
+}
+
+.cloud-route article:is(.is-current, .is-selected, [aria-current="true"]) :is(.cloud-status, .cloud-badge, [data-cloud-status]) {
+  border-color: #B67D35;
+  background: var(--w4-apricot);
+  color: var(--w4-ink);
+}
+
+/* 현재 선택된 지역 카드 강조(살구색) */
+.cloud-route article:is(.is-current, .is-selected, [aria-current="true"]) {
+  border-color: #B67D35;
+  box-shadow: 0 0 0 2px var(--w4-apricot), var(--w4-shadow);
+}
+
+/* 잠긴 지역 카드 구분: 점선 테두리 + 차분한 바탕 + 조건 상자 */
+.cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)) {
+  border-color: #A49682;
+  border-style: dashed;
+  border-top: 6px solid var(--w4-border);
+  background: #F4EDE0;
+}
+
+.cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)) .cloud-scene {
+  filter: saturate(.55) brightness(.97);
+}
+
+.cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)) h3::before {
+  filter: saturate(.72);
+}
+
+.cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)) > :is(p:last-of-type:not(:first-of-type), .cloud-lock) {
+  padding: 8px 10px;
+  border: 2px solid #C8B48E;
+  border-radius: 12px;
+  background: #FFF6E2;
+  color: var(--w4-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 지역 제목 + 크레용 지형 표식(SVG background) */
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .cloud-route article h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--w4-ink);
+}
+
+.cloud-route article h3::before {
+  content: '';
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--w4-tint);
+  background-image: var(--w4-emblem);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  box-shadow: 0 2px 0 #352D2624;
+}
+
+/* 레벨·연산 띠 */
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .cloud-route article > strong {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 2px solid var(--w4-border);
+  border-radius: 10px;
+  background: var(--w4-pill-bg);
+  color: var(--w4-ink);
+  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cloud-route article p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--w4-ink);
+}
+
+/* 장면 상자 */
+.cloud-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: end;
+  gap: 6px;
+  min-height: 138px;
+  padding: 10px;
+  border: 2px solid var(--w4-border);
+  border-radius: 14px;
+  background-color: var(--w4-tint);
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 2px #FFF7E3B8;
+  overflow: hidden;
+}
+
+.cloud-scene span {
+  display: flex;
+  filter: drop-shadow(0 2px 1px #352D2638);
+}
+
+.cloud-scene b {
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 2px solid var(--w4-ink);
+  border-radius: 999px;
+  background: var(--w4-paper);
+  box-shadow: 0 2px 0 #352D2626;
+  color: var(--w4-ink);
+  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* 버튼 규칙: 주 행동 솔잎 #285940 + 흰 글씨, 최소 44x44px, 간격 8px, 테두리 2px, 그림자 2px 한 겹 */
+.cloud-route button:first-of-type {
+  margin-top: auto;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) button {
+  min-width: 44px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 2px solid var(--w4-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 0 #352D2624;
+  font-family: var(--font-control, 'Jua', 'Maplestory', sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: keep-all;
+  touch-action: manipulation;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) button.career-primary:not(:disabled) {
+  width: 100%;
+  border: 2px solid #1C402E !important;
+  border-radius: 14px !important;
+  background: var(--w4-pine) !important;
+  box-shadow: 0 2px 0 #1C402E !important;
+  color: var(--w4-on-pine) !important;
+  text-shadow: none !important;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .cloud-route button.career-primary:nth-of-type(2):not(:disabled) {
+  border: 2px solid var(--w4-pine) !important;
+  background: var(--w4-paper) !important;
+  box-shadow: 0 2px 0 #28594033 !important;
+  color: var(--w4-pine) !important;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) button.career-primary:disabled,
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) button:disabled {
+  width: 100%;
+  border: 2px dashed #8F8373 !important;
+  border-radius: 14px !important;
+  background: #E5DDD0 !important;
+  box-shadow: none !important;
+  color: #544A40 !important;
+  text-shadow: none !important;
+  opacity: 1;
+  filter: none;
+  cursor: not-allowed;
+}
+
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) button.secondary,
+:is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) button.career-return {
+  border: 2px solid var(--w4-line);
+  background: #FFFDF6;
+  box-shadow: 0 2px 0 #352D2624;
+  color: var(--w4-ink);
+}
+
+.cloud-sheet > p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--w4-ink);
+}
+
+.cloud-sheet > button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* 문제 풀이 화면(.cloud-play) */
+:is(#modal.academy-modal .career-sheet.cloud-sheet.cloud-play, .cloud-sheet.cloud-play) {
+  max-width: 620px;
+  display: grid;
+  gap: 12px;
+  border-color: var(--w4-border);
+}
+
+.cloud-play .cloud-scene {
+  min-height: clamp(118px, 24vh, 210px);
+}
+
+.cloud-play > strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 2px solid var(--w4-border);
+  border-radius: 14px;
+  background: var(--w4-pill-bg);
+  color: var(--w4-ink);
+  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.cloud-play > strong::before {
+  content: '';
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--w4-tint);
+  background-image: var(--w4-emblem);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.cloud-play > h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--w4-ink);
+  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
+  font-size: 21px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cloud-play p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.cloud-play p[role="status"] {
+  padding: 10px 12px;
+  border: 2px solid var(--w4-apricot);
+  border-radius: 12px;
+  background: #FFF2D8;
+  color: var(--w4-ink);
+  font-weight: 700;
+}
+
+.cloud-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.cloud-answers button {
+  min-width: 0;
+  min-height: 54px;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cloud-answers button:disabled {
+  text-decoration: line-through;
+}
+
+.cloud-play > button {
+  margin-top: 0;
+}
+
+/* 기본 움직임: 모션 허용 시에만 정령 둥실 움직임 */
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-scene span {
+    animation: cloud-float 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes cloud-float {
+    to {
+      transform: translateY(-7px) rotate(4deg);
+    }
+  }
+}
+
+/* 폰 세로 목록(<= 760px, 390px 기준 가로 넘침·버튼 가림 방지) */
+@media (max-width: 760px) {
+  :is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  :is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  :is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading h2 {
+    font-size: 22px;
+  }
+
+  .cloud-sheet :is(.cloud-summary, .cloud-tabs, [role="tablist"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cloud-sheet :is(.cloud-summary, .cloud-tabs, [role="tablist"]) button {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+
+  .cloud-route {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .cloud-route article {
+    padding: 12px;
+    border-top-width: 2px;
+    border-left: 6px solid var(--w4-border);
+    border-radius: 16px;
+  }
+
+  .cloud-route article:is(.is-locked, [data-locked="true"], :has(button.career-primary:disabled)) {
+    border-top: 2px dashed #A49682;
+    border-left: 6px solid var(--w4-border);
+  }
+
+  .cloud-route article h3 {
+    font-size: 19px;
+  }
+
+  .cloud-route article h3::before {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  /* 폰에서 장면 높이를 줄여 세 지역 조건을 빠르게 비교 */
+  .cloud-route .cloud-scene {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 84px;
+    padding: 8px 10px;
+  }
+
+  .cloud-route .cloud-scene span {
+    flex: 0 0 auto;
+  }
+
+  .cloud-route .cloud-scene span svg {
+    width: 66px;
+    height: auto;
+  }
+
+  .cloud-route .cloud-scene b {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .cloud-play .cloud-scene {
+    min-height: 116px;
+  }
+
+  .cloud-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cloud-answers button {
+    font-size: 16px;
+    min-height: 50px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 350px) {
+  .cloud-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 저가 기기 모드('그래픽 가볍게') 및 동작 줄이기: 장식 정지·단색, 표식과 열림/잠김 글자는 유지 */
+@media (prefers-reduced-motion: reduce) {
+  .cloud-sheet *,
+  .cloud-sheet *::before,
+  .cloud-sheet *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cloud-sheet button:hover:not(:disabled),
+  .cloud-sheet button:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) :is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) {
+  background: var(--w4-paper) !important;
+  box-shadow: none !important;
+}
+
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) .cloud-sheet :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}
+
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) .cloud-sheet :is(.career-heading, .cloud-route article, .cloud-route article h3::before, .cloud-scene, .cloud-scene b, button) {
+  box-shadow: none !important;
+}
+
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) .cloud-sheet .cloud-scene {
+  background-image: none !important;
+  background-color: var(--w4-tint) !important;
+  filter: none !important;
+}
+
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) .cloud-sheet :is(.cloud-scene span, .cloud-route article h3::before) {
+  filter: none !important;
+  transform: none !important;
+}
+
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) .cloud-sheet button:hover:not(:disabled),
+:is(
+  html,
+  body,
+  #game
+):is(
+  .low-quality,
+  .light-graphics,
+  .still-forest,
+  .lite-ui,
+  .wc-quiet,
+  [data-low-quality="true"],
+  [data-graphics="light"],
+  [data-graphics="low"],
+  [data-light-graphics="true"],
+  [data-quality="low"]
+) .cloud-sheet button:active:not(:disabled) {
+  transform: none !important;
 }
