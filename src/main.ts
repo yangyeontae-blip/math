@@ -2405,8 +2405,20 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureConte
   if (document.readyState === 'complete') registerWorker(); else window.addEventListener('load', registerWorker);
 }
 
+/** 시험 빌드 전용: 전투 시계를 멈추고 한 칸씩 진행해 시전·발사·명중·잔광 순간을 찍어요. 운영 빌드에는 들어가지 않아요. */
+function combatFxTestHandle() {
+  type Clocked = { clock: { getDelta: () => number }; useHuntSkill: (id: SkillId) => boolean; huntingStatus: unknown };
+  const live = () => world as unknown as Clocked; let original: (() => number) | null = null, pending = 0;
+  return {
+    freeze(on = true) { const w = live(); if (!original) original = w.clock.getDelta.bind(w.clock); pending = 0;
+      w.clock.getDelta = on ? () => { original!(); const d = Math.min(.04, pending); pending -= d; return d; } : original; },
+    step(seconds: number) { pending += Math.max(0, Number(seconds) || 0); },
+    pending: () => pending,
+    cast: (id: SkillId) => live().useHuntSkill(id),
+  };
+}
 if ((import.meta as unknown as { env?: { DEV?: boolean; VITE_BROWSER_TEST?: string } }).env?.DEV || import.meta.env.VITE_BROWSER_TEST === '1') {
-  const devApi = { getWorld:()=>world, openFishing, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openStockMarket:openEnhancedStockMarket, openFinanceHub, enterFinanceForest, leaveFinanceForest, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
+  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openFishing, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openStockMarket:openEnhancedStockMarket, openFinanceHub, enterFinanceForest, leaveFinanceForest, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
   Object.assign(window, { __berry: devApi }); void import('./dev-audit').then(module => module.installAudit(devApi as never));
 }
 
