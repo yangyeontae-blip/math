@@ -89,6 +89,16 @@ class Sculpture {
     this.triangle([x-dx,y0,z-dz],[x+dx,y0,z+dz],[x+dx,y0+height,z+dz],color,[alpha,alpha,0]);
     this.triangle([x-dx,y0,z-dz],[x+dx,y0+height,z+dz],[x-dx,y0+height,z-dz],color,[alpha,0,0]);
   }
+  /** Low cylindrical glow wall around the feet, fading upward. */
+  curtain(radius:number,y0:number,height:number,color:T.ColorRepresentation,alpha:number){
+    const steps=40;
+    for(let i=0;i<steps;i++){
+      const a=i*TAU/steps,b=(i+1)*TAU/steps;
+      const p:Point=[Math.cos(a)*radius,y0,Math.sin(a)*radius],q:Point=[Math.cos(b)*radius,y0,Math.sin(b)*radius];
+      const pt:Point=[p[0],y0+height,p[2]],qt:Point=[q[0],y0+height,q[2]];
+      this.triangle(p,q,qt,color,[alpha,alpha,0]);this.triangle(p,qt,pt,color,[alpha,0,0]);
+    }
+  }
   book(x:number,y:number,z:number,size:number){
     this.polygon([[x,y,z],[x-size,y+.1,z],[x-size,y+size*.8,z],[x,y+size*.62,z]],0x9de7ff);
     this.polygon([[x,y,z],[x+size,y+.1,z],[x+size,y+size*.8,z],[x,y+size*.62,z]],0xf0f8ff);
@@ -155,18 +165,22 @@ function floorEmblem(floor:Sculpture,tier:TitleTier){
     for(let i=0;i<8;i++){const [ax,az]=points[i],[bx,bz]=points[(i+3)%8];floor.floorStroke(ax*.78,az*.78,bx*.78,bz*.78,.046,.018,accent,.55);}
     points.forEach(([x,z],i)=>{floor.floorStar(x*.97,z*.97,.05,i%2?.1:.15,INK,5,.6);floor.floorStar(x*.97,z*.97,.053,i%2?.075:.115,i%2?light:fill,5,1);});
   }else if(tier==='mystic'){
-    // Outer broken watercolour circle; its inner twin turns the other way (see innerRing).
-    for(let i=0;i<5;i++){const a=i*TAU/5;floor.band(1.13,.22,.04,fill,a,a+TAU/5-.22,.35,.95);floor.band(1.12,.035,.046,INK,a+.05,a+TAU/5-.27,.45);}
+    // Wide double watercolour circle with a low glowing wall: reads from the far plaza camera.
+    // Its inner twin turns the other way (turningOrnament).
+    floor.band(1.18,.44,.04,fill,0,TAU,.95,.35);
+    for(let i=0;i<5;i++){const a=i*TAU/5;floor.band(1.18,.05,.046,INK,a+.05,a+TAU/5-.12,.7);floor.band(.8,.04,.046,INK,a+.2,a+TAU/5-.05,.55);}
+    floor.curtain(1.12,.02,.6,fill,.8);
     for(let i=0;i<4;i++){const a=i*TAU/4+Math.PI/4;
-      for(const side of [-1,1]){const b=a+side*.2;floor.floorLeaf(Math.cos(b)*.92,Math.sin(b)*.92,.05,.2,b+side*.9,INK,.5);floor.floorLeaf(Math.cos(b)*.92,Math.sin(b)*.92,.054,.16,b+side*.9,accent,.85);}
+      for(const side of [-1,1]){const b=a+side*.2;floor.floorLeaf(Math.cos(b)*.97,Math.sin(b)*.97,.05,.2,b+side*.9,INK,.6);floor.floorLeaf(Math.cos(b)*.97,Math.sin(b)*.97,.054,.16,b+side*.9,accent,1);}
     }
   }else{
-    // A large five-petal berry blossom with a gold heart; light streaks rise from its rim.
-    for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;floor.floorPetal(a,.28,1.13,.72,.04,INK,.5,.6);}
-    for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;floor.floorPetal(a,.32,1.08,.62,.045,accent,.5,.92);floor.floorPetal(a,.45,.9,.26,.05,light,.75,.2);}
-    floor.band(.46,.1,.052,INK,0,TAU,.5);floor.band(.44,.06,.056,fill,0,TAU,1);
-    for(let i=0;i<10;i++){const a=i*TAU/10+.31;floor.floorStar(Math.cos(a)*.52,Math.sin(a)*.52,.058,.06,light,4,1,a);}
-    for(let i=0;i<16;i++){const a=i*TAU/16+.1;floor.streak(a,.98+(i%3)*.05,.06,1.25+((i*7)%5)*.22,.1+(i%2)*.05,i%3?fill:light,.8);}
+    // A large five-petal berry blossom (centre left open for the feet), a glowing gold wall
+    // and light streaks that rise from its rim.
+    for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;floor.floorPetal(a,.46,1.12,.8,.04,INK,.65,.75);}
+    for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;floor.floorPetal(a,.5,1.07,.7,.045,accent,.8,1);floor.floorPetal(a,.6,.92,.28,.05,light,.9,.3);}
+    floor.band(1.17,.07,.05,fill,0,TAU,1);floor.band(1.19,.02,.046,INK,0,TAU,.6);
+    floor.curtain(1.13,.02,1.1,fill,.75);
+    for(let i=0;i<16;i++){const a=i*TAU/16+.1;floor.streak(a,1.0+(i%3)*.04,.06,1.45+((i*7)%5)*.2,.14+(i%2)*.06,i%3?fill:light,1);}
   }
 }
 
@@ -242,6 +256,13 @@ function themeFigure(figure:Sculpture,theme:Theme,t:TitleDefinition,palette:read
         figure.triangle([Math.cos(a)*.38,2.15,Math.sin(a)*.38],[Math.cos(m)*.42,2.48,Math.sin(m)*.42],[Math.cos(b)*.38,2.15,Math.sin(b)*.38],palette[i%2]);
         figure.star(Math.cos(m)*.42,2.45,Math.sin(m)*.42,.055,palette[2]);
       }
+      if(t.id==='level-2000'){
+        // Big berry-blossom halo standing behind the crown: above and behind the head, never over the body.
+        const cx=0,cy=2.08,cz=-.42;
+        for(let i=0;i<10;i++){const a=i*TAU/10;figure.leaf(cx+Math.cos(a)*.32,cy+Math.sin(a)*.32,cz,.17,a-Math.PI/2,INK,.55,false);}
+        for(let i=0;i<10;i++){const a=i*TAU/10;figure.leaf(cx+Math.cos(a)*.32,cy+Math.sin(a)*.32,cz+.01,.14,a-Math.PI/2,i%2?0xe9788b:0xf6b2bf,.95,false);}
+        for(let i=0;i<10;i++){const a=i*TAU/10+TAU/20;figure.star(cx+Math.cos(a)*.47,cy+Math.sin(a)*.47,cz+.02,.05,0xf2be58,4);}
+      }
     }
   }else if(theme==='pet'){
     for(const side of [-1,1]){
@@ -283,14 +304,12 @@ function themeFigure(figure:Sculpture,theme:Theme,t:TitleDefinition,palette:read
 function turningOrnament(extra:Sculpture,tier:TitleTier,t:TitleDefinition){
   const [fill,accent,light]=TIER_COLORS[tier];
   if(tier==='mystic'){
-    for(let i=0;i<3;i++){const a=i*TAU/3;extra.band(.8,.16,.05,accent,a,a+TAU/3-.35,.95,.2);extra.band(.74,.03,.056,INK,a+.05,a+TAU/3-.4,.4);}
+    for(let i=0;i<3;i++){const a=i*TAU/3;extra.band(.74,.2,.05,accent,a,a+TAU/3-.3,1,.45);extra.band(.74,.03,.056,INK,a+.05,a+TAU/3-.35,.6);}
     for(let i=0;i<6;i++){const a=i*TAU/6+.5;extra.floorStar(Math.cos(a)*.66,Math.sin(a)*.66,.058,.07,light,4,1,a);}
   }else if(tier==='legend'){
-    // Berry-blossom halo that blooms around the crown, seen as an ellipse from the plaza camera.
-    const hy=2.3-FLOOR_LIFT;
-    for(let i=0;i<8;i++){const a=i*TAU/8;extra.floorPetal(a,.36,.74,.3,hy,accent,.25,.85);}
-    for(let i=0;i<8;i++){const a=i*TAU/8+TAU/16;extra.floorPetal(a,.4,.62,.14,hy+.01,light,.9,.4);}
-    extra.band(.38,.04,hy+.005,fill,0,TAU,1);
+    // A gold petal ring between the blossom and the feet, turning against the blossom.
+    for(let i=0;i<10;i++){const a=i*TAU/10;extra.floorPetal(a,.52,.8,.16,.058,fill,1,.7);}
+    for(let i=0;i<10;i++){const a=i*TAU/10+TAU/20;extra.floorStar(Math.cos(a)*.66,Math.sin(a)*.66,.062,.06,light,4,1,a);}
     if(t.id==='expedition-10'){
       // A rotating leaf compass under the feet: north leaf is longest.
       for(let i=0;i<4;i++){const a=i*TAU/4;const len=i===0?.62:.42;extra.floorLeaf(Math.cos(a)*len/2,Math.sin(a)*len/2,.062,len/2,a,INK,.55);extra.floorLeaf(Math.cos(a)*len/2,Math.sin(a)*len/2,.066,len/2-.04,a,i===0?0xe9788b:0x7fbf5a,.95);}
@@ -361,7 +380,7 @@ export function createTitleAura(t:TitleDefinition):TitleAura{
     }else{
       // Light fills upward, holds, then scatters; the blossom halo turns on the same beat.
       const fill=phase<.55?T.MathUtils.smootherstep(phase,0,.55):1-T.MathUtils.smoothstep(phase,.7,1)*.88;
-      seal.scale.set(1+.03*fill,.12+.88*fill,1+.03*fill);seal.rotation.y=phase*TAU/5;
+      seal.scale.set(1,.12+.88*fill,1);seal.rotation.y=phase*TAU/5;
       if(turning)turning.rotation.y=-phase*TAU/8;sculpture.position.y=.025*Math.sin(phase*TAU);
     }
     for(let i=0;i<6;i++){

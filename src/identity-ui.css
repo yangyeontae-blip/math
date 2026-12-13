@@ -132,7 +132,7 @@
 .chosen-title.chosen-title[data-title-tier=sprout]:after{border-color:#c9e2b3;border-radius:16px 16px 16px 7px}
 .chosen-title[data-title-tier=sprout] .tf-tab{left:-.55em;top:-.6em;width:1.25em;height:1.25em;transform-origin:85% 85%}
 /* 꽃망울: 둥근 알약 명패 양옆에 꽃봉오리 */
-.chosen-title.chosen-title[data-title-tier=bud]{margin-inline:.85em;border:1.5px solid #e8a2b0;border-bottom-width:2.5px;border-radius:999px;padding-inline:9px 13px}
+.chosen-title.chosen-title[data-title-tier=bud]{border:1.5px solid #e8a2b0;border-bottom-width:2.5px;border-radius:999px;padding-inline:9px 13px}
 .chosen-title.chosen-title[data-title-tier=bud]:after{inset:-3px -4px;border:1px solid #f3cbd3;border-radius:999px}
 .chosen-title[data-title-tier=bud] .tf-l,.chosen-title[data-title-tier=bud] .tf-r{top:50%;width:.95em;height:1.55em;margin-top:-.85em;transform-origin:50% 95%}
 .chosen-title[data-title-tier=bud] .tf-l{left:-1.05em;rotate:-24deg}.chosen-title[data-title-tier=bud] .tf-r{right:-1.05em;rotate:24deg}
@@ -143,13 +143,13 @@
 .chosen-title[data-title-tier=star] .tf-c1{left:-.6em;top:-.6em}.chosen-title[data-title-tier=star] .tf-c2{right:-.6em;top:-.6em;scale:.75}
 .chosen-title[data-title-tier=star] .tf-c3{left:-.6em;bottom:-.6em;scale:.75}.chosen-title[data-title-tier=star] .tf-c4{right:-.6em;bottom:-.6em}
 /* 신비: 잎 날개를 편 잎 모양 명패, 청록·보라 물감 테두리 */
-.chosen-title.chosen-title[data-title-tier=mystic]{margin-inline:1.25em;border:2px solid transparent;border-radius:16px 5px 16px 5px;background:linear-gradient(120deg,#f4fbf8,#eef0fd 60%,#fbf3fb) padding-box,linear-gradient(120deg,#46b3b0,#9f93d6 50%,#46b3b0) border-box;box-shadow:0 0 0 3px #dff3ef99,0 3px 8px #4b5aa022}
+.chosen-title.chosen-title[data-title-tier=mystic]{border:2px solid transparent;border-radius:16px 5px 16px 5px;background:linear-gradient(120deg,#f4fbf8,#eef0fd 60%,#fbf3fb) padding-box,linear-gradient(120deg,#46b3b0,#9f93d6 50%,#46b3b0) border-box;box-shadow:0 0 0 3px #dff3ef99,0 3px 8px #4b5aa022}
 .chosen-title.chosen-title[data-title-tier=mystic]:after{inset:-6px -7px;border:1.5px dashed #9f93d6aa;border-radius:20px 8px 20px 8px}
 .chosen-title.chosen-title[data-title-tier=mystic]:before{inset:-8px -12px;background:radial-gradient(ellipse,#bfe8de,transparent 70%);opacity:.7}
 .chosen-title[data-title-tier=mystic] .tf-l,.chosen-title[data-title-tier=mystic] .tf-r{top:50%;width:1.55em;height:1.45em;margin-top:-.85em}
 .chosen-title[data-title-tier=mystic] .tf-l{left:-1.45em;transform-origin:100% 60%}.chosen-title[data-title-tier=mystic] .tf-r{right:-1.45em;transform-origin:0 60%}
 /* 숲의 전설: 베리꽃 왕관과 금박을 두른 입체 명패, 금빛 날개 */
-.chosen-title.chosen-title[data-title-tier=legend]{margin:.95em 1.35em 0;border:2px solid #c99532;border-radius:12px;background:linear-gradient(0deg,#ffe3a1 0,#fff6dc var(--title-fill,35%),#fffdf5 calc(var(--title-fill,35%) + 18%)),#fffdf5;box-shadow:inset 0 1.5px #fff,inset 0 -2.5px #e7b955,0 0 0 2px #fff3d8,0 0 0 3.5px #c99532,0 4px 9px #8f641740}
+.chosen-title.chosen-title[data-title-tier=legend]{margin-top:.95em;border:2px solid #c99532;border-radius:12px;background:linear-gradient(0deg,#ffe3a1 0,#fff6dc var(--title-fill,35%),#fffdf5 calc(var(--title-fill,35%) + 18%)),#fffdf5;box-shadow:inset 0 1.5px #fff,inset 0 -2.5px #e7b955,0 0 0 2px #fff3d8,0 0 0 3.5px #c99532,0 4px 9px #8f641740}
 .chosen-title.chosen-title[data-title-tier=legend]:after{inset:-7px -8px;border:1px solid #e9c97b;border-radius:17px}
 .chosen-title.chosen-title[data-title-tier=legend]:before{inset:-12px -16px;background:radial-gradient(ellipse,#ffe7a6,#f6b2bf55 45%,transparent 72%);opacity:.8}
 .chosen-title[data-title-tier=legend]>b{border-color:#c99532}
@@ -181,4 +181,30 @@
 /* 가벼운 화면·동작 줄이기: 움직임만 멈추고 외곽 형태로 단계를 구별해요. */
 @media(prefers-reduced-motion:reduce){.chosen-title .title-frame>.tf,.chosen-title[data-title-tier]{animation:none!important}}
 .plaza-nameplate .chosen-title[data-title-tier=legend]{margin-top:.85em}
-.title-catalog .chosen-title[data-title-tier=mystic],.title-catalog .chosen-title[data-title-tier=legend]{margin-inline:1.1em}
+/* 장식은 명패 바깥 여백에만: 명패 안쪽 폭·글자 크기는 전과 같아요. 이름은 단어 단위로만 줄을 바꿔요. */
+.title-catalog .chosen-title .title-word,.plaza-nameplate .chosen-title .title-word,.title-preview .chosen-title .title-word{word-break:keep-all;overflow-wrap:normal}
+.title-catalog>button{overflow:visible}
+.title-catalog .chosen-title[data-title-tier=bud] .tf-l{left:-.8em}.title-catalog .chosen-title[data-title-tier=bud] .tf-r{right:-.8em}
+.title-catalog .chosen-title[data-title-tier=mystic] .tf-l,.title-catalog .chosen-title[data-title-tier=legend] .tf-l{left:-1.05em;width:1.2em}
+.title-catalog .chosen-title[data-title-tier=mystic] .tf-r,.title-catalog .chosen-title[data-title-tier=legend] .tf-r{right:-1.05em;width:1.2em}
+
+/* 폰에서는 친구 칭호 글자를 숨기므로(forest-hud.css), 친구 이름표 자체에 단계 외곽을 입혀 멀리서도 구별해요. */
+@media (max-width:600px),(max-height:500px){
+ #game .plaza-nameplate:not(.is-self)[data-title-tier]>strong{position:relative;overflow:visible}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier]>strong:before,#game .plaza-nameplate:not(.is-self)[data-title-tier]>strong:after{content:'';position:absolute;top:50%;width:13px;height:13px;margin-top:-7px;background:center/contain no-repeat;pointer-events:none}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=sprout]>strong{border:1.5px solid #9cc77c;border-radius:10px 10px 10px 4px}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=sprout]>strong:before{left:-6px;top:-4px;margin:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17C2 9 8 3 17 3c0 9-6 15-14 14Z' fill='%23a9cf73' stroke='%234f7d4c' stroke-width='1.5'/%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=sprout]>strong:after{display:none}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=bud]>strong{border:1.5px solid #e8a2b0;border-radius:999px}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=bud]>strong:before{left:-9px;width:9px;height:15px;margin-top:-8px;rotate:-20deg;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 26'%3E%3Cpath d='M8 17c-5 0-7 3-7 6 4 0 7-2 7-6Zm0 0c5 0 7 3 7 6-4 0-7-2-7-6Z' fill='%238cc26a' stroke='%234f7d4c' stroke-width='1.1'/%3E%3Cpath d='M8 2c4.5 4 5.5 10 0 15-5.5-5-4.5-11 0-15Z' fill='%23e9788b' stroke='%239c4558' stroke-width='1.3'/%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=bud]>strong:after{right:-9px;width:9px;height:15px;margin-top:-8px;rotate:20deg;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 26'%3E%3Cpath d='M8 17c-5 0-7 3-7 6 4 0 7-2 7-6Zm0 0c5 0 7 3 7 6-4 0-7-2-7-6Z' fill='%238cc26a' stroke='%234f7d4c' stroke-width='1.1'/%3E%3Cpath d='M8 2c4.5 4 5.5 10 0 15-5.5-5-4.5-11 0-15Z' fill='%23e9788b' stroke='%239c4558' stroke-width='1.3'/%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=star]>strong{border:2px solid #d9a441;outline:1.5px solid #e9c97b;outline-offset:2px;border-radius:8px;background:linear-gradient(120deg,#fffdf3,#fff3d2)}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=star]>strong:before{left:-7px;top:-5px;margin:0;width:10px;height:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 .5 8.7 5.3 13.5 7 8.7 8.7 7 13.5 5.3 8.7.5 7l4.8-1.7Z' fill='%23f2be58' stroke='%23946a1e' stroke-width='1'/%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=star]>strong:after{right:-7px;top:auto;bottom:-5px;margin:0;width:10px;height:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 .5 8.7 5.3 13.5 7 8.7 8.7 7 13.5 5.3 8.7.5 7l4.8-1.7Z' fill='%23f2be58' stroke='%23946a1e' stroke-width='1'/%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=mystic]>strong{border:2px solid transparent;border-radius:12px 4px 12px 4px;background:linear-gradient(#f4fbf8,#eef0fd) padding-box,linear-gradient(120deg,#46b3b0,#9f93d6,#46b3b0) border-box}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=mystic]>strong:before{left:-15px;width:16px;height:15px;margin-top:-9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 26'%3E%3Cg%3E%3Cg stroke='%233f5f6a' stroke-width='1.2'%3E%3Cpath d='M26 15C18 15 9 10 3 3c9-1 18 3 23 12Z' fill='%2367c5c3'/%3E%3Cpath d='M26 16C17 18 8 17 1 12c8-3 18-2 25 4Z' fill='%239f93d6'/%3E%3Cpath d='M26 17c-7 4-15 7-22 6 5-5 14-8 22-6Z' fill='%23bfe8de'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=mystic]>strong:after{right:-15px;width:16px;height:15px;margin-top:-9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 26'%3E%3Cg transform='translate%2828 0%29 scale%28-1 1%29'%3E%3Cg stroke='%233f5f6a' stroke-width='1.2'%3E%3Cpath d='M26 15C18 15 9 10 3 3c9-1 18 3 23 12Z' fill='%2367c5c3'/%3E%3Cpath d='M26 16C17 18 8 17 1 12c8-3 18-2 25 4Z' fill='%239f93d6'/%3E%3Cpath d='M26 17c-7 4-15 7-22 6 5-5 14-8 22-6Z' fill='%23bfe8de'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=legend]>strong{margin-top:9px;border:2px solid #c99532;border-radius:10px;background:linear-gradient(0deg,#ffe3a1,#fffdf5 70%);box-shadow:inset 0 1px #fff,0 0 0 1.5px #fff3d8,0 0 0 3px #c99532,0 3px 6px #8f641740}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=legend]>strong:before{left:-16px;width:17px;height:16px;margin-top:-9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 26'%3E%3Cg%3E%3Cg stroke='%238f6417' stroke-width='1.2'%3E%3Cpath d='M26 15C18 15 9 10 3 3c9-1 18 3 23 12Z' fill='%23f2be58'/%3E%3Cpath d='M26 16C17 18 8 17 1 12c8-3 18-2 25 4Z' fill='%23ffe2a0'/%3E%3Cpath d='M26 17c-7 4-15 7-22 6 5-5 14-8 22-6Z' fill='%23f6b2bf'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+ #game .plaza-nameplate:not(.is-self)[data-title-tier=legend]>strong:after{left:50%;right:auto;top:-13px;margin:0 0 0 -12px;width:24px;height:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24'%3E%3Cpath d='M12 22 9 9l7 5 8-11 8 11 7-5-3 13Z' fill='%23f2be58' stroke='%238f6417' stroke-width='1.4'/%3E%3Cg fill='%23e9788b' stroke='%239c4558'%3E%3Ccircle cx='24' cy='12' r='3.4'/%3E%3C/g%3E%3C/svg%3E")}
+}
