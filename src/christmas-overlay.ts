@@ -1,3 +1,4 @@
+import { frost, snowBanks, iceLines, winterLamp, fountainWater } from './winter-scenery';
 import { classic, winterSky, tile } from './watercolor';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,7 +9,7 @@ import { MARKET_SCALE, MARKET_SHOPS, POSTBOX_SPOT, VILLAGE_SPOTS } from './villa
 export const TREE_SPOT = { x: -8.5, z: -11 } as const;
 export const SIGN_SPOT = { x: -8.8, y: 2, z: -8.6 } as const;
 
-type Options = { market: boolean; dog: T.Group | null; characters: T.Group[]; camera: T.Camera; sign: (parent: T.Object3D) => () => void };
+type Options = { lights:T.Vector3[]; market: boolean; dog: T.Group | null; characters: T.Group[]; camera: T.Camera; sign: (parent: T.Object3D) => () => void };
 
 /** Temporary scenery only. All attachments, materials and lighting changes are owned here. */
 export class ChristmasOverlay {
@@ -20,6 +21,7 @@ export class ChristmasOverlay {
   private cleanups: (() => void)[] = [];
   private attachments: T.Group[] = [];
   private bulbs: T.MeshStandardMaterial[] = [];
+  private glitter?: T.InstancedMesh;
   private snow: T.InstancedMesh;
   private dummy = new T.Object3D();
   private camera: T.Camera;
@@ -36,11 +38,20 @@ export class ChristmasOverlay {
       o.color.lerp(new T.Color(o instanceof T.DirectionalLight ? 0xffd9b0 : 0xe7e7ff), .32);
       this.cleanups.push(() => { o.color.copy(color); });
     });
-    const red = this.material(0xba3841), white = this.material(0xfff8e8);
+    const red = this.material(0xc8434b), white = this.material(0xfff8e8);
     const sphere = new T.SphereGeometry(1, 10, 6);
     const ball = (parent: T.Object3D, material: T.Material, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) => {
       const m = this.mesh(parent, sphere, material, x, y, z); m.scale.set(sx, sy, sz); return m;
     };
+    const bank = this.material(0xf6efe4);
+    snowBanks(options.market, (x,z,w,h,d) => {
+      ball(this.root,bank,x,.01,z,w,h,d);
+    });
+    if (!options.market) {
+      const ice = iceLines(), glint = new T.LineBasicMaterial({color:0xf1ffff,transparent:true,opacity:.52,depthWrite:false});
+      this.geometries.add(ice); this.materials.push(glint);
+      this.root.add(new T.LineSegments(ice,glint));
+    }
     const hat = (parent: T.Object3D, y: number, radius: number) => {
       const g = new T.Group(); g.name = 'christmas-santa-hat'; g.position.y = y; g.rotation.z = -.16; parent.add(g);
       this.mesh(g, new T.ConeGeometry(radius, radius * 1.65, 12), red, 0, radius * .8, 0).rotation.z = -.12;
@@ -83,7 +94,7 @@ export class ChristmasOverlay {
     const ribbonGold = flat(0xf6d77a), ribbonRed = flat(0xc8303e);
     const place = (o: T.Object3D, x: number, y: number, z: number, parent: T.Object3D = this.root) => { o.position.set(x, y, z); parent.add(o); return o; };
     // 트리: 5단으로 층이 보이게, 위로 갈수록 좁고 밝게. 단 끝마다 눈, 구슬은 단마다 몇 개만 크게.
-    const pineTiers = [flat(0x2c5e3c), flat(0x336b43), flat(0x3b784a), flat(0x438552), flat(0x4c925a)];
+    const pineTiers = [flat(0x2f5d50), flat(0x336b43), flat(0x3b784a), flat(0x438552), flat(0x4c925a)];
     const skirt = flat(0xb8343f), skirtTrim = flat(0xf7efe0);
     const tree3d = (x: number, z: number, s: number) => {
       const g = new T.Group(); g.name = 'christmas-tree'; place(g, x, 0, z); g.scale.setScalar(s);
@@ -104,6 +115,21 @@ export class ChristmasOverlay {
       });
       return g;
     };
+    // Layered firs behind the back fence leave the school and shop doors visible.
+    const needles = new T.ConeGeometry(1,1,10);
+    for (const side of [-1,1]) for (const [x,z,s] of [[7.8,-18.4,1.12],[10,-18.6,.78],[19.4,-18,1.36],[21.6,-17,.92]]) {
+      const fir = new T.Group();
+      place(fir,side*x,0,z+(options.market?1:0)); fir.scale.setScalar(s);
+      this.mesh(fir,new T.CylinderGeometry(.13,.22,1,7),bark,0,.5,0);
+      ball(fir,bank,0,.04,0,1.3,.33,1.1);
+      for(let i=0;i<3;i++){
+        const y=.56+i*.86, r=1.32-i*.27, h=1.85-i*.12;
+        const bough=this.mesh(fir,needles,pineTiers[i],0,y+h/2,0);
+        bough.scale.set(r,h,r); bough.rotation.y=i*.42;
+        const cap=this.mesh(fir,needles,snowCap,0,y+h*.65,0);
+        cap.scale.set(r*.82,h*.78,r*.82); cap.rotation.y=i*.42;
+      }
+    }
     const snowman3d = (x: number, z: number, s: number, turn: number) => {
       const g = new T.Group(); g.name = 'christmas-snowman'; place(g, x, 0, z); g.scale.setScalar(s); g.rotation.y = turn;
       ball(g, snowCap, 0, .55, 0, .58); ball(g, snowCap, 0, 1.3, 0, .42); ball(g, snowCap, 0, 1.92, 0, .3);
@@ -197,7 +223,18 @@ export class ChristmasOverlay {
         bulbs.computeBoundingSphere(); parent.add(bulbs);
       }
     });
+    if (!low) {
+      const halos = options.lights.map(p => p.clone().add(new T.Vector3(0,.18,.32)));
+      for (const [parent,positions] of bulbPositions) {
+        parent.updateWorldMatrix(true,false);
+        positions.forEach(p => halos.push(p.clone().applyMatrix4(parent.matrixWorld)));
+      }
+      this.lightPoints(halos, options.lights.length);
+    }
     this.batch(this.root);
+    this.root.traverse(o=>{
+      if (o instanceof T.Mesh && o.material===bank) o.receiveShadow=true;
+    });
     if (!options.market) {
       this.cleanups.push(options.sign(this.root));
       const plaque = this.root.getObjectByName('표지판: 메리 크리스마스')!;
@@ -216,6 +253,34 @@ export class ChristmasOverlay {
     this.root.add(this.snow); scene.add(this.root); this.update(0, new T.Vector3());
   }
 
+  private lightPoints(halos:T.Vector3[], lamps:number) {
+    const canvas=document.createElement('canvas'); canvas.width=canvas.height=64;
+    const ctx=canvas.getContext('2d')!, glow=ctx.createRadialGradient(32,32,0,32,32,32);
+    glow.addColorStop(0,'#fff'); glow.addColorStop(.24,'#ffffff88'); glow.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=glow; ctx.fillRect(0,0,64,64);
+    const map=new T.CanvasTexture(canvas); this.textures.push(map);
+    const plane=new T.PlaneGeometry(); this.geometries.add(plane);
+    const amber=new T.MeshBasicMaterial({map,color:0xffc77a,transparent:true,opacity:.68,blending:T.AdditiveBlending,depthWrite:false});
+    this.materials.push(amber);
+    const lights=new T.InstancedMesh(plane,amber,halos.length);
+    lights.name='winter-glow';
+    const at=new T.Object3D();
+    at.lookAt(18,25,24);
+    halos.forEach((p,i)=>{
+      at.position.copy(p); at.scale.setScalar(i<lamps?2.45:1.12); at.updateMatrix(); lights.setMatrixAt(i,at.matrix);
+    });
+    this.root.add(lights);
+    if(this.reduced) return;
+    const star=new T.Shape();
+    for(let i=0;i<8;i++){
+      const r=i%2?.19:1, a=i*Math.PI/4;
+      if(i) star.lineTo(r*Math.cos(a),r*Math.sin(a)); else star.moveTo(r,0);
+    }
+    const crystal=new T.ShapeGeometry(star), white=new T.MeshBasicMaterial({color:0xfffdf0,side:T.DoubleSide});
+    this.geometries.add(crystal); this.materials.push(white);
+    this.glitter=new T.InstancedMesh(crystal,white,72);
+    this.glitter.name='winter-sparkles'; this.glitter.frustumCulled=false; this.root.add(this.glitter);
+  }
   private material(color: number) {
     const material = new T.MeshStandardMaterial({ color, roughness: .95 }); this.materials.push(material); return material;
   }
@@ -242,24 +307,36 @@ export class ChristmasOverlay {
         const original = o.material; original.color.getHSL(hsl); bounds.setFromObject(o);
         // 연못·분수 물(파란빛)은 눈으로 덮지 않고 살짝 언 물빛만 줘요.
         const kind = original.userData.wcGround;
-        const water = kind ? kind === 'water' : hsl.h > .45 && hsl.h < .72 && hsl.s > .15;
+        const color=original.color.getHex();
+        const lamp=winterLamp(color);
+        const water=kind==='water' || fountainWater.has(color) || [0x86d3d0,0x5fb5c4,0x4fa3b8].includes(color);
         const ground = !water && bounds.max.y < .4 && bounds.min.y < .25;
-        const foliage = !water && hsl.h > .16 && hsl.h < .46 && hsl.s > .12;
-        if (ground || foliage || water) {
-          const key = original.uuid + (water ? '-water' : ground ? '-ground' : '-foliage'); let winter = tint.get(key);
+        const foliage = !water && !lamp && !kind && hsl.h > .16 && hsl.h < .46 && hsl.s > .12;
+        if (ground || foliage || water || lamp) {
+          const key = original.uuid + (lamp ? '-lamp' : water ? '-water' : ground ? '-ground' : '-foliage');
+          let winter = tint.get(key);
           if (!winter) {
-            winter = original.clone(); winter.userData = kind ? {wcGround:kind} : {};
-            if (ground && kind === 'grass' && original.map) {
-              winter.map = tile('snow',original.map.repeat.x*8,original.map.repeat.y*8);
-              winter.color.setHex(0xe2efd5);
+            winter = original.clone();
+            if (lamp) {
+              winter.color.setHex(0xffc77a); winter.emissive.setHex(0xff9c42); winter.emissiveIntensity=.68;
+            } else if(water) {
+              winter.color.setHex(kind==='water'?0xade8ef:0x54c6d1);
+              winter.roughness=.19; winter.emissive.setHex(0x124359);
+            } else if (ground && (kind === 'grass' || (!kind && foliage))) {
+              if(original.map && kind==='grass') winter.map = tile('snow',original.map.repeat.x*8,original.map.repeat.y*8);
+              winter.color.setHex(0xffffff);
               winter.userData.snowfield=true;
-            } else if (ground && kind === 'path') winter.color.setHex(0xe2a38f).lerp(original.color,.32);
-            else if (ground && kind === 'sand') winter.color.setHex(0xe4c7b3);
+              frost(winter,'snow');
+            } else if (ground && kind === 'path') winter.color.setHex(original.userData.wcAcross?0xd4aa88:0xe4c29e);
+            else if (ground && kind === 'sand') winter.color.setHex(0xb9c7e3);
             else if (ground && kind === 'dirt') winter.color.setHex(0x976f59);
-            else if (!classic && ground && !kind && hsl.h < .16 && hsl.s > .12) {
-              winter.color.lerp(new T.Color(0xd7b995),.48);
-            } else if (ground && kind) winter.color.lerp(new T.Color(0xb5c9dd),.52);
-            else winter.color.lerp(new T.Color(water ? 0xd8eef6 : ground ? 0xf5f5f0 : 0xe7efec), water ? .3 : ground ? .94 : .72);
+            else if (foliage) {
+              winter.color.setHex(0x2f5d50).lerp(original.color,.13);
+              winter.flatShading=false;
+              frost(winter,'canopy');
+            } else if (ground && !kind && hsl.h < .16 && hsl.s > .12) {
+              winter.color.lerp(new T.Color(0xd7b995),classic?.26:.48);
+            } else winter.color.lerp(new T.Color(0xf6efe4),.7);
             tint.set(key, winter); this.materials.push(winter);
           }
           this.originals.push({ mesh: o, material: original }); o.material = winter;
@@ -272,10 +349,21 @@ export class ChristmasOverlay {
   update(time: number, player: T.Vector3) {
     if (!this.low && !this.reduced) this.bulbs.forEach((m, i) => { m.emissiveIntensity = 1.1 + Math.sin(time * 1.35 + i * 1.6) * .28; });
     if (this.reduced) return;
+    if(this.glitter){
+      this.dummy.quaternion.copy(this.camera.quaternion);
+      for(let i=0;i<this.glitter.count;i++){
+        const pulse=Math.max(0,Math.sin(time*1.85+i*7.1));
+        this.dummy.position.set(21*Math.sin(i*17.3),.095,17*Math.cos(i*4.7));
+        this.dummy.scale.setScalar(.105*pulse**6); this.dummy.updateMatrix();
+        this.glitter.setMatrixAt(i,this.dummy.matrix);
+      }
+      this.glitter.instanceMatrix.needsUpdate=true;
+      this.dummy.quaternion.identity();
+    }
     for (let i = 0; i < this.snow.count; i++) {
-      const p = seasonalParticleAt('snow', time * .72, i, 26);
+      const p = seasonalParticleAt('snow', time * (.52+.11*(i%5)), i, 26);
       this.dummy.position.set(player.x + p.x, p.y, player.z + p.z);
-      this.dummy.scale.setScalar(p.scale * p.opacity); this.dummy.updateMatrix(); this.snow.setMatrixAt(i, this.dummy.matrix);
+      this.dummy.scale.setScalar(p.scale * p.opacity * (.78+.19*(i%4))); this.dummy.updateMatrix(); this.snow.setMatrixAt(i, this.dummy.matrix);
     }
     this.snow.instanceMatrix.needsUpdate = true;
   }

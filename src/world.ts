@@ -51,6 +51,7 @@ import { VILLAGE_THEMES, villageThemeId, type VillageTheme } from './villages';
 import type { AmbienceScene } from './ambience';
 import { STORYBOOK_LIGHTING, storybookMaterial, seasonalParticleAt } from './storybook-art';
 import { StorybookScene, leafMaterial } from './storybook-scene';
+import { winterLamp } from "./winter-scenery";
 import { ChristmasOverlay, SIGN_SPOT } from './christmas-overlay';
 import { buildFinanceForestScene, financeForestGateModel, FINANCE_FOREST_GATE_SPOT, FINANCE_FOREST_SPOTS } from './finance-forest-world';
 
@@ -653,6 +654,7 @@ export class World {
   private keys = new Set<string>(); private stick = { x: 0, z: 0 }; private clock = new T.Clock(); private time = 0; private vy = 0; private grounded = true;
   private particles: { mesh: T.Mesh; v: T.Vector3; life: number }[] = []; private lastSafe = new T.Vector3(0, 0, 8); private follow = new T.Vector3(0, 0, 1);
   private weatherKind: 'none' | 'rain' | 'snow' | 'leaves' | 'fireflies' = 'none';
+  private winterLights: T.Vector3[] = [];
   private christmas: ChristmasOverlay | null = null;
   private ambienceScene: AmbienceScene | null = null;
   private lowQuality = false;
@@ -1071,6 +1073,12 @@ export class World {
       if (ok) tops.push(child);
     }
     this.scene.updateMatrixWorld(true);
+    // Window centres are lost once static scenery is merged by material.
+    this.winterLights = [];
+    if (this.stage === 0 && !this.inRoom && !this.inAcademy) this.scene.traverse(o => {
+      if (o instanceof T.Mesh && o.material instanceof T.MeshStandardMaterial && winterLamp(o.material.color.getHex()))
+        this.winterLights.push(new T.Vector3().setFromMatrixPosition(o.matrixWorld));
+    });
     const groups = new Map<string, T.Mesh[]>();
     for (const top of tops) top.traverse(o => {
       if (!(o instanceof T.Mesh) || o instanceof T.InstancedMesh) return;
@@ -1793,7 +1801,7 @@ export class World {
     this.christmas?.dispose(); this.christmas = null;
     if (on) this.christmas = new ChristmasOverlay(this.scene, this.lowQuality,
       new Set<T.Object3D>([this.player, ...this.entities.filter(e => !e.id.startsWith('tree')).map(e => e.mesh), ...this.coins.map(c => c.mesh), ...(this.petModel ? [this.petModel] : []), ...(this.weatherMesh ? [this.weatherMesh] : []), ...(this.astralGateway ? [this.astralGateway] : [])]),
-      { market: this.isPublicMarket, dog: this.isPublicPlaza ? this.hallGuideDog : null, camera: this.camera,
+      { lights: this.winterLights, market: this.isPublicMarket, dog: this.isPublicPlaza ? this.hallGuideDog : null, camera: this.camera,
         characters: ['guide', 'arena'].flatMap(id => this.entities.filter(e => e.id === id).map(e => e.mesh)),
         sign: parent => this.sign(parent, '메리 크리스마스', SIGN_SPOT.x, SIGN_SPOT.y + .45, SIGN_SPOT.z, 3.4, '#a5343d', true) });
     this.setWeather(this.ambienceScene);

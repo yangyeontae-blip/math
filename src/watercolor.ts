@@ -97,10 +97,14 @@ function syncSky(scene:T.Scene) {
   const state=scenes.get(scene);
   if (!state || typeof document==='undefined') return;
   const layer=layers.get(scene), theme=skies[state.sky];
-  if (scene.fog) scene.fog.color.setHex(look==='classic'?state.fog:horizon[theme]);
+  const sunset = state.sky === 0xe4e6ee && look !== 'classic';
+  if (scene.fog) scene.fog.color.setHex(sunset ? 0xf3cfba : look==='classic'?state.fog:horizon[theme]);
   if (layer) {
     layer.style.backgroundColor='#'+state.sky.toString(16).padStart(6,'0');
     layer.dataset.look=look;
+    layer.style.backgroundImage = sunset ? 'linear-gradient(#94b9db, #ffcfac 58%, #f6efe4)' : '';
+    const picture = layer.firstElementChild as HTMLImageElement | null;
+    if (picture) picture.style.opacity = sunset && look !== 'weak' ? '.66' : '';
     scene.background=null;
   }
   const url=look==='classic' ? '' : art+'bg_'+theme+(state.low || mobile() ? '_1024.jpg' : '.webp');
@@ -123,6 +127,7 @@ function syncSky(scene:T.Scene) {
     state.texture=texture;
     if (!layer) { scene.background=texture; return; }
     // Keep the previous picture visible until the next one is ready.
+    if (sunset && look !== 'weak' && texture.image?.style) texture.image.style.opacity = '.66';
     layer.replaceChildren(texture.image);
     layer.classList.add('wc-ready');
   },undefined,()=>{if(current()){layer?.replaceChildren(); state.url=undefined;}});
