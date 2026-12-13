@@ -138,6 +138,8 @@ import './identity-ui.css';
 import './art-fixes.css';
 import './battle-skin.css';
 import './forest-hud.css';
+import './start-forest.css';
+import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 
 const CLIENT_BUILD = '2026-12-03.feedback-fixes.1';
@@ -559,7 +561,7 @@ function syncShadows() {
 }
 let combo = 0; // 처음에 바로 맞힌 문제가 이어진 수(표시와 소리만 바뀌고 보상은 그대로예요)
 let storageError = false, staleSaveError = false, sessionExpired = false, sessionElapsed = 0, sessionCorrect = 0, sessionWrong = 0;
-const OUTFIT_ICONS = ['🌿', '🌈', '🍃', '☁️', '🌸', '🌟', '🌙', '👑', '🍓', '🐥', '🐰', '🌰', '🐱', '🐑', '🐸', '🧚', '🌻', '🐝', '🍑', '✴️', '🛡️', '🫖', '🧑‍🚀', '🍰', '🐇', '👑', '🛡️', '🔮', '🪶', '🛡️', '🌠', '🧭'];
+const OUTFIT_ICONS = ['🌿', '🌈', '🍃', '☁️', '🌸', '🌟', '🌙', '👑', '🍓', '🐥', '🐰', '🌰', '🐱', '🐑', '🐸', '🧚', '🌻', '🐝', '🍑', '✴️', '🛡️', '🫖', '🧑‍🚀', '🍰', '🐇', '👑', '🛡️', '🔮', '🪶', '🛡️', '🌠', '🧭', '☀️', '🎼', '🪶', ...V2_OUTFITS.map(o=>o.icon)];
 type CurriculumRegion = GradeRegion;
 const GRADE3_SEMESTER1: CurriculumRegion[] = [
   { id: 'addition', icon: '🍎', name: '사과 덧셈숲', short: '세 자리 수의 덧셈과 받아올림', className: 'addition', semester: '1학기' },
@@ -803,9 +805,18 @@ async function showReturningPreview(s:Save){
 }
 function showStart() {
   stopAmbienceCycle(); if (world!) { world.setActive(false); } disposeStartPreviews(); $('#hud').hidden = true; $('#start-screen').hidden = false;
-  $('#start-screen').innerHTML = `<section class="welcome-card">
+  const still = saved?.settings.lowQuality || navigator.hardwareConcurrency <= 4 ||
+    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+  $('#start-screen').classList.toggle('still-forest', !!still);
+  $('#start-screen').innerHTML = `<div class="forest-landscape" aria-hidden="true">
+    <svg width="0" height="0" focusable="false"><filter id="crayon-edge">
+      <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter></svg>
+    ${Array.from({length: 16}, (_, i) => `<i style="left:${(i*37+4)%100}%;top:${(i*23+6)%95}%;animation-delay:-${i*1.7}s"></i>`).join('')}
+  </div><section class="welcome-card">
     <div class="start-story"><div class="start-wordmark"><span class="logo-mark" aria-hidden="true">${uiIcon('leaf')}</span> BERRY FOREST · 모험 수첩</div>
-      <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1>베리의 숲<br><span>모험학교</span></h1>
+      <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1><b>베리</b>의 숲<br><span>모험학교</span></h1>
       <p class="intro">수학으로 작은 약속을 풀어 보세요.</p>
       <div class="start-trail" aria-hidden="true">${uiIcon('compass')}<span></span>${uiIcon('book')}<span></span>${uiIcon('home')}</div>
       <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p>
@@ -1008,10 +1019,25 @@ function openGuide() {
   rememberMenu('help', openGuide);
   navPage('도움말', '<div class="nav-intro"><h3>수학숲에서 시작하는 모험</h3><p>아래쪽 메인 입구에서 내 학년의 수학숲을 탐험해요. 광장에서는 학년과 관계없이, 수학숲에서는 같은 학년·숲·단계의 친구들을 만나요. 모험학교에서 직업과 스킬을 배우고, 상점과 나의 집도 둘러보세요.</p></div><div class="nav-section"><h3>어디에 있나요?</h3><p>이야기 의뢰 → <b>수학숲으로 모험하기</b><br>방·정원·주민 → <b>나의 집</b><br>오늘의 미션 → <b>오늘의 모험</b><br>발견·친구·학습 기록 → <b>모험 수첩</b><br>운영자 소식 → <b>광장 입구 공지판</b></p><p>PC: 방향키 또는 WASD로 이동, E로 대화, Space로 점프해요.<br>휴대폰: 왼쪽 조이스틱으로 이동하고 가까이 가서 대화 버튼을 눌러요.</p></div><div class="nav-section"><h3>세 걸음이면 시작해요</h3><p>① 조이스틱·방향키로 이동 → ② 가까이서 E·대화 → ③ 지도에서 목적지를 골라요.<br>직업은 레벨 10에 선택하고 30·60·100·200에 전직해요. 학교에서 무료 실습을 마치면 돼요.<br>친구와 대화하려면 중앙 광장의 💬 광장 대화를 눌러요.<br>화면 접기는 큰 정보를 숨기고, 시야의 넓게는 게임 속 풍경을 더 보여줘요.</p></div><button class="secondary wide" data-nav="school">모험학교로 · 전직과 수련</button><button class="secondary wide" data-nav="chat">중앙 광장에서 대화 열기</button><button class="secondary wide" data-nav="hall">🏆 명예의 전당 · 레벨·베리 부자</button><button class="primary wide" data-nav="map">지도 펼치기</button>',{map:openNavigation,hall:()=>hall.show(),school:enterAcademy,chat:()=>{closeModal();switchStage(0);plaza.sync();document.querySelector<HTMLButtonElement>('#plaza-chat-toggle')?.click();}});
 }
+function setLightGraphics(low: boolean) {
+  if (!state) return;
+  state.settings.lowQuality = low;
+  refresh();
+  world.quality(low);
+  world.setWeather(null);
+  refreshAmbience();
+  persist();
+}
+
 async function loadWorld(lowQuality:boolean) {
   if (world!) return;
   try {
     const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
+    const dialog = $<HTMLDialogElement>('#modal');
+    world.onFrameSeconds = frameHint(
+      () => !!state && !state.settings.lowQuality && !battle && !dialog.open && !world.paused && !document.hidden,
+      () => setLightGraphics(true),
+    );
     mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{if(state)state.settings.lowQuality=true;world.quality(true);refresh();},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
     world.onCollect = id => { if (!state) return; const value = collectBerry(state, id); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🍓 베리 +${value}`); };
     world.onStar = id => { if (!state || !collectExpeditionStar(state, id)) return; audio.play('berry'); refresh(); persist(); toast(`✦ 별빛 표식 ${state.expedition.active!.stars.length} / 3`); };
@@ -1826,24 +1852,29 @@ function continueFriendBattle() {
 }
 function exitBattle() { if (battle?.encounter.arena) toast(`시합 ${battle.score}점 · 받은 보상은 저장했어요.`); battle = null; persist(); if (sessionExpired) { showSessionSummary(); return; } closeModal(); }
 
+import {V2_START, v2Banner, v2Order, V2_OUTFITS} from './v2-collection';
+function collectionOrder(kind: keyof typeof V2_START, id: number, ids: number[]) {
+  return v2Order(kind,id,skywardShopOrder(kind,id,ids));
+}
 function openShop(kind: 'weapon' | 'outfit', selectedId?: number) {
   if (!state) return;
   rememberMenu(`shop:${kind}`, () => openShop(kind, selectedId));
   state.tutorial.shop = true; refresh(); persist();
   const s = state, items = kind === 'weapon' ? WEAPONS : OUTFITS, owned = kind === 'weapon' ? s.weapons : s.outfits;
   const id = selectedId ?? s[kind], item = items[id], level = owned[id], wearing = s[kind] === id;
-  const cards = skywardShopOrder(kind,id,items.map((_,i)=>i)).map(i => {
+  const cards = collectionOrder(kind,id,items.map((_,i)=>i)).map(i => {
     const it=items[i];
     const itemLevel = owned[i], hasItem = itemLevel !== undefined, active = s[kind] === i;
     const source=worldTwoEquipmentSource(kind,i);
     return `<button class="item-card ${i === id ? 'selected' : ''} ${active ? 'is-active' : ''}" ${itemSlotAttributes(kind,i)} data-item="${i}" aria-pressed="${i === id}"><span class="item-swatch" style="--item-color:${itemColor(it.color)}">${itemSlotArt(kind,i,itemLevel,active)}</span><strong>${it.name}</strong><small>${itemCardMeta(s,kind,i,hasItem,source)}</small></button>`;
   }).join('');
-  const effect = kind === 'weapon' ? `<p>${weaponExplanation(id, level ?? 0)}</p>` : `${outfitEffectBadges(id)}<p><b>${OUTFITS[id].desc}</b><br>${OUTFITS[id].effect}</p>`;
+  const effect = kind === 'weapon' ? `<p>${"desc" in WEAPONS[id] ? WEAPONS[id].desc+" " : ""}${weaponExplanation(id, level ?? 0)}</p>` : `${outfitEffectBadges(id)}<p><b>${OUTFITS[id].desc}</b><br>${OUTFITS[id].effect}</p>`;
   const source=worldTwoEquipmentSource(kind,id),locked=!!source&&level===undefined;
   const maxLevel = kind === 'weapon' ? WEAPON_UPGRADES.length : 2, upgradeCosts = kind === 'weapon' ? WEAPON_UPGRADES : OUTFIT_UPGRADES;
-  openModal(title(kind === 'weapon' ? '강지후의 무기 상점' : '오지후의 의상 상점', kind === 'weapon' ? `반짝이는 무기 ${WEAPONS.length}종` : `입혀 보고 고르는 의상 ${OUTFITS.length}벌`) + dawnShopBanner(kind) + skywardShopBanner(kind) + `<p class="shop-explainer">${kind === 'weapon' ? '무기는 몬스터 보상, 시합장 점수, 나무를 베는 횟수를 바꿔요.' : '옷을 누르면 내 캐릭터에게 입힌 3D 모습을 먼저 볼 수 있어요. 효과는 아래 색깔표에서 확인해요.'} <b>🍓 ${s.berries.toLocaleString()}베리</b></p><div class="shop-layout"><div class="item-grid">${cards}</div><div class="item-detail ${kind}-detail ${(dawnItem(kind,id)||skywardItem(kind,id))?'skyward-selected':''}"><div id="shop-avatar" class="preview-stage" style="--item-color:${itemColor(item.color)}"></div><span class="preview-tag">360° 천천히 보기</span>${dawnItem(kind,id)?'<span class="skyward-detail-tag">✦ 새벽서약 컬렉션</span>':skywardItem(kind,id)?'<span class="skyward-detail-tag">✦ 별너머 컬렉션</span>':''}<h3 class="item-art-heading">${itemIcon(kind,id)}<span>${item.name}${level !== undefined ? ` <small class="level-mark">+${level}</small>` : ''}</span></h3>${effect}${itemComparison(s,kind,id)}<button class="primary wide" id="buy-item" ${wearing||locked ? 'disabled' : ''}>${locked ? source+'으로 획득' : wearing ? (kind === 'weapon' ? '지금 들고 있어요' : '지금 입고 있어요') : level !== undefined ? (kind === 'weapon' ? '이 무기 들기' : '이 옷 입기') : `${item.price.toLocaleString()}베리로 구매하고 ${kind === 'weapon' ? '들기' : '입기'}`}</button>${level !== undefined ? `<button class="secondary wide" id="upgrade-item" ${level >= maxLevel ? 'disabled' : ''}>${level >= maxLevel ? '최고 꾸밈 단계예요 ✦' : `꾸밈 강화 ${level + 1}단계 · ${upgradeCosts[level].toLocaleString()}베리`}</button><small class="upgrade-note">${kind === 'weapon' ? '최대 +10. 강화마다 사냥 공격력 계수가 0.15, 시합장 점수 배율이 0.1, 나무 힘이 1 늘어요. 실패나 장비 파괴는 없어요.' : '강화하면 자수와 반짝이는 장식이 더해져요. 베리·경험치 효과는 그대로예요.'}</small>` : ''}<p class="error" id="shop-error" role="alert"></p></div></div>`, `shop-modal ${kind}-shop`);
+  openModal(title(kind === 'weapon' ? '강지후의 무기 상점' : '오지후의 의상 상점', kind === 'weapon' ? `반짝이는 무기 ${WEAPONS.length}종` : `입혀 보고 고르는 의상 ${OUTFITS.length}벌`) + v2Banner(kind) + dawnShopBanner(kind) + skywardShopBanner(kind) + `<p class="shop-explainer">${kind === 'weapon' ? '무기는 몬스터 보상, 시합장 점수, 나무를 베는 횟수를 바꿔요.' : '옷을 누르면 내 캐릭터에게 입힌 3D 모습을 먼저 볼 수 있어요. 효과는 아래 색깔표에서 확인해요.'} <b>🍓 ${s.berries.toLocaleString()}베리</b></p><div class="shop-layout"><div class="item-grid">${cards}</div><div class="item-detail ${kind}-detail ${(dawnItem(kind,id)||skywardItem(kind,id))?'skyward-selected':''}"><div id="shop-avatar" class="preview-stage" style="--item-color:${itemColor(item.color)}"></div><span class="preview-tag">360° 천천히 보기</span>${dawnItem(kind,id)?'<span class="skyward-detail-tag">✦ 새벽서약 컬렉션</span>':skywardItem(kind,id)?'<span class="skyward-detail-tag">✦ 별너머 컬렉션</span>':''}<h3 class="item-art-heading">${itemIcon(kind,id)}<span>${item.name}${level !== undefined ? ` <small class="level-mark">+${level}</small>` : ''}</span></h3>${effect}${itemComparison(s,kind,id)}<button class="primary wide" id="buy-item" ${wearing||locked ? 'disabled' : ''}>${locked ? source+'으로 획득' : wearing ? (kind === 'weapon' ? '지금 들고 있어요' : '지금 입고 있어요') : level !== undefined ? (kind === 'weapon' ? '이 무기 들기' : '이 옷 입기') : `${item.price.toLocaleString()}베리로 구매하고 ${kind === 'weapon' ? '들기' : '입기'}`}</button>${level !== undefined ? `<button class="secondary wide" id="upgrade-item" ${level >= maxLevel ? 'disabled' : ''}>${level >= maxLevel ? '최고 꾸밈 단계예요 ✦' : `꾸밈 강화 ${level + 1}단계 · ${upgradeCosts[level].toLocaleString()}베리`}</button><small class="upgrade-note">${kind === 'weapon' ? '최대 +10. 강화마다 사냥 공격력 계수가 0.15, 시합장 점수 배율이 0.1, 나무 힘이 1 늘어요. 실패나 장비 파괴는 없어요.' : '강화하면 자수와 반짝이는 장식이 더해져요. 베리·경험치 효과는 그대로예요.'}</small>` : ''}<p class="error" id="shop-error" role="alert"></p></div></div>`, `shop-modal ${kind}-shop`);
   preview = new AvatarPreviewRuntime($('#shop-avatar'),s.settings.lowQuality); preview.show(s.character, kind === 'outfit' ? id : s.outfit, kind === 'weapon' ? id : (dawnItem(kind,id)||skywardItem(kind,id)) ? -1 : s.weapon, kind === 'outfit' ? level ?? 0 : s.outfits[s.outfit], kind === 'weapon' ? level ?? 0 : (dawnItem(kind,id)||skywardItem(kind,id)) ? 0 : s.weapons[s.weapon], s.hairstyle, s.face);
   document.querySelectorAll<HTMLButtonElement>('[data-item]').forEach(b => b.onclick = () => openShop(kind, Number(b.dataset.item)));
+  $('#v2-featured').onclick=()=>{openShop(kind,V2_START[kind]);if(matchMedia('(max-width:650px)').matches)$('#shop-avatar').scrollIntoView({block:'nearest'});};
   $('#dawn-featured').onclick=()=>{openShop(kind,DAWN_START[kind]);if(matchMedia('(max-width:650px)').matches)$('#shop-avatar').scrollIntoView({block:'nearest'});};
   $('#skyward-featured').onclick=()=>{openShop(kind,kind==='weapon'?SKYWARD_WEAPON_START:SKYWARD_OUTFIT_START);if(matchMedia('(max-width:650px)').matches)$('#shop-avatar').scrollIntoView({block:'nearest'});};
   $('#buy-item').onclick = () => shopAction(() => buy(s, kind, id), kind, id);
@@ -1858,7 +1889,7 @@ function openInventory(tab: 'weapon' | 'outfit' | 'ride' | 'pet' | 'title' | 'st
   if (mode === 'shop' && tab !== 'ride') return;
   rememberMenu(mode === 'shop' ? 'ride-shop' : 'inventory', () => openInventory(tab, selectedId, mode));
   const s = state;
-  const tabs = mode === 'shop' ? '<i class="market-mark" hidden></i>'+dawnShopBanner('ride')+skywardShopBanner('ride')+'<p>탈것을 골라 미리 타 보세요. 구매한 탈것은 가방에도 보관돼요.</p>' : `<div class="inventory-tabs"><button data-inventory-tab="weapon" class="${tab === 'weapon' ? 'active' : ''}">⚔ 무기</button><button data-inventory-tab="outfit" class="${tab === 'outfit' ? 'active' : ''}">👗 옷</button><button data-inventory-tab="ride" class="${tab === 'ride' ? 'active' : ''}" aria-label="탈것">🪽 탈것</button><button data-inventory-tab="pet" class="${tab === 'pet' ? 'active' : ''}">🐾 펫</button><button data-career-action="show-supplies">🍪 보급품</button><button data-inventory-tab="title">✦ 칭호</button><button data-inventory-tab="status">📊 상태</button></div>`;
+  const tabs = mode === 'shop' ? '<i class="market-mark" hidden></i>'+v2Banner('ride') + dawnShopBanner('ride')+skywardShopBanner('ride')+'<p>탈것을 골라 미리 타 보세요. 구매한 탈것은 가방에도 보관돼요.</p>' : `<div class="inventory-tabs"><button data-inventory-tab="weapon" class="${tab === 'weapon' ? 'active' : ''}">⚔ 무기</button><button data-inventory-tab="outfit" class="${tab === 'outfit' ? 'active' : ''}">👗 옷</button><button data-inventory-tab="ride" class="${tab === 'ride' ? 'active' : ''}" aria-label="탈것">🪽 탈것</button><button data-inventory-tab="pet" class="${tab === 'pet' ? 'active' : ''}">🐾 펫</button><button data-career-action="show-supplies">🍪 보급품</button><button data-inventory-tab="title">✦ 칭호</button><button data-inventory-tab="status">📊 상태</button></div>`;
   const summary = `<p class="inventory-summary"><span>무기 ${Object.keys(s.weapons).length} · 옷 ${Object.keys(s.outfits).length} · 탈것 ${Object.keys(s.rides).length} · 펫 ${Object.keys(s.pets).length}</span><b>🍓 ${s.berries.toLocaleString()}베리</b></p>`;
   if (tab === 'weapon') {
     const ownedIds = Object.keys(s.weapons).map(Number).sort((a, b) => a === s.weapon ? -1 : b === s.weapon ? 1 : a - b);
@@ -1879,7 +1910,7 @@ function openInventory(tab: 'weapon' | 'outfit' | 'ride' | 'pet' | 'title' | 'st
       openModal(title('나의 가방', pet ? '나의 펫 친구들' : '나의 탈것') + `${tabs}${summary}<div class="collection-empty"><span>${pet ? '🐾' : '🪽'}</span><strong>아직 ${pet ? '함께하는 펫' : '보유한 탈것'}이 없어요</strong><p>${pet ? '윤준이의 펫 상점에서 친구를 만나요.' : '나현이의 라이딩 상점에서 탈것을 골라요.'}</p><button id="collection-shop" class="primary">${pet ? '펫' : '라이딩'} 상점 구경하기</button></div>`, 'inventory-modal collection-modal');
       $('#collection-shop').onclick = pet ? () => openPetShop() : openRideShop;
     } else {
-      const cards = (mode === 'shop' && tab === 'ride' ? skywardShopOrder('ride',id,ownedIds) : ownedIds).map(itemId => {
+      const cards = (mode === 'shop' && tab === 'ride' ? collectionOrder('ride',id,ownedIds) : ownedIds).map(itemId => {
         const item = tab === 'outfit' ? OUTFITS[itemId] : tab === 'ride' ? RIDES[itemId] : PETS[itemId], active = current === itemId, owned = tab !== 'ride' || !!s.rides[itemId];
         const icon = tab === 'outfit' ? OUTFIT_ICONS[itemId] : tab === 'ride' ? RIDES[itemId].icon : PETS[itemId].icon;
         const label = active ? (tab === 'outfit' ? '입는 중' : tab === 'ride' ? '타는 중' : '함께하는 중') : owned ? '보유 중' : `🍓 ${item.price.toLocaleString()}`;
@@ -1897,6 +1928,7 @@ function openInventory(tab: 'weapon' | 'outfit' | 'ride' | 'pet' | 'title' | 'st
       openModal(title(mode === 'shop' ? '상점거리 · 탈것 구매' : '나의 가방', heading) + `${tabs}${summary}<div class="collection-showcase"><div class="collection-picker" role="list">${cards}</div><section class="collection-detail ${(dawnItem(tab,id)||skywardItem(tab,id))?'skyward-selected':''}"><div id="collection-preview" class="collection-preview" style="--item-color:${itemColor(item.color)}"></div><span class="preview-tag">3D로 천천히 보기</span><h3 class="item-art-heading">${itemIcon(tab,id)}<span>${item.name}</span></h3>${detail}${itemComparison(s,tab,id)}<button class="primary wide" id="collection-action" ${active ? 'disabled' : ''}>${actionText}</button>${restButton}<p class="error" id="inventory-error" role="alert"></p></section></div>${mode === 'bag' && tab === 'ride' ? '<button id="collection-shop" class="secondary wide">라이딩 상점 구경하기</button>' : ''}`, `inventory-modal collection-modal ${tab}-collection`);
       preview = new AvatarPreviewRuntime($('#collection-preview'),s.settings.lowQuality);
       if (tab === 'outfit') preview.show(s.character, id, s.weapon, s.outfits[id], s.weapons[s.weapon], s.hairstyle, s.face);
+      if(mode==='shop')$('#v2-featured').onclick=()=>{openInventory('ride',V2_START.ride,'shop');if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
       if(mode==='shop')$('#dawn-featured').onclick=()=>{openInventory('ride',DAWN_START.ride,'shop');if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
       if(mode==='shop')$('#skyward-featured').onclick=()=>{openInventory('ride',SKYWARD_RIDE_START,'shop');if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
       if (tab === 'ride') preview.showRide(id, s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.hairstyle, s.face);
@@ -2032,10 +2064,11 @@ function openPetShop(selectedId?: number) {
   rememberMenu('pet-shop', () => openPetShop(selectedId));
 
   if (!state) return; const s = state, id = selectedId ?? (s.pet >= 0 ? s.pet : 0), pet = PETS[id], owned = !!s.pets[id], active = s.pet === id;
-  const cards = skywardShopOrder('pet',id,PETS.map((_,itemId)=>itemId)).map(itemId => { const item=PETS[itemId], hasPet = !!s.pets[itemId], withPlayer = s.pet === itemId; return `<button class="collection-card ${itemId === id ? 'selected' : ''} ${withPlayer ? 'active' : ''}" ${itemSlotAttributes('pet',itemId)} data-shop-pet="${itemId}" aria-pressed="${itemId === id}"><span class="collection-icon" style="--item-color:${itemColor(item.color)}">${itemSlotArt('pet',itemId,0,withPlayer)}</span><strong>${item.name}</strong><small>${itemCardMeta(s,'pet',itemId,hasPet)}</small></button>`; }).join('');
-  openModal(title('윤준의 펫 상점', `3D로 만나 보는 ${PETS.length}마리 친구`) + dawnShopBanner('pet') + skywardShopBanner('pet') + `<p class="shop-explainer">친구를 눌러 앞·옆모습과 장식을 천천히 살펴보세요. 펫은 탈것 중에도 베리를 찾아 직접 달려가요. <b>🍓 ${s.berries.toLocaleString()}베리</b></p><div class="collection-showcase"><div class="collection-picker" role="list">${cards}</div><section class="collection-detail ${(dawnItem('pet',id)||skywardItem('pet',id))?'skyward-selected':''}"><div id="collection-preview" class="collection-preview pet-preview" style="--item-color:${itemColor(pet.color)}"></div><span class="preview-tag">살랑살랑 3D 미리 보기</span><h3 class="item-art-heading">${itemIcon('pet',id)}<span>${pet.name}</span></h3>${petEffectBadges(id)}<p><b>${pet.desc}</b><br>플레이어와 같은 베리를 동시에 먹어도 보상은 한 번만 받아요.</p><button class="primary wide" id="buy-pet" ${active ? 'disabled' : ''}>${active ? '지금 함께하고 있어요' : owned ? '이 펫과 함께하기' : `${pet.price.toLocaleString()}베리로 친구 되기`}</button><p class="error" id="pet-error" role="alert"></p></section></div>`, 'inventory-modal collection-modal pet-shop');
+  const cards = collectionOrder('pet',id,PETS.map((_,itemId)=>itemId)).map(itemId => { const item=PETS[itemId], hasPet = !!s.pets[itemId], withPlayer = s.pet === itemId; return `<button class="collection-card ${itemId === id ? 'selected' : ''} ${withPlayer ? 'active' : ''}" ${itemSlotAttributes('pet',itemId)} data-shop-pet="${itemId}" aria-pressed="${itemId === id}"><span class="collection-icon" style="--item-color:${itemColor(item.color)}">${itemSlotArt('pet',itemId,0,withPlayer)}</span><strong>${item.name}</strong><small>${itemCardMeta(s,'pet',itemId,hasPet)}</small></button>`; }).join('');
+  openModal(title('윤준의 펫 상점', `3D로 만나 보는 ${PETS.length}마리 친구`) + v2Banner('pet') + dawnShopBanner('pet') + skywardShopBanner('pet') + `<p class="shop-explainer">친구를 눌러 앞·옆모습과 장식을 천천히 살펴보세요. 펫은 탈것 중에도 베리를 찾아 직접 달려가요. <b>🍓 ${s.berries.toLocaleString()}베리</b></p><div class="collection-showcase"><div class="collection-picker" role="list">${cards}</div><section class="collection-detail ${(dawnItem('pet',id)||skywardItem('pet',id))?'skyward-selected':''}"><div id="collection-preview" class="collection-preview pet-preview" style="--item-color:${itemColor(pet.color)}"></div><span class="preview-tag">살랑살랑 3D 미리 보기</span><h3 class="item-art-heading">${itemIcon('pet',id)}<span>${pet.name}</span></h3>${petEffectBadges(id)}<p><b>${pet.desc}</b><br>플레이어와 같은 베리를 동시에 먹어도 보상은 한 번만 받아요.</p><button class="primary wide" id="buy-pet" ${active ? 'disabled' : ''}>${active ? '지금 함께하고 있어요' : owned ? '이 펫과 함께하기' : `${pet.price.toLocaleString()}베리로 친구 되기`}</button><p class="error" id="pet-error" role="alert"></p></section></div>`, 'inventory-modal collection-modal pet-shop');
   preview = new AvatarPreviewRuntime($('#collection-preview'),s.settings.lowQuality); preview.showPet(id);
   document.querySelectorAll<HTMLButtonElement>('[data-shop-pet]').forEach(button => button.onclick = () => openPetShop(Number(button.dataset.shopPet)));
+  $('#v2-featured').onclick=()=>{openPetShop(V2_START.pet);if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
   $('#dawn-featured').onclick=()=>{openPetShop(DAWN_START.pet);if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
   $('#skyward-featured').onclick=()=>{openPetShop(SKYWARD_PET_START);if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
   $('#buy-pet').onclick = () => { try { const msg = buyPet(s, id); if (!s.discoveries.pets.includes(id)) s.discoveries.pets.push(id); audio.play('buy'); syncAvatar(); refresh(); persist(); const buy=$('#buy-pet') as HTMLButtonElement; buy.disabled=true;buy.textContent='지금 함께하고 있어요'; const balance=document.querySelector('.shop-explainer b');if(balance)balance.textContent='🍓 '+s.berries.toLocaleString()+'베리';document.querySelectorAll<HTMLButtonElement>('[data-shop-pet]').forEach(card=>{const petId=Number(card.dataset.shopPet),selected=s.pet===petId;card.classList.toggle('active',selected);const small=card.querySelector('small');if(small)small.textContent=selected?'함께하는 중':s.pets[petId]?'보유 중':'🍓 '+PETS[petId].price.toLocaleString();}); toast(msg); } catch (e) { $('#pet-error').textContent = (e as Error).message; } };
@@ -2174,11 +2207,19 @@ function openSettings() {
     <button id="finsoc-teacher-guide" class="secondary">🧑‍🏫 금융의 숲 4차시 발문 카드</button>
     <button id="finsoc-enter-forest" class="secondary">🌿 금융의 숲 바로 이동</button>
     <button id="notebook" class="secondary">📖 학습 요약과 틀린 문제 복습</button></div>` : '';
-  openModal(title('설정', '소리·화면·저장·교사용') + `<div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label><label><span>계절과 날씨 이벤트<small>실제 시각과 관계없이 낙엽·눈·보슬비가 숲 안에 나타나요. 화면은 어두워지지 않아요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>기상청 실시간 날씨에 맞춰 숲에 비·눈이 내려요. 기본은 청주예요. 지역만 고르고 내 위치는 묻지 않아요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>가벼운 화면<small>그림자를 줄여 휴대폰과 태블릿에서 부드럽게</small></span><input id="quality-toggle" type="checkbox" ${state.settings.lowQuality ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label><label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>🧑‍🏫 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}<p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>기본 자동 저장은 이 접속 주소와 브라우저에만 남아요. 선택형 내 모험 보관하기를 연결하면 게임 기록을 온라인에도 보관해 다른 기기로 가져올 수 있어요. 본판·보조 주소에서 기록이 비어 보이면 보관함 또는 기존 저장 파일 불러오기를 이용해 주세요. 선생님 설정도 이 기기에서만 적용됩니다. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">직전 정상 기록 복구</button><button id="import" class="secondary">저장 파일 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div>`);
+  openModal(title('설정', '소리·화면·저장·교사용') + `<div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label><label><span>계절과 날씨 이벤트<small>실제 시각과 관계없이 낙엽·눈·보슬비가 숲 안에 나타나요. 화면은 어두워지지 않아요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>기상청 실시간 날씨에 맞춰 숲에 비·눈이 내려요. 기본은 청주예요. 지역만 고르고 내 위치는 묻지 않아요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>그래픽 가볍게<small>화면이 느리면 '그래픽 가볍게'를 켜 보세요. 그림은 단순해지지만 게임은 같아요.</small></span><input id="quality-toggle" type="checkbox" ${state.settings.lowQuality ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label><label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>🧑‍🏫 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}<p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>기본 자동 저장은 이 접속 주소와 브라우저에만 남아요. 선택형 내 모험 보관하기를 연결하면 게임 기록을 온라인에도 보관해 다른 기기로 가져올 수 있어요. 본판·보조 주소에서 기록이 비어 보이면 보관함 또는 기존 저장 파일 불러오기를 이용해 주세요. 선생님 설정도 이 기기에서만 적용됩니다. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">직전 정상 기록 복구</button><button id="import" class="secondary">저장 파일 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div>`);
   const background=$<HTMLSelectElement>('#berry-look');
   background.value=readLook();
   background.onchange=()=>world.setBackground(background.value as Look);
-  for (const [id, key] of [['music', 'music'], ['sound', 'sound'], ['quality', 'lowQuality']] as const) $<HTMLInputElement>(`#${id}-toggle`).onchange = e => { state!.settings[key] = (e.target as HTMLInputElement).checked; refresh(); if (key === 'lowQuality') { world.quality(state!.settings.lowQuality); world.setWeather(null); refreshAmbience(); } persist(); };
+  for (const [id, key] of [['music', 'music'], ['sound', 'sound'], ['quality', 'lowQuality']] as const) {
+    $<HTMLInputElement>(`#${id}-toggle`).onchange = e => {
+      const checked = (e.target as HTMLInputElement).checked;
+      if (key === 'lowQuality') return setLightGraphics(checked);
+      state!.settings[key] = checked;
+      refresh();
+      persist();
+    };
+  }
   $<HTMLInputElement>('#ambience-toggle').onchange = e => { setAmbience((e.target as HTMLInputElement).checked); refreshAmbience(); };
   $<HTMLSelectElement>('#weather-region').onchange = e => { const region = (e.target as HTMLSelectElement).value; setWeatherRegion(region); refreshAmbience(!region); };
   const tradeRefuseToggle = document.querySelector<HTMLInputElement>('#trade-refuse-toggle'); if (tradeRefuseToggle) tradeRefuseToggle.onchange = () => { setTradeRefused(tradeRefuseToggle.checked); toast(tradeRefuseToggle.checked ? '이제 거래 신청을 받지 않아요.' : '다시 거래 신청을 받을 수 있어요.'); };
