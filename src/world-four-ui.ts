@@ -42,7 +42,11 @@ function play(id:number,boss:boolean,label:string,disabled=false){
   return `<button class="career-primary" data-career-action="cloud-play" data-region="${id}" data-boss="${Number(boss)}" ${disabled?'disabled':''}>${label}</button>`;
 }
 export function renderWorldFour(s:Save){
-  return `<section class="career-sheet cloud-sheet"><header class="career-heading"><small>세계 4 · 내 레벨 ${s.level}</small><h2>${WORLD_FOUR_NAME}</h2>
+  const summary=CLOUD_ISLANDS.map(({id,name})=>{
+    const locked=!!cloudLock(s,id);
+    return `<span class="cloud-route-status ${locked?'is-locked':'is-open'}" style="min-width:0;overflow-wrap:anywhere">${name} · ${locked?'아직 잠김':'들어갈 수 있어요'}</span>`;
+  }).join('<span aria-hidden="true"> · </span>');
+  return `<section class="career-sheet cloud-sheet"><header class="career-heading"><small>세계 4 · 내 레벨 ${s.level}</small><h2>${WORLD_FOUR_NAME}</h2><p class="cloud-route-summary" aria-label="세 지역 개방 상태" style="display:flex;flex-wrap:wrap;gap:8px;font-size:16px;line-height:1.5;color:var(--ink,#352D26);background:var(--paper,#FFF7E3)">${summary}</p>
     <p>정령 문제를 3개 맞힐 때마다 등불이 하나씩 켜져요. 등불 3개를 켜고 수호자의 심화 문제 3개를 맞혀요. 다음 섬의 레벨도 확인해요. 틀려도 모은 별은 그대로예요.</p></header>
     ${s.world2.clouds.every(r=>r.wins)?'<h3>🌈 세 섬에 무지개가 돌아왔어요!</h3>':''}
     <div class="cloud-route">${CLOUD_ISLANDS.map(({id,name,level,boss,berries,bonus})=>{
