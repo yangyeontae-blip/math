@@ -1,3 +1,4 @@
+import {worldFourBanner} from './world-four-ui';
 import {operatorAccess} from './operator-access';
 import type { Save } from './rules';
 import { WEAPONS, OUTFITS } from './rules';
@@ -38,7 +39,7 @@ export function renderWorldTwo(s:Save) {
     <button class="secondary" aria-pressed="true" data-career-action="open-world2">⚔ 사냥 탐험</button>
     <button class="secondary" data-astral-action="map">📚 심화 수학숲</button>
     <button class="secondary" data-career-action="open-world3">🌈 세계 3</button>
-  </nav>${worldThreeBanner(s)}<h3 class="world-two-section">안쪽 군도 · 레벨 60–100</h3>
+  </nav>${worldThreeBanner(s)}${worldFourBanner(s)}<h3 class="world-two-section">안쪽 군도 · 레벨 60–100</h3>
   <div class="world-two-regions">${regionCards(s,0,WORLD_TWO_CORE_REGIONS)}</div>${bossCard(s,2)}
   <h3 class="world-two-section">외곽 군도 · 레벨 120–500</h3>
   <div class="world-two-regions">${regionCards(s,WORLD_TWO_CORE_REGIONS,WORLD_THREE_START)}</div>${bossCard(s,5)}
@@ -51,7 +52,7 @@ function worldThreeBanner(s:Save){
   return open?`<div class="world-three-banner is-open"><div><strong>세계 3 · 새벽의 세계수가 열렸어요</strong><small>${first.name}부터 이어서 탐험해요.</small></div><div class="world-three-banner-actions"><button class="career-primary" data-career-action="enter-world2" data-region="${first.id}">세계 3으로 바로 출발</button><button class="secondary" data-career-action="open-world3">세계 3 지도</button></div></div>`
     :`<div class="world-three-banner"><div><strong>세계 3 · 새벽의 세계수</strong><small>레벨 ${first.level}이 되면 바로 들어갈 수 있어요. 지금 레벨 ${s.level}</small></div><button class="secondary" data-career-action="open-world3">미리 보기</button></div>`;
 }
-export function renderWorldThree(s:Save){return `<section class="career-sheet world-three-sheet"><header class="career-heading"><small>WORLD 03 · 새벽의 세계수</small><h2>${WORLD_THREE_NAME}</h2><p>레벨 600이 되면 바로 들어갈 수 있는 새 세계예요. 지역마다 등불 3개와 정령 8마리를 찾아 다음 길을 열어요. 마지막 성소에서는 세계수 수호자에게 도전해요.</p></header><div class="world-two-regions">${regionCards(s,WORLD_THREE_START,WORLD_TWO_REGIONS.length)}</div>${bossCard(s,12)}<button class="secondary wide" data-career-action="open-world2-map">세계 2 지도</button><button class="career-return" data-career-action="close">게임으로 돌아가기</button></section>`;}
+export function renderWorldThree(s:Save){return `<section class="career-sheet world-three-sheet"><header class="career-heading"><small>WORLD 03 · 새벽의 세계수</small><h2>${WORLD_THREE_NAME}</h2><p>레벨 600이 되면 바로 들어갈 수 있는 새 세계예요. 지역마다 등불 3개와 정령 8마리를 찾아 다음 길을 열어요. 마지막 성소에서는 세계수 수호자에게 도전해요.</p></header><div class="world-two-regions">${regionCards(s,WORLD_THREE_START,WORLD_TWO_REGIONS.length)}</div>${bossCard(s,12)}${worldFourBanner(s)}<button class="secondary wide" data-career-action="open-world2-map">세계 2 지도</button><button class="career-return" data-career-action="close">게임으로 돌아가기</button></section>`;}
 export function worldTwoTask(s:Save) {
   const location=s.world2.location;
   if (!location) return '';
