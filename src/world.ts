@@ -29,6 +29,7 @@ import { advanceHuntCharge, autoHuntTarget, HuntingWorld, HUNT_THEMES, huntingSc
 import { huntingPower, huntingCompanionStats, PPOJJAK_PET_ID } from './rules';
 import {createPpojjakiPet,createPpojjakiAura,animatePpojjakiPet,animatePpojjakiAura,disposePpojjakiAssets} from './legendary-pet';
 import {salonHairModel,salonFaceModel,disposeSalonMaterials} from './salon-models';
+import { AVATAR_ART, tailorAvatar, animatePreviewAvatar } from './remaster/avatar-art';
 import { HUNT_ZONES, HUNT_CAMP } from './hunting';
 import { financeStallModel, PLAZA_BENCHES, MARKET_BENCHES, donationBoxModel, postboxModel, potionWorkshopModel, mathForestGateway, academyBuilding, academyInterior, skillEffectModel, VILLAGE_ART, PLAZA_BERRY_TREES, berryTreeModel, plazaGarden, fountainModel, cottageModel, marketGarden, homesteadGarden, stoneLane, districtBorder, flowerBed } from './village-art';
 import { shopSignText, shopInteraction } from './shop-signs';
@@ -118,15 +119,15 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
   const longCoat=['robe','wizard','dress','hanbok','queen','bard','cloak'].includes(OUTFIT_ART[outfit]);
   cylinder(body, o.color, 0, longCoat?.67:.79, 0, .31, longCoat?.53:.36, longCoat?.88:.61);
   if(!longCoat)for(const side of [-1,1])cylinder(body,0x514058,side*.18,.33,0,.17,.16,.32,8);
-  box(body, o.accent, 0, .81, .32, .63, .12, .1);
+  if (!AVATAR_ART) { box(body, o.accent, 0, .81, .32, .63, .12, .1);
   const collar = box(body, o.accent, -.06, 1, .27, .12, .45, .07); collar.rotation.z = -.45;
-  ball(body, o.accent, .19, .8, .4, .1, .12, .05);
+  ball(body, o.accent, .19, .8, .4, .1, .12, .05); }
   for (const sign of [-1, 1]) {
     const arm = cylinder(body, outfit === 1 && sign < 0 ? 0xffd27f : o.color, sign * .4, .85, 0, .17, .2, .55); arm.rotation.z = sign * .3;g.userData.arms.push(arm);
     const hand=ball(body, c.skin, sign * .49, .57, .02, .16);g.userData.hands.push(hand);
   }
   if (outfit === 2 || outfit === 5) { const cape = cylinder(body, o.color, 0, .73, -.2, .25, .64, 1, 12); cape.scale.z = .6; }
-  ball(body, c.skin, 0, 1.5, 0, .53, .52, .46);
+  const head = ball(body, c.skin, 0, 1.5, 0, .53, .52, .46);
   for(const side of [-1,1])ball(body,c.skin,side*.51,1.47,0,.1,.14,.12);
   body.add(salonHairModel(hairstyle,c.hair,o.accent));const faceModel=salonFaceModel(face);body.add(faceModel);g.userData.eyes=faceModel.userData.eyes;
   if (outfit === 5) { cylinder(body, o.color, 0, 1.97, 0, .65, .65, .08); mesh(new T.ConeGeometry(.46, .75, 12), o.color, 0, 2.32, 0, body); }
@@ -204,6 +205,7 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
   const outfitRank=ITEM_RARITIES.indexOf(itemRarity('outfit',outfit,o.price));
   const outfitDetails=addInventoryOutfit(body,outfit,skywardKit);
   styleEquipment(outfitDetails,outfitRank,o.accent);
+  if (AVATAR_ART) tailorAvatar(g, body, { character, skin: c.skin, hair: c.hair, color: o.color, accent: o.accent, rank: outfitRank, art: OUTFIT_ART[outfit], longCoat, face, head });
   // Colour-selected cloth parts keep skin, hair, face and animation anchors intact.
   for(const part of [...body.children])if(part instanceof T.Mesh&&part.material instanceof T.MeshStandardMaterial&&(part.material.color.getHex()===o.color||part.material.color.getHex()===o.accent))styleEquipment(part,0,o.accent);
   if(weapon>=0&&WEAPONS[weapon]){
@@ -2212,7 +2214,7 @@ export class AvatarPreview {
   showPet(id: number) { const model = makePet(id); model.position.set(0, PETS[id].flying ? -.18 : .08, 0); model.scale.setScalar(id === 10 ? 1.48 : id === HERO_BREAD_PET_ID ? 1.6 : id >= 12 ? 1.55 : 1.72); model.userData.previewKind = 'pet'; model.userData.previewPetId=id; this.replaceModel(model, [2.1, 1.35, 4.15], id === 10 ? .68 : .62, true); }
   showRide(id: number, c: number, o: number, w: number, ol = 0, wl = 0, hairstyle = 0, face = 0) { const model = makeCharacter(c, o, w, ol, wl, hairstyle, face), body = model.userData.body as T.Group; body.position.y = riderHeight(id); model.add(makeRide(id)); model.userData.previewKind = 'ride'; this.replaceModel(model, [3.4, 2.35, 7.7], 1.15, true); }
   private draw() { const w = this.portraitMode?144:this.element.clientWidth, h = this.portraitMode?160:this.element.clientHeight; if (!w || !h) return; if (w !== this.drawWidth || h !== this.drawHeight) { this.drawWidth = w; this.drawHeight = h; this.renderer.setSize(w, h,!this.portraitMode); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); } this.renderer.render(this.scene, this.camera); }
-  private animate = (time: number) => { this.animationFrame = requestAnimationFrame(this.animate); if (time - this.lastFrame < 33 || document.hidden || !this.element.isConnected || this.model.userData.staticSalonPreview) return; this.lastFrame = time; updateEquipmentEffects(this.model,time*.001,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); animateSkywardTree(this.model,time*.001,this.model.userData.previewKind==='ride'||this.model.userData.previewPetId>=21,matchMedia('(prefers-reduced-motion: reduce)').matches); if(this.model.userData.previewPetId===PPOJJAK_PET_ID)animatePpojjakiPet(this.model,time*.001,false,false,matchMedia('(prefers-reduced-motion: reduce)').matches); this.model.rotation.y = -.18 + Math.sin(time * .0007) * .16; const body = this.model.userData.body as T.Group | undefined; if (body) { body.userData.baseY ??= body.position.y; body.position.y = (body.userData.baseY as number) + Math.sin(time * .003) * .035; } const sparkles = this.model.userData.sparkles as T.Group | undefined; if (sparkles) sparkles.rotation.y += .025; this.model.traverse(o => { if (o.userData.petCharm) { o.rotation.y += .06; o.userData.baseScale ??= o.scale.clone(); o.scale.copy(o.userData.baseScale as T.Vector3).multiplyScalar(1 + Math.sin(time * .006) * .12); } if (o.userData.petWing) o.rotation.z = Number(o.userData.petWing) * (.4 + Math.sin(time * .011) * .14); if (o.userData.rideWing) o.rotation.z = Number(o.userData.rideWing) * (-.72 + Math.sin(time * .009) * .14); if (o.userData.ridePropeller) o.rotation.z += .18; if (o.userData.rideGlow) o.rotation.z += .025; }); this.draw(); };
+  private animate = (time: number) => { this.animationFrame = requestAnimationFrame(this.animate); if (time - this.lastFrame < 33 || document.hidden || !this.element.isConnected || this.model.userData.staticSalonPreview) return; this.lastFrame = time; updateEquipmentEffects(this.model,time*.001,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); animateSkywardTree(this.model,time*.001,this.model.userData.previewKind==='ride'||this.model.userData.previewPetId>=21,matchMedia('(prefers-reduced-motion: reduce)').matches); if(this.model.userData.previewPetId===PPOJJAK_PET_ID)animatePpojjakiPet(this.model,time*.001,false,false,matchMedia('(prefers-reduced-motion: reduce)').matches); this.model.rotation.y = -.18 + Math.sin(time * .0007) * .16; const body = this.model.userData.body as T.Group | undefined; if (body && !(this.model.userData.previewKind === 'avatar' && animatePreviewAvatar(this.model, time * .001, matchMedia('(prefers-reduced-motion: reduce)').matches))) { body.userData.baseY ??= body.position.y; body.position.y = (body.userData.baseY as number) + Math.sin(time * .003) * .035; } const sparkles = this.model.userData.sparkles as T.Group | undefined; if (sparkles) sparkles.rotation.y += .025; this.model.traverse(o => { if (o.userData.petCharm) { o.rotation.y += .06; o.userData.baseScale ??= o.scale.clone(); o.scale.copy(o.userData.baseScale as T.Vector3).multiplyScalar(1 + Math.sin(time * .006) * .12); } if (o.userData.petWing) o.rotation.z = Number(o.userData.petWing) * (.4 + Math.sin(time * .011) * .14); if (o.userData.rideWing) o.rotation.z = Number(o.userData.rideWing) * (-.72 + Math.sin(time * .009) * .14); if (o.userData.ridePropeller) o.rotation.z += .18; if (o.userData.rideGlow) o.rotation.z += .025; }); this.draw(); };
   dispose() { cancelAnimationFrame(this.animationFrame); this.resizeObserver.disconnect(); disposeSalonMaterials(this.model);disposePpojjakiAssets(this.model);this.model.traverse(x => { if (x instanceof T.Mesh && !sharedGeometries.has(x.geometry)&&!x.geometry.userData.sharedSalonAsset&&!x.geometry.userData.ppoDisposed) x.geometry.dispose(); }); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove(); } // 미리보기를 자주 바꿔도 WebGL 창이 쌓여 게임 화면이 꺼지지 않도록 바로 돌려줘요.
 }
 
