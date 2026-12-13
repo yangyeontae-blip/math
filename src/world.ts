@@ -2272,7 +2272,7 @@ export function characterPortraits(): string[] {
     scene.add(new T.HemisphereLight(0xffffff, 0xa6ba93, 3));
     const light = new T.DirectionalLight(0xffedcd, 3); light.position.set(-3, 4, 5); scene.add(light);
     const camera = new T.PerspectiveCamera(30, 1, .1, 20);
-    camera.position.set(.08,1.59,2.25);camera.lookAt(0,1.52,0);
+    camera.position.set(.1,1.84,3.7);camera.lookAt(0,1.8,0); // 인형 머리(머리카락 끝까지)가 카드 안에 다 들어오게
     return CHARACTERS.map((character, index) => {
       const model = makeCharacter(index, 0, -1, 0, 0, character.style);
       model.rotation.y = -.2;

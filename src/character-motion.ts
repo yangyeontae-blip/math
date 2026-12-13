@@ -55,7 +55,7 @@ export function applyCharacterMotion(avatar: T.Group, time: number, speed: numbe
   // 수직 속도로 점프·착지를 알아채요(월드 코드는 그대로 두고 위치만 봐요).
   const dt = time-(data.motionT ?? time), y = avatar.position.y;
   if (dt > 0 && dt < .25) { const vy = (y-data.motionY)/dt; if ((data.motionVy ?? 0) < -2.5 && vy > -.6) data.landAt = time; data.motionVy = vy; }
-  else if (!(dt > 0)) data.motionVy ??= 0;
+  else data.motionVy = 0; // 방 활동·순간이동 뒤 오래 멈췄다 돌아오면 속도를 0으로 다시 시작해요.
   data.motionY = y; data.motionT = time;
   if (strike) { data.strikeEnd = time-strike.elapsed+.3; }
   const live = !reduced && !mounted;
@@ -67,7 +67,7 @@ export function applyCharacterMotion(avatar: T.Group, time: number, speed: numbe
   body.rotation.set(gait.lean-q*.13-flinch*.12+settle*.11+land*.06, -q*.32+(idle ? Math.sin(time*.45)*.07 : 0), reduced ? 0 : Math.sin(gait.phase)*.035*Math.min(1,speed)+idle*Math.sin(time*1.3)*.022);
   if (!mounted) body.position.y = gait.breath - flinch*.055 + (reduced ? 0 : Math.abs(Math.sin(gait.phase))*.06*moving) + crouch - settle*.035 - land*.07;
   // 몸의 말랑한 늘고 줄기: 공격 중에는 쓰지 않아 장비가 손에서 떨어지지 않아요.
-  const squash = !live || strike ? 0 : (1-Math.abs(Math.sin(gait.phase)))*.045*moving - land*.16 + Math.abs(air)*.06 + idle*Math.sin(time*Math.PI*2/3)*.012 - settle*.03;
+  const squash = !live || strike ? 0 : (1-Math.abs(Math.sin(gait.phase)))*.045*moving - land*.16 + Math.abs(air)*.06 - settle*.03; // 가만히 서 있을 때는 정확히 (1,1,1): 숨쉬기는 위치로만 보여요.
   body.scale.set(1/Math.sqrt(1+squash), 1+squash, 1/Math.sqrt(1+squash));
   const hair = data.hair as T.Object3D | null | undefined;
   if (hair) hair.position.set(0, live ? -Math.cos(gait.phase*2)*.014*moving + land*.03 - air*.02 : 0, live ? -.016*moving : 0);
