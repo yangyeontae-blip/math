@@ -1,1223 +1,163 @@
-/* Start screen: warm storybook paper, crayon signposts, clear action hierarchy.
- * Scoped to #start-screen (plus start-owned .forest-landscape, .frame-hint, .move-steps).
- * Common tokens always provide explicit fallbacks for independent loading.
- */
-
 #start-screen.start-layer {
-  background:
-    radial-gradient(ellipse at 26% 18%, rgba(255, 247, 227, 0.52), transparent 52%),
-    url('/art/crayon/bg_spring.webp') center / cover no-repeat,
-    var(--paper, #FFF7E3) !important;
-  color: var(--ink, #352D26);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 16px;
-  line-height: 1.5;
-  padding: 20px 18px;
-  align-items: center;
-  overflow-x: clip;
+  background: radial-gradient(ellipse at 28% 16%, #ffefab88, transparent 45%),
+    url('/art/crayon/bg_spring.webp') center/cover no-repeat, #ebefce !important;
+  padding: 16px;
+  align-items: flex-start;
   isolation: isolate;
 }
-
-#start-screen.start-layer::before {
-  display: none !important;
+#start-screen.start-layer::before { display: none }
+#start-screen .welcome-card { margin: auto; padding: 10px; row-gap: 18px }
+.forest-landscape { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
+.forest-landscape::before, .forest-landscape::after {
+  content: ''; position: absolute; width: 125%; height: 32%; bottom: -17%; left: -14%;
+  border-radius: 50% 70% 0 0; transform: rotate(5deg);
+  background: url('/art/crayon/paper_grain.webp') repeat, #adc967;
+  background-blend-mode: multiply; box-shadow: 0 -4px #f6ed9f88;
 }
-
-/* Soft sunlit hills & floating petals behind the start screen */
-.forest-landscape {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.forest-landscape::before,
 .forest-landscape::after {
-  content: '';
-  position: absolute;
-  width: 125%;
-  height: 30%;
-  bottom: -17%;
-  left: -14%;
-  border-radius: 50% 70% 0 0;
-  transform: rotate(4deg);
-  background: url('/art/forest-paper/paper-tile.svg') repeat, #adc967;
-  box-shadow: 0 -3px 0 rgba(255, 247, 227, 0.55);
+  bottom: -20%; transform: rotate(-6deg); background-color: #72a877;
+  box-shadow: 0 -5px #cedf8688;
 }
-
-.forest-landscape::after {
-  bottom: -20%;
-  transform: rotate(-5deg);
-  background: url('/art/forest-paper/paper-tile.svg') repeat, #72a877;
-  box-shadow: 0 -4px 0 rgba(255, 247, 227, 0.45);
-}
-
 .forest-landscape i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: #fff8cf;
-  border-radius: 50%;
-  box-shadow: 0 0 8px 2px rgba(255, 240, 135, 0.75);
+  position: absolute; width: 7px; height: 7px; background: #fffed0;
+  border-radius: 50%; box-shadow: 0 0 9px 3px #fff087;
 }
-
 .forest-landscape i:nth-child(odd) {
-  width: 14px;
-  height: 8px;
-  border-radius: 90% 10% 85% 15%;
-  background: linear-gradient(40deg, #f49b8e, #fff3df);
-  box-shadow: 0 2px 2px rgba(53, 45, 38, 0.14);
+  width: 15px; height: 9px; border-radius: 90% 10% 85% 15%;
+  background: linear-gradient(40deg,#f69283,#fff1da); box-shadow: 0 2px 2px #974e3822;
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  #start-screen:not(.still-forest) .forest-landscape i {
-    animation: forest-float 8.5s ease-in-out infinite alternate;
-  }
-  #start-screen:not(.still-forest) .forest-landscape::after {
-    animation: meadow 15s ease-in-out infinite alternate;
-  }
+  #start-screen:not(.still-forest) .forest-landscape i { animation: forest-float 8s ease-in-out infinite alternate }
+  #start-screen:not(.still-forest) .forest-landscape::after { animation: meadow 14s ease-in-out infinite alternate }
 }
+@keyframes forest-float { to { transform: translate(24px,-60px) rotate(155deg) } }
+@keyframes meadow { to { transform: translateX(2%) rotate(-6deg) } }
 
-@keyframes forest-float {
-  to {
-    transform: translate(22px, -56px) rotate(150deg);
-  }
-}
-
-@keyframes meadow {
-  to {
-    transform: translateX(2%) rotate(-5deg);
-  }
-}
-
-/* Main two-column frame on PC, single column on mobile */
-#start-screen .welcome-card {
-  position: relative;
-  z-index: 1;
-  width: min(1040px, 100%);
-  min-width: 0;
-  margin: auto;
-  padding: 8px;
-  gap: 18px 32px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  align-items: center;
-  background: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
-/* Left side: title & cherry-blossom story header */
-#start-screen .start-story {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 8px;
-  text-align: center;
-  min-width: 0;
-}
-
+#start-screen .start-story { align-items: center; padding: 0; text-align: center }
 #start-screen .start-berry {
-  width: clamp(104px, 11vw, 152px);
-  height: auto;
-  margin: 0 0 -4px;
-  filter: drop-shadow(2px 2px 0 var(--paper, #FFF7E3)) drop-shadow(0 4px 4px rgba(53, 45, 38, 0.28));
-  transform: rotate(-4deg);
+  width: clamp(110px,12vw,160px); margin: 0 0 -5px;
+  filter: drop-shadow(2px 3px 0 #fff9da) drop-shadow(0 5px 4px #764c3666);
 }
-
 #start-screen .welcome-card h1 {
-  position: relative;
-  margin: 0;
-  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
-  font-weight: 700;
-  line-height: 1.12;
-  white-space: nowrap;
-  font-size: clamp(44px, 6.2vw, 76px) !important;
-  color: var(--primary, #285940) !important;
-  -webkit-text-stroke: 0.11em var(--paper, #FFF7E3);
-  paint-order: stroke fill;
-  text-shadow: 0 2px 0 var(--paper, #FFF7E3) !important;
-  filter: url(#crayon-edge) drop-shadow(0 2px 0 rgba(53, 45, 38, 0.42));
-  transform: rotate(-2.5deg);
+  position: relative; margin: 0; line-height: 1.12; white-space: nowrap;
+  font-size: min(6.6vw,80px) !important; color: #285d40 !important;
+  -webkit-text-stroke: .115em #fff9dc; paint-order: stroke fill;
+  text-shadow: 1px 1px #fff9dc, -1px 2px #fff7cf !important;
+  filter: url(#crayon-edge) drop-shadow(0 3px 0 #af793d) drop-shadow(0 5px 4px #78432b40);
+  transform: rotate(-3deg);
 }
-
-#start-screen h1 b {
-  color: #b73d34;
-  font: inherit;
-  paint-order: stroke fill;
-}
-
+#start-screen.still-forest h1 { filter: drop-shadow(0 3px 0 #af793d) }
+#start-screen h1 b { color: #bd4038; font: inherit; paint-order: stroke fill }
 #start-screen .welcome-card h1 span {
-  color: #7b4220 !important;
-  font-size: 1em !important;
-  paint-order: stroke fill;
+  color: #80401d !important; font-size: 1em !important; paint-order: stroke fill;
 }
-
-#start-screen h1::before,
-#start-screen h1::after {
-  content: '';
-  position: absolute;
-  right: -0.22em;
-  top: -0.17em;
-  width: 0.4em;
-  height: 0.23em;
-  border-radius: 90% 0;
-  background: linear-gradient(150deg, #95c255 48%, #4d7f41 50%);
-  box-shadow: 0 0 0 0.04em var(--paper, #FFF7E3);
-  transform: rotate(-12deg);
+#start-screen h1::before, #start-screen h1::after {
+  content: ''; position: absolute; right: -.23em; top: -.18em;
+  width: .41em; height: .24em; border-radius: 90% 0;
+  background: linear-gradient(150deg,#9bc755 48%,#568742 50%);
+  box-shadow: 0 0 0 .04em #fff9dc; transform: rotate(-12deg);
 }
-
-#start-screen h1::after {
-  right: 0.14em;
-  top: -0.27em;
-  transform: rotate(80deg) scale(0.78);
+#start-screen h1::after { right: .14em; top: -.28em; transform: rotate(80deg) scale(.78) }
+#start-screen .start-story .intro, #start-screen .start-world-caption {
+  color: #50371f; background: #fff9e8ef !important; border-radius: 22px;
+  padding: 8px 15px; font-size: clamp(15px,1.6vw,21px); margin-top: 24px;
 }
-
-#start-screen .start-story .intro,
-#start-screen .start-world-caption {
-  color: var(--ink, #352D26);
-  background: var(--paper, #FFF7E3) !important;
-  border: 2px solid var(--border-ink, #6E5843) !important;
-  border-radius: 18px;
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.24)) !important;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.5;
-  padding: 8px 16px !important;
-  margin: 20px 0 0;
-  word-break: keep-all;
+#start-screen .start-world-caption { font-size: 14px; margin-top: 10px }
+#start-screen :is(.start-departure,.returning-adventure) {
+  border: 2px solid #af782e !important; border-image: none !important;
+  border-radius: 28px; padding: 22px;
+  background: linear-gradient(145deg,#fffef6fa,#fff8e4f5) !important;
+  box-shadow: inset 0 0 0 4px #fffceb,inset 0 0 0 5px #e1bb6c,
+    0 4px 0 #8f6226,0 14px 25px #503a2240 !important;
 }
-
-#start-screen .start-world-caption {
-  font-weight: 500;
-  font-size: 15px;
-  margin-top: 10px;
-  max-width: 380px;
-}
-
-#start-screen .start-world-caption small {
-  display: block;
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-muted, #5C4E42);
-}
-
-/* Right side: action column */
-#start-screen .start-actions {
-  min-width: 0;
-  max-width: 100%;
-  display: grid;
-  gap: 10px;
-}
-
-/* Start cards: paper grain on the outer card margin, clean 2px border & single 2px shadow */
-#start-screen :is(.start-departure, .returning-adventure) {
-  min-width: 0;
-  max-width: 100%;
-  border: 2px solid var(--ink, #352D26) !important;
-  border-image: none !important;
-  border-radius: 22px !important;
-  padding: 18px;
-  background:
-    url('/art/forest-paper/paper-tile.svg') repeat,
-    var(--paper, #FFF7E3) !important;
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.28)) !important;
-  filter: none !important;
-}
-
-#start-screen .start-save-warning:empty,
-#start-screen .start-personalize #start-error:empty,
-#start-screen .start-new-adventure[data-has-save='false'] > summary {
-  display: none;
-}
-
-#start-screen .start-save-warning {
-  padding: 10px 14px;
-  border: 2px solid var(--ink, #352D26);
-  border-radius: 14px;
-  background: var(--current, #FFC477);
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.22));
-  font: 700 16px / 1.5 var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  word-break: keep-all;
-}
-
-/* Returning adventure card */
-#start-screen .returning-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
-  font-size: 16px;
-  line-height: 1.5;
-  font-weight: 700;
-  color: var(--ink-muted, #5C4E42) !important;
-}
-
-#start-screen .returning-heading .ui-icon {
-  color: var(--primary, #285940);
-}
-
-#start-screen .returning-character-stage {
-  position: relative;
-  height: 196px;
-  margin: 10px 0 0;
-  border: 2px solid var(--border-soft, #D8C5A8) !important;
-  border-radius: 18px;
-  background: var(--paper-soft, #FFFBF0) !important;
-  box-shadow: none !important;
-  overflow: hidden;
-}
-
-#start-screen .returning-character-stage::before {
-  background: rgba(173, 201, 103, 0.28);
-  border: 0;
-}
-
-#start-screen .returning-character-stage::after {
-  color: var(--current, #FFC477);
-}
-
-#start-screen .returning-player {
-  padding: 12px 0 14px;
-  gap: 4px;
-}
-
-#start-screen .returning-player strong {
-  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
-  font-size: 24px;
-  line-height: 1.35;
-  color: var(--ink, #352D26);
-  max-width: 100%;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-#start-screen .returning-player span {
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink-muted, #5C4E42);
-}
-
-/* Secondary toggle when a save already exists (visually quieter than primary CTA) */
-#start-screen .start-new-adventure > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 16px;
-  border: 2px solid var(--border-ink, #6E5843) !important;
-  border-image: none !important;
-  border-radius: 16px !important;
-  background: var(--paper, #FFF7E3) !important;
-  color: var(--ink, #352D26) !important;
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.24)) !important;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-#start-screen .start-new-adventure > summary:hover {
-  background: var(--paper-soft, #FFFBF0) !important;
-}
-
-#start-screen .start-new-adventure > summary:focus-visible {
-  outline: 3px solid var(--color-focus, #295F97);
-  outline-offset: 2px;
-}
-
-/* Signpost header inside new adventure card (crayon crest + crayon divider rule) */
-#start-screen .departure-kicker {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin: 0 0 12px;
-  padding: 0 0 12px;
-  border-bottom: 0;
-  background: url('/art/forest-paper/crayon-rule.svg') left bottom / 100% 7px no-repeat;
-}
-
-#start-screen .departure-kicker h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
-  font-size: 24px;
-  line-height: 1.3;
-  color: var(--ink, #352D26);
-}
-
+#start-screen .departure-kicker h2 { display: flex; align-items: center; gap: 6px; color: #315c42 }
 #start-screen .departure-kicker h2::before {
-  content: '';
-  flex: none;
-  width: 28px;
-  height: 25px;
-  background: url('/art/forest-paper/crayon-crest.svg') center / contain no-repeat;
+  content: ''; width: 34px; height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 32'%3E%3Cg fill='%23537b4e'%3E%3Cpath id='l' d='M17 29Q7 29 4 22Q11 22 17 29M10 24Q1 22 1 14Q7 16 10 24M6 17Q0 11 5 6Q8 11 6 17M7 11Q6 4 13 2Q12 8 7 11'/%3E%3Cuse href='%23l' transform='translate(36) scale(-1 1)'/%3E%3C/g%3E%3Cpath fill='%23e7a832' stroke='%23a16820' d='M18 5L20 11L26 12L22 16L23 22L18 19L13 22L14 16L10 12L16 11Z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-
-#start-screen .departure-kicker > span {
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ink-muted, #5C4E42);
+#start-screen :is(.save-note,.departure-kicker>span,.character-stage-label,.selected-character-info small) { color: #536044 }
+#start-screen .character-stage { background: radial-gradient(circle at 25% 38%,#fffbd5,#e3f0d4 55%,#f3f5de); border-color: #c2ce98 }
+#start-screen :is(#new-game,#continue).primary {
+  border: 2px solid #94601b !important; border-image: none !important; border-radius: 99px !important;
+  background: linear-gradient(115deg, transparent 20%,#fff9c76e 32%, transparent 45%),
+    linear-gradient(#fff5ad,#f9cd63 48%,#efb442 51%,#ffdc80) !important;
+  box-shadow: inset 0 0 0 2px #fff5b6,inset 0 0 0 3px #c28a2e,0 4px #926027,0 7px 9px #7e4c2526 !important;
+  color: #55300c !important; text-shadow: 0 1px #fff2ae !important; min-height: 54px;
 }
-
-/* Character preview & selector */
-#start-screen .character-selection {
-  margin-bottom: 12px;
-}
-
-#start-screen .character-stage {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  align-items: center;
-  min-height: 152px;
-  padding: 6px 12px 6px 6px;
-  margin-bottom: 10px;
-  border: 2px solid var(--border-soft, #D8C5A8);
-  border-radius: 18px;
-  background: var(--paper-soft, #FFFBF0);
-}
-
-#start-screen .character-stage::before {
-  background: rgba(173, 201, 103, 0.25);
-  border: 0;
-}
-
-#start-screen .character-stage::after {
-  color: var(--current, #FFC477);
-}
-
-#start-screen .character-stage .start-avatar {
-  height: 148px;
-  min-height: 148px;
-  background: none;
-  border: 0;
-}
-
-#start-screen .selected-character-info {
-  padding: 4px 0;
-  min-width: 0;
-}
-
-#start-screen .character-stage-label {
-  display: block;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--ink-muted, #5C4E42);
-}
-
-#start-screen .selected-character-info > strong {
-  display: block;
-  margin: 2px 0 4px;
-  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
-  font-size: 22px;
-  line-height: 1.3;
-  color: var(--ink, #352D26);
-}
-
-#start-screen .selected-character-info > p {
-  margin: 0 0 6px;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--ink, #352D26);
-  word-break: keep-all;
-}
-
-#start-screen .selected-character-info > small {
-  display: inline-block;
-  padding: 4px 8px;
-  border: 1.5px solid var(--border-soft, #D8C5A8);
-  border-radius: 10px;
-  background: var(--paper, #FFF7E3);
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--ink-muted, #5C4E42);
-  word-break: keep-all;
-}
-
-/* Character & grade choices: quiet unselected vs bright apricot selected with crayon ink border */
-#start-screen .character-picker {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-#start-screen .character-choice {
-  min-width: 0;
-  min-height: 76px;
-  padding: 6px 4px 6px;
-  border: 2px solid var(--border-soft, #CBB79A);
-  border-radius: 14px;
-  background: var(--paper-soft, #FFFBF0);
-  box-shadow: 0 2px 0 rgba(53, 45, 38, 0.14);
-  color: var(--ink, #352D26);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-}
-
-#start-screen .character-choice[data-character] {
-  background: var(--paper-soft, #FFFBF0);
-  border-color: var(--border-soft, #CBB79A);
-}
-
-#start-screen .character-choice-name {
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1.3;
-  color: inherit;
-}
-
-#start-screen .character-choice.selected,
-#start-screen .character-choice[aria-pressed='true'] {
-  border: 2px solid var(--ink, #352D26);
-  background: var(--current, #FFC477);
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.3));
-}
-
-#start-screen .character-choice-check {
-  right: -4px;
-  top: -5px;
-  width: 22px;
-  height: 22px;
-  background: var(--primary, #285940);
-  border: 2px solid var(--paper, #FFF7E3);
-  color: var(--on-primary, #FFFFFF);
-  font-weight: 700;
-}
-
-/* Personalize section: grade + nickname */
-#start-screen .start-personalize {
-  border-top: 2px solid var(--border-soft, #DFCEB4);
-  padding-top: 12px;
-}
-
-#start-screen .start-personalize .name-label {
-  display: block;
-  margin: 0 0 6px;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink, #352D26);
-}
-
-#start-screen .start-personalize .grade-picker {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 12px;
-}
-
-#start-screen .start-personalize .grade-picker button {
-  min-width: 0;
-  min-height: 46px;
-  padding: 4px 2px;
-  border: 2px solid var(--border-soft, #CBB79A);
-  border-radius: 12px;
-  background: var(--paper-soft, #FFFBF0);
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 rgba(53, 45, 38, 0.14);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-#start-screen .start-personalize .grade-picker small {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: inherit;
-}
-
-#start-screen .start-personalize .grade-picker button.selected,
-#start-screen .start-personalize .grade-picker button[aria-checked='true'] {
-  border: 2px solid var(--ink, #352D26);
-  background: var(--current, #FFC477);
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.3));
-}
-
-#start-screen .start-personalize #nickname-input {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
-  border: 2px solid var(--border-ink, #7C644B);
-  border-radius: 12px;
-  background: #FFFDF8;
-  color: var(--ink, #352D26);
-  box-shadow: none;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-#start-screen .start-personalize #nickname-input::placeholder {
-  color: #7D6E5E;
-}
-
-#start-screen .start-personalize #nickname-input:focus {
-  border-color: var(--primary, #285940);
-}
-
-#start-screen .start-personalize #start-error {
-  margin: 6px 0 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #9C2F36;
-  font-weight: 700;
-}
-
-/* Tier 1 Hero CTA: Pine #285940 with crisp white text, 2px border, single 2px bottom shadow */
-#start-screen :is(#new-game, #continue).primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 20px;
-  margin-top: 12px;
-  border: 2px solid #1B3D2C !important;
-  border-image: none !important;
-  border-radius: 16px !important;
-  background: var(--primary, #285940) !important;
-  box-shadow: 0 2px 0 #1B3D2C !important;
-  color: var(--on-primary, #FFFFFF) !important;
-  text-shadow: none !important;
-  font-family: var(--font-brand, 'Maplestory', 'Jua', sans-serif);
-  font-weight: 700;
-  font-size: 19px !important;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
-}
-
-#start-screen #continue.primary {
-  margin-top: 0;
-  min-height: 54px;
-  font-size: 20px !important;
-}
-
-#start-screen :is(#new-game, #continue).primary::before {
-  content: none;
-}
-
-#start-screen :is(#new-game, #continue).primary:hover:not(:disabled) {
-  background: #1F4732 !important;
-  filter: none;
-}
-
-#start-screen :is(#new-game, #continue).primary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 0 0 #1B3D2C !important;
-}
-
-#start-screen :is(#new-game, #continue).primary:disabled {
-  background: #6D7F75 !important;
-  border-color: #516158 !important;
-  box-shadow: none !important;
-  color: var(--paper, #FFF7E3) !important;
-}
-
-#start-screen :is(.save-note) {
-  display: block;
-  margin: 8px 0 0;
-  text-align: center;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-muted, #5C4E42);
-}
-
-/* Footer support links */
+#start-screen :is(#new-game,#continue).primary::before { content: '✦'; margin-right: 8px; color: #895114 }
+#start-screen :is(#new-game,#continue).primary:active { transform: translateY(2px) }
 #start-screen .welcome-card .start-support {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 14px;
-  border: 2px solid var(--border-ink, #8A725A) !important;
-  border-radius: 18px;
-  background: var(--paper, #FFF7E3) !important;
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.22));
+  background: #fff9e9 !important; padding: 4px 16px; border-radius: 20px; justify-content: space-evenly;
+  box-shadow: 0 3px 8px #473b2133;
 }
-
-#start-screen .start-tools {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-#start-screen .welcome-card .start-support button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 6px 10px;
-  color: var(--ink, #352D26) !important;
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
-  font-size: 14px;
-  line-height: 1.4;
-  opacity: 1;
-}
-
-#start-screen .start-support button:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-#start-screen .start-tools .ui-icon {
-  color: var(--primary, #285940);
-}
-
-/* Notice & WebGL ribbons at top of start card */
-#start-screen .start-ribbon:not([hidden]) {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 6px 10px;
-  background: var(--paper, #FFF7E3);
-  color: var(--ink, #352D26);
-  border: 2px solid var(--ink, #352D26);
-  border-radius: 16px;
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.24));
-  font-size: 15px;
-  line-height: 1.45;
-  word-break: keep-all;
-}
-
-#start-screen .start-ribbon button {
-  min-width: 44px;
-  min-height: 44px;
-  flex-shrink: 0;
-}
-
-#start-screen #move-ribbon button {
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  border: none;
-  padding: 6px 8px;
-}
-
-#start-screen #move-guide {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  line-height: 1.45;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-#start-screen #move-close {
-  width: 44px;
-  font-size: 24px;
-}
-
-#start-screen #forest-warning {
-  background: #FFE8D4;
-  padding: 10px 12px;
-}
-
-#start-screen #forest-retry {
-  border: 2px solid var(--ink, #352D26);
-  border-radius: 12px;
-  background: var(--paper, #FFF7E3);
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.22));
-  padding: 8px 14px;
-}
-
-.move-steps li {
-  margin-bottom: 12px;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink, #352D26);
-  word-break: keep-all;
-}
-
-#start-screen .start-friend-picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Frame-rate light-graphics toast */
+#start-screen .start-tools { justify-content: center }
+#start-screen .welcome-card .start-support button { color: #384b31 !important; opacity: 1 }
+#start-screen .start-support button:hover { text-decoration: underline }
+#start-screen .start-tools .ui-icon { color: #537043 }
 .frame-hint {
-  position: fixed;
-  z-index: 1000;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 24px);
+  position: fixed; z-index: 1000; bottom: max(12px,env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); width: max-content; max-width: 96vw; display: flex; align-items: center;
+  padding: 10px 12px; border-radius: 20px; border: 2px solid #cca458; background: #fff9e9;
+  color: #34482b; box-shadow: 0 5px 18px #44382744; font: 16px/1.5 var(--font-body);
+}
+.frame-hint button { padding: 5px 9px; min-height: 40px; background: #336045; color: white; border-radius: 14px; font-size: 16px }
+.frame-hint > button { min-width: 40px; background: transparent; color: #384b31; font-size: 24px; box-shadow: none }
+@media (max-width: 800px) {
+  #start-screen.start-layer { padding: 12px }
+  #start-screen .welcome-card { padding: 2px; gap: 14px }
+  #start-screen .start-story { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 6px }
+  #start-screen .start-berry { width: 78px; margin: 0 }
+  #start-screen .welcome-card h1 { font-size: clamp(28px,8.6vw,40px) !important }
+  #start-screen .welcome-card h1 br { display: none }
+  #start-screen .start-world-caption { grid-column: 1/-1 }
+  #start-screen .welcome-card h1 span { display: block; margin-left: 0 }
+  #start-screen .start-story .intro { grid-column: 1/-1; margin: 6px 0 0; padding: 4px 12px }
+  #start-screen :is(.start-departure,.returning-adventure) { padding: 16px }
+  #start-screen .departure-kicker h2 { font-size: 18px }
+  #start-screen .departure-kicker h2::before { width: 26px; height: 26px }
+  #start-screen .welcome-card .start-support { padding: 5px }
+  #start-screen .start-tools { gap: 0 9px }
+}
+@media (min-width: 801px) and (max-height: 520px) {
+  #start-screen .start-story { position: sticky; top: 0; align-self: start }
+  #start-screen .start-berry { width: 92px }
+  #start-screen .welcome-card h1 { font-size: 45px !important }
+  #start-screen .start-story .intro { margin-top: 14px }
+  #start-screen .start-world-caption { display: none }
+}
+
+#start-screen .start-ribbon:not([hidden]) {
+  grid-column: 1/-1;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 4px 10px;
+  background: #fff4cf;
+  color: #583b1c;
+  border: 2px solid #bd8747;
   border-radius: 18px;
-  border: 2px solid var(--ink, #352D26);
-  background: var(--paper, #FFF7E3);
-  color: var(--ink, #352D26);
-  box-shadow: 0 2px 0 var(--shadow-line, rgba(53, 45, 38, 0.28));
-  font: 16px / 1.5 var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  box-shadow: 0 3px 0 #805a3033;
+  line-height: 1.5;
+  word-break: keep-all;
 }
-
-.frame-hint button {
-  padding: 6px 12px;
-  min-width: 44px;
-  min-height: 44px;
-  background: var(--primary, #285940);
-  color: var(--on-primary, #FFFFFF);
-  border: 2px solid #1B3D2C;
-  border-radius: 12px;
-  box-shadow: 0 2px 0 #1B3D2C;
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.frame-hint > button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--ink, #352D26);
-  font-size: 24px;
-  box-shadow: none;
-}
-
-/* Short PC / tablet landscape */
-@media (min-width: 801px) and (max-height: 620px) {
-  #start-screen.start-layer {
-    align-items: flex-start;
-    padding: 14px 18px;
-  }
-  #start-screen .start-story {
-    position: sticky;
-    top: 0;
-    align-self: start;
-  }
-  #start-screen .start-berry {
-    width: 86px;
-  }
-  #start-screen .welcome-card h1 {
-    font-size: 46px !important;
-  }
-  #start-screen .start-story .intro {
-    margin-top: 12px;
-  }
-  #start-screen .start-world-caption {
-    display: none;
-  }
-}
-
-/* Mobile (390px target): primary CTA (#continue or #new-game) visible on first screen without scrolling */
+#start-screen .start-ribbon button { min-height: 44px; flex-shrink: 0 }
+#start-screen #move-ribbon button { background: transparent; color: inherit; box-shadow: none; border: none; padding: 6px }
+#start-screen #move-guide { flex: 1; line-height: 1.5; white-space: normal; word-break: keep-all }
+#start-screen #move-close { width: 44px; font-size: 24px }
+#start-screen #forest-warning { background: #ffead8; padding: 12px }
+.move-steps li { margin-bottom: 12px; line-height: 1.6; word-break: keep-all }
+#start-screen .start-friend-picture { display: block; width: 100%; height: 100%; object-fit: contain }
 @media (max-width: 800px) {
   #start-screen.start-layer {
-    align-items: flex-start;
     overflow-y: auto;
-    overflow-x: clip;
     touch-action: pan-y pinch-zoom;
     max-height: 100dvh;
-    padding: 8px 10px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
-
-  #start-screen .welcome-card {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    max-width: 480px;
-    min-width: 0;
-    height: auto;
-    max-height: none;
-    margin: 0 auto;
-    padding: 0;
-    gap: 8px;
-  }
-
-  /* Compact top lockup so card + primary CTA start right away */
-  #start-screen .start-story {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 8px;
-    padding: 2px 4px;
-    text-align: center;
-  }
-
-  #start-screen .start-berry {
-    width: 44px;
-    margin: 0;
-    flex: none;
-    transform: none;
-  }
-
-  #start-screen .welcome-card h1 {
-    font-size: clamp(24px, 6.4vw, 30px) !important;
-    line-height: 1.15;
-    white-space: normal;
-    transform: none;
-    margin: 0;
-    max-width: calc(100% - 54px);
-    overflow-wrap: anywhere;
-  }
-
-  #start-screen .welcome-card h1 br {
-    display: none;
-  }
-
-  #start-screen .welcome-card h1 span {
-    display: inline;
-    margin-left: 6px;
-  }
-
-  #start-screen h1::before,
-  #start-screen h1::after {
-    display: none;
-  }
-
-  #start-screen .start-story .intro {
-    flex: 1 0 100%;
-    margin: 2px 0 0;
-    padding: 4px 10px !important;
-    font-size: 16px;
-    line-height: 1.45;
-    border-radius: 14px;
-  }
-
-  #start-screen .start-world-caption {
-    display: none;
-  }
-
-  #start-screen .start-ribbon:not([hidden]) {
-    padding: 4px 8px;
-    font-size: 14px;
-    line-height: 1.35;
-    border-radius: 14px;
-  }
-
-  #start-screen .start-actions {
-    gap: 8px;
-  }
-
-  #start-screen :is(.start-departure, .returning-adventure) {
-    border-width: 2px !important;
-    padding: 12px;
-    border-radius: 20px !important;
-  }
-
-  /* Returning adventure: side-by-side avatar & player info so #continue is immediately visible */
-  #start-screen .returning-adventure {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px 12px;
-  }
-
-  #start-screen .returning-heading {
-    grid-column: 1 / -1;
-    margin: 0;
-    font-size: 15px;
-  }
-
-  #start-screen .returning-character-stage {
-    grid-column: 1;
-    height: 96px;
-    margin: 0;
-    border-radius: 14px;
-  }
-
-  #start-screen .returning-character-stage::before,
-  #start-screen .returning-character-stage::after {
-    display: none;
-  }
-
-  #start-screen .returning-player {
-    grid-column: 2;
-    align-items: flex-start;
-    text-align: left;
-    padding: 0;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  #start-screen .returning-player strong {
-    font-size: 22px;
-    line-height: 1.25;
-  }
-
-  #start-screen .returning-player span {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-
-  #start-screen .returning-adventure #continue {
-    grid-column: 1 / -1;
-    min-height: 50px;
-    margin-top: 2px;
-    font-size: 19px !important;
-  }
-
-  /* New adventure: compact stage & controls so #new-game fits on the first 390px screen */
-  #start-screen .departure-kicker {
-    margin: 0 0 8px;
-    padding: 0 0 8px;
-    gap: 2px 8px;
-  }
-
-  #start-screen .departure-kicker h2 {
-    font-size: 20px;
-    gap: 6px;
-  }
-
-  #start-screen .departure-kicker h2::before {
-    width: 22px;
-    height: 20px;
-  }
-
-  #start-screen .departure-kicker > span {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  #start-screen .character-selection {
-    margin-bottom: 8px;
-  }
-
-  #start-screen .character-stage {
-    grid-template-columns: 92px minmax(0, 1fr);
-    min-height: 88px;
-    padding: 4px 10px 4px 4px;
-    margin-bottom: 8px;
-    border-radius: 14px;
-    gap: 6px;
-  }
-
-  #start-screen .character-stage::before,
-  #start-screen .character-stage::after,
-  #start-screen .character-stage-label {
-    display: none;
-  }
-
-  #start-screen .character-stage .start-avatar {
-    height: 84px;
-    min-height: 84px;
-  }
-
-  #start-screen .start-avatar canvas {
-    touch-action: pan-y pinch-zoom;
-  }
-
-  #start-screen .selected-character-info {
-    padding: 2px 0;
-  }
-
-  #start-screen .selected-character-info > strong {
-    font-size: 20px;
-    margin: 0 0 2px;
-    line-height: 1.25;
-  }
-
-  #start-screen .selected-character-info > p {
-    font-size: 14px;
-    line-height: 1.35;
-    margin: 0 0 4px;
-  }
-
-  #start-screen .selected-character-info > small {
-    padding: 2px 6px;
-    font-size: 12px;
-    line-height: 1.3;
-  }
-
-  #start-screen .character-picker {
-    gap: 8px;
-  }
-
-  #start-screen .character-choice {
-    grid-template-rows: 30px auto;
-    min-height: 54px;
-    padding: 4px 2px;
-    gap: 2px;
-    border-radius: 12px;
-  }
-
-  #start-screen .character-choice .character-thumb {
-    width: 30px;
-    height: 30px;
-  }
-
-  #start-screen .character-choice .character-dot {
-    width: 26px;
-    height: 26px;
-    box-shadow: inset 0 8px 0 var(--hair, #5c4330);
-  }
-
-  #start-screen .character-choice-name {
-    font-size: 14px;
-    line-height: 1.2;
-  }
-
-  #start-screen .start-personalize {
-    padding-top: 8px;
-  }
-
-  #start-screen .start-personalize .name-label {
-    font-size: 16px;
-    line-height: 1.35;
-    margin: 0 0 6px;
-  }
-
-  #start-screen .start-personalize .grade-picker {
-    gap: 8px;
-    margin: 0 0 8px;
-  }
-
-  #start-screen .start-personalize .grade-picker button {
-    min-height: 44px;
-    padding: 2px 0;
-    font-size: 16px;
-    border-radius: 10px;
-  }
-
-  #start-screen .start-personalize .grade-picker small {
-    font-size: 11px;
-  }
-
-  #start-screen .start-personalize #nickname-input {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 16px;
-  }
-
-  #start-screen #new-game.primary {
-    min-height: 50px;
-    margin-top: 10px;
-    padding: 10px 16px;
-    font-size: 18px !important;
-  }
-
-  #start-screen .start-departure .save-note {
-    margin: 6px 0 0;
-    font-size: 13px;
-  }
-
-  #start-screen .welcome-card .start-support {
-    padding: 6px 8px 10px;
-    justify-content: center;
-  }
-
-  #start-screen .start-tools {
-    gap: 4px 8px;
-  }
+  #start-screen .welcome-card { min-width: 0; height: auto; max-height: none }
+  #start-screen .welcome-card .start-support { padding-bottom: 16px }
 }
-
-/* Very short mobile viewport (e.g., Safari with address + bottom toolbars) */
-@media (max-width: 800px) and (max-height: 700px) {
-  #start-screen .start-story .intro {
-    display: none;
-  }
-  #start-screen .character-stage {
-    min-height: 76px;
-  }
-  #start-screen .character-stage .start-avatar {
-    height: 72px;
-    min-height: 72px;
-  }
-}
-
-/* Ultra-narrow screens (< 350px): keep grade buttons >= 44px wide without horizontal overflow */
-@media (max-width: 349px) {
-  #start-screen .start-personalize .grade-picker {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #start-screen .character-picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Light-graphics mode ("그래픽 가볍게"): solid paper color, no grain tile, still decorations */
-#start-screen.still-forest.start-layer,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen.start-layer {
-  background:
-    url('/art/crayon/bg_spring.webp') center / cover no-repeat,
-    var(--paper, #FFF7E3) !important;
-}
-
-#start-screen.still-forest :is(.start-departure, .returning-adventure, .start-support, .start-ribbon),
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen :is(.start-departure, .returning-adventure, .start-support, .start-ribbon) {
-  background-image: none !important;
-  background-color: var(--paper, #FFF7E3) !important;
-}
-
-#start-screen.still-forest .departure-kicker,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen .departure-kicker {
-  background-image: none !important;
-  border-bottom: 2px solid var(--border-ink, #6E5843);
-}
-
-#start-screen.still-forest .forest-landscape::before,
-#start-screen.still-forest .forest-landscape::after,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen .forest-landscape::before,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen .forest-landscape::after {
-  background-image: none !important;
-  box-shadow: none !important;
-  animation: none !important;
-}
-
-#start-screen.still-forest .forest-landscape i,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen .forest-landscape i {
-  animation: none !important;
-  box-shadow: none !important;
-  background: #f3dfb0;
-  opacity: 0.45;
-}
-
-#start-screen.still-forest .welcome-card h1,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen .welcome-card h1 {
-  filter: none !important;
-  text-shadow: 0 2px 0 var(--paper, #FFF7E3) !important;
-}
-
-#start-screen.still-forest .start-berry,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen .start-berry {
-  filter: none !important;
-}
-
-#start-screen.still-forest *,
-#start-screen.still-forest *::before,
-#start-screen.still-forest *::after,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen *,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen *::before,
-:is(html, body, #game):is(.low-quality, .light-graphics, [data-low-quality='true'], [data-graphics='light']) #start-screen *::after {
-  animation: none !important;
-  transition: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #start-screen .forest-landscape i,
-  #start-screen .forest-landscape::after,
-  #start-screen * {
-    animation: none !important;
-    transition: none !important;
-  }
+@media (max-width: 800px) {
+  #start-screen .start-avatar canvas { touch-action: pan-y pinch-zoom }
 }

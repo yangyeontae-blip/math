@@ -1916,7 +1916,7 @@ function shopIntro(kind: keyof typeof V2_START, s: Save) {
     `<button type="button" data-shop-featured="${id}" aria-label="${escape(items[id].name)} 상세 보기">${itemIcon(kind,id)}<span>${escape(items[id].name)}</span></button>`
   ).join('');
   return `<section class="shop-new-arrivals" aria-label="새로 나왔어요"><strong>새로 나왔어요</strong><div>${featured}</div></section>
-    <details class="shop-news" open><summary>구경하기 · ${label}</summary>
+    <details class="shop-news"><summary>구경하기 · ${label}</summary>
     ${v2Banner(kind)}${dawnShopBanner(kind)}${skywardShopBanner(kind)}</details>
     <p class="shop-budget">내 베리 <b>🍓 ${s.berries.toLocaleString()}베리</b> · ${shopBudget(kind, s)}</p>`;
 }

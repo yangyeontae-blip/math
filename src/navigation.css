@@ -43,13 +43,3 @@
 
 /* A quiet shortcut: recommendations belong inside the menu, not a large HUD banner. */
 #hud #today-adventure{display:inline-flex!important;align-items:center;justify-content:center;width:auto;max-width:160px;min-height:48px;gap:4px;margin:0 0 8px;padding:4px 12px;border:1px solid #b8c8ae;border-radius:var(--radius-button);background:var(--color-primary);color:var(--color-on-primary);font-size:14px;line-height:1.25;box-shadow:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hud #today-adventure:hover,#hud #today-adventure:focus-visible{background:var(--color-primary-hover);outline:3px solid var(--color-focus);outline-offset:2px}#hud .quest-card.is-collapsed #today-adventure{max-width:160px}@media(max-width:600px){#hud #today-adventure{font-size:14px;padding:4px 8px;max-width:145px;margin-bottom:3px;background:var(--color-primary);color:var(--color-on-primary);border-radius:var(--radius-button)}}
-
-/* Keep the first destination choices ahead of the quieter shortcut row. */
-.navigation-modal .destination-grid{gap:8px}
-.navigation-modal .destination-card{min-width:44px;min-height:44px;border:2px solid var(--ink,#352D26);border-radius:8px;background:var(--paper,#FFF7E3);color:var(--ink,#352D26);box-shadow:0 2px 0 var(--ink,#352D26);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.navigation-modal .destination-card:first-child{background:var(--pine,#285940);color:var(--on-pine,#FFFFFF)}
-.navigation-modal .destination-card small{font-size:16px;line-height:1.5}
-.navigation-modal .destination-card[aria-current=location]{background:var(--apricot,#FFC477);color:var(--ink,#352D26)}
-.navigation-modal .nav-links{gap:8px;padding-top:12px;border-top:2px solid var(--ink,#352D26)}
-.navigation-modal .nav-links button{min-width:44px;min-height:44px;max-width:100%;background:var(--paper,#FFF7E3);color:var(--ink,#352D26);border:2px solid var(--ink,#352D26);box-shadow:0 2px 0 var(--ink,#352D26);font-size:16px;line-height:1.5;white-space:normal}
-@media(max-width:440px){.navigation-modal .destination-card{grid-template-columns:36px minmax(0,1fr)}.navigation-modal .nav-links button{flex:1 1 140px}.navigation-modal .nav-intro{padding:12px}}
