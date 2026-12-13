@@ -97,7 +97,15 @@ export class SpellShapes {
     texture.image = canvas; texture.needsUpdate = true;
     if (typeof Image !== 'undefined') {
       const image = new Image(); image.decoding = 'async';
-      image.onload = () => { if (image.naturalWidth > 0) { texture.image = image; texture.needsUpdate = true; } };
+      image.onload = () => {
+        if (!(image.naturalWidth > 0)) return;
+        // 그림은 금빛으로 칠해져 있어요. 직업색을 곱해 쓰도록 밝기만 남긴 흰 물감으로 바꿔요(붓결·번짐은 그대로).
+        const paper = document.createElement('canvas'); paper.width = image.naturalWidth; paper.height = image.naturalHeight; const p = paper.getContext('2d');
+        if (!p) { texture.image = image; texture.needsUpdate = true; return; }
+        p.drawImage(image, 0, 0); const data = p.getImageData(0, 0, paper.width, paper.height), px = data.data;
+        for (let i = 0; i < px.length; i += 4) { const v = Math.min(255, (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) * 1.22); px[i] = px[i + 1] = px[i + 2] = v; }
+        p.putImageData(data, 0, 0); texture.image = paper; texture.needsUpdate = true;
+      };
       image.onerror = () => { /* 대체 그림을 그대로 써요. */ };
       try { image.src = new URL(SPELL_TEXTURES[key], document.baseURI).href; } catch { /* 대체 그림 유지 */ }
     }
@@ -114,8 +122,8 @@ export class SpellShapes {
       case 'sunBlade': { const c = 0xffbf3f, a = 0xfff3c4; return { color: c, accent: a, area: false, parts: [
         [g.plane, a, 'ring', A, { role: 'sigil', s: 1.5, opacity: .9 }],
         [g.star, c, null, N, { role: 'sigil', s: .32, opacity: .85, flat: true }],
-        [g.crescent, c, null, N, { role: 'missile', s: .95, y: 1.05, keep: true }],
-        [g.crescent, a, null, A, { role: 'missile', s: 1.2, y: 1.05, opacity: .6 }],
+        [g.plane, c, 'brush', N, { role: 'missile', s: 1.9, y: 1.05, flat: true, yaw: 0, keep: true, ry: Math.PI }],
+        [g.crescent, a, null, A, { role: 'missile', s: .9, y: 1.1, opacity: .55 }],
         [g.crescent, c, null, N, { role: 'trail', s: .85, y: 1.05, lag: .04, opacity: .55 }],
         [g.crescent, c, null, N, { role: 'trail', s: .72, y: 1.05, lag: .08, opacity: .32, detail: true }],
         [g.plane, a, 'brush', A, { role: 'burst', s: 2.6, sy: 1.6, y: 1.0, face: true, tilt: .7, keep: true }],
@@ -241,7 +249,9 @@ export class SpellShapes {
     for (const [geometry, color, tex, blending, part] of spec.parts) {
       const glowGeometry = geometry === (this.g.glow as unknown) || (geometry as unknown) === undefined;
       const mesh = new T.Mesh(glowGeometry ? this.g.plane : geometry, this.mat(glowGeometry ? spec.accent : color, glowGeometry ? 'glow' : tex, blending, part.opacity ?? (glowGeometry ? .85 : 1)));
-      mesh.userData.spell = part; mesh.renderOrder = blending === T.AdditiveBlending ? 5 : 4; mesh.castShadow = false; mesh.frustumCulled = false; group.add(mesh);
+      // 몬스터 몸 속에 묻히지 않게: 공중 형상(발사체·명중·빛)은 깊이 검사 없이 위에 그려요. 바닥 고리·그물은 깊이를 지켜요.
+      if (['missile', 'trail', 'burst', 'glow', 'drop'].includes(part.role) && !part.flat) { (mesh.material as T.Material).depthTest = false; }
+      mesh.userData.spell = part; mesh.renderOrder = blending === T.AdditiveBlending ? 7 : 6; mesh.castShadow = false; mesh.frustumCulled = false; group.add(mesh);
     }
     return group;
   }
@@ -299,6 +309,10 @@ export class SpellShapes {
         }
         case 'wave': { const u = seg(t, .12 + d, .45 + d); visible = t >= .1 + d && t < end; k = R * (.15 + .85 * easeOut(u)); alpha = fadeEnd * (u > 0 ? 1 : 0); break; }
       }
+      // 단일 공격은 한 점에 크게 모아요(폰 거리에서도 대표 형상이 보이게).
+      if (!area && (p.role === 'missile' || p.role === 'trail' || p.role === 'burst' || p.role === 'glow')) { k *= 1.6; if (p.role !== 'missile' && p.role !== 'trail' && !p.flat) y += .55; }
+      if (p.role === 'drop' && !p.face) k *= 1.7;
+      if (!area && p.role === 'rise') { k *= 1.9; x *= 1.5; z *= 1.5; }
       if (low && p.detail) visible = false;
       if (p.detail && mesh.userData.spellReclaimed) visible = false;
       mesh.visible = visible && alpha > .01;
@@ -310,7 +324,7 @@ export class SpellShapes {
         // 진행 방향(목표 쪽)을 따라요. 눕힌 조각은 x축이 진행 방향, 날개는 양옆으로 펼쳐 퍼덕여요.
         const flatTurn = yaw - Math.PI / 2;
         if (p.yaw) { mesh.rotation.set(-Math.PI / 2, 0, flatTurn + Math.sign(p.yaw) * Math.PI / 2); mesh.position.y += Math.sin(t * 38) * .08; }
-        else if (p.flat) mesh.rotation.set(-Math.PI / 2, 0, flatTurn);
+        else if (p.flat) mesh.rotation.set(-Math.PI / 2 + (p.ry ? .35 : 0), 0, flatTurn + (p.ry ?? 0));
         else if (p.tilt) mesh.rotation.set(p.tilt, yaw, 0, 'YXZ');
         else mesh.rotation.set(-Math.PI / 2 + .6, 0, flatTurn);
         if (p.spin) mesh.rotateX(t * p.spin);

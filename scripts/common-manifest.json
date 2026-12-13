@@ -724,7 +724,7 @@
     "public/art/vfx/crit-burst.png": "c695f539f61a6da2c144a4c7ca330450d4761f103ccaa756cb37f457c5f4da26",
     "public/art/vfx/defeat-sparkle.png": "c492b938530b78baac05d35da736bfbbbe078c93d427f800672b9475f49c5f75",
     "tests/pixel-burst.test.ts": "8e4c4864893a621153da14cc16dd6b960b7c65de7521a604d9b8b9aa51df876a",
-    "src/remaster/spell-shapes.ts": "f9b74d7d01006ddae72135bd0b1ca619cafa36f70266dcd39eeb1df74f448dc8",
+    "src/remaster/spell-shapes.ts": "fe03050b95a703fc685d3d8191ad09a8def3d348aa7b80262a1a6ab88c3ffccb",
     "tests/spell-shapes.test.ts": "7069291f8d7eec1f4a9f3b36bc1fe42f20e163dbbec1ea0a44a3fda2efffe57b"
   },
   "generation": "bb24e873ba04d787f4c6e2e7846b93946d6da66cf43e9877f34abafb77d6ceae"
