@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Seamless warm sketchbook paper grain tile (transparent base for paper #FFF7E3) -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Soft bright tooth highlights -->
+    <g stroke="#fffdf7" stroke-opacity=".38" stroke-width="1.2">
+      <path d="M12 18l9-2M58 10l11 1M124 22l8-2M186 14l10 2M232 24l12-2M-8 24l12-2"/>
+      <path d="M28 64l10 1M92 52l9-2M152 68l12-1M210 58l9 2"/>
+      <path d="M16 112l11-1M76 104l9 2M138 118l10-2M198 108l12 1"/>
+      <path d="M40 162l10-2M104 154l12 1M166 168l9-2M224 158l10 1M-16 158l10 1"/>
+      <path d="M22 212l12 1M86 202l10-2M148 218l11 1M206 208l9-2"/>
+    </g>
+    <!-- Cold-press warm ochre grain dashes -->
+    <g stroke="#d2b88e" stroke-opacity=".17" stroke-width="1.1">
+      <path d="M6 34c6-2 11-1 16 1M68 28c5 2 11 1 16-1M136 36c6-1 12 0 17 2M196 30c6 1 11 0 15-2"/>
+      <path d="M36 82c7-1 12 1 17 2M102 76c6-2 12-1 17 1M164 86c5 1 11 0 16-2M226 78c6-1 11 0 18 2M-14 78c6-1 11 0 18 2"/>
+      <path d="M14 134c6 2 12 1 17-1M82 128c6-1 11 0 16 2M146 138c6-2 11-1 17 1M208 130c5 1 10 0 15-2"/>
+      <path d="M48 184c6-1 12 0 17 2M114 176c6 1 12 0 17-2M176 186c6-2 12-1 16 1M232 178c5 1 10 1 14-1M-8 178c5 1 10 1 14-1"/>
+      <path d="M24 232c6-1 12 0 17 2M92 226c6-2 11-1 16 1M158 234c6 1 11 0 16-2M214 228c6-1 11 0 16 2"/>
+    </g>
+    <!-- Organic cotton-rag fibers -->
+    <g stroke="#a58660" stroke-opacity=".12" stroke-width=".9">
+      <path d="M30 44q6 4 11 1M112 14q-5 5-2 10M184 48q7-3 11 2"/>
+      <path d="M54 96q-4 6 2 9M144 94q7 2 10-3M222 106q5 4 9 0"/>
+      <path d="M20 150q6-3 10 2M100 144q5 5 11 2M174 148q-4 5 2 9"/>
+      <path d="M62 198q7-2 11 3M132 192q-5 5 1 9M202 196q6 3 10-2"/>
+      <path d="M12 238q5-5 10-2M12 2q5-5 10-2M188 236q4 5 9 2M188-4q4 5 9 2"/>
+    </g>
+    <!-- Delicate diagonal colored-pencil tooth -->
+    <g stroke="#c6ab82" stroke-opacity=".1" stroke-width="1">
+      <path d="M44 18l5-4M98 38l6-4M162 20l5-4M220 42l5-4"/>
+      <path d="M18 76l6-4M78 88l5-4M132 66l6-4M194 84l5-4"/>
+      <path d="M48 124l5-4M116 114l6-4M178 126l5-4M230 116l5-4"/>
+      <path d="M26 172l5-4M88 166l6-4M150 176l5-4M212 168l5-4"/>
+      <path d="M56 222l5-4M122 214l6-4M182 224l5-4M236 218l6-4M-4 218l6-4"/>
+    </g>
+  </g>
+  <!-- Natural paper pulp specks -->
+  <g fill="#8f7250" fill-opacity=".1">
+    <circle cx="18" cy="26" r="1"/><circle cx="76" cy="16" r="1.2"/><circle cx="148" cy="28" r=".9"/>
+    <circle cx="212" cy="20" r="1.1"/><circle cx="46" cy="68" r=".9"/><circle cx="118" cy="60" r="1.2"/>
+    <circle cx="176" cy="72" r="1"/><circle cx="234" cy="64" r=".9"/><circle cx="28" cy="118" r="1.1"/>
+    <circle cx="94" cy="112" r=".9"/><circle cx="158" cy="122" r="1.2"/><circle cx="218" cy="114" r="1"/>
+    <circle cx="58" cy="168" r="1.1"/><circle cx="126" cy="160" r=".9"/><circle cx="190" cy="172" r="1"/>
+    <circle cx="14" cy="206" r="1.2"/><circle cx="80" cy="216" r=".9"/><circle cx="142" cy="204" r="1.1"/>
+    <circle cx="204" cy="220" r="1"/><circle cx="106" cy="234" r=".9"/>
+  </g>
+</svg>

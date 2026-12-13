@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="8" viewBox="0 0 240 8" preserveAspectRatio="none">
+  <!-- Hand-drawn crayon divider rule for signpost headings -->
+  <path d="M1 4.4C24 3.1 48 5.2 74 4.1S126 3.2 152 4.5s56-1.4 87-.3" fill="none" stroke="#6f5842" stroke-opacity=".75" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M6 5.4C34 4.4 64 5.9 96 4.8s60 .9 92-.3c16-.6 33 .4 47 .1" fill="none" stroke="#a68866" stroke-opacity=".42" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="14 4 22 3 11 5"/>
+</svg>
