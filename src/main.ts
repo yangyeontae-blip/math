@@ -1910,9 +1910,25 @@ import './shop-first.css';
 
 function shopIntro(kind: keyof typeof V2_START, s: Save) {
   const label = {weapon:'새 무기',outfit:'새 옷',pet:'새 친구',ride:'새 탈것'}[kind];
-  return `<details class="shop-news"><summary>구경하기 · ${label}</summary>
+  const items = {weapon:WEAPONS,outfit:OUTFITS,pet:PETS,ride:RIDES}[kind];
+  const skywardStart = {weapon:SKYWARD_WEAPON_START,outfit:SKYWARD_OUTFIT_START,pet:SKYWARD_PET_START,ride:SKYWARD_RIDE_START}[kind];
+  const featured = [V2_START[kind], DAWN_START[kind], skywardStart].map(id =>
+    `<button type="button" data-shop-featured="${id}" aria-label="${escape(items[id].name)} 상세 보기">${itemIcon(kind,id)}<span>${escape(items[id].name)}</span></button>`
+  ).join('');
+  return `<section class="shop-new-arrivals" aria-label="새로 나왔어요"><strong>새로 나왔어요</strong><div>${featured}</div></section>
+    <details class="shop-news" open><summary>구경하기 · ${label}</summary>
     ${v2Banner(kind)}${dawnShopBanner(kind)}${skywardShopBanner(kind)}</details>
     <p class="shop-budget">내 베리 <b>🍓 ${s.berries.toLocaleString()}베리</b> · ${shopBudget(kind, s)}</p>`;
+}
+
+function bindShopFeatured(kind: keyof typeof V2_START) {
+  document.querySelectorAll<HTMLButtonElement>('[data-shop-featured]').forEach(button => button.onclick = () => {
+    const id = Number(button.dataset.shopFeatured);
+    if (kind === 'pet') openPetShop(id);
+    else if (kind === 'ride') openInventory('ride', id, 'shop');
+    else openShop(kind, id);
+    showShopChoice();
+  });
 }
 
 function showShopChoice() {
@@ -1940,6 +1956,7 @@ function openShop(kind: 'weapon' | 'outfit', selectedId?: number) {
   openModal(title(kind === 'weapon' ? '강지후의 무기 상점' : '오지후의 의상 상점', kind === 'weapon' ? `반짝이는 무기 ${WEAPONS.length}종` : `입혀 보고 고르는 의상 ${OUTFITS.length}벌`) + shopIntro(kind, s) + `<div class="shop-layout"><div class="item-grid">${cards}</div><div class="item-detail ${kind}-detail ${(dawnItem(kind,id)||skywardItem(kind,id))?'skyward-selected':''}"><div id="shop-avatar" class="preview-stage" style="--item-color:${itemColor(item.color)}"></div><span class="preview-tag">360° 천천히 보기</span>${dawnItem(kind,id)?'<span class="skyward-detail-tag">✦ 새벽서약 컬렉션</span>':skywardItem(kind,id)?'<span class="skyward-detail-tag">✦ 별너머 컬렉션</span>':''}<h3 class="item-art-heading">${itemIcon(kind,id)}<span>${item.name}${level !== undefined ? ` <small class="level-mark">+${level}</small>` : ''}</span></h3>${effect}${itemComparison(s,kind,id)}<button class="primary wide" id="buy-item" ${wearing||locked ? 'disabled' : ''}>${locked ? source+'으로 획득' : wearing ? (kind === 'weapon' ? '지금 들고 있어요' : '지금 입고 있어요') : level !== undefined ? (kind === 'weapon' ? '이 무기 들기' : '이 옷 입기') : `${item.price.toLocaleString()}베리로 사서 ${kind === 'weapon' ? '들기' : '입기'}`}</button>${level !== undefined ? `<button class="secondary wide" id="upgrade-item" ${level >= maxLevel ? 'disabled' : ''}>${level >= maxLevel ? '최고 꾸밈 단계예요 ✦' : `꾸밈 강화 ${level + 1}단계 · ${upgradeCosts[level].toLocaleString()}베리`}</button><small class="upgrade-note">${kind === 'weapon' ? '최대 +10. 강화마다 사냥 공격력 계수가 0.15, 시합장 점수 배율이 0.1, 나무 힘이 1 늘어요. 실패나 장비 파괴는 없어요.' : '강화하면 자수와 반짝이는 장식이 더해져요. 베리·경험치 효과는 그대로예요.'}</small>` : ''}<p class="error" id="shop-error" role="alert"></p></div></div>`, `shop-modal ${kind}-shop`);
   preview = new AvatarPreviewRuntime($('#shop-avatar'),s.settings.lowQuality); preview.show(s.character, kind === 'outfit' ? id : s.outfit, kind === 'weapon' ? id : (dawnItem(kind,id)||skywardItem(kind,id)) ? -1 : s.weapon, kind === 'outfit' ? level ?? 0 : s.outfits[s.outfit], kind === 'weapon' ? level ?? 0 : (dawnItem(kind,id)||skywardItem(kind,id)) ? 0 : s.weapons[s.weapon], s.hairstyle, s.face);
   document.querySelectorAll<HTMLButtonElement>('[data-item]').forEach(b => b.onclick = () => { openShop(kind, Number(b.dataset.item)); showShopChoice(); });
+  bindShopFeatured(kind);
   $('#v2-featured').onclick=()=>{openShop(kind,V2_START[kind]);if(matchMedia('(max-width:650px)').matches)$('#shop-avatar').scrollIntoView({block:'nearest'});};
   $('#dawn-featured').onclick=()=>{openShop(kind,DAWN_START[kind]);if(matchMedia('(max-width:650px)').matches)$('#shop-avatar').scrollIntoView({block:'nearest'});};
   $('#skyward-featured').onclick=()=>{openShop(kind,kind==='weapon'?SKYWARD_WEAPON_START:SKYWARD_OUTFIT_START);if(matchMedia('(max-width:650px)').matches)$('#shop-avatar').scrollIntoView({block:'nearest'});};
@@ -1994,6 +2011,7 @@ function openInventory(tab: 'weapon' | 'outfit' | 'ride' | 'pet' | 'title' | 'st
       openModal(title(mode === 'shop' ? '상점거리 · 탈것 구매' : '나의 가방', heading) + `${tabs}${summary}<div class="collection-showcase"><div class="collection-picker" role="list">${cards}</div><section class="collection-detail ${(dawnItem(tab,id)||skywardItem(tab,id))?'skyward-selected':''}"><div id="collection-preview" class="collection-preview" style="--item-color:${itemColor(item.color)}"></div><span class="preview-tag">3D로 천천히 보기</span><h3 class="item-art-heading">${itemIcon(tab,id)}<span>${item.name}</span></h3>${detail}${itemComparison(s,tab,id)}<button class="primary wide" id="collection-action" ${active ? 'disabled' : ''}>${actionText}</button>${restButton}<p class="error" id="inventory-error" role="alert"></p></section></div>${mode === 'bag' && tab === 'ride' ? '<button id="collection-shop" class="secondary wide">라이딩 상점 구경하기</button>' : ''}`, `inventory-modal collection-modal ${tab}-collection`);
       preview = new AvatarPreviewRuntime($('#collection-preview'),s.settings.lowQuality);
       if (tab === 'outfit') preview.show(s.character, id, s.weapon, s.outfits[id], s.weapons[s.weapon], s.hairstyle, s.face);
+      if(mode==='shop')bindShopFeatured('ride');
       if(mode==='shop')$('#v2-featured').onclick=()=>{openInventory('ride',V2_START.ride,'shop');if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
       if(mode==='shop')$('#dawn-featured').onclick=()=>{openInventory('ride',DAWN_START.ride,'shop');if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
       if(mode==='shop')$('#skyward-featured').onclick=()=>{openInventory('ride',SKYWARD_RIDE_START,'shop');if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
@@ -2134,6 +2152,7 @@ function openPetShop(selectedId?: number) {
   openModal(title('윤준의 펫 상점', `3D로 만나 보는 ${PETS.length}마리 친구`) + shopIntro('pet', s) + `<div class="collection-showcase"><div class="collection-picker" role="list">${cards}</div><section class="collection-detail ${(dawnItem('pet',id)||skywardItem('pet',id))?'skyward-selected':''}"><div id="collection-preview" class="collection-preview pet-preview" style="--item-color:${itemColor(pet.color)}"></div><span class="preview-tag">살랑살랑 3D 미리 보기</span><h3 class="item-art-heading">${itemIcon('pet',id)}<span>${pet.name}</span></h3>${petEffectBadges(id)}<p><b>${pet.desc}</b><br>플레이어와 같은 베리를 동시에 먹어도 보상은 한 번만 받아요.</p><button class="primary wide" id="buy-pet" ${active ? 'disabled' : ''}>${active ? '지금 함께하고 있어요' : owned ? '이 펫과 함께하기' : `${pet.price.toLocaleString()}베리로 친구 되기`}</button><p class="error" id="pet-error" role="alert"></p></section></div>`, 'inventory-modal collection-modal pet-shop');
   preview = new AvatarPreviewRuntime($('#collection-preview'),s.settings.lowQuality); preview.showPet(id);
   document.querySelectorAll<HTMLButtonElement>('[data-shop-pet]').forEach(button => button.onclick = () => { openPetShop(Number(button.dataset.shopPet)); showShopChoice(); });
+  bindShopFeatured('pet');
   $('#v2-featured').onclick=()=>{openPetShop(V2_START.pet);if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
   $('#dawn-featured').onclick=()=>{openPetShop(DAWN_START.pet);if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
   $('#skyward-featured').onclick=()=>{openPetShop(SKYWARD_PET_START);if(matchMedia('(max-width:650px)').matches)$('#collection-preview').scrollIntoView({block:'nearest'});};
