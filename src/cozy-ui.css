@@ -212,7 +212,7 @@ dialog::backdrop{background:#315a4140;backdrop-filter:blur(3px)}
   display:flow-root;
   min-width:0;
   /* Reserve a narrow close-button lane even after the title scrolls away. */
-  padding:0 52px 0 0 !important;
+  padding:0 var(--shop-close-lane,52px) 0 0 !important;
   border:0 !important;
   background:var(--paper,#FFF7E3) !important;
   box-shadow:none !important;
@@ -225,7 +225,7 @@ dialog::backdrop{background:#315a4140;backdrop-filter:blur(3px)}
 }
 #modal:is([data-skin],.notice-modal,.shop-modal,.potion-shop,.salon-modal):not(.academy-modal,.inventory-modal,.pet-shop,.collection-modal):not(:has(.battle-paper,.curriculum-question-card,.question,.career-sheet,.sb-paper,.collection-showcase)) .modal-heading>div {
   float:left;
-  width:100%;
+  width:calc(100% - var(--shop-heading-lane,0px));
   min-width:0;
   margin:0 0 12px;
   overflow-wrap:anywhere;
@@ -261,7 +261,7 @@ dialog::backdrop{background:#315a4140;backdrop-filter:blur(3px)}
   width:var(--touch-target,44px);
   height:var(--touch-target,44px);
   min-height:var(--touch-target,44px);
-  margin:0 -52px 8px 8px;
+  margin:0 calc(-1 * var(--shop-close-lane,52px)) 8px 8px;
   padding:0;
   border:2px solid var(--line,#B18A46) !important;
   border-image:none !important;
