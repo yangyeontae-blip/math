@@ -1,6 +1,7 @@
 import { paintFloor } from './watercolor';
 import * as T from 'three';
 import { storybookMaterial } from './storybook-art';
+import { ENV_REMASTER, plazaPetalPaving } from './remaster/village-details';
 
 /** Shared architectural language. Pure scenery: no rewards, storage or interactions. */
 export const VILLAGE_ART = { grass:0xc6d99c, earth:0x9bb778, cream:0xf4e6c8, edge:0xd3bb94, wood:0x997151, mint:0x659d91, trim:0xfff4d9, leaf:0x76a866, berry:0xe36685 };
@@ -80,12 +81,17 @@ export function stoneLane(g:T.Object3D,x:number,z:number,width:number,length:num
 }
 export function plazaGarden(){
  const g=new T.Group(),a=VILLAGE_ART;
+ if(ENV_REMASTER){
+  // 베리숲 2.0: 10잎 꽃 모양 광장 · 분수 둘레 꽃잎 상감 · 목적지별 색 돌길 · 불규칙한 풀 가장자리.
+  plazaPetalPaving(g);
+ }else{
  const disc=piece(g,a.edge,new T.CylinderGeometry(7.8,7.8,.12,64),0,.06,2);
  disc.receiveShadow=true;
  paintFloor(piece(g,a.cream,new T.CylinderGeometry(7.55,7.55,.09,64),0,.16,2),'path',15.1,15.1);
  for(let i=0;i<40;i++){const angle=i*Math.PI/20;const stone=block(g,i%2?a.trim:a.edge,Math.cos(angle)*7.6,.23,2+Math.sin(angle)*7.6,.78,.12,.3);stone.rotation.y=-angle+Math.PI/2;}
  // Inset arcs provide paving detail without obscuring navigation.
  for(const r of [3.4,5.5]){const ring=piece(g,0xe3d0ab,new T.TorusGeometry(r,.025,4,64),0,.215,2);ring.rotation.x=Math.PI/2;ring.castShadow=false;}
+ }
  for(const [x,z,angle]of PLAZA_BENCHES){gardenBench(g,x,z,angle);flowerBed(g,x,z-1.15,3);}
  for(const [x,z]of [[-6,8],[6,8],[-10,-7],[10,-8]])gardenLamp(g,x,z);
  for(const [x,z,len,angle]of [[-5,-8.5,3.6,0],[5,-8.5,3.6,0],[-13,6,3.2,0],[12,2,3.2,0],[-5,12,2.4,0],[5,12,2.4,0]])flowerBed(g,x,z,len,angle);
