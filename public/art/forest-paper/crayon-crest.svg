@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="32" viewBox="0 0 36 32">
+  <!-- Colored-pencil pine leaf and apricot star crest -->
+  <g fill="#4e7f56" stroke="#352d26" stroke-width="1.2" stroke-linejoin="round">
+    <path id="leaf" d="M17 28Q7.5 28 5 21.5Q11.5 21.5 17 28ZM10.5 23Q2 21 2 13.5Q7.5 15.5 10.5 23ZM6.5 16.5Q1 11 5.5 6Q8.5 11 6.5 16.5ZM7.5 10.5Q6.5 4.5 13 3Q12 8 7.5 10.5Z"/>
+    <use href="#leaf" transform="translate(36 0) scale(-1 1)"/>
+  </g>
+  <path d="M18 4.5L20.3 10.6L26.5 11.4L21.9 15.6L23.2 22L18 18.8L12.8 22L14.1 15.6L9.5 11.4L15.7 10.6Z" fill="#ffc477" stroke="#352d26" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="18" cy="14" r="1.8" fill="#fff7e3"/>
+</svg>
