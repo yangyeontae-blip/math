@@ -52,3 +52,8 @@ body:has(.talk-bubble) #academy-skills{visibility:hidden}
 .career-combat-skill.is-cooling:after{background:conic-gradient(#5b402699 var(--cooldown-angle,180deg),transparent 0)}
 .career-combat-skill.is-active{background:linear-gradient(#f4ffe6,#dcefc6);border-color:#8cc46e}
 .career-attack{background:radial-gradient(circle at 35% 24%,#fffaf0,#f0dcb0);color:#5b4026;box-shadow:0 4px 0 #a7814d}
+/* 베리숲 2.0 스킬 그림 12종: 한 장씩 그린 PNG(256×256). 그림이 뜨기 전·실패 때는 아래 옛 칸이 그대로 보여요. */
+.career-remaster-sigil{isolation:isolate}
+.career-remaster-art{position:absolute;inset:6%;z-index:1;width:88%;height:88%;object-fit:contain;opacity:0;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.career-remaster-art.is-ready{opacity:1}
+.career-remaster-sigil.has-remaster-art .career-painted-dawn{visibility:hidden}

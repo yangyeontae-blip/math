@@ -74,6 +74,23 @@ export function selectTitle(s:Save,id:TitleId|null){
  if(id!==null&&(!t||!titleAvailable(s,t)))throw Error('아직 사용할 수 없는 칭호예요.');
  s.selectedTitleId=id;if(t?.id.startsWith('expedition-')&&s.expedition.completed>=(t.expeditions??0))s.expedition.selectedTitle=Number(t.id.slice(11));
 }
+/** Visual-only tier (no save data, no reward rule): a fixed map from existing title ids.
+ * Grades share one tier on purpose, so a school year never reads as a rank. */
+export type TitleTier='sprout'|'bud'|'star'|'mystic'|'legend';
+export const TITLE_TIERS:readonly TitleTier[]=['sprout','bud','star','mystic','legend'];
+const TIER_BY_ID:Record<string,TitleTier>={
+ 'level-50':'sprout','expedition-0':'sprout','expedition-1':'sprout','expedition-2':'sprout',
+ 'ppojjaki':'bud','multiplication':'bud','expedition-3':'bud','expedition-4':'bud','rich-1m':'bud','fish-common':'bud',
+ 'level-100':'star','expedition-5':'star','expedition-6':'star','expedition-7':'star','rich-10m':'star','fish-rare':'star','donation-together':'star',
+ 'level-300':'mystic','level-500':'mystic','math-friend':'mystic','expedition-8':'mystic','expedition-9':'mystic','fish-hero':'mystic',
+ 'level-1000':'legend','level-2000':'legend','expedition-10':'legend','rich-100m':'legend',
+};
+export function titleTier(t:{id:string;style?:string}):TitleTier{
+ if(Object.hasOwn(TIER_BY_ID,t.id))return TIER_BY_ID[t.id];
+ if(t.id.startsWith('grade-'))return 'bud';
+ return t.style==='divine'?'mystic':t.style==='star'?'star':'sprout';
+}
+export const TITLE_TIER_LABEL:Record<TitleTier,string>={sprout:'새싹',bud:'꽃망울',star:'별빛',mystic:'신비',legend:'숲의 전설'};
 export type TitleTheme = 'leaf'|'astral'|'divine'|'spirit'|'royal'|'pet'|'study'|'explorer'|'scholar'|'wealth'|'vip';
 export function titleTheme(t:TitleDefinition):TitleTheme {
  if(t.id==='level-2000')return 'vip';
@@ -103,6 +120,33 @@ function titleCrest(t:TitleDefinition){
  };
  return '<svg class="title-crest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">'+shapes[titleTheme(t)]+'</svg>';
 }
+/** Original Berry Forest plate ornaments, one fixed-size SVG per edge so long names never stretch them.
+ * sprout: one leaf tab · bud: flower buds on both sides · star: gold corner stars ·
+ * mystic: fanned leaf wings · legend: berry-blossom crown and gold leaf wings. */
+const svg=(box:string,body:string)=>'<svg viewBox="'+box+'" focusable="false" aria-hidden="true">'+body+'</svg>';
+/** Three fanned leaves; the right-hand wing is mirrored inside the SVG so CSS motion stays simple. */
+const WING=(ink:string,a:string,b:string,c:string,mirror:boolean)=>'<g'+(mirror?' transform="translate(28 0) scale(-1 1)"':'')+' stroke="'+ink+'" stroke-width="1.2" stroke-linejoin="round"><path d="M26 15C18 15 9 10 3 3c9-1 18 3 23 12Z" fill="'+a+'"/><path d="M26 16C17 18 8 17 1 12c8-3 18-2 25 4Z" fill="'+b+'"/><path d="M26 17c-7 4-15 7-22 6 5-5 14-8 22-6Z" fill="'+c+'"/></g>';
+const ORN={
+ leaf:svg('0 0 20 20','<path d="M3 17C2 9 8 3 17 3c0 9-6 15-14 14Z" fill="#a9cf73" stroke="#4f7d4c" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.5 15.5 13 7" fill="none" stroke="#4f7d4c" stroke-width="1.2" stroke-linecap="round"/>'),
+ bud:svg('0 0 16 26','<path d="M8 17c-5 0-7 3-7 6 4 0 7-2 7-6Zm0 0c5 0 7 3 7 6-4 0-7-2-7-6Z" fill="#8cc26a" stroke="#4f7d4c" stroke-width="1.1" stroke-linejoin="round"/><path d="M8 2c4.5 4 5.5 10 0 15-5.5-5-4.5-11 0-15Z" fill="#e9788b" stroke="#9c4558" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 5c1.6 2.4 2 6 0 9" fill="none" stroke="#ffd9df" stroke-width="1.3" stroke-linecap="round"/>'),
+ star:svg('0 0 14 14','<path d="M7 .5 8.7 5.3 13.5 7 8.7 8.7 7 13.5 5.3 8.7.5 7l4.8-1.7Z" fill="#f2be58" stroke="#946a1e" stroke-width="1" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.3" fill="#fff3d8"/>'),
+ wing:svg('0 0 28 26',WING('#3f5f6a','#67c5c3','#9f93d6','#bfe8de',false)),
+ wingR:svg('0 0 28 26',WING('#3f5f6a','#67c5c3','#9f93d6','#bfe8de',true)),
+ crown:svg('0 0 48 24','<path d="M10 21c-4-1-8-5-8-10 5 0 8 4 8 10Zm28 0c4-1 8-5 8-10-5 0-8 4-8 10Z" fill="#8cc26a" stroke="#4f7d4c" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 22 9 9l7 5 8-11 8 11 7-5-3 13Z" fill="#f2be58" stroke="#8f6417" stroke-width="1.4" stroke-linejoin="round"/><g fill="#e9788b" stroke="#9c4558" stroke-width="1"><circle cx="24" cy="10" r="3.2"/><circle cx="20.3" cy="13.2" r="3.2"/><circle cx="27.7" cy="13.2" r="3.2"/><circle cx="21.8" cy="17.4" r="3.2"/><circle cx="26.2" cy="17.4" r="3.2"/></g><circle cx="24" cy="14.4" r="2.4" fill="#fff3d8" stroke="#c99532" stroke-width="1"/>'),
+ goldWing:svg('0 0 28 26',WING('#8f6417','#f2be58','#ffe2a0','#f6b2bf',false)),
+ goldWingR:svg('0 0 28 26',WING('#8f6417','#f2be58','#ffe2a0','#f6b2bf',true)),
+};
+function titleFrame(tier:TitleTier){
+ const piece=(cls:string,art:string)=>'<i class="tf '+cls+'">'+art+'</i>';
+ const inner=tier==='sprout'?piece('tf-tab',ORN.leaf)
+  :tier==='bud'?piece('tf-l',ORN.bud)+piece('tf-r',ORN.bud)
+  :tier==='star'?piece('tf-c tf-c1',ORN.star)+piece('tf-c tf-c2',ORN.star)+piece('tf-c tf-c3',ORN.star)+piece('tf-c tf-c4',ORN.star)
+  :tier==='mystic'?piece('tf-l',ORN.wing)+piece('tf-r',ORN.wingR)
+  :piece('tf-l',ORN.goldWing)+piece('tf-r',ORN.goldWingR)+piece('tf-top',ORN.crown);
+ return '<i class="title-frame" aria-hidden="true">'+inner+'</i>';
+}
 export function renderTitle(t:TitleDefinition|null){
- return t?'<span class="chosen-title title-'+t.style+'" data-title-id="'+t.id+'" data-title-theme="'+titleTheme(t)+'"><b aria-hidden="true">'+titleCrest(t)+'</b><span class="title-word">'+t.name+'</span><i class="title-sparks" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<i style="--spark:'+i+'">✦</i>').join('')+'</i></span>':'<span class="title-empty">칭호 없음</span>';
+ if(!t)return '<span class="title-empty">칭호 없음</span>';
+ const tier=titleTier(t);
+ return '<span class="chosen-title title-'+t.style+'" data-title-id="'+t.id+'" data-title-theme="'+titleTheme(t)+'" data-title-tier="'+tier+'">'+titleFrame(tier)+'<b aria-hidden="true">'+titleCrest(t)+'</b><span class="title-word">'+t.name+'</span><i class="title-sparks" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<i style="--spark:'+i+'">✦</i>').join('')+'</i></span>';
 }

@@ -1,5 +1,5 @@
 import {itemIcon} from './item-icons';
-import {dawnSkillArt} from './skill-art';
+import {dawnSkillArt,remasterSkillArtPath} from './skill-art';
 import {CAREER_LEVELS,CAREER_TITLES,type CareerJob} from './career-catalog';
 /** Pure presentation: the caller owns learning, equipment, combat and persistence. */
 export type CareerJobId = CareerJob;
@@ -90,10 +90,29 @@ const extraSigils:Record<string,string>={
  galeShot:'<path d="M6 25h35m-7-7 7 7-7 7M9 17c2-10 18-12 23-3M16 36c12 8 26-2 25-13M8 33c-4 0-5 7 0 7M23 8c-5-5-12 1-8 6"/>',
  moonArrow:'<path d="M24 7C6 8 4 34 22 40 14 31 16 15 24 7Z" fill="currentColor" fill-opacity=".24"/><path d="m18 34 24-24M31 10h11v11M26 33l-5-5M32 27l-5-5"/>',
 };
+const SKILL_ART_BASE=(import.meta as unknown as {env?:{BASE_URL?:string}}).env?.BASE_URL??'./';
+/** Marks remaster paintings ready or drops them on error, wherever and however the icon HTML was inserted. */
+function watchRemasterArt(){
+ if(typeof document==='undefined'||typeof MutationObserver==='undefined')return;
+ const settle=(img:HTMLImageElement)=>{
+  if(img.dataset.watched)return;img.dataset.watched='1';
+  const ready=()=>{img.classList.add('is-ready');img.parentElement?.classList.add('has-remaster-art');};
+  const fail=()=>{img.parentElement?.classList.remove('has-remaster-art');img.remove();};
+  if(img.complete){if(img.naturalWidth>0)ready();else if(img.getAttribute('src'))fail();return;}
+  img.addEventListener('load',ready,{once:true});img.addEventListener('error',fail,{once:true});
+ };
+ const scan=(root:ParentNode)=>root.querySelectorAll<HTMLImageElement>('img.career-remaster-art').forEach(settle);
+ const start=()=>{scan(document);new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n instanceof Element){if(n.matches('img.career-remaster-art'))settle(n as HTMLImageElement);else scan(n);}}).observe(document.documentElement,{childList:true,subtree:true});};
+ if(document.documentElement)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
+}
+watchRemasterArt();
 const expandedPaintedIds=['acornRush','vinePull','dawnSlash','leafOrb','thunderChain','comet','tripleShot','galeShot','moonArrow'];
 export function renderSkillIcon(id:string,index:number,label=''){
  const paintedId=Object.hasOwn(jobSigils,id)?jobSigils[id]:id;
- const art=dawnSkillArt(paintedId);if(art)return `<span class="career-sigil career-dawn-sigil" data-skill-icon="${attr(id)}" style="--sigil-x:${art.x}%;--sigil-y:${art.y}%" aria-hidden="true"><span class="career-painted-sigil career-painted-dawn"></span></span>${label?`<span class="career-skill-name">${escape(label)}</span>`:''}`;
+ const art=dawnSkillArt(paintedId),remaster=remasterSkillArtPath(paintedId);
+ // Remaster paintings sit over the old dawn cell; the cell only shows if the PNG is missing or still loading.
+ const remasterLayer=remaster?`<img class="career-remaster-art" src="${attr(SKILL_ART_BASE+remaster)}" alt="" decoding="async" draggable="false">`:'';
+ if(art)return `<span class="career-sigil career-dawn-sigil${remaster?' career-remaster-sigil':''}" data-skill-icon="${attr(id)}" style="--sigil-x:${art.x}%;--sigil-y:${art.y}%" aria-hidden="true"><span class="career-painted-sigil career-painted-dawn"></span>${remasterLayer}</span>${label?`<span class="career-skill-name">${escape(label)}</span>`:''}`;
  const custom=Object.hasOwn(extraSigils,paintedId)?extraSigils[paintedId]:undefined,expandedIndex=expandedPaintedIds.indexOf(id),knownIndex=paintedSkillIds.indexOf(paintedId);
  const legacyIndex=Number.isInteger(index)&&index>=0&&index<paintedSkillIds.length?index:-1;
  const i=custom?-1:knownIndex>=0?knownIndex:legacyIndex,vector=custom||sigils[i>=0?i:0];
