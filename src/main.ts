@@ -757,11 +757,14 @@ function openCopyrightNotice() {
   </div>`, 'legal-modal');
 }
 
-function startScreenError(message:string){
+let startSaveNotice='';
+function startScreenError(message:string,saveProblem=false){
+  if(saveProblem)startSaveNotice=message;
   $('#start-error').textContent=message;
   const creation=document.querySelector<HTMLDetailsElement>('#start-new-adventure');
   const warning=document.querySelector<HTMLElement>('#start-save-warning');
-  if(warning)warning.textContent=creation&&!creation.open?message:'';
+  // Save-recovery notices stay visible even when the new-adventure form is open.
+  if(warning)warning.textContent=startSaveNotice||(creation&&!creation.open?message:'');
 }
 let forestReady = false;
 function showFriendPicture(target: HTMLElement, index: number) {
@@ -906,8 +909,8 @@ function showStart() {
   $('#start-account').onclick=account.show;
   $('#start-import').onclick = () => ($('#import-file') as HTMLInputElement).click();
   $('#start-legal').onclick = openCopyrightNotice; $('#start-feedback').onclick = openFeedback;
-  if (saveStore.status === 'recovered') startScreenError('이전 저장이 손상되어 직전 정상 기록을 찾았어요. 이어하기로 복구할 수 있어요.');
-  if (storageError) startScreenError('이전 저장을 읽지 못했어요. 저장 파일을 불러오거나 새 모험을 시작할 수 있어요.');
+  if (saveStore.status === 'recovered') startScreenError('이전 저장이 손상되어 직전 정상 기록을 찾았어요. 이어하기로 복구할 수 있어요.',true);
+  if (storageError) startScreenError('이전 저장을 읽지 못했어요. 저장 파일을 불러오거나 새 모험을 시작할 수 있어요.',true);
 }
 async function begin(s: Save, fresh: boolean, imported = false) {
   if(fresh||imported)account.detach();
