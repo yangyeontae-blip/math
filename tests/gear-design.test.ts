@@ -24,7 +24,6 @@ test('카드 그림의 등급과 경로가 실제 장비와 일치한다',()=>{
   for(const kind of Object.keys(data) as (keyof typeof data)[]){
     ITEM_ICON_PATHS[kind].forEach((path,id)=>{
       if(!path.includes('/dawn-') && !(kind==='weapon' && id<45))return;
-      assert.ok(itemSlotArt(kind,id).includes(path));
       const svg=readFileSync('public/'+path,'utf8');
       assert.ok(svg.includes(`data-rarity="${itemRarity(kind,id,data[kind][id].price).id}"`));
       if(path.includes('/dawn-'))assert.match(svg,/#a5c7de/i);

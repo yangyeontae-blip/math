@@ -9,7 +9,7 @@ export function itemSlotAttributes(kind:EquipmentKind,id:number){
   return `data-slot-rarity="${itemRarity(kind,id,catalog[kind][id].price).id}"`;
 }
 export function itemSlotArt(kind:EquipmentKind,id:number,level=0,active=false){
-  return `${itemIcon(kind,id,true)}${level>0?`<span class="equipment-upgrade" aria-label="강화 ${level}단계">+${level}</span>`:''}${active?`<span class="equipment-worn" aria-label="장착 중">${uiIcon('shield')}</span>`:''}`;
+  return `${itemIcon(kind,id)}${level>0?`<span class="equipment-upgrade" aria-label="강화 ${level}단계">+${level}</span>`:''}${active?`<span class="equipment-worn" aria-label="장착 중">${uiIcon('shield')}</span>`:''}`;
 }
 function difference(label:string,value:number,current:number,digits=0){
   const delta=Number((value-current).toFixed(digits)),sign=delta>0?'up':delta<0?'down':'same';
