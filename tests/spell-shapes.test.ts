@@ -58,3 +58,20 @@ test('hunting world uses the new shapes for added skills and releases them on di
   let disposed = 0; materials.forEach(m => m.addEventListener('dispose', () => disposed++));
   visual.dispose(); visual.dispose(); assert.equal(disposed, materials.size);
 });
+
+test('impact flashes a large job emblem for a moment and area rings reach the real gameplay radius', () => {
+  const spells = new SpellShapes({});
+  for (const id of ids) {
+    const group = spells.make(id), heroes = group.children.filter(c => (c.userData.spell as { role?: string }).role === 'hero');
+    assert.equal(heroes.length, 3, id);
+    spells.pose(group, .2, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.every(h => !h.visible), `${id} hidden before impact`);
+    spells.pose(group, .42, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.every(h => h.visible && h.scale.x > 1.4), `${id} big at impact`);
+    spells.pose(group, .7, 1.2, 6, { x: 0, z: 4 }); assert.ok(heroes.every(h => !h.visible), `${id} gone after a blink`);
+    if (SPELL_SHAPE_SKILLS[id]!.area) {
+      spells.pose(group, .9, 1.2, 6, { x: 0, z: 4 });
+      const widest = Math.max(...group.children.filter(c => c.visible && (c.userData.spell as { role?: string }).role === 'bind').map(c => c.scale.x / 2));
+      assert.ok(widest >= 6 * .95 && widest <= 6 * 1.25, `${id} ring radius ${widest}`);
+    }
+  }
+  spells.dispose();
+});

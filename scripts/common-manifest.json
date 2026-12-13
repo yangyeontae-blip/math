@@ -79,7 +79,7 @@
     "src/home-exit.ts": "055824644f9cc9bba4ba9f4166170b636f6e3849a7288e2ace60ebdbb4b9e0ad",
     "tests/home-exit.test.ts": "55615d3f051ce152b5d39ebd346777997051e6fa71344602999a10962db4efc3",
     "src/hunting.ts": "e8ae89cc6bd487444890a2ced1596a19e2821a751a753115505674479d571062",
-    "src/hunting-world.ts": "d0b4105a5162e947417af239490febee5bc083f59712305ecb7284b5d101f90f",
+    "src/hunting-world.ts": "7312c27fe5206c0969a7ac719545eac02dd4678203f592501270732a5730a16b",
     "src/career-controller.ts": "f5432a7553949a5d8353312f3110877f595a4498f0d383aef85f2aaed333dd23",
     "src/career-ui.ts": "bc1257766771dad2ed7b819f553d1c58815c863e62ae4689a7020391b220bb11",
     "src/career.css": "34b225b785bbd5603261c31f951ae4144706a84fb36512ea4bce4a395e16496e",
@@ -369,7 +369,7 @@
     "public/art/berry-items-v1/weapon-8.svg": "e0ff61f6ebf6747f5af8484e58f460f8bc8906ec60b55ef7422a356f3ac958ea",
     "public/art/berry-items-v1/weapon-9.svg": "f8a6c5fd10d7dd5073bc00d3690a85c2097ff1ea27b0633891d98ece61d0c5d5",
     "src/combat-art.ts": "6dbda242969347d307ac046805137573e8f8d8c2b4758614db266f207ffdaec6",
-    "src/combat-monsters.ts": "c1875d0119c14457c8e94708c921ddedf22ca70491a7f99b8c15d39fd233df85",
+    "src/combat-monsters.ts": "f6fba47e4ca0798051febadd86dac24911db529f34a5a1de2860b10ff4b88b30",
     "src/combat-vfx.ts": "b9385a155c05315c9ee6e893a0d2dabbeb46ee243d4e8ccc94bb1db112c9eb55",
     "tests/combat-art.test.ts": "cddf2cfd00c5bebee5b06d820b8be30f782dc0ed8fb20880e7750a0ddc5a5965",
     "e2e/combat-visuals.spec.mjs": "ef449df4e1417d640389dfc1f25638663ecc07d4c8d0cf65316490bafb3a6b2e",
@@ -653,7 +653,7 @@
     "public/art/notice-hall/note.webp": "63bfe03dbcc97d2b49c66686ef7f8c55375233ee47c8f5b779647d29772974ae",
     "public/art/notice-hall/podium.webp": "d0beae37d9a32cddafb7ae701adb34330bb83effce4a55cf71d1e39cadafbc5a",
     "public/art/notice-hall/row.webp": "1f3b37ceca273b23af972542c320c14ab7ea5f3b657a3f9af4252148efe4c4eb",
-    "src/mobile-hud.css": "8d014de35b0d893e4d26e53694d2de729752fd47d544e315de2e226f0fc1060b",
+    "src/mobile-hud.css": "90147ebb61e84dc7e615612fc1eac70ceaa262da23aadb209aaeb8914f40fe61",
     "public/art/hud/icon-bag.webp": "7804895a08e297ef9ee6cc4bd30fee0e6b161d4801c7937439d42299daa2efd7",
     "public/art/hud/icon-berry.webp": "584148222850a7ca6218abc7de4c4443964be3d1e9cae106033994ed3ecf423c",
     "public/art/hud/icon-chat.webp": "77f6f90ef6d87b9a16341d6b63599e6152b2242f426fadb19a6b9ee587fea8d1",
@@ -727,8 +727,8 @@
     "src/remaster/village-details.ts": "b57a8aaa76911dc872ff13135665a1538a82ad9c0617d734f08f74613c394223",
     "src/remaster/home-art.ts": "f5c3287d80b1ecbcae86c6ef60a2753b8f8b99c595e4d9187622c492b51e0a94",
     "tests/remaster-env.test.ts": "9e313bd994dbc42d39548b81e2baf04d989553b0938ba661abce7e4aad25c994",
-    "src/remaster/spell-shapes.ts": "5ca1e5ed9b90f772f0bf19a8cf0342daabecab8712c1c964d438936a53c0efde",
-    "tests/spell-shapes.test.ts": "7069291f8d7eec1f4a9f3b36bc1fe42f20e163dbbec1ea0a44a3fda2efffe57b"
+    "src/remaster/spell-shapes.ts": "590a59be81072ad3d6fe773fb27a7948d7b66d409d43f216b673ec5042ba3378",
+    "tests/spell-shapes.test.ts": "03d1daecd78b8f89019389808980b8c0365611a6a86c0c583200e59f0bf6eb8c"
   },
   "generation": "bb24e873ba04d787f4c6e2e7846b93946d6da66cf43e9877f34abafb77d6ceae"
 }
