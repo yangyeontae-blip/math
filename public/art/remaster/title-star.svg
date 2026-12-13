@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="64" viewBox="0 0 256 64">
+<defs><linearGradient id="gold" x2="0" y2="100%"><stop offset="0.000" stop-color="#fff6a6"/><stop offset="0.250" stop-color="#f2ad39"/><stop offset="0.500" stop-color="#fff59c"/><stop offset="0.750" stop-color="#d57b21"/><stop offset="1.000" stop-color="#ffdd67"/></linearGradient><linearGradient id="mint" x2="0" y2="100%"><stop offset="0.000" stop-color="#d9ef85"/><stop offset="0.500" stop-color="#79b567"/><stop offset="1.000" stop-color="#46855c"/></linearGradient><linearGradient id="paper" x2="0" y2="100%"><stop offset="0.000" stop-color="#fffdf0"/><stop offset="0.500" stop-color="#fff1ca"/><stop offset="1.000" stop-color="#ffdf9c"/></linearGradient></defs>
+<g stroke="#633824" stroke-width="2" stroke-linejoin="round">
+<rect x="12" y="7" width="232" height="50" rx="24" fill="url(#gold)"/>
+<rect x="17" y="11" width="222" height="42" rx="20" fill="url(#paper)"/>
+<rect x="21" y="13" width="214" height="38" rx="17" stroke="#ad6626" stroke-width="3" fill="none"/><rect x="21" y="13" width="214" height="38" rx="17" stroke="#ffe387" stroke-width="1.6" fill="none"/>
+<g><g transform="translate(20 32)"><path d="M0-15L4-5L14-4L7 3L9 13L0 8L-9 13L-7 3L-14-4L-4-5Z" fill="url(#gold)"/></g></g><g transform="translate(256 0) scale(-1 1)"><g transform="translate(20 32)"><path d="M0-15L4-5L14-4L7 3L9 13L0 8L-9 13L-7 3L-14-4L-4-5Z" fill="url(#gold)"/></g></g>
+</g></svg>
