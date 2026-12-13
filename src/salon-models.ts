@@ -145,10 +145,11 @@ export function salonFaceModel(face:number){
  // 속눈썹은 깜빡임 목록에 넣지 않아 눈을 감아도 감은 눈 선으로 남아요.
  const dotEyes=(wide=.047,tall=.066,color=ink)=>{for(const side of [-1,1]){const x=side*.19;
   // 광장 거리(작은 화면)에서도 눈이 읽히게 진한 눈 덩어리와 큰 하이라이트를 한 단계 키웠어요.
-  b.eye(b.oval(`eye-${side}`,color,x,1.485,.425,wide*1.75,tall*1.62,.032));
-  b.eye(b.oval(`eye-iris-${side}`,0x6b4a3a,x,1.462,.45,wide*1.22,tall*.98,.014));
-  b.eye(b.oval(`eye-glint-${side}`,0xfffbed,x-.03,1.53,.468,.043,.05,.01));
-  b.eye(b.oval(`eye-glint-small-${side}`,0xffffff,x+.03,1.432,.466,.019,.019,.007));
+  // 광장 카메라는 위에서 비스듬히 내려다봐 눈이 세로로 눌려 보여요. 그래서 눈을 세로로 더 길게, 조금 아래로 둬요.
+  b.eye(b.oval(`eye-${side}`,color,x,1.47,.428,wide*1.8,tall*1.85,.032));
+  b.eye(b.oval(`eye-iris-${side}`,0x6b4a3a,x,1.44,.452,wide*1.28,tall*1.12,.014));
+  b.eye(b.oval(`eye-glint-${side}`,0xfffbed,x-.032,1.525,.47,.046,.056,.01));
+  b.eye(b.oval(`eye-glint-small-${side}`,0xffffff,x+.032,1.405,.468,.02,.02,.007));
   line(`eye-lash-${side}`,ink,[[side*.11,1.565,.447],[x,1.6,.458],[side*.272,1.575,.433],[side*.31,1.6,.402]],.017);}};
  // 색 있는 눈(별·하트·번개·꽃 등) 뒤에 진한 눈 테두리를 깔아 광장 거리에서도 눈 자리가 또렷하게 보여요.
  const rim=(side:number,y:number,sx:number,sy:number,z=.416,x=side*.19)=>b.eye(b.oval(`eye-rim-${side}`,ink,x,y,z,sx,sy,.022));

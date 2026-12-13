@@ -90,7 +90,7 @@
     "src/item-rarity.ts": "3abece1a3de037e688632a91cd3f922c5c7fd0a41069ab9d8bcb4fc07bd12c2b",
     "src/item-rarity.css": "dc291327589daf1a47308758f97759edb826620ea39e0d2f59258af168450243",
     "src/legendary-pet.ts": "b97f00c4b27372e94ce525603c3c211a7687ec8e3461c69f27463a0d9c72b757",
-    "src/salon-models.ts": "b0eb2c883a8a411f11833d2e9c3741dadfee4069bb2fb41ee604904826ad86a1",
+    "src/salon-models.ts": "a68002ebb81d7ef0b4c61d19e75ca0e7fd725ed7ae64167a1a6d3bf835814c0a",
     "tests/item-rarity.test.ts": "92bd0ca07d346019962f61989723363ea4d5d4ffdf8faea0c50b49d787b185ea",
     "tests/legendary-pet.test.ts": "726ca3b3b8c40190f20ac1795f33d330dba04cd8cc0ba65b8db1b86d5e059b4c",
     "tests/salon-models.test.ts": "73e5b23cab54241d8062ba987d9a44f25c4e8c0f239ba4cebbab08e767cd8a4f",
@@ -725,5 +725,5 @@
     "public/art/vfx/defeat-sparkle.png": "c492b938530b78baac05d35da736bfbbbe078c93d427f800672b9475f49c5f75",
     "tests/pixel-burst.test.ts": "8e4c4864893a621153da14cc16dd6b960b7c65de7521a604d9b8b9aa51df876a"
   },
-  "generation": "7257650d6458e34c8c852e76d72a635cc605c261ae78e8f28264282f6b667944"
+  "generation": "e59935dd786cf7841b5b2f0c671635c91c744879818dd8813c6807696cbdff44"
 }
