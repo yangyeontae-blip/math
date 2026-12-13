@@ -301,7 +301,7 @@ export function berryBloomFountain(opts:{animated?:boolean;scale?:number}={}){
 }
 /** 광장 분수 자리(기존 (-3,0) · 충돌 1.95 그대로)에 새 대분수를 놓아요. */
 export function addGrandFountain(parent:T.Object3D,x:number,z:number){
- const {root,fx}=berryBloomFountain();root.position.set(x,0,z);parent.add(root);
+ const {root,fx}=berryBloomFountain();root.position.set(x,0,z);root.scale.set(.9,.78,.9);parent.add(root);
  if(fx){fx.position.set(x,0,z);parent.add(fx);}
  return root;
 }

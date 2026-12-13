@@ -622,7 +622,7 @@ export class HuntingWorld {
       const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 128;
       const texture = new T.CanvasTexture(canvas); texture.colorSpace = T.SRGBColorSpace;
       const material = new T.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-      value = { sprite: new T.Sprite(material), texture, material, life: 1.1, y: 2.3, critical };
+      value = { sprite: new T.Sprite(material), texture, material, life: 1.1, y: 2.3, critical }; value.sprite.renderOrder = 20;
     }
     const canvas = value.texture.image as HTMLCanvasElement, ctx = canvas.getContext('2d'); if (!ctx) { this.numberPool.push(value); return; }
     ctx.clearRect(0, 0, 256, 128); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '900 66px sans-serif';
