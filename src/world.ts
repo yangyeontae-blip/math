@@ -1,10 +1,11 @@
+import { bindCharacterShoulders, applyCharacterMotion, characterAttack } from './character-motion';
 import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
 import {createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
 import {ChampionStatue} from './champion-statue';
 import {CHAMPION_SPOT,type ChampionEntry} from './champion';
 import {OUTFIT_ART} from './equipment-art';
 import {itemRarity,ITEM_RARITIES} from './item-rarity';
-import { COMBAT_ART, attackStyle, attackPose, type AttackStyle } from './combat-art';
+import { COMBAT_ART, attackStyle, type AttackStyle } from './combat-art';
 import { CombatVfx } from './combat-vfx';
 import { monsterModel, animateMonster } from './combat-monsters';
 import {paintWeapon,paintOutfit,paintRide,paintPet} from './v2-art';
@@ -207,6 +208,7 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
     const rank=ITEM_RARITIES.indexOf(itemRarity('weapon',weapon,WEAPONS[weapon].price));
     w.scale.setScalar(weapon<27?1.08:1.02);styleEquipment(w,rank,0xffe59c);
   }else w.visible=false;
+  bindCharacterShoulders(g);
   return g;
 }
 
@@ -666,6 +668,8 @@ export class World {
   private lowQuality = false;
   private storybook = new StorybookScene();
   private walkBlend = 0;
+  private motionSpeed = 0;
+  private characterHitAt = -Infinity;
   private shadowFloor = 0;
   private weatherMesh: T.InstancedMesh | null = null;
   private weatherDrops: { x: number; y: number; z: number; speed: number; sway: number; phase: number }[] = [];
@@ -677,7 +681,7 @@ export class World {
   private championCached = true;
   private planetVisual:T.Group|null=null;private astralGateway:T.Group|null=null;
   private guideTarget: { object: T.Object3D; name: string; arrivalDistance: number } | null = null; private guideElement: HTMLDivElement;
-  private attackMotion: { style: AttackStyle; elapsed: number } | null = null;
+  private attackMotion: { style: AttackStyle; elapsed: number; from: number[] } | null = null;
   private poseStop = 0; private shakeLife = 0; private shakeReady = 0;
   private combatVfx: CombatVfx | null = null; private rideIndex = -1; private petIndex = -1; private petModel: T.Group | null = null; private petTargetId: number | null = null; private animationRunning = false;
   private rideAnimated: T.Object3D[] = []; private butterflies: T.Object3D[] = []; private furnitureRoot: T.Group | null = null;
@@ -1262,6 +1266,7 @@ export class World {
     for (const event of events) {
       this.combatWorld?.onEvent(event, snapshot, {x:this.player.position.x,z:this.player.position.z,job:this.trainingOptions?.job??this.combatProfile.job});
       if (event.type === 'hit' && this.time >= this.shakeReady && !matchMedia('(prefers-reduced-motion: reduce)').matches) { this.poseStop = .035; this.shakeLife = .12; this.shakeReady = this.time + .12; }
+      if (event.type === 'playerHit') this.characterHitAt = this.time;
       if (event.type === 'retreat') this.placeAt(event.x, event.z);
       if (this.inTraining) {
         if (event.type === 'hit') { this.trainingStats.damage += event.damage; this.trainingStats.hits++; this.trainingTargets.add(event.enemyId); this.trainingStats.targetsHit = this.trainingTargets.size; if (event.skill !== 'basic') this.trainingHitSkills.add(event.skill); }
@@ -1660,9 +1665,9 @@ export class World {
   /** 벤치에 앉기. 다시 누르거나 움직이거나 점프하면 일어나요. 앉은 동안은 집 안 의자와 같은 자세를 써요. */
   sitOnBench(id:string){const entity=this.entities.find(e=>e.id===id),turn=this.benchTurn.get(id);if(!entity||turn===undefined||!this.active||this.paused||Math.hypot(this.player.position.x-entity.x,this.player.position.z-entity.z)>3.2)return false;if(this.roomActivity?.bench===id){this.stopRoomActivity();return true;}this.stopRoomActivity();const stand=this.player.position.clone();this.clearInput();this.player.position.set(entity.x+Math.sin(turn)*.12,0,entity.z+Math.cos(turn)*.12);this.player.rotation.y=turn;this.roomActivity={id:-1,kind:'sit',stand,book:null,page:0,bench:id};this.renderRoomActivity();this.applyRoomActivityPose();this.renderOnce();return true;}
   beginRoomActivity(id:number){const action=roomAction(id),entity=this.entities.find(e=>e.id==='roomUse'+id);if(!this.inRoom||!action||!entity||!this.active||this.paused||Math.hypot(this.player.position.x-entity.x,this.player.position.z-entity.z)>3)return false;if(this.roomActivity?.id===id){this.stopRoomActivity();return true;}this.stopRoomActivity();const stand=this.player.position.clone();this.clearInput();this.player.position.set(entity.x,0,entity.z+(action.kind==='read'?1.15:0));this.player.rotation.y=0;let book:T.Group|null=null;if(action.kind==='read'){book=new T.Group();book.name='room-reading-book';for(const side of [-1,1]){const cover=box(book,0x769c86,side*.2,.79,.5,.44,.045,.47);cover.rotation.z=side*.2;const page=box(book,0xfff1cd,side*.2,.83,.5,.4,.035,.43);page.rotation.z=side*.2;}this.player.userData.body.add(book);}this.roomActivity={id,kind:action.kind,stand,book,page:0};this.renderRoomActivity();this.applyRoomActivityPose();this.renderOnce();return true;}
-  stopRoomActivity(){const activity=this.roomActivity;if(!activity)return;this.roomActivity=null;this.roomActivityPanel.hidden=true;if(activity.book){activity.book.removeFromParent();this.disposeModel(activity.book);}const body=this.player.userData.body as T.Group|undefined;if(body){body.position.y=0;body.rotation.x=body.rotation.z=0;body.scale.y=1;}for(const foot of (this.player.userData.feet??[]) as T.Mesh[]){foot.position.y=.18;foot.position.z=.05;}for(const arm of (this.player.userData.arms??[]) as T.Mesh[])arm.rotation.x=0;for(const hand of (this.player.userData.hands??[]) as T.Mesh[]){hand.position.y=.57;hand.position.z=.02;}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=true;this.player.position.copy(activity.stand);this.clearInput();this.renderOnce();}
+  stopRoomActivity(){const activity=this.roomActivity;if(!activity)return;this.roomActivity=null;this.roomActivityPanel.hidden=true;if(activity.book){activity.book.removeFromParent();this.disposeModel(activity.book);}const body=this.player.userData.body as T.Group|undefined;if(body){body.position.y=0;body.rotation.x=body.rotation.z=0;body.scale.y=1;}for(const foot of (this.player.userData.feet??[]) as T.Mesh[]){foot.position.y=.18;foot.position.z=.05;}for(const arm of (this.player.userData.arms??[]) as T.Mesh[])arm.rotation.x=0;for(const hand of (this.player.userData.hands??[]) as T.Mesh[]){hand.position.y=.57-1.1;hand.position.z=.02;}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=true;this.player.position.copy(activity.stand);this.clearInput();this.renderOnce();}
   private renderRoomActivity(){const activity=this.roomActivity;if(!activity)return;this.roomActivityPanel.hidden=false;if(activity.kind==='sit'){this.roomActivityPanel.innerHTML='<strong>'+(activity.bench?'벤치에서 쉬는 중':'버섯 의자에서 쉬는 중')+'</strong><p>이동하거나 E를 누르면 일어나요.</p><button data-room-life="stop">일어나기</button>';return;}const page=ROOM_BOOK_PAGES[activity.page];this.roomActivityPanel.innerHTML='<small>모험 책장 · '+(activity.page+1)+' / '+ROOM_BOOK_PAGES.length+'</small><h3>'+page.title+'</h3><p>'+page.text+'</p><div><button data-room-life="next">다음 장 읽기</button><button data-room-life="stop">책 덮기</button></div>';}
-  private applyRoomActivityPose(){const activity=this.roomActivity;if(!activity)return;const body=this.player.userData.body as T.Group;if(activity.kind==='sit'){body.position.y=.48;body.scale.y=.78;body.rotation.z=0;for(const foot of this.player.userData.feet as T.Mesh[]){foot.position.y=-.3;foot.position.z=.58;}}else{body.rotation.x=.07;for(const arm of this.player.userData.arms as T.Mesh[])arm.rotation.x=-.7;for(const hand of this.player.userData.hands as T.Mesh[]){hand.position.y=.8;hand.position.z=.4;}}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=false;}
+  private applyRoomActivityPose(){const activity=this.roomActivity;if(!activity)return;const body=this.player.userData.body as T.Group;for(const shoulder of (this.player.userData.shoulders??[]) as T.Group[]){shoulder.rotation.set(0,0,0);shoulder.position.y=1.1;}if(activity.kind==='sit'){body.position.y=.48;body.scale.y=.78;body.rotation.z=0;for(const foot of this.player.userData.feet as T.Mesh[]){foot.position.y=-.3;foot.position.z=.58;}}else{body.rotation.x=.07;for(const arm of this.player.userData.arms as T.Mesh[])arm.rotation.x=-.7;for(const hand of this.player.userData.hands as T.Mesh[]){hand.position.y=.8-1.1;hand.position.z=.4;}}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=false;}
   updateRoomFurniture(s: Save, render = true) {
     if (!this.inRoom || !this.furnitureRoot) return;
     this.stopRoomActivity();
@@ -1934,7 +1939,7 @@ export class World {
   interact() { if (this.active && !this.paused && !this.textInputFocus && !this.storyActivityFocus) {if(this.inHomestead&&atHomeExit(this.player.position.x,this.player.position.z))this.onInteract('homeExit');else if(this.selectedId)this.onInteract(this.selectedId);} }
   private beginAttack(skill?: SkillId) {
     const job = this.trainingOptions?.job ?? this.combatProfile.job;
-    this.attackMotion = { style: attackStyle(job, Number(this.player.userData.weaponId ?? 0)), elapsed: 0 };
+    this.attackMotion = { style: attackStyle(job, Number(this.player.userData.weaponId ?? 0)), elapsed: 0, from: ((this.player.userData.shoulders ?? []) as T.Group[]).map(p => p.rotation.x) };
     if (!skill) {
       this.combatVfx ??= new CombatVfx({ lowQuality: this.lowQuality, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
       if (!this.combatVfx.root.parent) this.scene.add(this.combatVfx.root);
@@ -1945,22 +1950,13 @@ export class World {
     }
   }
   private animateAttack(dt: number) {
-    const motion = this.attackMotion, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const weapon = this.player.userData.weapon as T.Group | undefined, body = this.player.userData.body as T.Group | undefined;
-    if (weapon) { weapon.rotation.set(0,0,-.28); weapon.position.set(.62,.63,.12); }
-    const limbs = [...(this.player.userData.arms ?? []), ...(this.player.userData.hands ?? [])] as T.Object3D[];
-    for (const limb of limbs) { limb.userData.attackRest ??= { position: limb.position.clone(), rotation: limb.rotation.clone() }; const rest=limb.userData.attackRest;limb.position.copy(rest.position);limb.rotation.copy(rest.rotation); }
-    if (!motion || !body || !weapon) return;
-    if (this.poseStop > 0 && motion.elapsed >= .1 && !reduced) this.poseStop = Math.max(0, this.poseStop - dt); else motion.elapsed += dt;
-    const pose = attackPose(motion.style, motion.elapsed, reduced), q = pose.swing;
-    body.rotation.y = -q * .32; body.rotation.x = 0;
-    if (motion.style === 'bow') { weapon.rotation.set(-1.1, -.4, -.45); weapon.position.set(.2,.95,.4); for (const [i,limb] of limbs.entries()) { limb.rotation.x=-.85;limb.position.z += i%2 ? -.18*q : .22; } body.rotation.y=q*.15; }
-    else if (motion.style === 'cast' || motion.style === 'music') { weapon.rotation.x=-q*.85;weapon.rotation.z=-.28+q*.45;weapon.position.y+=q*.3;body.rotation.x=-q*.08;for(const limb of limbs)limb.rotation.x=-q*.75; }
-    else if (motion.style === 'throw') { weapon.rotation.x=-q*1.8;weapon.position.z+=q*.38;body.rotation.y=-q*.5; }
-    else if (motion.style === 'thrust') { weapon.rotation.x=-1.1*q;weapon.position.z+=q*.65;body.rotation.x=q*.12; }
-    else { weapon.rotation.z=-.28-q*(motion.style==='heavy'?2.2:1.9);weapon.rotation.x=-q*.8;body.rotation.x=motion.style==='heavy'?q*.14:0;for(const [i,limb]of limbs.entries())if(i%2)limb.rotation.z-=q*.8; }
-    if (pose.done) { this.attackMotion=null;body.rotation.x=body.rotation.y=0; }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = this.attackMotion;
+    if (motion) motion.elapsed += dt;
+    if (!this.roomActivity) applyCharacterMotion(this.player, this.time, this.motionSpeed, motion, this.time-this.characterHitAt, reduced, this.rideIndex >= 0);
+    if (motion && characterAttack(motion.elapsed).done) this.attackMotion = null;
   }
+
   attack() { if (!this.active || this.paused || this.textInputFocus || this.storyActivityFocus) return; if (this.combatRuntime) { this.huntAttack(); return; } this.beginAttack(); this.onAttack(this.selectedId?.startsWith('tree') ? this.selectedId : null); }
   hitTree(id: string, damage: number) {
     const e = this.entities.find(e => e.id === id && e.mesh.visible); if (!e || !id.startsWith('tree')) return null;
@@ -2044,12 +2040,10 @@ export class World {
       const allowed = (x: number, z: number) => flying || (!(p.y <= .2 && this.water(x,z)) && !this.colliders.some(c => (!c.id || this.entities.find(e => e.id === c.id)?.mesh.visible) && Math.hypot(x - c.x, z - c.z) < c.r + .32) && !this.platforms.some(t => Math.abs(x - t.x) < t.w / 2 + .2 && Math.abs(z - t.z) < t.d / 2 + .2 && p.y < t.h - .13));
       if (allowed(p.x + vx * dt, p.z)) p.x += vx * dt; if (allowed(p.x, p.z + vz * dt)) p.z += vz * dt;
       if (this.chargeMotion) { const motion = this.chargeMotion, elapsed = Math.min(dt, motion.remaining), limits = this.inHunting ? { x: 19.4, z: 19.4 } : { x: 6.9, z: 7.9 }; const moved = advanceHuntCharge(p, motion.direction, elapsed * 12, (x, z) => Math.abs(x) <= limits.x && Math.abs(z) <= limits.z && allowed(x, z) && !this.water(x, z)); p.x = moved.x; p.z = moved.z; motion.remaining -= elapsed; if (moved.blocked || motion.remaining <= .00001) this.chargeMotion = null; }
+      this.motionSpeed = T.MathUtils.damp(this.motionSpeed, Math.hypot(p.x-oldX,p.z-oldZ)/Math.max(dt,.0001)/PLAYER_MOVE_SPEED,12,dt);
       this.walkBlend = T.MathUtils.damp(this.walkBlend,n>.05?1:0,12,dt);
       if (n > .05) { const angle = Math.atan2(vx,vz), turn=Math.atan2(Math.sin(angle-this.player.rotation.y),Math.cos(angle-this.player.rotation.y));this.player.rotation.y += turn*(1-Math.exp(-14*dt)); }
-      this.player.userData.feet?.forEach((f:T.Mesh,i:number)=>{f.position.y=.18+Math.max(0,Math.sin(this.time*13+i*Math.PI))*.12*this.walkBlend;});
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const body=this.player.userData.body as T.Group|undefined;
-      if(body&&this.rideIndex<0){body.position.y=reduced?0:Math.sin(this.time*2)*.012+Math.abs(Math.sin(this.time*13))*.025*this.walkBlend;body.rotation.z=reduced?0:Math.sin(this.time*6.5)*.025*this.walkBlend;}
       this.applyRoomActivityPose();
       for(const eye of (this.player.userData.eyes??[]) as T.Mesh[])eye.scale.y=eye.userData.blinkHeight*(!reduced&&this.time%4.7>4.56?.12:1);
       const platform = flying ? undefined : this.platforms.find(t => Math.abs(p.x - t.x) < t.w / 2 + .15 && Math.abs(p.z - t.z) < t.d / 2 + .15); const floor = flying ? 1.65 + Math.sin(this.time * 2.2) * .08 : platform?.h ?? 0;
