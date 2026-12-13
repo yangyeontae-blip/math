@@ -3,6 +3,18 @@
 @font-face{font-family:'Berry Notebook Serif';src:url('/fonts/berry-notebook-serif.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 /* Tone A: cream paper, wood edges and leaf ink. Shared by existing component rules. */
 :root {
+  --paper: #FFF7E3;
+  --ink: #352D26;
+  --accent: #285940;
+  --here: #FFC477;
+  --line: #B18A46;
+  --shadow: 0 2px 0 #352D2626;
+  --radius: 16px;
+  --border-width: 2px;
+  --touch-target: 44px;
+  --control-gap: 8px;
+  --body-size: 16px;
+  --body-leading: 1.5;
   --color-bg: #d0eade;
   --color-surface: #fffaee;
   --color-surface-muted: #fff3d6;
