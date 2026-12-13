@@ -138,6 +138,8 @@ import './identity-ui.css';
 import './art-fixes.css';
 import './battle-skin.css';
 import './forest-hud.css';
+import './start-forest.css';
+import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 
 const CLIENT_BUILD = '2026-12-03.feedback-fixes.1';
@@ -803,9 +805,18 @@ async function showReturningPreview(s:Save){
 }
 function showStart() {
   stopAmbienceCycle(); if (world!) { world.setActive(false); } disposeStartPreviews(); $('#hud').hidden = true; $('#start-screen').hidden = false;
-  $('#start-screen').innerHTML = `<section class="welcome-card">
+  const still = saved?.settings.lowQuality || navigator.hardwareConcurrency <= 4 ||
+    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+  $('#start-screen').classList.toggle('still-forest', !!still);
+  $('#start-screen').innerHTML = `<div class="forest-landscape" aria-hidden="true">
+    <svg width="0" height="0" focusable="false"><filter id="crayon-edge">
+      <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter></svg>
+    ${Array.from({length: 16}, (_, i) => `<i style="left:${(i*37+4)%100}%;top:${(i*23+6)%95}%;animation-delay:-${i*1.7}s"></i>`).join('')}
+  </div><section class="welcome-card">
     <div class="start-story"><div class="start-wordmark"><span class="logo-mark" aria-hidden="true">${uiIcon('leaf')}</span> BERRY FOREST · 모험 수첩</div>
-      <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1>베리의 숲<br><span>모험학교</span></h1>
+      <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1><b>베리</b>의 숲<br><span>모험학교</span></h1>
       <p class="intro">수학으로 작은 약속을 풀어 보세요.</p>
       <div class="start-trail" aria-hidden="true">${uiIcon('compass')}<span></span>${uiIcon('book')}<span></span>${uiIcon('home')}</div>
       <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p>
@@ -1008,10 +1019,25 @@ function openGuide() {
   rememberMenu('help', openGuide);
   navPage('도움말', '<div class="nav-intro"><h3>수학숲에서 시작하는 모험</h3><p>아래쪽 메인 입구에서 내 학년의 수학숲을 탐험해요. 광장에서는 학년과 관계없이, 수학숲에서는 같은 학년·숲·단계의 친구들을 만나요. 모험학교에서 직업과 스킬을 배우고, 상점과 나의 집도 둘러보세요.</p></div><div class="nav-section"><h3>어디에 있나요?</h3><p>이야기 의뢰 → <b>수학숲으로 모험하기</b><br>방·정원·주민 → <b>나의 집</b><br>오늘의 미션 → <b>오늘의 모험</b><br>발견·친구·학습 기록 → <b>모험 수첩</b><br>운영자 소식 → <b>광장 입구 공지판</b></p><p>PC: 방향키 또는 WASD로 이동, E로 대화, Space로 점프해요.<br>휴대폰: 왼쪽 조이스틱으로 이동하고 가까이 가서 대화 버튼을 눌러요.</p></div><div class="nav-section"><h3>세 걸음이면 시작해요</h3><p>① 조이스틱·방향키로 이동 → ② 가까이서 E·대화 → ③ 지도에서 목적지를 골라요.<br>직업은 레벨 10에 선택하고 30·60·100·200에 전직해요. 학교에서 무료 실습을 마치면 돼요.<br>친구와 대화하려면 중앙 광장의 💬 광장 대화를 눌러요.<br>화면 접기는 큰 정보를 숨기고, 시야의 넓게는 게임 속 풍경을 더 보여줘요.</p></div><button class="secondary wide" data-nav="school">모험학교로 · 전직과 수련</button><button class="secondary wide" data-nav="chat">중앙 광장에서 대화 열기</button><button class="secondary wide" data-nav="hall">🏆 명예의 전당 · 레벨·베리 부자</button><button class="primary wide" data-nav="map">지도 펼치기</button>',{map:openNavigation,hall:()=>hall.show(),school:enterAcademy,chat:()=>{closeModal();switchStage(0);plaza.sync();document.querySelector<HTMLButtonElement>('#plaza-chat-toggle')?.click();}});
 }
+function setLightGraphics(low: boolean) {
+  if (!state) return;
+  state.settings.lowQuality = low;
+  refresh();
+  world.quality(low);
+  world.setWeather(null);
+  refreshAmbience();
+  persist();
+}
+
 async function loadWorld(lowQuality:boolean) {
   if (world!) return;
   try {
     const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
+    const dialog = $<HTMLDialogElement>('#modal');
+    world.onFrameSeconds = frameHint(
+      () => !!state && !state.settings.lowQuality && !battle && !dialog.open && !world.paused && !document.hidden,
+      () => setLightGraphics(true),
+    );
     mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{if(state)state.settings.lowQuality=true;world.quality(true);refresh();},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
     world.onCollect = id => { if (!state) return; const value = collectBerry(state, id); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🍓 베리 +${value}`); };
     world.onStar = id => { if (!state || !collectExpeditionStar(state, id)) return; audio.play('berry'); refresh(); persist(); toast(`✦ 별빛 표식 ${state.expedition.active!.stars.length} / 3`); };
@@ -2174,11 +2200,19 @@ function openSettings() {
     <button id="finsoc-teacher-guide" class="secondary">🧑‍🏫 금융의 숲 4차시 발문 카드</button>
     <button id="finsoc-enter-forest" class="secondary">🌿 금융의 숲 바로 이동</button>
     <button id="notebook" class="secondary">📖 학습 요약과 틀린 문제 복습</button></div>` : '';
-  openModal(title('설정', '소리·화면·저장·교사용') + `<div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label><label><span>계절과 날씨 이벤트<small>실제 시각과 관계없이 낙엽·눈·보슬비가 숲 안에 나타나요. 화면은 어두워지지 않아요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>기상청 실시간 날씨에 맞춰 숲에 비·눈이 내려요. 기본은 청주예요. 지역만 고르고 내 위치는 묻지 않아요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>가벼운 화면<small>그림자를 줄여 휴대폰과 태블릿에서 부드럽게</small></span><input id="quality-toggle" type="checkbox" ${state.settings.lowQuality ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label><label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>🧑‍🏫 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}<p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>기본 자동 저장은 이 접속 주소와 브라우저에만 남아요. 선택형 내 모험 보관하기를 연결하면 게임 기록을 온라인에도 보관해 다른 기기로 가져올 수 있어요. 본판·보조 주소에서 기록이 비어 보이면 보관함 또는 기존 저장 파일 불러오기를 이용해 주세요. 선생님 설정도 이 기기에서만 적용됩니다. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">직전 정상 기록 복구</button><button id="import" class="secondary">저장 파일 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div>`);
+  openModal(title('설정', '소리·화면·저장·교사용') + `<div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label><label><span>계절과 날씨 이벤트<small>실제 시각과 관계없이 낙엽·눈·보슬비가 숲 안에 나타나요. 화면은 어두워지지 않아요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>기상청 실시간 날씨에 맞춰 숲에 비·눈이 내려요. 기본은 청주예요. 지역만 고르고 내 위치는 묻지 않아요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>그래픽 가볍게<small>화면이 느리면 '그래픽 가볍게'를 켜 보세요. 그림은 단순해지지만 게임은 같아요.</small></span><input id="quality-toggle" type="checkbox" ${state.settings.lowQuality ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label><label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>🧑‍🏫 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}<p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>기본 자동 저장은 이 접속 주소와 브라우저에만 남아요. 선택형 내 모험 보관하기를 연결하면 게임 기록을 온라인에도 보관해 다른 기기로 가져올 수 있어요. 본판·보조 주소에서 기록이 비어 보이면 보관함 또는 기존 저장 파일 불러오기를 이용해 주세요. 선생님 설정도 이 기기에서만 적용됩니다. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">직전 정상 기록 복구</button><button id="import" class="secondary">저장 파일 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div>`);
   const background=$<HTMLSelectElement>('#berry-look');
   background.value=readLook();
   background.onchange=()=>world.setBackground(background.value as Look);
-  for (const [id, key] of [['music', 'music'], ['sound', 'sound'], ['quality', 'lowQuality']] as const) $<HTMLInputElement>(`#${id}-toggle`).onchange = e => { state!.settings[key] = (e.target as HTMLInputElement).checked; refresh(); if (key === 'lowQuality') { world.quality(state!.settings.lowQuality); world.setWeather(null); refreshAmbience(); } persist(); };
+  for (const [id, key] of [['music', 'music'], ['sound', 'sound'], ['quality', 'lowQuality']] as const) {
+    $<HTMLInputElement>(`#${id}-toggle`).onchange = e => {
+      const checked = (e.target as HTMLInputElement).checked;
+      if (key === 'lowQuality') return setLightGraphics(checked);
+      state!.settings[key] = checked;
+      refresh();
+      persist();
+    };
+  }
   $<HTMLInputElement>('#ambience-toggle').onchange = e => { setAmbience((e.target as HTMLInputElement).checked); refreshAmbience(); };
   $<HTMLSelectElement>('#weather-region').onchange = e => { const region = (e.target as HTMLSelectElement).value; setWeatherRegion(region); refreshAmbience(!region); };
   const tradeRefuseToggle = document.querySelector<HTMLInputElement>('#trade-refuse-toggle'); if (tradeRefuseToggle) tradeRefuseToggle.onchange = () => { setTradeRefused(tradeRefuseToggle.checked); toast(tradeRefuseToggle.checked ? '이제 거래 신청을 받지 않아요.' : '다시 거래 신청을 받을 수 있어요.'); };
