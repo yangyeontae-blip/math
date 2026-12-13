@@ -4,13 +4,43 @@ import { COMBAT_ART, type CombatArt, type CombatMotif } from './combat-art';
 
 type Point = { x: number; z: number };
 type Cue = { root: T.Group; age: number; duration: number; art: CombatArt; rank: number; origin: Point; target: Point; kind: 'cast' | 'hit' | 'defeat' | 'basic'; angle: number };
-type Spark = { active: boolean; age: number; duration: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; size: number; color: T.Color };
+type Spark = { active: boolean; age: number; duration: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; size: number; release?: () => void; color: T.Color };
 export type CombatQuality = { lowQuality?: boolean; reducedMotion?: boolean };
+/** Share this budget with hunting debris; release a lease when a fragment expires.
+ * Reclamation is oldest-first within decorative priority, preserving gameplay cues. */
+export class CombatParticleBudget {
+  private entries: { reclaim: () => void; decoration: boolean }[] = [];
+  constructor(public limit = 64) {}
+  get active() { return this.entries.length; }
+  setLimit(limit: number) {
+    this.limit = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 0;
+    while (this.entries.length > this.limit) this.evict();
+  }
+  private evict() {
+    const index = this.entries.findIndex(entry => entry.decoration);
+    const [entry] = this.entries.splice(index < 0 ? 0 : index, 1);
+    entry?.reclaim();
+  }
+  acquire(reclaim: () => void, decoration = true): () => void {
+    if (!this.limit) { reclaim(); return () => {}; }
+    while (this.entries.length >= this.limit) this.evict();
+    const entry = { reclaim, decoration }; this.entries.push(entry);
+    return () => { const index = this.entries.indexOf(entry); if (index >= 0) this.entries.splice(index, 1); };
+  }
+}
+const budgets = new WeakMap<CombatQuality, CombatParticleBudget>();
+/** Pass the same options object to the VFX and the hunting fragment producer. */
+export function combatParticleBudget(quality: CombatQuality) {
+  let budget = budgets.get(quality);
+  if (!budget) { budget = new CombatParticleBudget(); budgets.set(quality, budget); }
+  budget.setLimit(quality.reducedMotion ? 0 : quality.lowQuality ? 24 : 64);
+  return budget;
+}
 const motifs: CombatMotif[] = ['blade', 'moon', 'leaf', 'flower', 'tree', 'flask', 'crystal', 'seal', 'star', 'crown', 'galaxy', 'arrow', 'planet', 'note', 'wave', 'shield', 'wind'];
 const vertexShader = `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 // Analytic, antialiased rings and petal sigils. No render targets, lights or bloom pass.
 const fragmentShader = `
-varying vec2 vUv; uniform vec3 tint; uniform vec3 accent; uniform float age; uniform float alpha; uniform float petals; uniform float motif; uniform float mode;
+varying vec2 vUv; uniform vec3 tint; uniform vec3 accent; uniform float age; uniform float alpha; uniform float petals; uniform float motif; uniform float mode; uniform float paper;
 float stroke(float x,float width){return 1.-smoothstep(width,width+.012,abs(x));}
 void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);float ink=0.;
  if(mode<.5){float circle=stroke(r-.77,.012)+stroke(r-.89,.008);float ticks=pow(max(0.,cos(a*petals*2.)),24.)*stroke(r-.84,.04);float petal=.48+.13*cos(a*petals+age*.6);ink=circle*.65+ticks+stroke(r-petal,.018);
@@ -28,7 +58,22 @@ void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);float ink=0.;
  }else if(mode<1.5){float sweep=smoothstep(-2.7,-2.3,a)*(1.-smoothstep(.7,1.3,a));ink=(stroke(r-.64,.022)+stroke(r-.71,.055)*.45)*sweep;}
  else if(mode<2.5){ink=exp(-p.x*p.x*80.)*pow(max(0.,1.-abs(p.y)),.6)+stroke(abs(p.x)-.16,.008)*pow(max(0.,1.-abs(p.y)),2.)*.35;}
  else {ink=pow(max(0.,1.-r),3.)*.55+stroke(r-(.18+age*.65),.025)*(1.-age);}
+ if(paper>.5){
+ // Broken wax edges and broad paper centres, stable in object space (no flicker).
+ float grain=fract(sin(dot(floor(vUv*92.),vec2(12.9898,78.233)))*43758.5453);
+ if(mode>3.5 && mode<4.5){
+   float slash=stroke(p.y-.24*sin(p.x*2.4),.085)*(1.-smoothstep(.48,.9,abs(p.x)));
+   ink=slash*(.72+.28*grain);
+ }else if(mode>4.5 && mode<5.5){
+   float rays=pow(max(0.,cos(a*7.)),14.)*smoothstep(.16,.3,r)*(1.-smoothstep(.48,.78,r));
+   ink=(rays+stroke(r-.23,.028))*(.72+.28*grain);
+ }else if(mode>5.5){
+   vec2 q=abs(p);float diamond=q.x+q.y*.8;
+   ink=stroke(diamond-.5,.055)*(.72+.28*grain);
+ }
+}
  float fade=1.-smoothstep(.93,1.,r);float value=clamp(ink*fade,0.,1.);gl_FragColor=vec4(mix(tint,accent,min(1.,value*.32)),value*alpha*.72);
+ if(paper>.5) gl_FragColor=vec4(mix(tint,accent,smoothstep(.55,.85,value)),value*alpha);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
@@ -37,33 +82,40 @@ void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);float ink=0.;
 export class CombatVfx {
   readonly root = new T.Group();
   private plane = new T.PlaneGeometry(1, 1);
-  private sparkGeometry = new T.OctahedronGeometry(1, 0);
-  private sparkMaterial = new T.MeshBasicMaterial({ color: 0xffffff, blending: T.AdditiveBlending, transparent: true, opacity: .85, depthWrite: false, toneMapped: false });
-  private sparks = new T.InstancedMesh(this.sparkGeometry, this.sparkMaterial, 240);
-  private slots: Spark[] = Array.from({ length: 240 }, () => ({ active: false, age: 0, duration: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, color: new T.Color() }));
+  private sparkGeometry = new T.PlaneGeometry(1, 1);
+  private sparkMaterial = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, transparent: true, opacity: .9, depthWrite: false, toneMapped: false });
+  private sparks = new T.InstancedMesh(this.sparkGeometry, this.sparkMaterial, 64);
+  private slots: Spark[] = Array.from({ length: 64 }, () => ({ active: false, age: 0, duration: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, color: new T.Color() }));
   private cues: Cue[] = [];
   private pool: T.Group[] = [];
   private owned = new Set<T.ShaderMaterial>();
   private dummy = new T.Object3D();
   private cursor = 0;
   private disposed = false;
-  constructor(readonly quality: CombatQuality = {}) { this.root.name = 'combat-vfx'; this.root.userData.combatVfx = true; this.sparks.frustumCulled = false; this.sparks.instanceMatrix.setUsage(T.DynamicDrawUsage); this.sparks.count = 0; this.root.add(this.sparks); }
-  setQuality(quality: CombatQuality) { Object.assign(this.quality, quality); if (this.quality.lowQuality) while (this.cues.length > 8) this.recycle(this.cues.shift()!); }
+  readonly particleBudget: CombatParticleBudget;
+  constructor(readonly quality: CombatQuality = {}) { this.particleBudget = combatParticleBudget(quality); this.root.userData.particleBudget = this.particleBudget; this.root.name = 'combat-vfx'; this.root.userData.combatVfx = true; this.sparks.frustumCulled = false; this.sparks.instanceMatrix.setUsage(T.DynamicDrawUsage); this.sparks.count = 0; this.root.add(this.sparks); }
+  setQuality(quality: CombatQuality) { Object.assign(this.quality, quality); combatParticleBudget(this.quality); if (this.quality.reducedMotion) { for (const slot of this.slots) { slot.active = false; slot.release?.(); } this.sparks.count = 0; } else this.sparks.count = Math.min(this.sparks.count, this.particleBudget.limit); for (const cue of this.cues) this.pose(cue); if (this.quality.lowQuality) while (this.cues.length > 8) this.recycle(this.cues.shift()!); }
   private makeCue() {
     const root = new T.Group();
     for (let i = 0; i < 5; i++) {
-      const material = new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { tint: { value: new T.Color() }, accent: { value: new T.Color() }, age: { value: 0 }, alpha: { value: 0 }, petals: { value: 5 }, motif: { value: 0 }, mode: { value: i === 0 ? 0 : i === 1 ? 1 : i === 2 ? 2 : 3 } }, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false });
+      const material = new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { tint: { value: new T.Color() }, accent: { value: new T.Color() }, age: { value: 0 }, alpha: { value: 0 }, petals: { value: 5 }, motif: { value: 0 }, paper: { value: 0 }, mode: { value: i === 0 ? 0 : i === 1 ? 1 : i === 2 ? 2 : 3 } }, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false });
       this.owned.add(material); const mesh = new T.Mesh(this.plane, material); mesh.renderOrder = 3; root.add(mesh);
     }
     return root;
   }
   cue(kind: Cue['kind'], art: CombatArt, origin: Point, target = origin, rank = 1, angle = 0) {
-    if (![origin.x, origin.z, target.x, target.z].every(Number.isFinite)) return;
+    if (this.disposed || ![origin.x, origin.z, target.x, target.z].every(Number.isFinite)) return;
     const limit = this.quality.lowQuality ? 8 : 18;
     if (this.cues.length >= limit) this.recycle(this.cues.shift()!);
     const root = this.pool.pop() ?? this.makeCue(); this.root.add(root);
     const cue: Cue = { root, age: 0, duration: kind === 'cast' ? .85 + rank * .12 : kind === 'defeat' ? .8 : .46, art, rank, origin: { ...origin }, target: { ...target }, kind, angle };
     for (const object of root.children) { const u = ((object as T.Mesh).material as T.ShaderMaterial).uniforms; u.tint.value.setHex(art.color); u.accent.value.setHex(art.accent); u.petals.value = art.petals; u.motif.value = motifs.indexOf(art.motif); }
+    for (const object of root.children) {
+      const material = (object as T.Mesh<T.PlaneGeometry, T.ShaderMaterial>).material;
+      material.uniforms.paper.value = kind === 'cast' ? 0 : 1;
+      const blending = kind === 'cast' ? T.AdditiveBlending : T.NormalBlending;
+      if (material.blending !== blending) { material.blending = blending; material.needsUpdate = true; }
+    }
     this.cues.push(cue);
     if (!this.quality.reducedMotion) this.emit(target, art, kind === 'cast' ? 8 + rank * 4 : kind === 'defeat' ? 30 : 12, kind === 'defeat' ? 3 : 1.8);
     this.pose(cue);
@@ -74,9 +126,11 @@ export class CombatVfx {
   private emit(point: Point, art: CombatArt, requested: number, power: number) {
     const count = this.quality.lowQuality ? Math.ceil(requested / 4) : requested;
     for (let i = 0; i < count; i++) {
-      const slot = this.slots[this.cursor++ % (this.quality.lowQuality ? 64 : this.slots.length)], a = i * 2.399 + this.cursor * .13;
+      const slot = this.slots[this.cursor++ % this.slots.length], a = i * 2.399 + this.cursor * .13;
+      slot.release?.();
       Object.assign(slot, { active: true, age: 0, duration: .45 + i % 5 * .1, x: point.x, y: .65, z: point.z, vx: Math.cos(a) * power, vy: 1.8 + i % 4 * .6, vz: Math.sin(a) * power, size: .035 + i % 3 * .025 });
       slot.color.setHex(i % 3 ? art.color : art.accent);
+      slot.release = this.particleBudget.acquire(() => { slot.active = false; });
     }
   }
   private pose(cue: Cue) {
@@ -97,21 +151,24 @@ export class CombatVfx {
       if (i === 2) { mesh.position.y = scale * .6; mesh.scale.set(scale * .65, scale * 1.6, 1); mesh.rotation.y = Math.PI / 4; u.alpha.value *= (rank >= 3 ? .75 : .35) * Math.sin(Math.min(1, age * 4) * Math.PI * .85); }
       if (i === 3) { mesh.rotation.x = -Math.PI / 2; mesh.scale.multiplyScalar(1 + p * .8); u.alpha.value *= .6; }
       if (i === 4) { mesh.position.y = 1.1; mesh.rotation.y = -Math.PI / 4; mesh.scale.set(scale, scale * .65, 1); u.alpha.value *= .5; }
-      if (!reduced && (kind === 'hit' || kind === 'defeat')) {
-        mesh.visible = i < (kind === 'defeat' ? 1 : 2);
-        u.mode.value = i === 0 ? 3 : 1;
-        mesh.rotation.set(-.6,.64,i === 0 ? 0 : -.7 + age * 2);
-        mesh.position.y = .85; mesh.scale.setScalar(scale * (.6 + p * .7));
-        u.alpha.value *= .8;
-      } else if (!reduced && kind === 'basic') {
-        mesh.visible = i === 1 || !this.quality.lowQuality && i === 3;
-        u.mode.value = 1;
-        mesh.position.y = 1.0; mesh.rotation.set(-.55,.64,-.9 + age * 4 - (i===3?.25:0));
-        mesh.scale.set(scale*(i===3?.85:1),scale*.7,1);
-        u.alpha.value *= Math.sin(Math.min(1,age/.09)*Math.PI*.5)*(i===3?.3:.9);
-      } else u.mode.value = i === 0 ? 0 : i === 1 ? 1 : i === 2 ? 2 : 3;
-      // Accessibility: a steady ground emblem, no flash, sweep or rising columns.
-      if (reduced) { u.alpha.value = .25; mesh.rotation.set(-Math.PI / 2, 0, 0); }
+      u.mode.value = i === 0 ? 0 : i === 1 ? 1 : i === 2 ? 2 : 3;
+      if (kind !== 'cast') {
+        // Keep the floor lane and the damage-number lane above the head clear.
+        mesh.visible = reduced ? i === 0 : i < (this.quality.lowQuality ? 1 : 2);
+        u.mode.value = kind === 'basic' ? 4 : kind === 'hit' ? 5 : 6;
+        mesh.rotation.set(-.35, .64, kind === 'basic' ? -.55 : 0);
+        mesh.position.set(i ? .08 : 0, kind === 'defeat' ? .7 : .95, 0);
+        const extent = kind === 'basic' ? 1.65 : kind === 'defeat' ? 1.25 : 1.1;
+        mesh.scale.set(extent, extent * (kind === 'basic' ? .65 : 1), 1);
+        if (!reduced) {
+          mesh.scale.multiplyScalar(.85 + Math.min(p * 5, 1) * .15);
+          if (kind === 'basic') mesh.rotation.z += Math.min(p * 4, 1) * .45;
+        }
+        u.age.value = .5;
+        u.alpha.value = (reduced ? .7 : (1 - T.MathUtils.smoothstep(p, .35, 1)) * .85) * (i ? .2 : 1);
+      }
+      // Accessibility: casts retain a steady ground emblem; impacts retain a body-height stamp.
+      if (reduced && kind === 'cast') { u.alpha.value = .25; mesh.rotation.set(-Math.PI / 2, 0, 0); }
     }
   }
   update(dt: number) {
@@ -120,15 +177,15 @@ export class CombatVfx {
     let count = 0;
     for (const spark of this.slots) {
       if (!spark.active) continue; spark.age += dt;
-      if (spark.age >= spark.duration || this.quality.reducedMotion || this.quality.lowQuality && count >= 64) { spark.active = false; continue; }
+      if (spark.age >= spark.duration || this.quality.reducedMotion || count >= this.particleBudget.limit) { spark.active = false; spark.release?.(); continue; }
       const t = spark.age, fade = 1 - t / spark.duration;
-      this.dummy.position.set(spark.x + spark.vx * t, spark.y + spark.vy * t - 2.5 * t * t, spark.z + spark.vz * t);
-      this.dummy.rotation.set(t * 3, t * 2, t); this.dummy.scale.set(spark.size * fade, spark.size * fade * 2, spark.size * fade); this.dummy.updateMatrix();
+      this.dummy.position.set(spark.x + spark.vx * t, Math.max(.45, Math.min(1.5, spark.y + spark.vy * t - 2.5 * t * t)), spark.z + spark.vz * t);
+      this.dummy.rotation.set(t * 3, t * 2, t); this.dummy.scale.set(spark.size * fade, spark.size * fade * 1.6, spark.size * fade); this.dummy.updateMatrix();
       this.sparks.setMatrixAt(count, this.dummy.matrix); this.sparks.setColorAt(count, spark.color); count++;
     }
     this.sparks.count = count; this.sparks.instanceMatrix.needsUpdate = true; if (this.sparks.instanceColor) this.sparks.instanceColor.needsUpdate = true;
   }
   private recycle(cue: Cue) { cue.root.removeFromParent(); this.pool.push(cue.root); }
-  clear() { for (const cue of this.cues) this.recycle(cue); this.cues = []; for (const slot of this.slots) slot.active = false; this.sparks.count = 0; }
+  clear() { for (const cue of this.cues) this.recycle(cue); this.cues = []; for (const slot of this.slots) { slot.active = false; slot.release?.(); } this.sparks.count = 0; }
   dispose() { if (this.disposed) return; this.disposed = true; this.clear(); this.root.removeFromParent(); this.sparks.dispose(); this.plane.dispose(); this.sparkGeometry.dispose(); this.sparkMaterial.dispose(); for (const material of this.owned) material.dispose(); this.owned.clear(); this.pool = []; this.root.clear(); }
 }
