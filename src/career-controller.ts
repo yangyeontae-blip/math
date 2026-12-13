@@ -1,3 +1,5 @@
+import {cloudRound} from './world-two-rules';
+import {renderWorldFour,renderCloudRound} from './world-four-ui';
 import {CAREER_LEVELS,CAREER_TITLES} from './career-catalog';
 import {operatorAccess} from './operator-access';
 import {WORLD_TWO_NAME,WORLD_TWO_REGIONS,WORLD_TWO_CORE_REGIONS,worldTwoBoss,canEnterWorldTwo,worldTwoLockReason} from './world-two';
@@ -86,6 +88,8 @@ export function mountCareer(h:Hooks){
   trainingSetup={job:useJob,mode:practiceMode,skills,trialRank:rank,skill:id};h.close();h.world().enterTraining(s,trainingSetup);render();h.refresh();
  }
  function exitTraining(){const s=h.state();if(!s)return;held=false;h.world().exitTraining(s);trial=null;practiceSkill=undefined;configure();h.refresh();render();}
+ let round:ReturnType<typeof cloudRound>, wrong:number[]=[];
+ function showWorldFour(){round=undefined;const s=h.state();if(s)h.openWorldTwo(renderWorldFour(s));}
  function showWorldThree(){const s=h.state();if(s)h.openWorldTwo(renderWorldThree(s));}
  function showWorldTwo(){const s=h.state();if(!s)return;h.openWorldTwo(renderWorldTwo(s));}
  function enterWorldTwo(region:number,boss=false){const s=h.state();if(!s)return;if(s.expedition.active){h.toast('진행 중인 원정을 마친 뒤 새 세계로 떠나요.');return;}if(!canEnterWorldTwo(s.world2,s.level,region,boss,operatorAccess())){h.toast(worldTwoLockReason(s.world2,s.level,region,boss)||'권장 레벨과 앞 지역 탐험을 먼저 마쳐요.');return;}if(h.world().trainingStatus)exitTraining();if(!h.world().inHunting)h.plaza();s.career.location=null;s.world2.location={region,boss};held=false;configure();h.close();h.world().enterWorldTwo(s,region,boss);h.refresh();h.persist();render();h.toast(boss?'수호자의 공격 표시를 살펴봐요. 고리 공격은 안쪽으로 피해요.':WORLD_TWO_REGIONS[region].name+' · 등불 3개와 정령 '+WORLD_TWO_REGIONS[region].killGoal+'마리를 찾아요.');}
@@ -97,7 +101,31 @@ export function mountCareer(h:Hooks){
  function onAction(event:Event){const b=(event.target as HTMLElement).closest<HTMLElement>('[data-career-action]');if(!b)return;const s=h.state();if(!s)return;const action=b.dataset.careerAction,id=b.dataset.skill,job=b.dataset.job;
   const dialog=document.querySelector<HTMLDialogElement>('#modal')!,scroll=dialog.scrollTop;
   const reopen=()=>{current==='journal'?showRecords(journal):showSchool();dialog.scrollTop=scroll;};
-  if(action==='open-world3')showWorldThree();
+  if(action==='open-world4')showWorldFour();
+  else if(action==='cloud-play'){
+    if(s.expedition.active){h.toast('진행 중인 원정을 먼저 마쳐요.');return;}
+    round=cloudRound(s,Number(b.dataset.region),b.dataset.boss==='1');
+    wrong=[];
+    if(round)h.openWorldTwo(renderCloudRound(s,round));
+  }else if(action==='cloud-answer'&&round){
+    const index=Number(b.dataset.choice),choice=round.choices[index];
+    if(!choice||wrong.includes(index))return;
+    const result=round.answer(choice.value);
+    if(!result)wrong.push(index);
+    const html=renderCloudRound(s,round,wrong,result);
+    if(result){
+      round=undefined;
+      store();
+      if(!h.stored()){
+        h.openWorldTwo('<p>진행을 저장하지 못했어요.</p><button class="career-primary" data-career-action="cloud-retry">다시 저장</button>');
+        return;
+      }
+    }
+    h.openWorldTwo(html);
+  }else if(action==='cloud-retry'){
+    h.persist();
+    if(h.stored())showWorldFour();else h.toast('저장 공간을 확인해 주세요.');
+  }else if(action==='open-world3')showWorldThree();
   else if(action==='open-world2-map')showWorldTwo();
   else if(action==='open-world2')h.state()?.world2.location?.region!>=10?showWorldThree():showWorldTwo();
   else if(action==='enter-world2')enterWorldTwo(Number(b.dataset.region));
@@ -175,5 +203,5 @@ export function mountCareer(h:Hooks){
  }
  setInterval(()=>{if(held&&h.state()&&!document.hidden&&!h.world().paused)h.world().huntAttack();},90);setInterval(render,300);
  function recordMathAnswer(source:'forest'|'arena'){const s=h.state();if(!s)return;const progress=recordCareerMathAnswer(s.career,s.level,source);if(progress){h.persist();h.toast(progress.complete?'✦ 전직 수련 완료! 모험학교에서 전직을 마쳐요.':`전직 수학 수련 ${progress.correct} / ${progress.target}문제`);}}
- return {recordMathAnswer,begin,render,showSchool,showRecords,showPractice,showLesson,showHunting,showWorldTwo,showWorldThree,enterWorldTwo,lightWorldTwoBeacon,enterHunting,exitHunting,exitTraining,cast,configure,jobName,selectSupply,showSupplies};
+ return {recordMathAnswer,begin,render,showSchool,showRecords,showPractice,showLesson,showHunting,showWorldTwo,showWorldThree,showWorldFour,enterWorldTwo,lightWorldTwoBeacon,enterHunting,exitHunting,exitTraining,cast,configure,jobName,selectSupply,showSupplies};
 }

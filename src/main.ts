@@ -64,6 +64,7 @@ import {showDonation,loadDonationTotal} from './donation-view';
 import {goalsReached} from './donation';
 import { type SkillId } from './academy';
 import { mountCareer } from './career-controller';
+import './world-four.css';
 import {WORLD_TWO_NAME,WORLD_THREE_NAME,WORLD_TWO_REGIONS,worldTwoEquipmentSource,worldTwoEquipment} from './world-two';
 import { huntingPower, PPOJJAK_PET_ID } from './rules';
 import {decorateItemCatalog,type CatalogEntry} from './item-rarity';
@@ -246,7 +247,7 @@ function openNavigation() {
   const groupedLinks =
     '<div class="map-organized-groups">' +
       '<section class="map-group-box"><h3 class="map-group-title">🗺 모험과 도전</h3><div class="nav-links">' +
-        navButton('today','오늘의 모험') + navButton('daily','오늘의 미션') + navButton('academy','🏛 모험학교 · 스킬 배우기') + navButton('hunting','⚔ 가시덩굴 숲 · 사냥') + navButton('world2','🌌 세계 2 · 별너머 군도') + navButton('world3','🌈 세계 3 · 새벽의 세계수') +
+        navButton('today','오늘의 모험') + navButton('daily','오늘의 미션') + navButton('academy','🏛 모험학교 · 스킬 배우기') + navButton('hunting','⚔ 가시덩굴 숲 · 사냥') + navButton('world2','🌌 세계 2 · 별너머 군도') + navButton('world3','🌈 세계 3 · 새벽의 세계수') + navButton('world4','☁️ 세계 4 · 무지개 구름 나라') +
       '</div></section>' +
       '<section class="map-group-box"><h3 class="map-group-title">🤝 광장과 이웃</h3><div class="nav-links">' +
         navButton('guild','🌿 길드 · 친구 모임') + navButton('duel','⚔ 친구 대전') + navButton('hall','🏆 명예의 전당','레벨 랭킹과 베리 부자를 함께 봐요') + navButton('notice','운영자 소식') +
@@ -255,7 +256,7 @@ function openNavigation() {
         navButton('book','모험 수첩') + navButton('codex','모험 도감') + navButton('guide','조작 안내') + navButton('feedback','의견 보내기') +
       '</div></section>' +
     '</div>';
-  navPage('베리의 숲 모험 지도','<div class="destination-grid">'+HUB_DESTINATIONS.map(d=>`<button class="destination-card" data-nav="${d.id}"><span class="destination-icon" aria-hidden="true">${d.icon}</span><strong>${d.title}</strong><small>${d.detail}</small></button>`).join('')+'</div><details class="map-overview"><summary>섬 전체 지도 보기</summary>'+worldMap(state,world.inMarket||world.inFinanceForest,world.inHunting)+'</details>'+groupedLinks,{world2:()=>inWorldTwo()?career.showWorldTwo():walkTo('world2Gate','별너머 군도 문',()=>career.showWorldTwo()),world3:()=>inWorldTwo()?career.showWorldThree():walkTo('world2Gate','별너머 군도 문',()=>career.showWorldThree()),guild:()=>community.show('guild'),duel:()=>community.show('duel'),hunting:()=>world.inHunting?career.showHunting():walkTo('huntingGate','가시덩굴 숲 입구',()=>career.showHunting()),today:openTodayAdventure,back:closeModal,explore:()=>journeyFor(state!).stage>0?openAdventureMap():walkTo('journey','수학숲 입구',openAdventureMap),home:()=>world.inHomestead?openHomeHub():walkTo('homesteadGate','나의 집 문',openHomeHub),shops:()=>world.inMarket||world.inFinanceForest?openShopStreet():walkTo('shopStreet','상점거리 입구',openShopStreet),school:()=>walkTo('guide','중앙 광장',()=>switchStage(0)),addition:()=>openStageMap('addition'),subtraction:()=>openStageMap('subtraction'),multiplication:()=>openStageMap('multiplication'),division:()=>openStageMap('division'),academy:()=>world.inAcademy?enterAcademy():walkTo('academyGate','모험학교',enterAcademy),hall:()=>hall.show(),notice:openNoticeBoard,book:openAdventureBook,guide:openGuide,daily:openDaily,codex:openNotebook,feedback:openFeedback});
+  navPage('베리의 숲 모험 지도','<div class="destination-grid">'+HUB_DESTINATIONS.map(d=>`<button class="destination-card" data-nav="${d.id}"><span class="destination-icon" aria-hidden="true">${d.icon}</span><strong>${d.title}</strong><small>${d.detail}</small></button>`).join('')+'</div><details class="map-overview"><summary>섬 전체 지도 보기</summary>'+worldMap(state,world.inMarket||world.inFinanceForest,world.inHunting)+'</details>'+groupedLinks,{world2:()=>inWorldTwo()?career.showWorldTwo():walkTo('world2Gate','별너머 군도 문',()=>career.showWorldTwo()),world4:()=>career.showWorldFour(),world3:()=>inWorldTwo()?career.showWorldThree():walkTo('world2Gate','별너머 군도 문',()=>career.showWorldThree()),guild:()=>community.show('guild'),duel:()=>community.show('duel'),hunting:()=>world.inHunting?career.showHunting():walkTo('huntingGate','가시덩굴 숲 입구',()=>career.showHunting()),today:openTodayAdventure,back:closeModal,explore:()=>journeyFor(state!).stage>0?openAdventureMap():walkTo('journey','수학숲 입구',openAdventureMap),home:()=>world.inHomestead?openHomeHub():walkTo('homesteadGate','나의 집 문',openHomeHub),shops:()=>world.inMarket||world.inFinanceForest?openShopStreet():walkTo('shopStreet','상점거리 입구',openShopStreet),school:()=>walkTo('guide','중앙 광장',()=>switchStage(0)),addition:()=>openStageMap('addition'),subtraction:()=>openStageMap('subtraction'),multiplication:()=>openStageMap('multiplication'),division:()=>openStageMap('division'),academy:()=>world.inAcademy?enterAcademy():walkTo('academyGate','모험학교',enterAcademy),hall:()=>hall.show(),notice:openNoticeBoard,book:openAdventureBook,guide:openGuide,daily:openDaily,codex:openNotebook,feedback:openFeedback});
 }
 function openAdventureMap() {
   if (!state) return;

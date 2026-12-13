@@ -1,3 +1,4 @@
+import {emptyClouds,validClouds,type CloudProgress} from './world-four';
 /** World 2 data is independent of rendering, persistence and any future server transport. */
 export const WORLD_TWO_NAME='별너머 군도';
 export const WORLD_THREE_NAME='새벽의 세계수';
@@ -32,19 +33,20 @@ export const WORLD_TWO_BEACONS=[{x:-9,z:-14},{x:9,z:-14},{x:0,z:-17}] as const;
 export const WORLD_TWO_GATE={x:17,z:-8} as const;
 export type WorldTwoLocation={region:number;boss:boolean};
 export type WorldTwoRegionProgress={beacons:number[];kills:number;claimed:boolean};
-export type WorldTwoProgress={location:WorldTwoLocation|null;regions:WorldTwoRegionProgress[];bossWins:number;bossClaimed:boolean;bestBossSeconds:number|null;outerBoss:{wins:number;bestSeconds:number|null};thirdBoss:{wins:number;bestSeconds:number|null};totalBerries:number;totalXp:number;daily:{date:string;counts:number[]}};
+export type WorldTwoProgress={clouds:CloudProgress;location:WorldTwoLocation|null;regions:WorldTwoRegionProgress[];bossWins:number;bossClaimed:boolean;bestBossSeconds:number|null;outerBoss:{wins:number;bestSeconds:number|null};thirdBoss:{wins:number;bestSeconds:number|null};totalBerries:number;totalXp:number;daily:{date:string;counts:number[]}};
 const emptyRegion = (): WorldTwoRegionProgress => ({beacons:[],kills:0,claimed:false});
 export const emptyWorldTwoDaily = (date = "") => ({date, counts:Array<number>(WORLD_TWO_REGIONS.length+3).fill(0)});
 export function emptyWorldTwo():WorldTwoProgress {
-  return {location:null,regions:WORLD_TWO_REGIONS.map(emptyRegion),bossWins:0,bossClaimed:false,bestBossSeconds:null,outerBoss:{wins:0,bestSeconds:null},thirdBoss:{wins:0,bestSeconds:null},totalBerries:0,totalXp:0,daily:emptyWorldTwoDaily()};
+  return {clouds:emptyClouds(),location:null,regions:WORLD_TWO_REGIONS.map(emptyRegion),bossWins:0,bossClaimed:false,bestBossSeconds:null,outerBoss:{wins:0,bestSeconds:null},thirdBoss:{wins:0,bestSeconds:null},totalBerries:0,totalXp:0,daily:emptyWorldTwoDaily()};
 }
 /** Expand the original v24 archipelago without shifting its guardian’s daily count. */
 export function expandWorldTwoSave(value:unknown):unknown {
  const p=value as Partial<WorldTwoProgress>|null;
- if(!p||!Array.isArray(p.regions)||!Array.isArray(p.daily?.counts)||p.thirdBoss!==undefined)return value;
+ if(!p||!Array.isArray(p.regions)||!Array.isArray(p.daily?.counts))return value;
+ if(p.thirdBoss!==undefined)return p.clouds===undefined?{...p,clouds:emptyClouds()}:value;
  const old=p.regions.length,counts=p.daily.counts.length;
  if(!((old===3&&counts===4&&p.outerBoss===undefined)||(old===6&&counts===8&&p.outerBoss!==undefined)||(old===10&&counts===12&&p.outerBoss!==undefined)))return value;
- return {...p,regions:[...p.regions,...WORLD_TWO_REGIONS.slice(old).map(emptyRegion)],outerBoss:p.outerBoss??{wins:0,bestSeconds:null},thirdBoss:{wins:0,bestSeconds:null},daily:{...p.daily,counts:[...p.daily.counts,...Array<number>(WORLD_TWO_REGIONS.length+3-counts).fill(0)]}};
+ return {...p,clouds:emptyClouds(),regions:[...p.regions,...WORLD_TWO_REGIONS.slice(old).map(emptyRegion)],outerBoss:p.outerBoss??{wins:0,bestSeconds:null},thirdBoss:{wins:0,bestSeconds:null},daily:{...p.daily,counts:[...p.daily.counts,...Array<number>(WORLD_TWO_REGIONS.length+3-counts).fill(0)]}};
 }
 export function validWorldTwo(value:unknown):value is WorldTwoProgress {
   const p = value as WorldTwoProgress;
@@ -54,12 +56,13 @@ export function validWorldTwo(value:unknown):value is WorldTwoProgress {
   for (const [i,r] of p.regions.entries()) {
     if (!r || !Array.isArray(r.beacons) || r.beacons.some(b=>!count(b,2)) || new Set(r.beacons).size!==r.beacons.length || !count(r.kills) || typeof r.claimed!=="boolean") return false;
     if (r.claimed && (r.kills<WORLD_TWO_REGIONS[i].killGoal || r.beacons.length!==3)) return false;
-    if (i>0 && (r.kills || r.beacons.length || r.claimed) && !p.regions[i-1].claimed) return false;
+    if (i>0 && i!==WORLD_THREE_START && (r.kills || r.beacons.length || r.claimed) && !p.regions[i-1].claimed) return false;
   }
   if (!count(p.bossWins) || p.bossClaimed!==(p.bossWins>0) || p.bossClaimed&&!p.regions[2].claimed || !best(p.bestBossSeconds,p.bossWins)) return false;
   if (!p.outerBoss || !count(p.outerBoss.wins) || p.outerBoss.wins>0&&!p.regions[5].claimed || !best(p.outerBoss.bestSeconds,p.outerBoss.wins)) return false;
   if(!p.thirdBoss||!count(p.thirdBoss.wins)||p.thirdBoss.wins>0&&!p.regions[12].claimed||!best(p.thirdBoss.bestSeconds,p.thirdBoss.wins))return false;
   if (!count(p.totalBerries) || !count(p.totalXp) || !p.daily || typeof p.daily.date!=="string" || p.daily.date!==""&&!/^\d{4}-\d{2}-\d{2}$/.test(p.daily.date) || !Array.isArray(p.daily.counts) || p.daily.counts.length!==WORLD_TWO_REGIONS.length+3 || p.daily.counts.some(v=>!count(v))) return false;
+  if(!validClouds(p.clouds,p.thirdBoss.wins))return false;
   const location=p.location;
   return location===null || !!location && count(location.region,WORLD_TWO_REGIONS.length-1) && typeof location.boss==="boolean" && canEnterWorldTwo(p,Infinity,location.region,location.boss);
 }

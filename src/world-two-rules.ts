@@ -1,8 +1,11 @@
+import {CLOUD_ISLANDS,CLOUD_GOAL,BOSS_GOAL,cloudLock,cloudUnits} from './world-four';
+import {generateReviewQuestion,answerCurriculumQuestion} from './curriculum';
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
 import {titleEffect} from './titles';
 import {operatorAccess} from './operator-access';
 import type {Save} from './rules';
-import {potionEffects,PPOJJAK_PET_ID} from './rules';
+import {appliedAstralQuestion} from './astral-questions';
+import {practiceQuestion,potionEffects,PPOJJAK_PET_ID} from './rules';
 import {todayKey} from './daily';
 import {WORLD_TWO_REGIONS,WORLD_TWO_BEACONS,WORLD_TWO_CORE_REGIONS,canEnterWorldTwo,worldTwoRegionReady,worldTwoBoss,emptyWorldTwoDaily} from './world-two';
 import type {HuntDefeatEvent} from './hunting';
@@ -17,6 +20,9 @@ export function worldTwoRewardFor(s:Save,region:number,boss=false,now=Date.now()
   if (!canEnterWorldTwo(s.world2,s.level,region,boss,operatorAccess()) || !Number.isFinite(new Date(now).getTime())) return {berries:0,xp:0,multiplier:0};
   const base = boss ? worldTwoBoss(region)! : WORLD_TWO_REGIONS[region];
   const count = s.world2.daily.date===todayKey(new Date(now)) ? s.world2.daily.counts[dailySlot(region,boss)] : 0;
+  return scaledReward(s,base,count,boss,now);
+}
+function scaledReward(s:Save,base:{berries:number;xp:number},count:number,boss:boolean,now:number){
   const multiplier = count>=(boss?3:100) ? .25 : 1;
   const potion = potionEffects(s,now), guardian = s.pet===PPOJJAK_PET_ID;
   return {berries:Math.floor(base.berries*multiplier*potion.berryMultiplier*titleEffect(s).berries*berryMachineMultiplier(s)*(guardian?1.5:1)),xp:Math.floor(base.xp*multiplier*potion.xpMultiplier*(guardian?1.4:1)),multiplier};
@@ -61,4 +67,61 @@ export function grantWorldTwoReward(s:Save,event:HuntDefeatEvent,seconds:number,
     completed=!wasClaimed&&region.claimed;
   }
   return {...reward,levels,completed,boss:location.boss,first};
+}
+
+// Each question belongs to one save and one step. A double tap cannot grant twice.
+export function cloudRound(s:Save,id:number,boss:boolean,random=Math.random){
+  if(cloudLock(s,id)||s.expedition.active)return;
+  const island=CLOUD_ISLANDS[id],r=s.world2.clouds[id];
+  if(boss?r.kills<CLOUD_GOAL:r.kills>=CLOUD_GOAL&&!r.wins)return;
+  const units=cloudUnits(s.grade,id);
+  const unit=units[r.dailyKills%units.length];
+  const question=boss?appliedAstralQuestion(s.grade,id,8,random):generateReviewQuestion(unit,random,s.grade);
+  // Keep first graders within the same number range as the practice forest.
+  if(!boss&&s.grade===1){
+    const q=practiceQuestion(unit,2,undefined,s.level,s.grade);
+    const expression=q.dividend+(unit==='addition'?' + ':' − ')+q.divisor;
+    question.prompt=expression+' = ?';
+    question.answer=String(q.answer);
+    question.hints=['처음 수 '+q.dividend+'에서 시작해요.',q.divisor+(unit==='addition'?'만큼 앞으로 세어 봐요.':'만큼 뒤로 세어 봐요.'),String(q.answer)];
+    question.explanation=expression+' = '+q.answer;
+  }
+  const choices=question.choices?.slice()??[];
+  if(!choices.length){
+    const answer=Number(question.answer);
+    const values=[answer,answer+1,answer+10,answer>1?answer-1:answer+2];
+    for(let i=values.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [values[i],values[j]]=[values[j],values[i]];
+    }
+    for(const n of values){
+      const value=String(Number(n.toFixed(4)));
+      choices.push({label:value,value});
+    }
+  }
+  let done=false;
+  function answer(value:string,now=Date.now()){
+    if(done||cloudLock(s,id)||s.expedition.active||!answerCurriculumQuestion(question,value))return;
+    done=true;
+    const date=todayKey(new Date(now));
+    if(date!==r.date){r.date=date;r.dailyKills=r.dailyWins=0;}
+    if(boss&&++r.hits<BOSS_GOAL)return {berries:0,xp:0,bonus:0,won:false};
+    const base=boss?{berries:island.berries*2,xp:island.xp*2}:island;
+    const reward=scaledReward(s,base,boss?r.dailyWins:r.dailyKills,boss,now);
+    let bonus=0,extraXp=0;
+    if(boss){
+      r.hits=0;
+      if(!r.wins){bonus=island.bonus*2;extraXp=55000+id*5000;}
+      r.wins=Math.min(1e9,r.wins+1);
+      r.dailyWins=Math.min(1e9,r.dailyWins+1);
+    }else{
+      if(r.kills<CLOUD_GOAL&&++r.kills===CLOUD_GOAL){bonus=island.bonus;extraXp=7500+id*500;}
+      r.dailyKills=Math.min(1e9,r.dailyKills+1);
+    }
+    chargeBerryMachine(s);
+    const berries=reward.berries+bonus,xp=reward.xp+extraXp;
+    award(s,berries,xp);
+    return {berries,xp,bonus,won:boss};
+  }
+  return {id,boss,question,choices,answer};
 }

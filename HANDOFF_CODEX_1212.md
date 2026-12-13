@@ -342,3 +342,14 @@
 - `tests/v2-collection.test.ts`에 데이터·그림·구매·재장착·저장 복원·모델 검사를 추가했다. 기존 rules·skyward-collection의 총수를 갱신하고 dawn-release는 기존 10종 범위를 명시했다.
 - tsc 및 pnpm test 672개 통과. 공유 node_modules 자동 설치를 끄고 실행했다. 기본 빌드는 연결 폴더의 .vite-temp 쓰기 권한으로 실패했고 Vite에 --configLoader runner를 전달한 pnpm build는 통과했다. 브라우저 실행 제한으로 실제 화면과 모바일 조작은 미확인이다.
 - 시작부·CSS·수학 규칙·서버·랭킹·공용 매니페스트·세계 4는 작업하지 않았다. 커밋·푸시·배포하지 않았다.
+
+## 지시 W4
+
+- feat/world4-1213에서 세계 4 ‘무지개 구름 나라’를 추가했다. 모험 지도와 세계 2의 세계 3 배너 아래, 세계 3 수호자 아래에서 미리 볼 수 있다.
+- 세계수 수호자 승리와 레벨 900이 필요하다. 물방울 나루(900), 노을 언덕(1000), 별빛 구름성(1100) 순이며 뒤 두 섬은 앞 섬 수호자 승리도 필요하다.
+- 기존 지도 창 안에서 학년별 정령 문제 9개로 등불 3개를 밝히고 수호자 심화 문제 3개로 승리한다. 3D 사냥터와 장비는 추가하지 않았다. 기존 크레용 원경 3장과 인라인 SVG 6종을 썼다.
+- 정답마다 저장하고 오답과 중단에는 손실이 없다. 첫 완수와 첫 승리 보너스는 각 1회다. 섬별 하루 정령 100마리와 수호자 3승 이후 반복 보상은 25%다.
+- v28의 world2.clouds에 섬별 진행과 일일 횟수를 추가했다. 기존 지역과 보상 배열은 그대로 유지했다. 세계 2를 건너뛰고 세계 3부터 시작한 기록도 저장 검증을 통과하도록 입장 규칙과 맞췄다.
+- 신규 파일은 src/world-four.ts, src/world-four-ui.ts, src/world-four.css, tests/world-four.test.ts다. 기존 src/world-two.ts, src/world-two-rules.ts, src/world-two-ui.ts, src/career-controller.ts, src/main.ts에 연결했다.
+- tsc --noEmit, pnpm test 679개, pnpm build 통과. 공유 의존성의 자동 설치를 끄고 빌드 중에만 작업 폴더 안에서 의존성 링크를 분리한 후 원복했다. 번들 크기 경고가 있다.
+- Chromium 실행 권한 요청이 실패해 실제 화면은 미검증이다. 합치기 전 좁은 화면의 그림그래프와 보기 배치, 저장 후 재접속 및 지도 복귀를 확인하면 된다. common-manifest.json은 건드리지 않았다.
