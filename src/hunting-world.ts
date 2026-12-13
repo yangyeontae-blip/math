@@ -44,7 +44,10 @@ export const HUNT_THEMES = [
 
 /** 구역마다 다른 장식(놀이 공간 바깥에만 둬요). 보상·충돌·저장과 상관없는 그림이에요. */
 export function huntingScenery(zone: number): T.Group {
-  if(zone>=4)return worldTwoScenery(zone===11?5:zone>=8?zone-5:zone===7?2:zone-4,zone===7||zone===11);
+  if(zone>=4) {
+    const scenery = worldTwoScenery(zone===11?5:zone>=8?zone-5:zone===7?2:zone-4,zone===7||zone===11);
+    return clearHuntArena(scenery);
+  }
   const g = new T.Group(), theme = HUNT_THEMES[zone] ?? HUNT_THEMES[0], cache = new Map<string, T.Material>();
   const mat = (c: number, glow = false) => { const key = `${c}:${glow}`; if (!cache.has(key)) cache.set(key, glow ? new T.MeshBasicMaterial({ color: c }) : new T.MeshStandardMaterial({ color: c, roughness: .9, flatShading: true })); return cache.get(key)!; };
   const put = (geo: T.BufferGeometry, c: number, x: number, y: number, z: number, glow = false) => { const m = new T.Mesh(geo, mat(c, glow)); m.position.set(x, y, z); m.castShadow = !glow; m.receiveShadow = true; g.add(m); return m; };
@@ -85,7 +88,20 @@ export function huntingScenery(zone: number): T.Group {
       else put(new T.SphereGeometry(.1, 6, 6), theme.glow, p.x, .4 + rnd() * 2, p.z, true); // 불씨
     });
   }
-  g.userData.huntingScenery = zone; return g;
+  g.userData.huntingScenery = zone; return clearHuntArena(g);
+}
+
+/** Move complete props, including their bounds, beyond the playable rectangle. */
+export function clearHuntArena(group: T.Group) {
+  group.updateMatrixWorld(true);
+  for (const prop of group.children) {
+    const box = new T.Box3().setFromObject(prop);
+    if (box.isEmpty() || box.max.x < -12 || box.min.x > 12 || box.max.z < -21 || box.min.z > 5) continue;
+    const left = -12 - box.max.x, right = 12 - box.min.x, back = -21 - box.max.z;
+    if (Math.abs(back) < Math.min(Math.abs(left), Math.abs(right))) prop.position.z += back;
+    else prop.position.x += Math.abs(left) < Math.abs(right) ? left : right;
+  }
+  return group;
 }
 
 /** A visual adapter only. Health, damage, rewards and simulation time belong to HuntingRuntime. */
@@ -116,7 +132,7 @@ export class HuntingWorld {
   private cube = this.geometry(new T.BoxGeometry(1, 1, 1));
   private cone = this.geometry(new T.ConeGeometry(1, 1, 7));
   private circle = this.geometry(new T.CircleGeometry(1, 32));
-  private bossRing=this.geometry(new T.RingGeometry(.35,1,48));
+
   private ring = this.geometry(new T.RingGeometry(.88, 1, 32));
   private plane = this.geometry(new T.PlaneGeometry(1, 1));
   private arc = this.geometry(new T.TorusGeometry(1, .075, 6, 24, Math.PI));
@@ -180,6 +196,11 @@ export class HuntingWorld {
     }
     const boss = this.options.boss || this.zone === 7 || this.zone === 11;
     if(boss) for(const side of [-1,1]){const y=this.zone===11?3.4:2.27,z=this.zone===11?1.82:.79,x=this.zone===11?.43:.4;this.piece(body,this.sphere,0x334357,side*x,y,z,.11,.15,.04);this.piece(body,this.sphere,0xffffff,side*x-.035,y+.06,z+.035,.04,.05,.02);}
+    // Cache original geometry and poses: defeat uses these existing meshes as paper, no new particles.
+    body.traverse(part => { if (part instanceof T.Mesh) part.userData.huntRest = {
+      position: part.position.clone(), scale: part.scale.clone(), rotation: part.rotation.clone(), geometry: part.geometry,
+      crown: boss && part.position.y > (this.zone === 11 ? 3.65 : 3.9)
+    }; });
     root.userData.monsterBody = body; body.userData.restScale = body.scale.clone(); root.userData.phase = index * 1.7;
     if (boss) { const aura = new T.Mesh(this.ring, this.material(HUNT_THEMES[this.zone].glow, .36)); aura.rotation.x = -Math.PI / 2; aura.position.y = .06; aura.scale.setScalar(2.6); root.add(aura); root.userData.bossAura = aura; root.userData.entry = 0; }
     const flash = new T.Mesh(this.sphere, this.material(0xffefc9)); flash.scale.setScalar(boss ? 1.6 : .73); flash.position.y = boss ? 1.8 : .75; flash.visible = false; root.add(flash); root.userData.hitFlash = flash;
@@ -187,7 +208,19 @@ export class HuntingWorld {
     const background = new T.Mesh(this.plane, this.material(0x473d39)); background.scale.set(1.5, .16, 1); bar.add(background);
     const hp = new T.Mesh(this.plane, this.material(0x87bd76)); hp.position.z = .009; hp.scale.set(1.44, .105, 1); bar.add(hp);
     const target = new T.Mesh(this.ring, this.material(0xffda6e, .9)); target.rotation.x = -Math.PI / 2; target.position.y = .045; target.visible = false; root.add(target);
-    const warning = new T.Mesh(this.circle, this.material(0xef795d, .4)); warning.rotation.x = -Math.PI / 2; warning.visible = false; this.root.add(warning);
+    const warningMaterial = new T.ShaderMaterial({
+      uniforms: { inner: { value: 0 }, charge: { value: 0 } },
+      vertexShader: 'varying vec2 p; void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec2 p; uniform float inner; uniform float charge;
+        void main(){float r=length(p);if(r<inner)discard;
+        float edge=step(.965,r)+step(r,inner+.025)*step(.001,inner);
+        float arrow=step(abs(p.x),.075)*step(-.65,p.y)*step(p.y,.25);
+        arrow=max(arrow,step(abs(p.x),(.72-p.y)*.8)*step(.15,p.y)*step(p.y,.72));
+        vec3 ink=mix(vec3(.94,.28,.12),vec3(1.,.91,.58),max(edge,arrow*charge));
+        gl_FragColor=vec4(ink,max(.26,max(edge*.92,arrow*charge*.95)));}`,
+      transparent: true, depthWrite: false, side: T.DoubleSide
+    }); this.materials.add(warningMaterial);
+    const warning = new T.Mesh(this.circle, warningMaterial); warning.renderOrder = 4; warning.rotation.x = -Math.PI / 2; warning.visible = false; this.root.add(warning);
     const value = { root, body, hp, bar, target, warning }; this.enemies.set(id, value); this.root.add(root); return value;
   }
   update(snapshot: HuntSnapshot, camera: T.Camera, selected: string | null, dt: number, player?: { x: number; z: number }) {
@@ -200,17 +233,46 @@ export class HuntingWorld {
       const moving = Math.hypot(root.position.x - enemy.x, root.position.z - enemy.z) > .002;
       const dead = enemy.state === 'defeated';
       if (dead) root.userData.death = Number(root.userData.death ?? 0) + dt; else root.userData.death = 0;
-      root.visible = !dead || !reduced && root.userData.death < .24; root.position.set(enemy.x, 0, enemy.z);
+      root.visible = !dead || root.userData.death < (reduced ? .18 : .65); root.position.set(enemy.x, 0, enemy.z);
       const hitAt = this.hitTimes.get(enemy.id);
       if (hitAt !== undefined && root.userData.lastHit !== hitAt) { root.userData.lastHit = hitAt; root.userData.hitLife = .225; const studio = root.userData.studioModel as T.Group | undefined; if (studio) { studio.userData.hitLife = .225; studio.userData.kickX = root.userData.kickX; studio.userData.kickZ = root.userData.kickZ; } }
       const studio = root.userData.studioModel as T.Group | undefined;
       if (studio) for (const detail of studio.userData.monsterDetails as T.Object3D[]) detail.visible = !this.options.lowQuality;
+      visual.body.traverse(part => { if (part.userData.huntRest) part.visible = true; const rest = part.userData.huntRest; if (rest && part instanceof T.Mesh) {
+        part.geometry = rest.geometry; part.position.copy(rest.position); part.scale.copy(rest.scale); part.rotation.copy(rest.rotation);
+      } });
       visual.body.scale.copy(visual.body.userData.restScale as T.Vector3);
       if (studio) animateMonster(studio, snapshot.time + index, dt, reduced, enemy.state, moving);
       else animateMonster(root, snapshot.time + index, dt, reduced, enemy.state, moving);
       root.userData.hitLife = Math.max(0, Number(root.userData.hitLife ?? 0) - (studio ? dt : 0));
       (root.userData.hitFlash as T.Mesh).visible = !reduced && !dead && Number(root.userData.hitLife) > .17;
-      if (dead && !reduced) visual.body.scale.multiplyScalar(Math.max(.02, 1 - root.userData.death / .24));
+      if (studio) {
+        const shadow = studio.userData.monsterShadow as T.Mesh | undefined;
+        const movingBody = studio.userData.monsterBody as T.Group;
+        if (shadow) { shadow.userData.huntScale ??= shadow.scale.clone(); shadow.scale.copy(shadow.userData.huntScale);
+          shadow.scale.multiplyScalar(1 - .3 * T.MathUtils.clamp(movingBody.position.y / .34, 0, 1)); shadow.visible = !dead; }
+      }
+      let paperCount = 0;
+      visual.body.traverse(part => {
+        const rest = part.userData.huntRest; if (!rest || !(part instanceof T.Mesh)) return;
+        if (!dead && rest.crown) { part.position.y += snapshot.bossPhase === 2 ? .5 : 0; part.rotation.z += snapshot.bossPhase === 2 ? Math.sign(rest.position.x || 1) * .28 : 0; }
+        if (!dead) return;
+        const age = Number(root.userData.death), fold = T.MathUtils.clamp((age - 4 / 60) / .16, 0, 1);
+        const feature = part.userData.monsterEar || part.userData.monsterCap || part.userData.monsterLeaf || rest.crown || rest.position.y > 1.35;
+        part.scale.y *= 1 - (feature ? fold : Math.min(1, age / .16)) * .85;
+        if (feature) part.rotation.z += fold * Math.sign(rest.position.x || 1) * .9;
+        if (age > .24) {
+          // Recycle a bounded subset of the silhouette as flat paper scraps; no emitter budget added.
+          part.visible = paperCount++ < (this.options.lowQuality ? 3 : 6);
+          part.geometry = this.plane;
+          const p = T.MathUtils.clamp((age - .24) / .41, 0, 1), a = paperCount * 2.399;
+          part.position.set(Math.cos(a) * p * 1.3, .4 + (reduced ? 0 : Math.sin(p * Math.PI) * .7), Math.sin(a) * p * 1.3);
+          part.scale.setScalar((1 - p) * .22); part.rotation.set(reduced ? 0 : p * 3, a, reduced ? 0 : p * 4);
+        }
+      });
+      if (root.userData.bossAura && !dead) {
+        visual.body.rotation.x += snapshot.bossPhase === 2 ? -.16 : .04;
+      }
       if (root.userData.bossAura) {
         if (root.userData.entry === 0) this.vfx.cast(this.zone === 11 ? 'cosmicGenesis' : 'worldroot', enemy, enemy);
         root.userData.entry = Math.min(1, Number(root.userData.entry) + dt / .65);
@@ -222,7 +284,10 @@ export class HuntingWorld {
       const ratio = T.MathUtils.clamp(enemy.hp / Math.max(1, enemy.maxHp), 0, 1); visual.hp.scale.x = ratio * 1.44; visual.hp.position.x = -(1 - ratio) * .72;
       visual.target.visible = enemy.id === selected && visual.root.visible;
       visual.warning.visible = !!enemy.telegraph && visual.root.visible;
-      if (enemy.telegraph) { visual.warning.geometry=enemy.telegraph.innerRadius?this.bossRing:this.circle;visual.warning.position.set(enemy.telegraph.x, .035, enemy.telegraph.z); visual.warning.scale.setScalar(enemy.telegraph.radius); }
+      if (enemy.telegraph) { const t = enemy.telegraph, u = (visual.warning.material as T.ShaderMaterial).uniforms;
+        u.inner.value = (t.innerRadius ?? 0) / Math.max(.001, t.radius); u.charge.value = t.kind === 'charge' || enemy.type === 'charge' && !t.kind ? 1 : 0;
+        visual.warning.position.set(t.x, .035, t.z); visual.warning.scale.setScalar(t.radius);
+        visual.warning.rotation.set(-Math.PI / 2, 0, Math.atan2(t.x - enemy.x, enemy.z - t.z)); }
     }
     // Keep a fixed visual budget even if a future runtime exposes many overlapping areas.
     const visibleEffects = snapshot.effects.filter(effect => !(['leafOrb', 'thunderChain', 'tripleShot', 'moonArrow'].includes(effect.skill) && this.castOrigins.has(effect.skill))).slice(-24), live = new Set(visibleEffects.map(effect => effect.id));
