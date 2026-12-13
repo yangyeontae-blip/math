@@ -86,6 +86,9 @@
  .career-combat .career-supply-icon{grid-row:auto!important;font-size:24px}
  .career-combat .career-supply-icon img{width:30px;height:30px}
  .career-combat .career-supply-stock{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#5f7a2a;color:#fff8e2;font:700 11px/18px var(--font-brand,'Maplestory',sans-serif)!important}
+ /* 2.0: 물약 버튼이 사냥터 이름표(구역 팻말·몬스터 체력)를 덜 가리게 조금 작게, 쓸 수 없는(0개) 버튼은 반투명 */
+ .career-combat .career-supply{width:42px;height:42px;min-height:42px!important}
+ .career-combat .career-supply:disabled{opacity:.5}
  /* 왼쪽 메뉴 버튼: 작게 */
  .career-combat-menu{left:8px!important;bottom:calc(176px + env(safe-area-inset-bottom))!important;top:auto!important;gap:6px!important;max-width:120px!important}
  .career-combat-menu button{min-height:40px!important;padding:4px 10px!important;font-size:12px!important;border-radius:999px!important}
