@@ -96,3 +96,17 @@
  .career-combat .career-target-hp .career-health-track i{background:linear-gradient(180deg,#f0a07a,#c9663f)!important;border-radius:99px}
  .career-combat-menu button{background:linear-gradient(180deg,#fffaf0,#f1e6c9)!important;border:2px solid #e0d0ad!important;color:#3f5a48!important;font-family:var(--font-brand,'Maplestory',sans-serif)!important;box-shadow:0 2px 0 #cdb88f88!important}
 }
+
+/* 아래 양쪽 엄지 영역. 세 버튼이 나타나도 이동 영역과 겹치지 않아요. */
+@media (pointer:coarse),(max-width:800px){
+ #game #touch-controls{bottom:calc(16px + env(safe-area-inset-bottom,0px));height:112px}
+ #game #touch-controls #joystick{box-sizing:border-box;left:max(16px,env(safe-area-inset-left,0px));bottom:0;width:96px;height:96px;border:2px solid var(--ink,#352D26);background:var(--paper,#FFF7E3);box-shadow:0 2px 0 var(--ink,#352D26);touch-action:none}
+ #game #touch-controls #stick{box-sizing:border-box;width:44px;height:44px;border:2px solid var(--ink,#352D26);background:var(--action,#285940);box-shadow:none}
+ #game #touch-controls .touch-actions{right:max(16px,env(safe-area-inset-right,0px));bottom:8px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 136px)}
+ #game #touch-controls .touch-actions button{box-sizing:border-box;flex:0 0 56px;width:56px;min-width:56px;height:56px;min-height:56px;margin:0;padding:4px;line-height:1.5}
+ #game #touch-controls :is(#touch-talk,#touch-jump){width:56px;min-width:56px;height:56px;min-height:56px;border:2px solid var(--ink,#352D26)!important;box-shadow:0 2px 0 var(--ink,#352D26)!important;background:var(--paper,#FFF7E3)!important;color:var(--ink,#352D26)!important;font-size:16px!important;line-height:1.5}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #game #touch-controls{bottom:calc(8px + env(safe-area-inset-bottom,0px));height:96px}
+ #game #touch-controls #joystick{width:88px;height:88px}
+}

@@ -218,3 +218,27 @@ body.is-christmas #game #hud :is(.player-card,.wallet)::before{
  #game .plaza-nameplate:not(.is-self)>strong{font-size:12px;padding:2px 6px;line-height:1.3}
  #game .plaza-nameplate:not(.is-self)>span,#game .plaza-nameplate:not(.is-self) .nameplate-level{display:none}
 }
+
+/* 한 겹 종이 HUD: 가벼운 화면에서도 같은 위치와 글자를 유지해요. */
+#game #hud :is(.player-card,.location-pill,.top-actions .wallet){
+ background:var(--paper,#FFF7E3)!important;color:var(--ink,#352D26)!important;
+ border:2px solid var(--ink,#352D26)!important;box-shadow:0 2px 0 var(--ink,#352D26)!important;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#game #hud .location-pill{background:var(--current,#FFC477)!important;line-height:1.5}
+#game #hud .location-pill>span:not(.ui-icon),
+#game #hud .location-pill[data-ambience]:not([data-ambience=""])::after{color:var(--ink,#352D26);font-size:16px;line-height:1.5}
+#game .world-labels :is(.entity-label,.activity-marker){
+ box-sizing:border-box;max-width:min(240px,calc(100vw - 24px));white-space:normal;
+ overflow-wrap:anywhere;background:var(--paper,#FFF7E3);color:var(--ink,#352D26);
+ border:2px solid var(--ink,#352D26);box-shadow:0 2px 0 var(--ink,#352D26);
+ font-size:16px;line-height:1.5;text-shadow:none;animation:none;transition:none;
+}
+#game .world-labels .entity-label.is-target{background:var(--current,#FFC477);color:var(--ink,#352D26)}
+@media(max-width:600px){
+ #game #hud :is(.display-controls,.plaza-tools){gap:8px!important}
+ #game #hud .plaza-tools{top:calc(288px + env(safe-area-inset-top,0px))!important}
+ #game #hud .plaza-panel:not([hidden]){top:calc(288px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 420px - env(safe-area-inset-top,0px));overscroll-behavior:contain}
+ #game .world-labels :is(.entity-label,.activity-marker){max-width:170px}
+ #game #hud .location-pill{bottom:calc(136px + env(safe-area-inset-bottom,0px));max-width:min(180px,calc(100vw - 100px))}
+}
