@@ -783,7 +783,7 @@ export class World {
     const parentRotation=new T.Quaternion();
     // 멀리 있는 간판은 흐리게 해서 첫 화면이 이름표로 가득 차지 않게 해요. 가까이 가면(13칸 안) 또렷해져요.
     const signAt=new T.Vector3();
-    plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);};
+    plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);if(this.combatWorld?.monsterNear(signAt.x,signAt.z,width/2))material.opacity=Math.min(material.opacity,.3);};
     if(document.fonts){
       // 주아 글꼴은 글자 묶음별로 나눠 받아요. 이 간판에 쓰인 글자 묶음을 모두 받은 뒤 다시 그려야 글꼴이 섞이지 않아요.
       void document.fonts.load('700 116px "Maplestory"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});

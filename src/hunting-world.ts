@@ -175,6 +175,28 @@ export class HuntingWorld {
   private piece(parent: T.Object3D, geometry: T.BufferGeometry, color: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) {
     const mesh = new T.Mesh(geometry, this.material(color)); mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; parent.add(mesh); return mesh;
   }
+  /** 표지판이 몬스터를 가리는지: 표지판 앞뒤 가까이에 보이는 몬스터가 있으면 참(표지판을 옅게 할 때 써요). */
+  monsterNear(x: number, z: number, halfWidth: number) {
+    for (const visual of this.enemies.values()) { const p = visual.root.position; if (visual.root.visible && Math.abs(p.x - x) < halfWidth + 1.4 && p.z > z - 7 && p.z < z + 2) return true; }
+    return false;
+  }
+  private alertMat?: T.MeshBasicMaterial;
+  private alertMaterial() {
+    if (this.alertMat) return this.alertMat;
+    let map: T.Texture | null = null;
+    if (typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128; const c = canvas.getContext('2d');
+      if (c) {
+        c.fillStyle = '#ff9a3c'; c.beginPath(); c.arc(64, 64, 50, 0, Math.PI * 2); c.fill();
+        c.lineWidth = 9; c.strokeStyle = '#4a2a30'; for (const j of [0, 1.6]) { c.beginPath(); c.arc(64 + j, 64 - j, 52, 0, Math.PI * 2); c.stroke(); }
+        c.fillStyle = '#fff6df'; c.beginPath(); c.ellipse(48, 44, 12, 7, -.6, 0, Math.PI * 2); c.globalAlpha = .55; c.fill(); c.globalAlpha = 1;
+        c.fillStyle = '#4a2a30'; c.beginPath(); c.roundRect(55, 26, 18, 50, 9); c.fill(); c.beginPath(); c.arc(64, 95, 10, 0, Math.PI * 2); c.fill();
+        map = new T.CanvasTexture(canvas); map.colorSpace = T.SRGBColorSpace;
+      }
+    }
+    this.alertMat = new T.MeshBasicMaterial({ color: map ? 0xffffff : 0xff9a3c, map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+    this.materials.add(this.alertMat); if (map) this.bossTextures.push(map); return this.alertMat;
+  }
   private monsterKit() { return { sphere: this.sphere, cube: this.cube, cone: this.cone, circle: this.circle, material: (c: number, opacity = 1) => this.material(c, opacity), outline: () => this.outlineMaterial }; }
   private leafBlade?: T.BufferGeometry;
   /** 보스 전용: 등 뒤의 큰 자연물(잎·결정 부채)과 발밑 문양. 그림만이고 판정·크기 규칙과 상관없어요. */
@@ -190,6 +212,20 @@ export class HuntingWorld {
       if (i % 2 === 0) { const vein = new T.Mesh(this.cube, this.glow(glowEdge)); vein.rotation.z = -a; vein.position.set(Math.sin(a) * length * .55, Math.cos(a) * length * .55, .14); vein.scale.set(.05, length * .9, .02); fan.add(vein); }
     }
     root.userData.bossFan = fan;
+    // 몸 실루엣 변화: 머리 위로 갈라져 뻗은 큰 뿔 한 쌍(가지 두 개씩). 일반 몬스터에게는 없어요.
+    const hornColor = new T.Color(theme.glow).lerp(new T.Color(0xfff3d8), .45).getHex(), horns = new T.Group(); horns.name = 'boss-antlers'; body.updateMatrixWorld(true); const crown = new T.Box3(); body.children.forEach(child => { if (child !== fan) crown.expandByObject(child); }); horns.position.y = Number.isFinite(crown.max.y) ? (crown.max.y - body.position.y) / body.scale.y - height * .06 : height * .86; body.add(horns);
+    for (const side of [-1, 1]) {
+      const prong = (x: number, y: number, len: number, lean: number, w: number) => {
+        for (const [m, grow] of [[this.outlineMaterial, 1.18], [this.material(hornColor), 1]] as const) {
+          const piece = new T.Mesh(this.cone, m); piece.position.set(side * x, y + len * .5 * Math.cos(lean), -.1 + (grow > 1 ? -.03 : 0)); piece.position.x += side * len * .5 * Math.sin(lean);
+          piece.rotation.z = -side * lean; piece.scale.set(w * grow, len * (grow > 1 ? 1.06 : 1), w * grow); piece.castShadow = grow === 1; horns.add(piece);
+        }
+      };
+      prong(height * .12, 0, height * .62, .5, .24); prong(height * .3, height * .26, height * .36, -.08, .15); prong(height * .4, height * .4, height * .3, .95, .12);
+    }
+    root.userData.bossHorns = horns;
+    // 보스는 그림만 1.2배 더 크게(판정·공격 원은 hunting.ts 그대로): 폰 화면에서 일반 몬스터와 한눈에 구별되게.
+    body.scale.multiplyScalar(1.2);
     // 발밑 문양: 잎·별이 둘린 두 겹 고리(캔버스 그림, 브라우저가 아니면 고리만)
     let map: T.Texture | null = null;
     if (typeof document !== 'undefined') {
@@ -264,8 +300,9 @@ export class HuntingWorld {
     if (boss) { const aura = new T.Mesh(this.ring, this.material(HUNT_THEMES[this.zone].glow, .36)); aura.rotation.x = -Math.PI / 2; aura.position.y = .06; aura.scale.setScalar(2.6); root.add(aura); root.userData.bossAura = aura; root.userData.entry = 0; }
     const flash = new T.Mesh(this.sphere, this.material(0xffefc9)); flash.scale.setScalar(boss ? 1.6 : .73); flash.position.y = boss ? 1.8 : .75; flash.visible = false; root.add(flash); root.userData.hitFlash = flash;
     // 체력 막대는 커진 그림의 맨 위(왕관·귀·양털 포함)보다 조금 위에 둬요.
-    const top = boss || this.training ? 0 : new T.Box3().setFromObject(body).max.y - root.position.y;
-    const bar = new T.Group(); bar.position.y = boss ? this.zone===11?4.4:4.9 : this.training ? 2.5 : Math.max(2.95, top + .35); root.add(bar);
+    // 보스는 등 뒤 가시 부채·뿔 끝보다 위에 막대를 둬요.
+    const top = this.training ? 0 : new T.Box3().setFromObject(body).max.y - root.position.y;
+    const bar = new T.Group(); bar.position.y = boss ? Math.max(this.zone===11?4.4:4.9, top + .45) : this.training ? 2.5 : Math.max(2.95, top + .35); root.add(bar);
     const background = new T.Mesh(this.plane, this.material(0x473d39)); background.scale.set(1.5, .16, 1); bar.add(background);
     const hp = new T.Mesh(this.plane, this.material(0x87bd76)); hp.position.z = .009; hp.scale.set(1.44, .105, 1); bar.add(hp);
     const target = new T.Mesh(this.ring, this.material(0xffda6e, .9)); target.rotation.x = -Math.PI / 2; target.position.y = .045; target.visible = false; root.add(target);
@@ -282,6 +319,8 @@ export class HuntingWorld {
       transparent: true, depthWrite: false, side: T.DoubleSide
     }); this.materials.add(warningMaterial);
     const warning = new T.Mesh(this.circle, warningMaterial); warning.renderOrder = 4; warning.rotation.x = -Math.PI / 2; warning.visible = false; this.root.add(warning);
+    // 공격 준비 표시: 머리 위 주황 크레용 원 속 느낌표(대기와 3초 안에 구별되게).
+    const alert = new T.Mesh(this.plane, this.alertMaterial()); alert.position.y = bar.position.y + .62; alert.visible = false; alert.renderOrder = 12; alert.name = 'monster-alert'; root.add(alert); root.userData.alert = alert;
     const value = { root, body, hp, bar, target, warning }; this.enemies.set(id, value); this.root.add(root); return value;
   }
   update(snapshot: HuntSnapshot, camera: T.Camera, selected: string | null, dt: number, player?: { x: number; z: number }) {
@@ -291,13 +330,23 @@ export class HuntingWorld {
     this.cameraQuaternion.copy(camera.quaternion);
     // 윤곽선은 카메라에 가까운 네 마리만 그려요(뒷줄은 작게 보여 선이 뭉개지고 그리기 횟수만 늘어요).
     const inkRank = new Map(snapshot.enemies.filter(e => e.state !== 'defeated').map(e => [e.id, camera.position.distanceToSquared(new T.Vector3(e.x, 0, e.z))] as const).sort((a, b) => a[1] - b[1]).map(([id], rank) => [id, rank]));
+    // 겉모습만 서로 살짝 밀어내요(판정 위치는 hunting.ts 그대로, 그림은 최대 0.9칸까지만 비켜 서요).
+    const apart = new Map<string, { x: number; z: number }>(), alive = snapshot.enemies.filter(e => e.state !== 'defeated'), gap = this.training ? 0 : (this.options.boss ? 0 : 3.1 + this.zone * .1);
+    for (const e of alive) apart.set(e.id, { x: 0, z: 0 });
+    for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
+      const a = alive[i], b = alive[j]; let dx = b.x - a.x, dz = b.z - a.z; const d = Math.hypot(dx, dz); if (d >= gap) continue;
+      if (d < 1e-4) { dx = 1; dz = 0; } else { dx /= d; dz /= d; } const push = Math.min(.9, (gap - d) / 2);
+      const pa = apart.get(a.id)!, pb = apart.get(b.id)!; pa.x -= dx * push; pa.z -= dz * push; pb.x += dx * push; pb.z += dz * push;
+    }
     for (const [index, enemy] of snapshot.enemies.entries()) {
       const visual = this.enemies.get(enemy.id) ?? this.enemy(enemy.id, index);
       const root = visual.root, reduced = !!this.options.reducedMotion;
-      const moving = Math.hypot(root.position.x - enemy.x, root.position.z - enemy.z) > .002;
+      const last = root.userData.lastSpot as { x: number; z: number } | undefined, moving = !!last && Math.hypot(last.x - enemy.x, last.z - enemy.z) > .002; root.userData.lastSpot = { x: enemy.x, z: enemy.z };
       const dead = enemy.state === 'defeated';
       if (dead) root.userData.death = Number(root.userData.death ?? 0) + dt; else root.userData.death = 0;
-      root.visible = !dead || root.userData.death < (reduced ? .18 : .65); root.position.set(enemy.x, 0, enemy.z);
+      root.visible = !dead || root.userData.death < (reduced ? .18 : .65);
+      { const want = apart.get(enemy.id) ?? { x: 0, z: 0 }, cap = Math.hypot(want.x, want.z), k = cap > .9 ? .9 / cap : 1, prev = root.userData.apart as { x: number; z: number } | undefined, ease = prev ? Math.min(1, dt * 6) : 1;
+        const off = { x: (prev?.x ?? 0) + (want.x * k - (prev?.x ?? 0)) * ease, z: (prev?.z ?? 0) + (want.z * k - (prev?.z ?? 0)) * ease }; root.userData.apart = off; root.position.set(enemy.x + off.x, 0, enemy.z + off.z); }
       const hitAt = this.hitTimes.get(enemy.id);
       if (hitAt !== undefined && root.userData.lastHit !== hitAt) { root.userData.lastHit = hitAt; root.userData.hitLife = .225; const studio = root.userData.studioModel as T.Group | undefined; if (studio) { studio.userData.hitLife = .225; studio.userData.kickX = root.userData.kickX; studio.userData.kickZ = root.userData.kickZ; } }
       const studio = root.userData.studioModel as T.Group | undefined;
@@ -353,6 +402,7 @@ export class HuntingWorld {
       }
       visual.bar.visible = !dead;
       visual.bar.quaternion.copy(camera.quaternion);
+      { const alert = root.userData.alert as T.Mesh | undefined; if (alert) { alert.visible = enemy.state === 'telegraph' && !dead; if (alert.visible) { alert.quaternion.copy(camera.quaternion); alert.scale.setScalar((this.options.boss ? 1.5 : 1.05) * (reduced ? 1 : 1 + Math.abs(Math.sin(snapshot.time * 9)) * .15)); } } }
       const ratio = T.MathUtils.clamp(enemy.hp / Math.max(1, enemy.maxHp), 0, 1); visual.hp.scale.x = ratio * 1.44; visual.hp.position.x = -(1 - ratio) * .72;
       visual.target.visible = enemy.id === selected && visual.root.visible;
       visual.warning.visible = !!enemy.telegraph && visual.root.visible;

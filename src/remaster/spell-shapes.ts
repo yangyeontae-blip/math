@@ -27,6 +27,7 @@ type TexKey = keyof typeof SPELL_TEXTURES;
 
 type Role = 'hero' | 'sigil' | 'missile' | 'trail' | 'drop' | 'burst' | 'rise' | 'glow' | 'linger' | 'bind' | 'line' | 'wave';
 type Part = {
+  pic?: boolean; fallback?: boolean;
   role: Role; x?: number; y?: number; z?: number; s?: number; sy?: number; sz?: number; delay?: number; arc?: number; lag?: number; spin?: number; out?: number; h?: number;
   face?: boolean; flat?: boolean; yaw?: number; bob?: number; detail?: boolean; keep?: boolean; to?: [number, number]; opacity?: number; tilt?: number; ry?: number; bindHold?: boolean; span?: boolean;
 };
@@ -41,6 +42,7 @@ export class SpellShapes {
   private geometries: T.BufferGeometry[] = [];
   private materials = new Set<T.Material>();
   private textures = new Map<TexKey, T.Texture>();
+  private pictures = new Map<SkillId, T.Texture>();
   private disposed = false;
   private g: Record<string, T.BufferGeometry>;
   private budget;
@@ -79,6 +81,17 @@ export class SpellShapes {
     const geometry = new T.BufferGeometry(); geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3)); geometry.setIndex(index); geometry.computeVertexNormals(); return geometry;
   }
   /** 텍스처: 확정 파일명으로 읽고, 읽기 전·실패 때는 캔버스 대체 그림. 브라우저가 아니면(시험) 없음. */
+  /** 명중 상징 그림(Codex 수채·크레용 스킬 그림, art/remaster/skills/<id>.png). 불러오기 전·실패하면 도형 상징을 대신 보여 줘요. */
+  private picture(id: SkillId) {
+    let texture = this.pictures.get(id); if (texture) return texture;
+    texture = new T.Texture(); texture.colorSpace = T.SRGBColorSpace; texture.userData.ready = false; this.pictures.set(id, texture);
+    if (typeof Image !== 'undefined' && typeof document !== 'undefined') {
+      const image = new Image(), loaded = texture; image.decoding = 'async';
+      image.onload = () => { if (image.naturalWidth > 0) { loaded.image = image; loaded.needsUpdate = true; loaded.userData.ready = true; } };
+      image.src = new URL(`art/remaster/skills/${id}.png`, document.baseURI).href;
+    }
+    return texture;
+  }
   static texture(key: TexKey): T.Texture {
     const texture = new T.Texture(); texture.colorSpace = T.SRGBColorSpace;
     if (typeof document === 'undefined') return texture;
@@ -158,7 +171,7 @@ export class SpellShapes {
         [g.plane, c, 'ring', A, { role: 'sigil', s: 1.5 }],
         ...P.map(([x, z], i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.star, a, null, A, { role: 'drop', s: .38, x, z, h: .3, face: true, delay: i * .015, keep: i < 2, bindHold: true }]),
         ...P.map(([x, z], i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.plane, i % 2 ? a : c, null, A, { role: 'line', x, z, to: P[(i + 1) % 7], s: .05, delay: i * .02, opacity: .85, keep: i === 0 }]),
-        ...[0, 3].map((k, i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.plane, c, null, A, { role: 'line', x: P[k][0], z: P[k][1], to: P[(k + 3) % 7], s: .035, delay: .12 + i * .02, opacity: .6, detail: true }]),
+        ...[0].map((k, i): [T.BufferGeometry, number, TexKey | null, T.Blending, Part] => [g.plane, c, null, A, { role: 'line', x: P[k][0], z: P[k][1], to: P[(k + 3) % 7], s: .035, delay: .12 + i * .02, opacity: .6, detail: true }]),
         [g.plane, c, 'ring', N, { role: 'bind', s: 2.18, opacity: .55, keep: true }],
         [g.glow, 0, null, A, { role: 'glow', s: 3.2, y: .6 }],
       ] }; }
@@ -256,14 +269,16 @@ export class SpellShapes {
     // 명중 순간 0.1초: 직업 상징(별·왕관·깃털·잎·꽃·음표…)을 크게 한 번 띄워요. 범위 공격은 범위만 한 바닥 물감도 깔아요.
     const emblem = spec.parts.find(([geometry, , , , part]) => part.role === 'sigil' && geometry !== this.g.plane) ?? spec.parts.find(([geometry]) => geometry !== this.g.plane && geometry !== (this.g.glow as unknown));
     if (emblem) {
-      // 뒤에 번지는 빛(그림 자산) → 직업색을 어둡게 한 크레용 테두리 → 밝은 상징 순서로 겹쳐요.
+      // 뒤에 번지는 빛(그림 자산) 위에 손으로 칠한 스킬 그림을 띄워요. 그림을 아직 못 불러왔으면 직업색 도형 상징이 대신 떠요.
       const ink = new T.Color(spec.color).lerp(new T.Color(0x3a2638), .55).getHex(), face = new T.Color(emblem[1]).lerp(new T.Color(0xffffff), .18).getHex();
-      const glow = new T.Mesh(this.g.plane, this.mat(spec.color, 'glow', T.AdditiveBlending, .95)); (glow.material as T.Material).depthTest = false;
-      glow.userData.spell = { role: 'hero', s: 2.4, face: true } satisfies Part; glow.renderOrder = 8; glow.castShadow = false; glow.frustumCulled = false; group.add(glow);
+      const glow = new T.Mesh(this.g.plane, this.mat(spec.color, 'glow', T.AdditiveBlending, .8)); (glow.material as T.Material).depthTest = false;
+      glow.userData.spell = { role: 'hero', s: 2.6, face: true } satisfies Part; glow.renderOrder = 8; glow.castShadow = false; glow.frustumCulled = false; group.add(glow);
       for (const [color, size, order] of [[ink, 1.16, 9], [face, 1, 10]] as const) {
         const hero = new T.Mesh(emblem[0], this.mat(color, null, T.NormalBlending, 1)); (hero.material as T.Material).depthTest = false;
-        hero.userData.spell = { role: 'hero', s: size, face: true } satisfies Part; hero.renderOrder = order; hero.castShadow = false; hero.frustumCulled = false; group.add(hero);
+        hero.userData.spell = { role: 'hero', s: size, face: true, fallback: true } satisfies Part; hero.renderOrder = order; hero.castShadow = false; hero.frustumCulled = false; group.add(hero);
       }
+      const art = new T.MeshBasicMaterial({ map: this.picture(id), transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, toneMapped: false, alphaTest: .02 }); art.userData.baseOpacity = 1; this.materials.add(art);
+      const picture = new T.Mesh(this.g.plane, art); picture.userData.spell = { role: 'hero', s: 3.1, face: true, pic: true } satisfies Part; picture.renderOrder = 11; picture.castShadow = false; picture.frustumCulled = false; group.add(picture);
     }
     if (spec.area) {
       const floor = new T.Mesh(this.g.plane, this.mat(spec.color, 'glow', T.NormalBlending, .42)); floor.userData.spell = { role: 'bind', s: 2.2, keep: false } satisfies Part;
@@ -290,6 +305,7 @@ export class SpellShapes {
     const yaw = Math.atan2(-o.x, -o.z);
     group.userData.spellPhase = reduced ? 'impact' : spellPhase(t);
     const fadeEnd = 1 - seg(t, end - .3, end);
+    const picReady = group.children.some(c => (c.userData.spell as Part | undefined)?.pic && !!((c as T.Mesh).material as T.MeshBasicMaterial).map?.userData.ready);
     for (const mesh of group.children as T.Mesh[]) {
       const p = mesh.userData.spell as Part, m = mesh.material as T.MeshBasicMaterial, base = Number(m.userData.baseOpacity ?? 1);
       const s = p.s ?? 1, sy = p.sy ?? s, sz = p.sz ?? s, d = p.delay ?? 0;
@@ -330,6 +346,7 @@ export class SpellShapes {
       if (!area && (p.role === 'missile' || p.role === 'trail' || p.role === 'burst' || p.role === 'glow')) { k *= 1.6; if (p.role !== 'missile' && p.role !== 'trail' && !p.flat) y += .55; }
       if (!area && p.role === 'drop' && !p.face) k *= 1.7;
       if (!area && p.role === 'rise') { k *= 1.9; x *= 1.5; z *= 1.5; }
+      if (p.pic && !picReady || p.fallback && picReady) visible = false;
       if (low && p.detail) visible = false;
       if (p.detail && mesh.userData.spellReclaimed) visible = false;
       mesh.visible = visible && alpha > .01;
@@ -362,7 +379,7 @@ export class SpellShapes {
   }
   dispose() {
     if (this.disposed) return; this.disposed = true;
-    for (const g of this.geometries) g.dispose(); for (const m of this.materials) m.dispose(); for (const t of this.textures.values()) t.dispose();
+    for (const g of this.geometries) g.dispose(); for (const m of this.materials) m.dispose(); for (const t of this.textures.values()) t.dispose(); for (const t of this.pictures.values()) t.dispose(); this.pictures.clear();
     this.geometries = []; this.materials.clear(); this.textures.clear();
   }
 }
