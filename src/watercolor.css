@@ -22,3 +22,6 @@
 #touch-controls #joystick {background:#23383299;outline:1px solid #fff9e8}
 #joystick #stick {background:#fff6daed;outline:1px solid #49362c}
 @media(prefers-reduced-motion:reduce){.wc-sky.wc-ready{animation:none}.wc-sky img,.wc-sky::after{transition:none}}
+.wc-sky[data-look=classic] ~ .wc-paper {display:none}
+.wc-sky[data-look=weak] ~ .wc-paper {opacity:.06!important}
+.wc-quiet #world .wc-paper {opacity:.025!important}

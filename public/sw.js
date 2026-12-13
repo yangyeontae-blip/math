@@ -1,17 +1,17 @@
 // 베리의 숲 모험학교 서비스 워커: 한 번 열어 본 게임은 인터넷이 불안정해도 열려요.
 // 화면(HTML)은 항상 인터넷을 먼저 확인해서 새 버전이 배포되면 바로 받고, 해시가 붙은 /assets 파일은 캐시에서 바로 꺼내요.
-const CACHE = 'berry-forest-v6';
+const CACHE = 'berry-forest-v7';
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {
     await cache.addAll([self.registration.scope, 'manifest.webmanifest', 'favicon.svg']).catch(() => {});
     // Cache compressed assets only. Three decodes each panorama on scene entry.
-    const manifest = await fetch('./art/wc2/manifest.json', {cache:'no-store'});
-    if (!manifest.ok) throw Error('Missing wc2 manifest');
+    const manifest = await fetch('./art/crayon/manifest.json', {cache:'no-store'});
+    if (!manifest.ok) throw Error('Missing crayon manifest');
     const files = await manifest.json();
-    await cache.addAll(files.flatMap(({file,kind}) => {
-      const path = './art/wc2/' + file;
-      return kind === 'bg' ? [path,path.replace('.webp','_1024.jpg')] : [path];
+    await cache.addAll(files.flatMap(({file,kind,mobile}) => {
+      const path = './art/crayon/' + file;
+      return kind === 'bg' ? [path,'./art/crayon/' + mobile] : [path];
     }));
   }).then(() => self.skipWaiting()));
 });
@@ -47,6 +47,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
   if (request.mode === 'navigate') event.respondWith(networkFirst(request));
-  else if (url.pathname.includes('/assets/') || url.pathname.includes('/art/wc2/')) event.respondWith(cacheFirst(request));
+  else if (url.pathname.includes('/assets/') || url.pathname.includes('/art/crayon/')) event.respondWith(cacheFirst(request));
   else event.respondWith(networkFirst(request));
 });

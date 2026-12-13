@@ -1,4 +1,4 @@
-import { setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
+import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
 import {createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
 import {ChampionStatue} from './champion-statue';
 import {CHAMPION_SPOT,type ChampionEntry} from './champion';
@@ -716,6 +716,7 @@ export class World {
     this.camera = new T.OrthographicCamera(-18, 18, 14, -14, .1, 140);
     this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure;
     this.scene.add(new T.HemisphereLight(STORYBOOK_LIGHTING.sky, STORYBOOK_LIGHTING.ground, STORYBOOK_LIGHTING.hemisphereIntensity)); this.sun = new T.DirectionalLight(STORYBOOK_LIGHTING.sun, STORYBOOK_LIGHTING.sunIntensity); this.sun.position.set(-15, 30, 15); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -34, right: 34, top: 32, bottom: -30, far: 85 }); this.sun.shadow.normalBias = .035; this.sun.shadow.bias = -.00015; this.scene.add(this.sun);
+    bindCrayonLight(this.scene,this.container,this.sun);
     const fill = new T.DirectionalLight(0xd8f3ff, .7); fill.position.set(18, 12, -14); this.scene.add(fill);
     this.labelLayer = document.createElement('div'); this.labelLayer.className = 'world-labels'; container.append(this.labelLayer);
     this.plazaVisual = new PlazaWorld(this.scene,this.labelLayer,p=>{

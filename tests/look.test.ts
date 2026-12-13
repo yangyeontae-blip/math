@@ -40,7 +40,7 @@ test('one notice, three stored modes and only the current mobile sky stays loade
   applyWatercolorScene(scene,0xffe9bf);
   assert.equal(urls.length,0);
   await Promise.resolve();
-  assert.deepEqual(urls,['./art/wc2/bg_gold_1024.jpg']);
+  assert.deepEqual(urls,['./art/crayon/bg_gold_1024.jpg']);
   setLook(scene,'weak');
   assert.equal(readLook(),'weak');
   assert.equal(layer.dataset.look,'weak');
@@ -48,7 +48,7 @@ test('one notice, three stored modes and only the current mobile sky stays loade
   applyWatercolorScene(scene,0x23284a);
   await Promise.resolve();
   assert.equal(disposed,1);
-  assert.equal(urls[1],'./art/wc2/bg_moon_1024.jpg');
+  assert.equal(urls[1],'./art/crayon/bg_moon_1024.jpg');
   setLook(scene,'classic');
   assert.equal(readLook(),'classic');
   assert.equal(disposed,2);

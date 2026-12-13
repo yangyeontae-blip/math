@@ -297,3 +297,15 @@
 - 변경 파일은 src/{main,look,watercolor,world,home-editor,village-art,christmas-overlay,world-two-planet}.ts, src/watercolor.css, public/sw.js, public/art/wc2/*_1024.jpg, tests/look.test.ts와 이 문서다.
 - pnpm 저장소 재설치 중 DNS 차단으로 동일 잠금 파일의 로컬 의존성을 복원했다. --config.verify-deps-before-run=false로 tsc, test 638/638, build 통과. 번들 크기 경고가 있다.
 - 브라우저 실행 권한 차단과 승인 요청 실패로 빌드 화면·실기기 성능은 미확인이다. 커밋·푸시·배포 없음.
+
+## 지시 G5
+
+- feat/berry-2.0-crayon에서 B안 색연필·크레용 그림을 public/art/crayon/에 추가했다. 생성한 원화 두 장을 각각 9칸으로 잘라 확대하고 타일 경계를 혼합했다. 배경 9장과 모바일판 9장, 타일 7장, 오버레이 3장 및 문서·manifest 합계 3,691,815바이트다. 기존 wc2는 유지했다.
+- src/watercolor.ts의 경로·숲 색·빗금 셰이더와 src/world.ts의 일반 모드 햇빛, public/sw.js의 v7 사전 캐시를 변경했다. tests/look.test.ts와 tests/watercolor.test.ts의 경로를 갱신하고 모바일 파일 및 용량 검사를 추가했다.
+- tsc --noEmit 포함 npm run build와 npm test 665개 통과. 빌드에서 큰 청크 경고가 나왔다. 이미지 28장 규격과 서비스 워커 문법을 확인했다.
+- B_plaza와 A 광장 화면을 참고했다. 지정 경로에서 B_combat.png와 cmp4/5.jpg를 찾지 못했다. 실제 기기에서 확대 원경의 선명도, 타일 반복, 눈밭과 문제 창 가독성은 확인하지 못했다. 커밋·푸시·배포하지 않았다.
+
+## 지시 G6
+- B안 3D 바닥에 월드 좌표 교차 빗금과 길의 긴 축 방향 결을 추가했다. 눈은 타일 명암을 낮추고 흰 결을 섞었다. 일반 표준 재질에는 약한 빗금과 갈색 가장자리를 적용했다.
+- 낮은 크림·살구 햇빛과 종이층 색 보정을 적용했다. 어두운 하늘은 노란 보정을 제외했다. 약하게·문제 창·모바일에서 결을 줄이고 끄기·저사양에서는 셰이더를 해제한다.
+- tsc, npm test 666/666, npm run build 통과. Chromium 실행 권한 오류로 실제 GLSL 렌더링, 시안 비교 및 문제 창 대비 4.5:1은 미확인.

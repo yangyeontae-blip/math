@@ -66,7 +66,7 @@ export const skies: Record<number, Sky> = {
 import {classic,readLook,type Look} from './look';
 export {classic,classicLook} from './look';
 let look=readLook();
-const art = './art/wc2/';
+const art = './art/crayon/';
 const mobile = () => globalThis.matchMedia?.('(pointer: coarse), (max-width: 768px)').matches ?? false;
 type Panorama = {sky:number; texture?:T.Texture; low:boolean; fog:number; url?:string; request?:symbol};
 const scenes = new WeakMap<T.Scene, Panorama>();
@@ -200,7 +200,7 @@ export function tile(kind: Ground, width = 1, depth = 1) {
           const delta = data[i]-mean;
           if (kind === 'snow') {
             const shade = T.MathUtils.clamp(.16-delta/42,0,1);
-            data[i]=255-68*shade; data[i+1]=255-44*shade; data[i+2]=255-19*shade;
+            data[i]=252-13*shade; data[i+1]=254-8*shade; data[i+2]=255-3*shade;
           } else data[i]=data[i+1]=data[i+2]=236+delta*1.25;
         }
         ctx.putImageData(pixels,0,0);
@@ -222,7 +222,7 @@ function tint(base:number, wash:number, limit=.82) {
   return c.setHSL(h,Math.min(.55,s),Math.min(limit,l)).convertSRGBToLinear().getHex();
 }
 
-const forestWash = {addition:0x449449,subtraction:0xde4224,multiplication:0xffc331,division:0x03c8ff};
+const forestWash = {addition:0x509545,subtraction:0xe94821,multiplication:0xffbf29,division:0x09cbdc};
 export function forestTint(forest:keyof typeof forestWash, ground:number) {
   return tint(ground,forestWash[forest]);
 }
@@ -267,6 +267,7 @@ export function groundMaterial(kind: Ground, width = 8, depth = 8, color = 0xfff
       if (kind === 'water' || kind === 'wood') m.color.lerp(new T.Color(0xffffff),.62);
       else if (kind !== 'snow') m.color.setHex(tint(color,color,.91));
       m.userData.wcGround = kind;
+      m.userData.wcAcross = kind === 'path' && width > depth;
     }
     materials.set(key,m);
   }
@@ -277,6 +278,35 @@ export function paintFloor(mesh:T.Mesh, kind:Ground, width=1, depth=1) {
   if (!classic && typeof document !== 'undefined' && mesh.material instanceof T.MeshStandardMaterial)
     mesh.material = groundMaterial(kind,width,depth,mesh.material.color.getHex());
   return mesh;
+}
+
+const strength = {value:1};
+export function crayonStrength(mode:Look, low:boolean, quiet:boolean, touch:boolean) {
+  if (low || mode==='classic') return 0;
+  return (mode==='weak' ? .42 : 1) * (quiet ? .22 : 1) * (touch ? .65 : 1);
+}
+
+export function bindCrayonLight(scene:T.Scene,host:HTMLElement,sun:T.DirectionalLight) {
+  if (classic) return;
+  const base=sun.color.clone(), day=new T.Color(0xf8e6b9).lerp(new T.Color(0xe99958),.18);
+  const ambient=scene.children.find((light):light is T.HemisphereLight=>light instanceof T.HemisphereLight);
+  const sky=ambient?.color.clone(), blue=new T.Color(0x93c6dd);
+  const previous=scene.onBeforeRender;
+  let last=NaN;
+  scene.onBeforeRender=function(...args) {
+    previous.apply(this,args);
+    const state=scenes.get(scene);
+    strength.value=crayonStrength(look,state?.low??true,!!host.closest('.wc-quiet'),mobile());
+    const night=state && (state.sky>>16)<0x4f;
+    const amount=night ? -strength.value : strength.value;
+    if (amount===last) return;
+    last=amount;
+    sun.color.copy(base).lerp(day,night ? .16*strength.value : strength.value);
+    if (ambient && sky) ambient.color.copy(sky).lerp(blue,night ? .04*strength.value : .12*strength.value);
+    sun.position.y=30-16*strength.value;
+    sun.updateMatrixWorld();
+    host.style.setProperty('--wc-grade',night ? 'transparent' : '#f8e6b9');
+  };
 }
 
 type Compile = T.Material['onBeforeCompile'];
@@ -293,25 +323,42 @@ function pigment(m:T.Material, enabled:boolean) {
     const compile = m.onBeforeCompile, key = m.customProgramCacheKey();
     originals.set(m,{compile,key:m.customProgramCacheKey});
     const floor = !!m.userData.wcGround;
-    const snow = !!m.userData.snowfield;
-    m.customProgramCacheKey = () => key + (snow ? '/wc2-snow' : floor ? '/wc2-floor' : '/wc2');
+    const snow = !!m.userData.snowfield || m.userData.wcGround==='snow';
+    const across = !!m.userData.wcAcross;
+    m.customProgramCacheKey = () => key + (snow ? '/crayon-snow' : across ? '/crayon-x' : floor ? '/crayon-floor' : '/crayon');
     m.onBeforeCompile = (shader,renderer) => {
       compile.call(m,shader,renderer);
       shader.vertexShader = 'varying vec3 wcAt;\n' + shader.vertexShader.replace('#include <project_vertex>',`
         #include <project_vertex>
         wcAt = mvPosition.xyz * mat3(viewMatrix);
         wcAt += cameraPosition;`);
-      shader.fragmentShader = 'varying vec3 wcAt;\n' + shader.fragmentShader.replace('#include <opaque_fragment>',`
+      shader.uniforms.wcStrength=strength;
+      shader.fragmentShader = `
+        varying vec3 wcAt;
+        uniform float wcStrength;
+        float wcHatch(vec2 p, float frequency) {
+          float phase=p.x*frequency + .83*sin(p.y*5.1+p.x*3.2)+.36*sin(p.y*11.7);
+          float grain=fract(52.982*fract(dot(floor(p*vec2(59.,18.)),vec2(.06711,.00584))));
+          float fade=1.-smoothstep(1.4,3.8,fwidth(phase));
+          return fade*sin(phase)*(.62+.32*sin(p.y*7.3+p.x*12.)+.4*grain);
+        }
+      ` + shader.fragmentShader.replace('#include <opaque_fragment>',`
         vec2 wcP = wcAt.xz + wcAt.y * vec2(.57,.81);
-        float wash = sin(wcP.x*1.21 + sin(wcP.y*.83)) * sin(wcP.y*1.64 + wcP.x*.35);
-        float rim = 1. - abs(dot(normal, isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition)));
-        float shade = 1. - smoothstep(.05,.85,dot(outgoingLight,vec3(.3,.6,.1)));
-        outgoingLight *= (1. - .075*rim*rim) * (vec3(1.) + wash*vec3(.065,.055,.048));
-        ${floor ? "outgoingLight = mix(vec3(.25,.125,.065)*( .85+.18*wash+.25*diffuseColor.r),outgoingLight,abs((normal * mat3(viewMatrix)).y));" : ""}
-        ${snow ? `float border = max(abs(wcAt.x)/25.5,abs(wcAt.z)/20.5);
-        outgoingLight *= mix(vec3(.80,.92,.74),vec3(1.),smoothstep(-.7,.45,wash+.32));
-        outgoingLight = mix(outgoingLight,vec3(.92,.95,1.),.65*smoothstep(.92,1.,border));` : ""}
-        outgoingLight += shade * vec3(.004,.003,.012);
+        vec2 wcD = vec2(wcP.x-wcP.y,wcP.x+wcP.y)*.7071;
+        float wash = .61*wcHatch(wcD,24.) + .39*wcHatch(wcD.yx,32.);
+        ${floor ? `wash += .55*wcHatch(${across?'wcP.yx':'wcP'},28.);
+        float topFace=abs((normal * mat3(viewMatrix)).y);
+        outgoingLight=mix(vec3(.25,.125,.065)*(.85+.25*diffuseColor.r),outgoingLight,topFace);
+        ${snow ? `outgoingLight=mix(outgoingLight,vec3(1.,1.,1.06),wcStrength*topFace*clamp(.19+.32*wash,0.,.62));`
+          : `outgoingLight *= 1.+wcStrength*.34*wash;`}`
+        : `float rim=1.-abs(dot(normal,isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition)));
+        // Linear RGB equivalents of leaf #ACBF58 and berry #C83A42.
+        float green=max(0.,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+        float red=max(0.,diffuseColor.r-2.*max(diffuseColor.g,diffuseColor.b));
+        outgoingLight=mix(outgoingLight,vec3(.413,.521,.098),wcStrength*min(.09,green*.45));
+        outgoingLight=mix(outgoingLight,vec3(.578,.042,.054),wcStrength*min(.06,red*.18));
+        outgoingLight *= 1.+wcStrength*.21*wash;
+        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),wcStrength*.42*smoothstep(.53,.96,rim));`}
         #include <opaque_fragment>`);
     };
   }
@@ -330,7 +377,7 @@ export function paperLayer(scene:T.Scene, host:HTMLElement, low:boolean) {
     const proto = T.MeshStandardMaterial.prototype, before = proto.onBeforeRender;
     proto.onBeforeRender = function(renderer,scene,camera,geometry,object,group) {
       before.call(this,renderer,scene,camera,geometry,object,group);
-      pigment(this, scenes.get(scene)?.low === false);
+      pigment(this, look!=='classic' && scenes.get(scene)?.low === false);
     };
   }
   const old = host.querySelector(':scope > .wc-paper');
@@ -341,6 +388,6 @@ export function paperLayer(scene:T.Scene, host:HTMLElement, low:boolean) {
   layer.setAttribute('aria-hidden','true');
   layer.style.cssText = `position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.14;
     background:url(${art}vignette_wash.webp) center/100% 100% no-repeat,url(${art}paper_grain.webp) repeat;
-    background-blend-mode:multiply`;
+    background-color:var(--wc-grade,transparent);background-blend-mode:multiply`;
   host.querySelector(':scope > canvas')?.after(layer);
 }
