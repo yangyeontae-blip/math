@@ -7,6 +7,7 @@ import { COMBAT_ART } from './combat-art';
 import { CombatVfx } from './combat-vfx';
 import { PixelBursts } from './vfx/pixel-burst';
 import { monsterModel, animateMonster } from './combat-monsters';
+import { SpellShapes, isSpellShape } from './remaster/spell-shapes';
 
 /** A touched target wins while it is alive and in range; otherwise aim at the nearest living enemy. */
 export function autoHuntTarget(enemies: readonly HuntEnemy[], player: { x: number; z: number }, range: number, selectedId: string | null): HuntEnemy | null {
@@ -88,7 +89,23 @@ export function huntingScenery(zone: number): T.Group {
       else put(new T.SphereGeometry(.1, 6, 6), theme.glow, p.x, .4 + rnd() * 2, p.z, true); // 불씨
     });
   }
-  g.userData.huntingScenery = zone; return clearHuntArena(g);
+  g.userData.huntingScenery = zone; clearHuntArena(g);
+  // 2.0: 지역 색이 번진 수채 물감 자국과 놀이터 둘레의 꽃잎 문양(바닥에 눕힌 반투명 그림, 충돌·판정 없음)
+  const wash = new T.Group(); wash.name = 'hunt-watercolor-floor'; wash.userData.huntingWash = true; g.add(wash);
+  const disc = new T.CircleGeometry(1, 20), petal = new T.CircleGeometry(1, 10);
+  const soft = (c: number, o: number) => { const key = `wash:${c}:${o}`; if (!cache.has(key)) cache.set(key, new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false })); return cache.get(key)!; };
+  const lay = (geo: T.BufferGeometry, m: T.Material, x: number, z: number, sx: number, sz: number, y: number, r = 0) => { const mesh = new T.Mesh(geo, m); mesh.position.set(x, y, z); mesh.rotation.set(-Math.PI / 2, 0, r); mesh.scale.set(sx, sz, 1); mesh.renderOrder = 1; wash.add(mesh); return mesh; };
+  // 밤 지역에서도 핏자국처럼 보이지 않게 종이 크림 쪽으로 밝힌 물감색만 써요.
+  const tones = [theme.glow, theme.path, theme.foliage].map(c => new T.Color(c).lerp(new T.Color(0xfff3d8), .35).getHex());
+  for (let i = 0; i < 10; i++) {
+    const x = -10 + rnd() * 20, z = -19 + rnd() * 20, r = 1.8 + rnd() * 2.6, c = tones[i % 3];
+    // 물감은 가장자리가 진하고 안이 옅어요: 크기가 다른 세 겹
+    lay(disc, soft(c, .07), x, z, r, r * (.7 + rnd() * .4), .036, rnd() * 3);
+    lay(disc, soft(c, .06), x + (rnd() - .5) * .8, z + (rnd() - .5) * .8, r * .72, r * .6, .037, rnd() * 3);
+    lay(disc, soft(c, .05), x + (rnd() - .5) * 1.2, z + (rnd() - .5) * 1.2, r * .4, r * .36, .038, rnd() * 3);
+  }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; lay(petal, soft(i % 2 ? theme.glow : 0xf2be58, .24), Math.cos(a) * 10.4, -8 + Math.sin(a) * 12.2, .28, .7, .04, a + Math.PI / 2); }
+  return g;
 }
 
 /** Move complete props, including their bounds, beyond the playable rectangle. */
@@ -136,8 +153,12 @@ export class HuntingWorld {
   private ring = this.geometry(new T.RingGeometry(.88, 1, 32));
   private plane = this.geometry(new T.PlaneGeometry(1, 1));
   private arc = this.geometry(new T.TorusGeometry(1, .075, 6, 24, Math.PI));
-  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
-  setQuality(options: { lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); this.bursts.setQuality(options); }
+  private spells: SpellShapes;
+  private cameraQuaternion = new T.Quaternion();
+  private outlineMaterial: T.MeshBasicMaterial;
+  private bossTextures: T.Texture[] = [];
+  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.spells = new SpellShapes(options); this.outlineMaterial = new T.MeshBasicMaterial({ color: 0x4a3328, side: T.BackSide }); this.materials.add(this.outlineMaterial); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
+  setQuality(options: { lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); Object.assign(this.spells.quality, options); this.bursts.setQuality(options); }
   private glowing = new Map<number, T.MeshBasicMaterial>();
   private glow(color: number) { let m = this.glowing.get(color); if (!m) { m = new T.MeshBasicMaterial({ color }); this.glowing.set(color, m); this.materials.add(m); } return m; }
   private geometry<G extends T.BufferGeometry>(geometry: G): G { this.geometries.add(geometry); return geometry; }
@@ -148,6 +169,38 @@ export class HuntingWorld {
   }
   private piece(parent: T.Object3D, geometry: T.BufferGeometry, color: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) {
     const mesh = new T.Mesh(geometry, this.material(color)); mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; parent.add(mesh); return mesh;
+  }
+  private monsterKit() { return { sphere: this.sphere, cube: this.cube, cone: this.cone, circle: this.circle, material: (c: number, opacity = 1) => this.material(c, opacity), outline: () => this.outlineMaterial }; }
+  private leafBlade?: T.BufferGeometry;
+  /** 보스 전용: 등 뒤의 큰 자연물(잎·결정 부채)과 발밑 문양. 그림만이고 판정·크기 규칙과 상관없어요. */
+  private bossDressing(root: T.Group, body: T.Group, height: number) {
+    const theme = HUNT_THEMES[this.zone] ?? HUNT_THEMES[0];
+    if (!this.leafBlade) { const s = new T.Shape(); [[0,0],[.22,.25],[.3,.6],[.24,.92],[0,1.18],[-.24,.92],[-.3,.6],[-.22,.25]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); this.leafBlade = this.geometry(new T.ExtrudeGeometry(s, { depth: .12, bevelEnabled: false, curveSegments: 1 })); }
+    const fan = new T.Group(); fan.name = 'boss-back-fan'; fan.position.set(0, height * .42, -1.15); body.add(fan);
+    const blades = 9, glowEdge = new T.Color(theme.glow).lerp(new T.Color(0xf2be58), .5).getHex();
+    for (let i = 0; i < blades; i++) {
+      const a = -1.25 + i / (blades - 1) * 2.5, length = 2.4 + (i % 2 ? .0 : .6) - Math.abs(a) * .3;
+      const blade = new T.Mesh(this.leafBlade, this.material(i % 2 ? theme.foliage : new T.Color(theme.foliage).lerp(new T.Color(0xfff3d8), .25).getHex())); blade.rotation.z = -a; blade.scale.set(1.25, length, 1); blade.castShadow = false; fan.add(blade);
+      const edge = new T.Mesh(this.leafBlade, this.outlineMaterial); edge.rotation.z = -a; edge.scale.set(1.25 * 1.12, length * 1.04, 1.1); edge.position.z = -.02; fan.add(edge);
+      if (i % 2 === 0) { const vein = new T.Mesh(this.cube, this.glow(glowEdge)); vein.rotation.z = -a; vein.position.set(Math.sin(a) * length * .55, Math.cos(a) * length * .55, .14); vein.scale.set(.05, length * .9, .02); fan.add(vein); }
+    }
+    root.userData.bossFan = fan;
+    // 발밑 문양: 잎·별이 둘린 두 겹 고리(캔버스 그림, 브라우저가 아니면 고리만)
+    let map: T.Texture | null = null;
+    if (typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256; const c = canvas.getContext('2d');
+      if (c) {
+        const ink = '#' + new T.Color(theme.glow).getHexString(), gold = '#f2be58';
+        c.translate(128, 128); c.lineCap = 'round';
+        c.strokeStyle = gold; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 118, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = ink; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 104, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, 0, 64, 0, Math.PI * 2); c.stroke();
+        for (let i = 0; i < 12; i++) { c.save(); c.rotate(i * Math.PI / 6); c.fillStyle = i % 2 ? ink : gold; c.beginPath(); c.ellipse(0, -86, 7, 15, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+        c.fillStyle = gold; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 44; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.globalAlpha = .7; c.fill();
+        map = new T.CanvasTexture(canvas); map.colorSpace = T.SRGBColorSpace; this.bossTextures.push(map);
+      }
+    }
+    const sigilMaterial = new T.MeshBasicMaterial({ color: 0xffffff, map, transparent: true, opacity: map ? .85 : .3, depthWrite: false, side: T.DoubleSide, toneMapped: false }); this.materials.add(sigilMaterial);
+    const sigil = new T.Mesh(map ? this.plane : this.ring, sigilMaterial); sigil.name = 'boss-floor-sigil'; sigil.rotation.x = -Math.PI / 2; sigil.position.y = .05; sigil.scale.setScalar(map ? 7.2 : 3.4); sigil.renderOrder = 2; root.add(sigil); root.userData.bossSigil = sigil;
   }
   private enemy(id: string, index: number) {
     const root = new T.Group(), body = new T.Group(); root.add(body); root.userData.huntEnemyId = id;
@@ -183,19 +236,20 @@ export class HuntingWorld {
     } else if(this.zone>=4){
       const theme=HUNT_THEMES[this.zone],crystal=this.geometry(new T.OctahedronGeometry(1));body.name='planetary-spirit-'+this.zone;
       const species = [0,8,3,0,4,6,2,8,0,1,7][this.zone-4] ?? index%9;
-      const model=monsterModel(species,theme.tint,{sphere:this.sphere,cube:this.cube,cone:this.cone,circle:this.circle,material:c=>this.material(c)});
-      body.add(model);body.scale.setScalar(1.15);root.userData.studioModel=model;
+      const model=monsterModel(species,theme.tint,this.monsterKit());
+      body.add(model);body.scale.setScalar(1.4);root.userData.studioModel=model;
       for(const side of [-1,1]){const jewel=this.piece(body,crystal,theme.glow,side*.72,.7,-.1,.16,.35,.13);jewel.rotation.z=-side*.4;}
       if(this.zone===5)for(let i=0;i<3;i++){const shard=this.piece(body,crystal,theme.foliage,(i-1)*.35,1.45+(i===1?.2:0),-.15,.17,.45,.14);shard.rotation.z=(i-1)*-.3;}
       const orbit=new T.Mesh(this.ring,this.material(theme.glow,.45));orbit.position.y=.06;orbit.rotation.x=-Math.PI/2;orbit.scale.setScalar(.95);body.add(orbit);
     } else {
       const theme = HUNT_THEMES[this.zone] ?? HUNT_THEMES[0];
       const colors = [0x8aca83, 0xf1b2a2, 0xc6a1ee, 0xe6b272, 0xffd26e, 0xf19a7f];
-      const model = monsterModel(index % 9, new T.Color(colors[index % 6]).lerp(new T.Color(theme.tint), .16).getHex(), { sphere: this.sphere, cube: this.cube, cone: this.cone, circle: this.circle, material: c => this.material(c) });
-      body.add(model); root.userData.studioModel = model; body.scale.setScalar(1 + this.zone * .08);
+      const model = monsterModel(index % 9, new T.Color(colors[index % 6]).lerp(new T.Color(theme.tint), .16).getHex(), this.monsterKit());
+      body.add(model); root.userData.studioModel = model; body.scale.setScalar(1.25 + this.zone * .08); // 2.0: 대표 실루엣이 폰에서도 보이게 그림만 키워요(판정 반경은 hunting.ts 그대로).
     }
     const boss = this.options.boss || this.zone === 7 || this.zone === 11;
     if(boss) for(const side of [-1,1]){const y=this.zone===11?3.4:2.27,z=this.zone===11?1.82:.79,x=this.zone===11?.43:.4;this.piece(body,this.sphere,0x334357,side*x,y,z,.11,.15,.04);this.piece(body,this.sphere,0xffffff,side*x-.035,y+.06,z+.035,.04,.05,.02);}
+    if (boss) this.bossDressing(root, body, this.zone === 11 ? 3.6 : this.zone === 7 || this.zone === 14 ? 4.2 : 2.6);
     // Cache original geometry and poses: defeat uses these existing meshes as paper, no new particles.
     body.traverse(part => { if (part instanceof T.Mesh) part.userData.huntRest = {
       position: part.position.clone(), scale: part.scale.clone(), rotation: part.rotation.clone(), geometry: part.geometry,
@@ -204,7 +258,7 @@ export class HuntingWorld {
     root.userData.monsterBody = body; body.userData.restScale = body.scale.clone(); root.userData.phase = index * 1.7;
     if (boss) { const aura = new T.Mesh(this.ring, this.material(HUNT_THEMES[this.zone].glow, .36)); aura.rotation.x = -Math.PI / 2; aura.position.y = .06; aura.scale.setScalar(2.6); root.add(aura); root.userData.bossAura = aura; root.userData.entry = 0; }
     const flash = new T.Mesh(this.sphere, this.material(0xffefc9)); flash.scale.setScalar(boss ? 1.6 : .73); flash.position.y = boss ? 1.8 : .75; flash.visible = false; root.add(flash); root.userData.hitFlash = flash;
-    const bar = new T.Group(); bar.position.y = boss ? this.zone===11?4.4:4.9 : 2.5; root.add(bar);
+    const bar = new T.Group(); bar.position.y = boss ? this.zone===11?4.4:4.9 : this.training ? 2.5 : 2.95; root.add(bar);
     const background = new T.Mesh(this.plane, this.material(0x473d39)); background.scale.set(1.5, .16, 1); bar.add(background);
     const hp = new T.Mesh(this.plane, this.material(0x87bd76)); hp.position.z = .009; hp.scale.set(1.44, .105, 1); bar.add(hp);
     const target = new T.Mesh(this.ring, this.material(0xffda6e, .9)); target.rotation.x = -Math.PI / 2; target.position.y = .045; target.visible = false; root.add(target);
@@ -227,6 +281,7 @@ export class HuntingWorld {
     dt = Number.isFinite(dt) ? Math.max(0, dt) : 0;
     this.damageClock += dt;
     if (this.damageClock >= .12) { this.damageClock = 0; for (const [id, damage] of this.pendingDamage) { const enemy = snapshot.enemies.find(value => value.id === id); if (enemy) this.damageNumber(damage, enemy.x, enemy.z, this.criticalDamage.has(id)); } this.pendingDamage.clear(); this.criticalDamage.clear(); }
+    this.cameraQuaternion.copy(camera.quaternion);
     for (const [index, enemy] of snapshot.enemies.entries()) {
       const visual = this.enemies.get(enemy.id) ?? this.enemy(enemy.id, index);
       const root = visual.root, reduced = !!this.options.reducedMotion;
@@ -237,7 +292,11 @@ export class HuntingWorld {
       const hitAt = this.hitTimes.get(enemy.id);
       if (hitAt !== undefined && root.userData.lastHit !== hitAt) { root.userData.lastHit = hitAt; root.userData.hitLife = .225; const studio = root.userData.studioModel as T.Group | undefined; if (studio) { studio.userData.hitLife = .225; studio.userData.kickX = root.userData.kickX; studio.userData.kickZ = root.userData.kickZ; } }
       const studio = root.userData.studioModel as T.Group | undefined;
-      if (studio) for (const detail of studio.userData.monsterDetails as T.Object3D[]) detail.visible = !this.options.lowQuality;
+      // 거리·마릿수별 디테일: 멀거나(카메라 24칸 밖) 7번째 이후 몬스터는 눈동자 반짝임 같은 작은 장식을 감추고, 저사양이면 윤곽선도 먼 몬스터에서 감춰요.
+      const far = index >= 6 || camera.position.distanceTo(root.position) > 24;
+      if (studio) { for (const detail of studio.userData.monsterDetails as T.Object3D[]) detail.visible = !this.options.lowQuality && !far;
+        studio.userData.monsterInks ??= (() => { const inks: T.Object3D[] = []; studio.traverse(o => { if (o.userData.monsterInk) inks.push(o); }); return inks; })();
+        for (const inkPart of studio.userData.monsterInks as T.Object3D[]) inkPart.visible = !(this.options.lowQuality && far); }
       visual.body.traverse(part => { if (part.userData.huntRest) part.visible = true; const rest = part.userData.huntRest; if (rest && part instanceof T.Mesh) {
         part.geometry = rest.geometry; part.position.copy(rest.position); part.scale.copy(rest.scale); part.rotation.copy(rest.rotation);
       } });
@@ -278,6 +337,10 @@ export class HuntingWorld {
         root.userData.entry = Math.min(1, Number(root.userData.entry) + dt / .65);
         if (!reduced) visual.body.scale.multiplyScalar(.65 + .35 * T.MathUtils.smoothstep(root.userData.entry, 0, 1));
         const aura = root.userData.bossAura as T.Mesh; aura.rotation.z = reduced ? 0 : snapshot.time * .2; aura.scale.setScalar(reduced ? 2.6 : 2.6 + Math.sin(snapshot.time * 2) * .12);
+        const fan = root.userData.bossFan as T.Group | undefined, sigil = root.userData.bossSigil as T.Mesh | undefined, charging = enemy.state === 'telegraph';
+        // 공격 준비 때 부채가 활짝 펴지고 문양이 빨리 돌아요(보스 공격 상태가 멀리서도 보이게).
+        if (fan) { fan.visible = !dead; fan.scale.setScalar(reduced ? 1 : (charging ? 1.18 : 1) + Math.sin(snapshot.time * 1.6) * .03); fan.rotation.z = reduced ? 0 : Math.sin(snapshot.time * .9) * .05; }
+        if (sigil) { sigil.visible = !dead; sigil.rotation.z = reduced ? 0 : -snapshot.time * (charging ? .9 : .15); }
       }
       visual.bar.visible = !dead;
       visual.bar.quaternion.copy(camera.quaternion);
@@ -292,14 +355,14 @@ export class HuntingWorld {
     // Keep a fixed visual budget even if a future runtime exposes many overlapping areas.
     const visibleEffects = snapshot.effects.filter(effect => !(['leafOrb', 'thunderChain', 'tripleShot', 'moonArrow'].includes(effect.skill) && this.castOrigins.has(effect.skill))).slice(-24), live = new Set(visibleEffects.map(effect => effect.id));
     for (const [id, mesh] of this.effects) if (!live.has(id)) {
-      this.root.remove(mesh); this.effects.delete(id); this.effectOrigins.delete(id);
+      this.root.remove(mesh); this.effects.delete(id); this.effectOrigins.delete(id); if (mesh.userData.spellShape) this.spells.end(mesh);
       const skill = mesh.userData.skill as SkillId, pool = this.effectPool.get(skill) ?? [];
       if (pool.length < 2) pool.push(mesh); this.effectPool.set(skill, pool);
     }
     for (const id of this.effectOrigins.keys()) if (!live.has(id)) this.effectOrigins.delete(id);
     for (const effect of visibleEffects) {
       let mesh = this.effects.get(effect.id);
-      if (!mesh) { mesh = this.effectPool.get(effect.skill)?.pop() ?? this.makeEffect(effect.skill); this.effects.set(effect.id, mesh); this.root.add(mesh); }
+      if (!mesh) { mesh = this.effectPool.get(effect.skill)?.pop() ?? this.makeEffect(effect.skill); this.effects.set(effect.id, mesh); this.root.add(mesh); if (mesh.userData.spellShape) this.spells.begin(mesh); }
       this.animateEffect(mesh, effect, this.effectOrigins.get(effect.id));
       if (player && Number.isFinite(player.x) && Number.isFinite(player.z) && ['shield', 'wind', 'guardian'].includes(effect.skill)) { mesh.position.x = player.x; mesh.position.z = player.z; }
     }
@@ -376,6 +439,7 @@ export class HuntingWorld {
     return group;
   }
   private makeEffect(id: SkillId) {
+    if (isSpellShape(id)) { const spell = this.spells.make(id); spell.userData.skill = id; return spell; }
     const group = new T.Group(); group.userData.skill = id;
     const palette: Partial<Record<SkillId, number>> = { starbolt: 0xffd981, frost: 0x99ddf3, vortex: 0xff9e51, starfall: 0xc8b2ff, arrow: 0x8dded2, pierce: 0xb9f3be, storm: 0x80d9ed, acornRush: 0xe3b477, vinePull: 0x83d78c, dawnSlash: 0xffcd70, leafOrb: 0x99efb5, thunderChain: 0xffe98b, comet: 0xffa96c, tripleShot: 0xb3efc4, galeShot: 0x8ed9ee, moonArrow: 0xcdbdff };
     const color = palette[id] ?? COMBAT_ART[id].color;
@@ -454,6 +518,12 @@ export class HuntingWorld {
   }
   private animateEffect(group: T.Group, effect: HuntSnapshot['effects'][number], origin?: { x: number; z: number }) {
     const id = effect.skill, elapsed = Math.max(0, effect.duration - effect.remaining), progress = T.MathUtils.clamp(elapsed / Math.max(.01, effect.duration), 0, 1), reduced = !!this.options.reducedMotion;
+    if (group.userData.spellShape) {
+      // 2.0 직업별 형상: 목표 자리에 놓고, 시전자 위치는 목표 기준 상대 좌표로 넘겨요.
+      group.position.set(effect.x, 0, effect.z); group.rotation.set(0, 0, 0); group.scale.setScalar(1);
+      this.spells.pose(group, elapsed, effect.duration, effect.radius, origin ? { x: origin.x - effect.x, z: origin.z - effect.z } : null, this.cameraQuaternion);
+      return;
+    }
     const projectile = ['starbolt', 'arrow', 'pierce', 'leafOrb', 'tripleShot', 'moonArrow', 'sparkFlask', 'noteBolt', 'earthsong'].includes(id), melee = ['crescent', 'charge', 'acornRush', 'dawnSlash'].includes(id);
     // A radius-six gameplay area has a low silhouette; never grow a six-metre-tall effect over labels.
     group.position.set(effect.x, .12, effect.z); group.rotation.set(0, 0, 0);
@@ -509,5 +579,5 @@ export class HuntingWorld {
   }
   /** 보스·먼 구역 몬스터는 몸이 커서 효과도 크게, 더 높이 띄워요. */
   private burstSize() { const boss = this.options.boss || this.zone === 7 || this.zone === 11, grow = boss ? 1.7 : 1 + Math.min(this.zone, 6) * .06; return { scale: grow, y: (boss ? 1.9 : .8) * (boss ? 1 : grow) }; }
-  dispose() { this.vfx.dispose(); this.bursts.dispose(); this.hitTimes.clear(); this.criticalDamage.clear(); this.root.removeFromParent(); for (const value of [...this.numbers, ...this.numberPool]) { value.texture.dispose(); value.material.dispose(); } this.numbers = []; this.numberPool = []; for (const geometry of this.geometries) geometry.dispose(); for (const material of this.materials) material.dispose(); this.geometries.clear(); this.materials.clear(); this.enemies.clear(); this.effects.clear(); this.effectOrigins.clear(); this.effectPool.clear(); this.impacts = []; this.impactPool = []; this.projectiles = []; this.projectilePool.clear(); this.castOrigins.clear(); this.colors.clear(); this.glowing.clear(); this.pendingDamage.clear(); this.root.clear(); }
+  dispose() { this.vfx.dispose(); this.bursts.dispose(); this.spells.dispose(); for (const texture of this.bossTextures) texture.dispose(); this.bossTextures = []; this.hitTimes.clear(); this.criticalDamage.clear(); this.root.removeFromParent(); for (const value of [...this.numbers, ...this.numberPool]) { value.texture.dispose(); value.material.dispose(); } this.numbers = []; this.numberPool = []; for (const geometry of this.geometries) geometry.dispose(); for (const material of this.materials) material.dispose(); this.geometries.clear(); this.materials.clear(); this.enemies.clear(); this.effects.clear(); this.effectOrigins.clear(); this.effectPool.clear(); this.impacts = []; this.impactPool = []; this.projectiles = []; this.projectilePool.clear(); this.castOrigins.clear(); this.colors.clear(); this.glowing.clear(); this.pendingDamage.clear(); this.root.clear(); }
 }
