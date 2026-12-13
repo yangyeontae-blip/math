@@ -10,12 +10,12 @@ test('공지: 고정 우선, 각 그룹 최신순, 원본 순서 보존', () => 
 });
 test('의견 감사 공지는 저장 안내 바로 아래, 다른 공지의 기존 상대 순서는 유지한다', () => {
   const sorted = sortedNotices();
-  assert.deepEqual(sorted.slice(0, 2).map(n => n.id), ['save-help-2026-12-12', 'feedback-thanks-2026-12-12']);
-  const thanks = sorted[1];
+  assert.deepEqual(sorted.slice(0, 3).map(n => n.id), ['move-2027-01-01', 'save-help-2026-12-12', 'feedback-thanks-2026-12-12']);
+  const thanks = sorted[2];
   assert.equal(thanks.pinned, true); assert.equal(thanks.publishedAt, '2026-12-12');
   assert.equal(VILLAGE_NOTICES.filter(n => n.id === thanks.id).length, 1);
   // 입력 배열이 뒤집혀도 같은 결과이고, 다른 동률 공지의 ID순은 유지한다.
-  const input = [notice('z', thanks.publishedAt, true), thanks, sorted[0], notice('a', thanks.publishedAt, true)];
+  const input = [notice('z', thanks.publishedAt, true), thanks, sorted[1], notice('a', thanks.publishedAt, true)];
   assert.deepEqual(sortedNotices(input).map(n => n.id), ['save-help-2026-12-12', 'a', thanks.id, 'z']);
   assert.deepEqual(sortedNotices([...VILLAGE_NOTICES].reverse()), sorted);
   assert.deepEqual(sorted.filter(n => n !== thanks), sortedNotices(VILLAGE_NOTICES.filter(n => n !== thanks)));
