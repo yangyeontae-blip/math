@@ -45,6 +45,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CHARACTERS, MONSTERS, OUTFITS, PETS, RIDES, WEAPONS, PLAYER_MOVE_SPEED, HERO_BREAD_PET_ID, berryWithinReach, petChaseSpeed, riderHeight, journeyFor, roomFurniturePosition, type ForestKind, type Save } from './rules';
 import { STAGES, stageBerries, stageMonsters, stagePlatforms, stageTrees, stageSize, isVillagePond, VILLAGE_POND } from './stages';
 import { lotusLake } from './village-art';
+import { addGrandFountain } from './remaster/village-details';
+import { createHomeExterior, createRoomShell, roomFurnitureModel } from './remaster/home-art';
 import { EXPEDITION_STAR_SPOTS, expeditionLayout } from './expedition';
 import { storyHere, storySpot } from './story';
 import { activitySpec, type StoryActivity } from './story-activities';
@@ -803,7 +805,7 @@ export class World {
     this.addEntity('championStatue','1등의 동상 · 명예의 전당',CHAMPION_SPOT.x,CHAMPION_SPOT.z,this.championStatue.root);
     this.colliders.push({x:CHAMPION_SPOT.x,z:CHAMPION_SPOT.z,r:CHAMPION_SPOT.radius});
     PLAZA_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchPlaza'+i,x,z,r));
-    const fountain=fountainModel();fountain.position.set(-3,0,0);this.scene.add(fountain);this.colliders.push({x:-3,z:0,r:1.95});
+    addGrandFountain(this.scene,-3,0);this.colliders.push({x:-3,z:0,r:1.95});
     for(const [index,at] of PLAZA_BERRY_TREES.entries()){const tree=berryTreeModel(index%3);tree.position.set(at.x,0,at.z);tree.scale.setScalar(at.scale);this.scene.add(tree);this.colliders.push({x:at.x,z:at.z,r:.48});}
     this.addEntity('guide','연태쌤 · 마을 안내',0,3,makeCharacter(0,6,0));
     const arena=VILLAGE_SPOTS.arena;
@@ -1345,7 +1347,7 @@ export class World {
       if(item.interactive)this.addEntity(`homeObject${o.uid}`,`${item.icon} ${item.name}`,x,z,new T.Group());
     }
     const editor=new T.Group();cylinder(editor,0xb98a62,0,.55,0,.6,.6,1.1,8);box(editor,0xf8ebbe,0,1.2,0,1.4,.12,1);this.addEntity('homeEditor','📐 마을 꾸미기 책상',-3,12,editor);
-    this.house(-8,16.7,0x739e91,0xffedc9);box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
+    {const home=createHomeExterior();home.root.position.set(-8,0,16.7);home.fx.position.set(-8,0,16.7);this.scene.add(home.root,home.fx);this.colliders.push({x:-8,z:16.7,r:2.7});}box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
     const projects=new T.Group();projects.position.z=10;this.scene.add(projects);this.storyScenery=projects;this.buildVillageProjects(projects,s,10);
     this.addEntity('homeExit','🚪 길 끝 · 마을로 돌아가기',HOME_EXIT.x,HOME_EXIT.z,this.gate(0x739e91));
     this.sign(this.scene,'마을로 돌아가기',HOME_EXIT.x,4.4,HOME_EXIT.z,6);
@@ -1627,32 +1629,8 @@ export class World {
     const roomPosition = preservePosition ? this.player.position.clone() : new T.Vector3(0, 0, 2.7);
     this.clearInput(); this.clearMap(); this.inRoom = true; s.room.inside = true; this.stage = 0; this.platforms = [];
     applyWatercolorScene(this.scene, 0xf1dfc5, 35, 65);
-    box(this.scene, 0xa9845e, 0, -.58, 0, 15, 1.15, 12, 'wood');
-    box(this.scene, 0xd8bd94, 0, .02, 0, 14.4, .08, 11.4, 'wood');
-    box(this.scene, 0xe4ecda, 0, 2.3, -5.8, 15, 4.6, .4);
-    // Low front and side walls let the camera see furniture inside the room.
-    box(this.scene, 0xe7c6b4, -7.3, .58, 0, .4, 1.16, 12);
-    box(this.scene, 0xe7c6b4, 7.3, .58, 0, .4, 1.16, 12);
-    box(this.scene, 0xe7c6b4, -4.9, .38, 5.8, 5.2, .76, .4);
-    box(this.scene, 0xe7c6b4, 4.9, .38, 5.8, 5.2, .76, .4);
-    box(this.scene, 0x9e795e, 0, 4.55, -5.8, 15, .18, .48);
-    box(this.scene, 0x9e795e, -7.3, 1.19, 0, .48, .12, 12);
-    box(this.scene, 0x9e795e, 7.3, 1.19, 0, .48, .12, 12);
-    // Warm oak boards, mint wainscoting and a woven cream-bordered rug.
-    for(let i=0;i<18;i++)box(this.scene,i%3===0?0xcbb58f:0xdfc7a1,-6.8+i*.8,.075,0,.76,.025,11.35);
-    box(this.scene,0x7eab9a,0,.6,-5.54,14.4,1.2,.1);
-    for(let i=0;i<15;i++)box(this.scene,0xb5cdb7,-6.9+i*.98,.65,-5.46,.065,1.1,.045);
-    box(this.scene,0xffedcc,0,1.22,-5.4,14.5,.12,.15);
-    box(this.scene,0xe8d9b8,0,.11,0,8.5,.08,5.7);
-    box(this.scene,0x9ebdad,0,.16,0,8.1,.04,5.3);
-    for(const side of [-1,1])box(this.scene,0xdce6cf,side*3.7,.19,0,.12,.02,4.9);
-    for(const x of [-2.1,2.1])box(this.scene,0xfff1d6,x,2.7,-5.35,.65,2.15,.12);
-    box(this.scene, 0x9bd6df, 0, 2.7, -5.54, 3.3, 1.8, .08);
-    box(this.scene, 0xf6e4a8, 0, 2.7, -5.46, .12, 1.9, .08);
-    box(this.scene, 0xf6e4a8, 0, 2.7, -5.44, 3.5, .12, .08);
-    // A dedicated doorway is the only way out; the hunt-gate remains a village return.
-    for (const x of [-1.35, 1.35]) box(this.scene, 0x9e795e, x, 1.25, 5.48, .2, 2.5, .25);
-    box(this.scene, 0x9e795e, 0, 2.45, 5.48, 2.8, .2, .25);
+    // 베리숲 2.0: 아치창·창밖 숲·커튼·꽃잎 러그·햇살(크기와 문 자리는 이전과 같아요).
+    createRoomShell(this.scene);
     this.addEntity('roomExit', '내 정원으로 돌아가기', 0, 4.2, this.gate(0x6eb7a1));
     const sign = new T.Group(); box(sign, 0x9a754f, 0, 1, 0, 1.8, 1.5, .25); box(sign, 0xf2dfac, 0, 1.05, .16, 1.45, 1.1, .08); this.addEntity('roomDecor', '내 방 꾸미기', 5.65, 4.05, sign);
     this.furnitureRoot = new T.Group(); this.scene.add(this.furnitureRoot);
@@ -1679,26 +1657,7 @@ export class World {
       const position = roomFurniturePosition(s, id);
       const x = (position.column - 2) * 2.55, z = -3.65 + position.row * 2.05;
       const g = new T.Group(); g.position.set(x, 0, z); this.furnitureRoot.add(g);
-      if (id === 0) { cylinder(g, 0x9e7555, 0, .55, 0, .56, .62, .22, 8); cylinder(g, 0xe98b9a, 0, .75, 0, .4, .62, .26, 8); }
-      else if (id === 1) { cylinder(g, 0xb97855, 0, .3, 0, .3, .38, .55, 8); cylinder(g, 0x579a68, 0, .85, 0, .04, .07, .95, 6); for (const side of [-1, 1]) ball(g, 0x87bf79, side * .25, 1.2, 0, .28); }
-      else if (id === 2) { ball(g, 0xb98d62, 0, .55, 0, .48, .48, .38); ball(g, 0xb98d62, 0, 1.08, .04, .34); for (const side of [-1, 1]) ball(g, 0xb98d62, side * .39, .58, .08, .17); }
-      else if (id === 3) { box(g, 0x8c6957, 0, 1.5, 0, 1.5, 1.25, .18); box(g, 0x9bd6df, 0, 1.5, .11, 1.23, .98, .05); }
-      else if (id === 4) { box(g, 0xe7c6b4, 0, .45, 0, 1.7, .5, 2.2); box(g, 0xf6eee0, 0, .76, -.25, 1.65, .18, 1.5); for (const side of [-1, 1]) ball(g, 0xfff7e9, side * .3, .8, .7, .28, .2, .28); }
-      else if (id === 5) { box(g, 0x906b50, 0, 1.05, 0, 1.25, 2.1, .55); for (const y of [.45, 1.1, 1.75]) { box(g, 0xc49a70, 0, y, .3, 1.3, .12, .65); for (let b = 0; b < 3; b++) box(g, [0xd88984, 0x83b6ae, 0xefd18c][b], -.4 + b * .4, y + .23, .3, .24, .35, .3); } }
-      else if (id === 6) { cylinder(g, 0x9c795a, 0, .8, 0, .05, .07, 1.5, 7); ball(g, 0xffe699, 0, 1.65, 0, .3); }
-      else if (id === 7) { cylinder(g, 0xb47659, 0, .32, 0, .42, .5, .6, 10); for (let b = 0; b < 3; b++) ball(g, 0xe84f70, -.2 + b * .2, .7, 0, .13); }
-      else if (id === 8) { cylinder(g, 0xc9824b, 0, .34, 0, .44, .55, .62, 10); cylinder(g, 0x5d934b, 0, 1.05, 0, .05, .07, 1.2, 7); ball(g, 0x6e512f, 0, 1.7, 0, .18); for (let p = 0; p < 10; p++) ball(g, 0xf6cb42, Math.cos(p * Math.PI / 5) * .38, 1.7 + Math.sin(p * Math.PI / 5) * .38, 0, .15, .2, .08); }
-      else if (id === 9) { const ring = mesh(new T.TorusGeometry(.58, .07, 8, 28), 0xd9c6ff, 0, 1.05, 0, g); ring.rotation.x = Math.PI / 2; cylinder(g, 0xd4aa62, 0, .5, 0, .06, .08, 1.05, 7); for (const side of [-1, 1]) { const leg = cylinder(g, 0x8665a5, side * .25, 1.15, 0, .035, .05, 1.2, 6); leg.rotation.z = side * .23; } }
-      else if (id === 10) { cylinder(g, 0xf0bd70, 0, .28, 0, .72, .82, .5, 14); for (let p = 0; p < 6; p++) { const slice = mesh(new T.ConeGeometry(.32, .65, 3), p % 2 ? 0xffd8a8 : 0xf39cad, Math.cos(p * Math.PI / 3) * .36, .63, Math.sin(p * Math.PI / 3) * .36, g); slice.rotation.z = Math.PI; } }
-      else if (id === 11) { box(g, 0x8f6949, 0, .28, 0, 1.6, .16, .6); cylinder(g, 0x8f6949, 0, .86, 0, .06, .08, 1.1, 7); box(g, 0xd6b878, 0, 1.36, 0, .75, .13, .16); for (const side of [-1, 1]) { cylinder(g, 0x9bd6df, side * .5, .75, 0, .35, .25, .16, 12); box(g, 0xb5dbe1, side * .5, .9, 0, .55, .12, .55); } }
-      else if (id === 12) { box(g, 0x7f654f, 0, 1.2, 0, 1.8, 1.6, .18); box(g, 0xf8edca, 0, 1.2, .12, 1.55, 1.35, .06); for (let row = 0; row < 3; row++) for (let icon = 0; icon <= row; icon++) ball(g, [0xf38aa3, 0x83b6ae, 0xf0c65f][row], -.5 + icon * .38, 1.62 - row * .4, .18, .1); }
-      else if (id === 13) { box(g, 0xd9b36d, 0, 1.25, 0, 1.7, 1.5, .16); box(g, 0xfff7dc, 0, 1.25, .1, 1.42, 1.22, .05); const ribbon = mesh(new T.TorusGeometry(.22, .055, 7, 18), 0xb58bd3, 0, 1.45, .17, g); ribbon.rotation.x = Math.PI / 2; for (let p = 0; p < 6; p++) ball(g, 0xf2c85b, Math.cos(p * Math.PI / 3) * .34, 1.45 + Math.sin(p * Math.PI / 3) * .34, .17, .08); }
-      else if (id === 14) { box(g, 0xa57959, 0, 1.3, 0, 1.65, 1.55, .16); box(g, 0xf8efd0, 0, 1.3, .1, 1.38, 1.28, .05); const triangle = mesh(new T.ConeGeometry(.42, .7, 3), 0xe98983, -.38, 1.35, .18, g); triangle.rotation.z = Math.PI; box(g, 0x75a9a0, .38, 1.35, .18, .62, .62, .08); }
-      else if (id === 15) { cylinder(g, 0x9a704d, 0, .72, 0, .34, .42, 1.35, 10); const face = cylinder(g, 0xf5db8c, 0, 1.62, .08, .72, .72, .16, 18); face.rotation.x = Math.PI / 2; box(g, 0x5f7058, 0, 1.72, .22, .06, .48, .05); const hand = box(g, 0xd66f70, .12, 1.58, .23, .35, .05, .04); hand.rotation.z = -.65; }
-      else if (id === 16) { cylinder(g, 0xa6c879, 0, .04, 0, 1.5, 1.5, .08, 18); for (let p = 0; p < 10; p++) ball(g, [0xf19aa1, 0xf4cd6a, 0x80bca8, 0xa98ac7, 0xf0a86e][p % 5], Math.cos(p * Math.PI / 5) * .95, .13, Math.sin(p * Math.PI / 5) * .95, .15, .08, .15); }
-      else if (id === 17) { box(g, 0xa77858, 0, 1.12, 0, 1.65, 1.35, .16); box(g, 0xfff2d3, 0, 1.12, .1, 1.35, 1.05, .06); box(g, 0xe9a2ad, 0, 1.1, .16, .72, .42, .035); box(g, 0xffdf99, 0, 1.1, .19, .13, .13, .04); }
-      else if (id === 18) { cylinder(g, 0xb8875f, 0, .22, 0, .55, .6, .4, 12); cylinder(g, 0x96c9dc, 0, .85, 0, .38, .3, .92, 14); ball(g, 0xd9f5ff, 0, 1.32, 0, .32, .14, .32); for (const side of [-1, 1]) ball(g, 0xffe9b5, side * .22, .93, .3, .09); }
-      else if (id === 19) { cylinder(g, 0xb58c63, 0, .23, 0, .56, .62, .38, 10); cylinder(g, 0x8a6850, 0, .68, 0, .11, .13, .55, 7); ball(g, 0x8fc386, 0, 1.2, 0, .52, .48, .4); for (let p = 0; p < 5; p++) ball(g, 0xffe7a5, Math.cos(p * 1.26) * .4, 1.27 + Math.sin(p * 1.26) * .3, .32, .1); }
+      g.add(roomFurnitureModel(id));
       const action=roomAction(id);if(action){this.furnitureRoot.remove(g);g.position.set(0,0,0);this.addEntity('roomUse'+id,action.name,x,z,g);}
     }
     if (render) this.renderOnce();
