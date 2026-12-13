@@ -46,7 +46,7 @@
     "src/home-editor-state.ts": "49b3dad59a5a166d6c1cf3a1920911f5eacf78013cb1e0d44345cf71a01d56da",
     "src/home-editor.css": "dc349d73541dfbabc56804c45fd8ae61aabf2eea62539c7951d5aa9a1b5c3dad",
     "src/home-guidance.ts": "12d2acb9f4aedf2b7a26f0b1b817ecd5f84a2defee97d9ee6ecd2add2016a729",
-    "src/homestead-models.ts": "6cdd89a49f401d1b325b856e66f6c516fb27917b16e1f4980beb9a7c1f11864a",
+    "src/homestead-models.ts": "2102ba7025697ba3319f9fb725ae4589597b930864f509d5b1541dd0af4670d2",
     "src/homestead.css": "fe9922ad4028c08440380e34fb09366e2cc9758dd258417bf40c71e66f35122f",
     "src/homestead.ts": "bcced40a211ad91c46380970c3218d68f13e50339dd6571013942b9d0b64ad8d",
     "src/leak-guard.ts": "b6639564442fd4da3a1fa8fe9057401aa2363b171da3b67d38972c6e5326a645",
@@ -725,8 +725,8 @@
     "public/art/vfx/defeat-sparkle.png": "c492b938530b78baac05d35da736bfbbbe078c93d427f800672b9475f49c5f75",
     "tests/pixel-burst.test.ts": "8e4c4864893a621153da14cc16dd6b960b7c65de7521a604d9b8b9aa51df876a",
     "src/remaster/village-details.ts": "a20acb16b2a8f70d06ef6df4f9424e30e89825d42a3d8888cb48c102b76939e2",
-    "src/remaster/home-art.ts": "6796cff4d4d765ac612beb769fadd7f772933785c6c3437716f24d64b0dc2f90",
-    "tests/remaster-env.test.ts": "29f5dee6041d61a72bfd6c161633c8d4eed533c48d69c4bc2a10e3ab83329dc9"
+    "src/remaster/home-art.ts": "57b1c8c2bca107b59d841554165b314b1651980ff7c2e2893ec6dcf78eebceda",
+    "tests/remaster-env.test.ts": "3acfe1f594aedda7e2556b9d4eb20b02d9c1111d950685749f8ce247525722b8"
   },
   "generation": "bb24e873ba04d787f4c6e2e7846b93946d6da66cf43e9877f34abafb77d6ceae"
 }

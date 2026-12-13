@@ -1,5 +1,5 @@
 import { fountainModel, gardenBench } from './village-art';
-import { ENV_REMASTER, berryBloomFountain } from './remaster/village-details';
+import { ENV_REMASTER, berryBloomFountain, outlineFor } from './remaster/village-details';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { HOME_ITEMS, type HomeObject } from './homestead';
@@ -8,7 +8,7 @@ function piece(g:T.Group,color:number,geometry:T.BufferGeometry,x:number,y:numbe
 const box=(g:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>piece(g,c,new T.BoxGeometry(w,h,d),x,y,z);
 const ball=(g:T.Group,c:number,x:number,y:number,z:number,r:number)=>piece(g,c,new T.SphereGeometry(r,8,6),x,y,z);
 const post=(g:T.Group,c:number,x:number,y:number,z:number,r:number,h:number)=>piece(g,c,new T.CylinderGeometry(r,r,h,8),x,y,z);
-export function homeItemModel(kind:number){
+function baseItemModel(kind:number){
  if(kind===12)return ENV_REMASTER?berryBloomFountain({animated:false,scale:.86}).root:fountainModel();
  if(kind===18){const bench=new T.Group();gardenBench(bench,0,0);return bench;}
  const g=new T.Group(),wood=0xa7815d,green=0x91ba75,cream=0xf2dfb0,pink=0xefacc3,blue=0x89ccdb;
@@ -26,14 +26,21 @@ export function homeItemModel(kind:number){
   if(kind===11)for(const x of [-.6,.2,.6])ball(g,0xe99782,x,2.4,.6,.2);
  }
  else if(kind===12){post(g,cream,0,.25,0,1.6,.5);post(g,blue,0,.52,0,1.4,.05);post(g,cream,0,1,0,.23,1);post(g,blue,0,1.65,0,.1,.8);ball(g,blue,0,2.1,0,.25);}
- else if(kind===13||kind===16){box(g,cream,0,.15,0,3.6,.3,3.6);for(const x of [-1.4,1.4])for(const z of [-1.4,1.4])post(g,wood,x,1.1,z,.1,2.2);const roof=piece(g,kind===16?0xb7d9c7:0xcb9e85,new T.ConeGeometry(2.6,1,4),0,2.7,0);roof.rotation.y=Math.PI/4;for(const side of [-1,1]){box(g,wood,0,2.18,side*1.4,3,.15,.16);box(g,wood,side*1.4,2.18,0,.16,.15,3);}if(kind===16)for(const x of [-.8,0,.8])flower(x,0,green);else box(g,wood,0,.65,0,2.4,.2,1);}
+ else if(kind===13||kind===16){box(g,cream,0,.15,0,3.6,.3,3.6);for(const x of [-1.4,1.4])for(const z of [-1.4,1.4])post(g,wood,x,1.1,z,.1,2.2);if(ENV_REMASTER&&kind===13){const dome=piece(g,0xd9677f,new T.SphereGeometry(2.3,18,8,0,Math.PI*2,0,Math.PI/2),0,2.25,0);dome.scale.y=.52;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;ball(g,i%2?0x76a866:0x5d8c55,Math.cos(a)*2.15,2.3,Math.sin(a)*2.15,.28);}ball(g,0xe9788b,0,3.55,0,.34);ball(g,0x5f9a5d,0,3.9,0,.16);}else{const roof=piece(g,kind===16?0xb7d9c7:0xcb9e85,new T.ConeGeometry(2.6,1,4),0,2.7,0);roof.rotation.y=Math.PI/4;}for(const side of [-1,1]){box(g,wood,0,2.18,side*1.4,3,.15,.16);box(g,wood,side*1.4,2.18,0,.16,.15,3);}if(kind===16)for(const x of [-.8,0,.8])flower(x,0,green);else box(g,wood,0,.65,0,2.4,.2,1);}
  else if(kind===14||kind===18){box(g,wood,0,.8,0,3.5,.22,kind===14?1.5:.65);for(const x of [-1.3,1.3])post(g,wood,x,.4,0,.1,.8);if(kind===18)box(g,wood,0,1.2,.35,3.5,.55,.15);else for(const x of [-.5,.3,.8])ball(g,0xe7ac85,x,1,0,.2);}
  else if(kind===15){box(g,0xb8ce8d,0,.05,0,3.8,.1,3.8);for(const x of [-1.3,1.3])post(g,wood,x,.6,0,.08,1.2);const ramp=box(g,0xefc692,0,.7,0,2.4,.18,1);ramp.rotation.z=.25;for(const z of [-1.4,1.4])ball(g,0xc9b2db,.7,.3,z,.25);}
  else if(kind===17||kind===22){box(g,cream,0,.6,0,2.2,1.2,1.5);if(kind===17){box(g,blue,0,.06,0,3.7,.12,3.7);box(g,blue,-1.5,1,0,.15,1.7,.4);}else piece(g,0xc9a7a0,new T.ConeGeometry(1.5,1,6),0,1.7,0);const rotor=new T.Group();rotor.position.set(0,kind===17?1.2:2,1);rotor.userData.homeRotor=true;g.add(rotor);for(let i=0;i<(kind===17?8:4);i++){const a=i*Math.PI/(kind===17?4:2);const m=box(rotor,wood,Math.cos(a)*.9,Math.sin(a)*.9,0,.8,.2,.2);m.rotation.z=a;}}
  else if(kind===19){post(g,wood,0,1,0,.09,2);ball(g,0xffe4a6,0,2.1,0,.35);for(const x of [-.25,.25])box(g,wood,x,2.1,0,.045,.6,.48);const cap=piece(g,0x659d91,new T.ConeGeometry(.4,.25,4),0,2.48,0);cap.rotation.y=Math.PI/4;}
  else if(kind===20){post(g,wood,0,.5,0,.1,1);box(g,pink,0,1.2,0,.9,.8,.65);box(g,cream,0,1.25,.35,.65,.08,.04);const cap=piece(g,0xb97c7b,new T.ConeGeometry(.68,.35,4),0,1.74,0);cap.rotation.y=Math.PI/4;box(g,0x805e4c,.28,1.05,.35,.1,.1,.05);}
  else if(kind===21){post(g,wood,0,.7,0,.1,1.4);box(g,cream,0,1.3,0,1.6,.65,.15);}
+ else if(ENV_REMASTER){for(const x of [-1.5,1.5])post(g,wood,x,1,0,.12,2);const arch=piece(g,0x7a5a3c,new T.TorusGeometry(1.5,.09,6,18,Math.PI),0,2,0);arch.castShadow=true;for(let i=0;i<=14;i++){const a=i/14*Math.PI,x=Math.cos(a)*1.52,y=2+Math.sin(a)*1.52;ball(g,i%2?0x6aa35e:0x8bbd6b,x,y,0,.2);if(i%2===0){ball(g,[pink,0xfff0b8,0xb9abd4][i%3],x,y+.05,.18,.2);ball(g,0xffe28f,x,y+.05,.32,.07);}}for(const x of [-1.5,1.5])for(let k=0;k<4;k++)ball(g,k%2?0x6aa35e:0x8bbd6b,x+Math.sin(k*1.9)*.14,.4+k*.42,.08,.17);}
  else {for(const x of [-1.5,1.5])post(g,wood,x,1,0,.12,2);for(let i=0;i<9;i++)ball(g,[pink,cream,0xb9abd4][i%3],-1.5+i*.375,2+Math.sin(i/8*Math.PI)*.5,0,.27);}
+ return g;
+}
+/** 베리숲 2.0: 정원 설치물에도 크레용 갈색 윤곽선(재질 하나라 병합 뒤 그리기 1번). */
+export function homeItemModel(kind:number){
+ const g=baseItemModel(kind);
+ if(ENV_REMASTER&&kind!==12&&kind>2){const parts:T.Mesh[]=[];g.traverse(o=>{if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor&&!o.userData.homeRotor)parts.push(o);});const line=outlineFor(parts,.03,g);if(line)g.add(line);}
  return g;
 }
 export function homeScenery(objects:HomeObject[]){

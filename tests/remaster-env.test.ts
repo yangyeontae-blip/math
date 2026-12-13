@@ -65,3 +65,15 @@ test('all 20 room furniture models build within one room cell and keep seat/shel
   }
   const chair = new T.Box3().setFromObject(roomFurnitureModel(0)); assert.ok(chair.max.y > .7 && chair.max.y < 1.05, 'mushroom seat height matches the sitting pose');
 });
+
+test('every garden item still builds, merges and keeps its footprint with the crayon outline', async () => {
+  const { HOME_ITEMS } = await import('../src/homestead');
+  const { homeScenery } = await import('../src/homestead-models');
+  HOME_ITEMS.forEach((item, kind) => {
+    const g = homeItemModel(kind); assert.ok(finite(g) > 0);
+    const size = new T.Box3().setFromObject(g, true).getSize(new T.Vector3());
+    assert.ok(size.x <= item.w * 2 + 1.3 && size.z <= Math.max(item.w, item.h) * 2 + 1.3, `garden item ${kind} stays near its ${item.w}x${item.h} cells`);
+  });
+  const { root, rotors } = homeScenery([{ uid: 1, kind: 13, column: 2, row: 2, rotation: 0 }, { uid: 2, kind: 17, column: 6, row: 6, rotation: 1 }, { uid: 3, kind: 23, column: 8, row: 2, rotation: 0 }]);
+  assert.ok(rotors.length === 1); let meshes = 0; root.traverse(o => { if (o instanceof T.Mesh) meshes++; }); assert.ok(meshes < 40, 'merged by material');
+});

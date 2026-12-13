@@ -34,8 +34,8 @@ function rugTexture(){
  return remasterTexture('home-flower-rug.png',[512,512],(c,w,h)=>{
   c.fillStyle='#f8ecd2';c.fillRect(0,0,w,h);c.translate(w/2,h/2);
   const ring=(n:number,inner:number,outer:number,fill:string,rot=0)=>{for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2+rot);c.fillStyle=fill;c.beginPath();c.moveTo(0,inner);c.bezierCurveTo(outer*.35,inner+(outer-inner)*.25,outer*.25,outer*.95,0,outer);c.bezierCurveTo(-outer*.25,outer*.95,-outer*.35,inner+(outer-inner)*.25,0,inner);c.fill();c.restore();}};
-  c.fillStyle='#c98f7a';c.beginPath();c.arc(0,0,240,0,Math.PI*2);c.fill();c.fillStyle='#fbf0da';c.beginPath();c.arc(0,0,222,0,Math.PI*2);c.fill();
-  ring(16,120,215,'#86b878',Math.PI/16);ring(12,40,170,'#e9788b');ring(12,40,120,'#f6b8c0');
+  c.fillStyle='#8a5a44';c.beginPath();c.arc(0,0,240,0,Math.PI*2);c.fill();c.fillStyle='#fbf0da';c.beginPath();c.arc(0,0,222,0,Math.PI*2);c.fill();
+  ring(16,120,215,'#5f9a5d',Math.PI/16);ring(12,40,170,'#e06f84');ring(12,40,120,'#fde4e8');
   c.fillStyle='#f2be58';c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.fill();c.fillStyle='#e9788b';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;c.beginPath();c.arc(Math.cos(a)*22,Math.sin(a)*22,6,0,Math.PI*2);c.fill();}
   c.setTransform(1,0,0,1,0,0);
   // 짠 결
@@ -186,7 +186,7 @@ export function createRoomShell(parent:T.Object3D){
  for(const x of [-6.4,6.4]){mk(raw,new T.BoxGeometry(1,.08,.4),wood(0x9e795e),x,3.45,-5.4);bx(raw,0xc98a63,x-.25,3.62,-5.4,.18,.26,.18);sp(raw,0x7fb26b,x-.25,3.86,-5.4,.16,1,.8,1,7);bx(raw,[0xd88984,0x83b6ae,0xefd18c][0],x+.15,3.72,-5.4,.12,.45,.28);bx(raw,0x83b6ae,x+.3,3.7,-5.4,.12,.4,.28);}
  // 꽃잎 러그(꽃 모양 테두리 + 짠 꽃 그림)
  const rugMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1});const rt=rugTexture();if(rt)rugMat.map=rt;else rugMat.color.setHex(0xf3d6d4);rugMat.userData.sharedStorybookAsset=true;
- const rugBorder=flatShape(flowerShape(3.45,10,.12),paint(0xc98f7a,{rough:1}),.105,raw,10);rugBorder.scale.set(1.25,.85,1);rugBorder.castShadow=false;
+ const rugBorder=flatShape(flowerShape(3.45,10,.12),paint(0x8a5a44,{rough:1}),.105,raw,10);rugBorder.scale.set(1.25,.85,1);rugBorder.castShadow=false;
  const rugGeo=new T.ShapeGeometry(flowerShape(3.3,10,.12),12);{const uv=rugGeo.getAttribute('uv'),pos=rugGeo.getAttribute('position');for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/6.9+.5,pos.getY(i)/6.9+.5);}
  const rug=new T.Mesh(rugGeo,rugMat);rug.rotation.x=-Math.PI/2;rug.position.y=.12;rug.scale.set(1.25,.85,1);rug.receiveShadow=true;raw.add(rug);
  for(let i=0;i<20;i++){const a=i/20*Math.PI*2;sp(raw,0xf3e3c2,Math.cos(a)*3.55*1.25,.13,Math.sin(a)*3.55*.85,.1,1,.4,1,5).castShadow=false;}
