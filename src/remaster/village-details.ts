@@ -114,7 +114,7 @@ export function mergeByMaterial(src:T.Group){
  src.updateMatrixWorld(true);const out=new T.Group();out.name=src.name;
  const groups=new Map<string,{mat:T.Material;list:T.BufferGeometry[];cast:boolean}>();
  src.traverse(o=>{if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh)return;const mat=o.material as T.Material;let g=o.geometry.clone();
-  const keep=['position','normal','uv'];for(const k of Object.keys(g.attributes))if(!keep.includes(k))g.deleteAttribute(k);if(!g.getAttribute('uv'))g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count*2),2));
+  const keep=['position','normal','uv',...((mat as T.MeshStandardMaterial).vertexColors?['color']:[])];for(const k of Object.keys(g.attributes))if(!keep.includes(k))g.deleteAttribute(k);if(!g.getAttribute('uv'))g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count*2),2));
   if(g.index)g=g.toNonIndexed();g.applyMatrix4(o.matrixWorld);const key=mat.uuid+'|'+o.castShadow;const e=groups.get(key)??{mat,list:[],cast:o.castShadow};e.list.push(g);groups.set(key,e);});
  for(const {mat,list,cast} of groups.values()){const geo=mergeGeometries(list);list.forEach(g=>g.dispose());if(!geo)continue;const m=new T.Mesh(geo,mat);m.castShadow=cast;m.receiveShadow=true;out.add(m);}
  src.traverse(o=>{if(o instanceof T.Mesh&&!(o instanceof T.InstancedMesh))o.geometry.dispose();});
@@ -128,9 +128,9 @@ const PLAZA_CENTER={x:0,z:2},PLAZA_R=7.8,FOUNTAIN={x:-3,z:0};
 function petalRosetteTexture(){
  return remasterTexture('plaza-petal-floor.png',[512,512],(c,w,h)=>{
   c.clearRect(0,0,w,h);c.translate(w/2,h/2);const R=w/2-6;
-  const petal=(n:number,inner:number,outer:number,width:number,fill:string,rot:number)=>{for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2+rot);c.beginPath();c.moveTo(0,inner);c.bezierCurveTo(width,inner+(outer-inner)*.25,width*.8,inner+(outer-inner)*.9,0,outer);c.bezierCurveTo(-width*.8,inner+(outer-inner)*.9,-width,inner+(outer-inner)*.25,0,inner);c.fillStyle=fill;c.fill();c.lineWidth=7;c.strokeStyle='#624739';c.stroke();c.restore();}};
-  c.fillStyle='#f6e3c4';c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.lineWidth=8;c.strokeStyle='#624739';c.stroke();
-  petal(10,R*.38,R*.98,R*.2,'#f5d58e',Math.PI/10);petal(10,R*.34,R*.86,R*.17,'#f2a3ad',0);petal(10,R*.3,R*.62,R*.1,'#f8c9cf',Math.PI/10);
+  const petal=(n:number,inner:number,outer:number,width:number,fill:string,rot:number)=>{for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2+rot);c.beginPath();c.moveTo(0,inner);c.bezierCurveTo(width,inner+(outer-inner)*.25,width*.8,inner+(outer-inner)*.9,0,outer);c.bezierCurveTo(-width*.8,inner+(outer-inner)*.9,-width,inner+(outer-inner)*.25,0,inner);c.fillStyle=fill;c.fill();c.lineWidth=5;c.strokeStyle='#a88a72';c.stroke();c.restore();}};
+  c.fillStyle='#f6ead6';c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.lineWidth=6;c.strokeStyle='#a88a72';c.stroke();
+  petal(10,R*.38,R*.98,R*.2,'#f6ead6',Math.PI/10);petal(10,R*.34,R*.86,R*.17,'#f0cdd1',0);petal(10,R*.3,R*.62,R*.1,'#f6ead6',Math.PI/10);
   c.fillStyle='#f6e3c4';c.beginPath();c.arc(0,0,R*.3,0,Math.PI*2);c.fill();
  });
 }
@@ -171,15 +171,16 @@ export function plazaPetalPaving(g:T.Object3D){
  // 분수 바로 둘레의 금빛 고리 돌
  const ring:T.Vector3[]=[];for(let i=0;i<30;i++){const a=i/30*Math.PI*2;ring.push(new T.Vector3(fx+Math.cos(a)*2.12,.24,fz+Math.sin(a)*2.12));}
  instancedStones(root,ring,0xe6c27a,.2,.13);
- // 3) 목적지별 색 돌길(북=학교 금빛, 서=사냥·상점 연두, 남=수학숲 청록, 동=나의 집 분홍)
+ // 3) 목적지별 돌판 띠(북=학교 금빛, 서=사냥·상점 연두, 남=수학숲 청록, 동=나의 집 분홍)
+ //    끊긴 점 대신 이어 붙인 넓은 돌판 + 양옆 색 테두리. 색은 바닥과 어울리게 채도를 낮췄어요.
  const lanes:[number,number,number][]=[[0,-1,P.gold],[-1,0,P.sprout],[0,1,P.lake],[1,0,P.berry]];
+ const slabs:Slab[]=[];
  for(const [dx,dz,color] of lanes){
-  const pts:T.Vector3[]=[];
-  for(let k=0;k<6;k++){const r=4.6+k*.62;for(const side of [-1,1])pts.push(new T.Vector3(dx*r+dz*side*.85+(k%2?.08:-.08),.24,dz*r-dx*side*.85));}
-  instancedStones(root,pts,color,.3,.24);
-  const mid:T.Vector3[]=[];for(let k=0;k<5;k++){const r=4.9+k*.62;mid.push(new T.Vector3(dx*r,.24,dz*r));}
-  instancedStones(root,mid,new T.Color(color).lerp(new T.Color(P.paper),.45).getHex(),.2,.2);
+  const face=new T.Color(color).lerp(new T.Color(P.paper),.55),edgeC=new T.Color(color).lerp(new T.Color(P.crayon),.12),rot=Math.atan2(dx,dz);
+  for(let k=0;k<6;k++){const r=4.75+k*.6;slabs.push({x:dx*r,z:dz*r,rot,sx:1.6,sz:.55,color:k%2?face.clone().offsetHSL(0,0,-.03):face});}
+  for(const side of [-1,1])slabs.push({x:dx*6.25+dz*side*.9,z:dz*6.25-dx*side*.9,rot,sx:.2,sz:3.6,color:edgeC});
  }
+ instancedSlabs(root,slabs);
  // 4) 꽃 외곽을 따라 둥근 테 돌 + 불규칙한 풀 무더기
  const edge:T.Vector3[]=[],tufts:T.Vector3[]=[];
  const outline=flowerOutline(PLAZA_R+.12,10,.13,8);
@@ -188,6 +189,12 @@ export function plazaPetalPaving(g:T.Object3D){
  instancedStones(root,edge,0xf1e2c0,.3,.2);
  grassTufts(root,tufts);
  return root;
+}
+type Slab={x:number,z:number,rot:number,sx:number,sz:number,color:T.Color};
+function instancedSlabs(parent:T.Object3D,items:Slab[]){
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),paint(0xffffff,{rough:.94}),items.length),at=new T.Object3D();
+ items.forEach((b,i)=>{at.position.set(b.x,.255,b.z);at.rotation.set(0,b.rot,0);at.scale.set(b.sx,.06,b.sz);at.updateMatrix();mesh.setMatrixAt(i,at.matrix);mesh.setColorAt(i,b.color);});
+ if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;mesh.name='plaza-lane-slabs';parent.add(mesh);return mesh;
 }
 function instancedStones(parent:T.Object3D,points:T.Vector3[],color:number,sx:number,sz:number){
  if(!points.length)return null;
@@ -249,13 +256,17 @@ export function berryBloomFountain(opts:{animated?:boolean;scale?:number}={}){
  }
  // 가운데 베리 수정(정적 받침 잎) — 수정 본체는 움직임 묶음에서 숨을 쉬어요.
  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4;const arm=new T.Group();arm.rotation.y=a;arm.position.y=2.55;root.add(arm);const leaf=add(new T.SphereGeometry(1,8,5),paint(0x5f9a5d),0,0,.32,arm);leaf.scale.set(.2,.06,.36);leaf.rotation.x=-.35;outlineParts.push(leaf);}
- const berryGroup=new T.Group();berryGroup.position.y=3.12;
- const berry=add(new T.IcosahedronGeometry(.52,2),paint(P.berry,{rough:.35,emissive:0xd8456a,emissiveIntensity:.25}),0,0,0,berryGroup);berry.scale.set(1,1.12,1);
- add(new T.SphereGeometry(.11,8,6),paint(0xffffff,{rough:.2,emissive:0xffffff,emissiveIntensity:.6}),-.2,.22,.36,berryGroup).scale.set(1,1.4,.6);
- for(let i=0;i<18;i++){const phi=.5+(i%5)*.45,th=i*2.4;add(new T.SphereGeometry(.04,5,4),paint(0xfff0b8,{rough:.6}),Math.sin(phi)*Math.cos(th)*.53,Math.cos(phi)*.58,Math.sin(phi)*Math.sin(th)*.53,berryGroup);}
- for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const arm=new T.Group();arm.rotation.y=a;arm.position.y=.6;berryGroup.add(arm);const leaf=add(new T.SphereGeometry(1,8,5),paint(0x5f9a5d),0,0,.17,arm);leaf.scale.set(.13,.05,.28);leaf.rotation.x=.5;}
- add(new T.CylinderGeometry(.035,.045,.24,5),paint(0x5f7d4a),0,.68,0,berryGroup);
- const outline=outlineFor(outlineParts,.04,root);const berryLine=outlineFor([berry],.04,berryGroup);if(berryLine)berryGroup.add(berryLine);
+ // 수정은 꽃잎(분홍)과 다른 진한 베리색 + 굵은 윤곽선, 1.4배 크기로 꽃잎 위에 올라앉아 폰에서도 열매로 읽혀요.
+ const BS=1.4,BERRY_Y=3.5;
+ const berryGroup=new T.Group();berryGroup.position.y=BERRY_Y;
+ const berry=add(new T.IcosahedronGeometry(.52*BS,2),paint(0xa8264f,{rough:.38,emissive:0x8a1d40,emissiveIntensity:.22}),0,0,0,berryGroup);berry.scale.set(1,1.12,1);
+ add(new T.SphereGeometry(.11*BS,8,6),paint(0xffffff,{rough:.2,emissive:0xffffff,emissiveIntensity:.6}),-.2*BS,.22*BS,.36*BS,berryGroup).scale.set(1,1.4,.6);
+ for(let i=0;i<18;i++){const phi=.5+(i%5)*.45,th=i*2.4;add(new T.SphereGeometry(.045*BS,5,4),paint(0xffe08a,{rough:.6}),Math.sin(phi)*Math.cos(th)*.53*BS,Math.cos(phi)*.58*BS,Math.sin(phi)*Math.sin(th)*.53*BS,berryGroup);}
+ for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const arm=new T.Group();arm.rotation.y=a;arm.position.y=.6*BS;berryGroup.add(arm);const leaf=add(new T.SphereGeometry(1,8,5),paint(0x4f8a4f),0,0,.17*BS,arm);leaf.scale.set(.13*BS,.05*BS,.28*BS);leaf.rotation.x=.5;}
+ add(new T.CylinderGeometry(.035*BS,.045*BS,.24*BS,5),paint(0x5f7d4a),0,.68*BS,0,berryGroup);
+ // 꽃 가운데에서 수정까지 올라오는 짧은 줄기(떠 보이지 않게)
+ add(new T.CylinderGeometry(.11,.16,BERRY_Y-2.45,7),paint(0x5f9a5d),0,(BERRY_Y+2.45)/2-.3,0,root);
+ const outline=outlineFor(outlineParts,.04,root);const berryLine=outlineFor([berry],.075,berryGroup);if(berryLine)berryGroup.add(berryLine);
  root.scale.setScalar(opts.scale??1);
  if(opts.animated===false){root.add(berryGroup);if(outline)root.add(outline);return {root,fx:null as T.Group|null};}
  // ---- 움직임: 잎사귀 물줄기 물방울, 번지는 물결, 수정의 숨쉬기 ----
@@ -284,7 +295,7 @@ export function berryBloomFountain(opts:{animated?:boolean;scale?:number}={}){
  if(jetGeo){const jet=new T.Mesh(jetGeo,jetMat);jet.castShadow=false;jet.renderOrder=2;fx.add(jet);}
  fx.add(droplets);
  for(let i=0;i<3;i++){const r=new T.Mesh(new T.RingGeometry(.55,1.25,32),new T.MeshBasicMaterial({color:0xffffff,map:rTex??null,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=.57;r.renderOrder=2;fx.add(r);ripples.push(r);}
- berryGroup.position.y=0;const berryMerged=mergeByMaterial(berryGroup);berryMerged.position.y=3.12;fx.add(berryMerged);if(outline)fx.add(outline);
+ berryGroup.position.y=0;const berryMerged=mergeByMaterial(berryGroup);berryMerged.position.y=BERRY_Y;fx.add(berryMerged);if(outline)fx.add(outline);
  fx.scale.setScalar(opts.scale??1);
  return {root,fx};
 }
@@ -329,4 +340,39 @@ export function academyCrown(g:T.Object3D){
   const lamp=add(new T.SphereGeometry(.13,8,6),0xffe08a,side*3.55,2.05,2.6,{emissive:0xffc45e,emissiveIntensity:.6});lamp.castShadow=false;
   add(new T.CylinderGeometry(.015,.015,.3,4),0x5a4131,side*3.55,2.3,2.6);
  }
+}
+
+// ---------- 광장 대표 문: 사냥터(가시덩굴 뾰족 지붕) · 상점거리(줄무늬 천막) ----------
+/**
+ * 마법 문(기둥 ±1.35, 아치 꼭대기 y≈4) 위에 목적지마다 다른 지붕 실루엣을 얹어요.
+ * 사냥터 = 어두운 초록 A자 뾰족 지붕 + 가시, 상점거리 = 넓고 납작한 크림·분홍 줄무늬 천막 + 깃발.
+ * 흑백에서도 '어둡고 뾰족함' 대 '밝고 넓적함'으로 갈려요. 걷는 길·충돌은 그대로예요.
+ */
+export function gateCrown(g:T.Object3D,kind:'hunting'|'market'){
+ const crown=new T.Group();const parts:T.Mesh[]=[];
+ const add=(geo:T.BufferGeometry,c:number,x:number,y:number,z:number,outline=true)=>{const m=new T.Mesh(geo,paint(c,{rough:.8}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;crown.add(m);if(outline)parts.push(m);return m;};
+ if(kind==='hunting'){
+  // 가시덩굴 A자 지붕(두꺼운 판 두 장) + 용마루 + 가시
+  for(const side of [-1,1]){const slab=add(new T.BoxGeometry(2.35,.26,1.25),0x3f6b45,side*.86,4.55,0);slab.rotation.z=-side*.86;}
+  add(new T.BoxGeometry(.24,.24,1.4),0x5a3f2e,0,5.42,0).rotation.z=Math.PI/4;
+  for(const side of [-1,1])for(let i=0;i<4;i++){const t=(i+.5)/4,x=side*(.12+t*1.55),y=5.38-t*1.68;const thorn=add(new T.ConeGeometry(.11,.42,5),0x2f4f35,x+side*.16,y+.2,.66,false);thorn.rotation.set(.5,0,-side*.9);const thornB=thorn.clone();thornB.position.z=-.66;thornB.rotation.x=-.5;crown.add(thornB);}
+  // 꼭대기 가시 왕관 + 빨간 열매
+  for(let i=0;i<3;i++)add(new T.ConeGeometry(.09,.5,5),0x2f4f35,(i-1)*.24,5.78,0).rotation.z=(1-i)*.35;
+  for(const [x,y] of [[-1.1,4.35],[.95,4.55],[.35,5.0]])add(new T.SphereGeometry(.13,8,6),0xb8324f,x,y,.72);
+  // 처마 끝 덩굴 고리
+  for(const side of [-1,1]){const vine=add(new T.TorusGeometry(.32,.06,5,12),0x4f7d4b,side*1.62,3.72,0);vine.rotation.y=Math.PI/2;}
+ }else{
+  // 넓은 줄무늬 천막: 앞으로 기울어진 판을 줄마다 색 바꿔 이어 붙이고, 끝에 반달 술
+  const stripes=7,width=4.3,w=width/stripes;
+  for(let i=0;i<stripes;i++){const x=-width/2+w*(i+.5);const s=add(new T.BoxGeometry(w+.01,.12,1.9),i%2?0xf6ead6:0xe58fa3,x,4.32,.25);s.rotation.x=.32;const tassel=add(new T.SphereGeometry(w*.48,10,6,0,Math.PI*2,0,Math.PI/2),i%2?0xf6ead6:0xe58fa3,x,4.0,1.15,false);tassel.rotation.x=Math.PI;tassel.scale.set(1,.7,.45);}
+  // 천막 뒤 용마루와 양 끝 기둥 장식
+  add(new T.CylinderGeometry(.09,.09,width+.3,8),0x8a6a3a,0,4.62,-.6).rotation.z=Math.PI/2;
+  for(const side of [-1,1])add(new T.SphereGeometry(.2,10,8),0xf2be58,side*(width/2+.18),4.62,-.6);
+  // 동전 간판(둥근 금빛 판)
+  const coin=add(new T.CylinderGeometry(.42,.42,.12,20),0xf2be58,0,5.15,-.45);coin.rotation.x=Math.PI/2;
+  add(new T.CylinderGeometry(.26,.26,.14,16),0xe3a845,0,5.15,-.42).rotation.x=Math.PI/2;
+ }
+ // 재질별로 한 덩어리로 합쳐 그리기 횟수를 줄여요(문 묶음은 투명 마법막 때문에 통째 병합 대상이 아니에요).
+ const line=outlineFor(parts,.05,crown);const merged=mergeByMaterial(crown);merged.name=`gate-crown-${kind}`;if(line)merged.add(line);g.add(merged);
+ return merged;
 }

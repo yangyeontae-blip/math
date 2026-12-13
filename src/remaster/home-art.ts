@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { storybookMaterial } from '../storybook-art';
-import { REMASTER_PALETTE as P, mergeByMaterial, paint, remasterTexture, outlineFor, fxGroup, flowerShape, rand } from './village-details';
+import { REMASTER_PALETTE as P, mergeByMaterial, paint, remasterTexture, outlineFor, fxGroup, flowerShape, rand, vertexPaint } from './village-details';
 
 /**
  * 베리숲 2.0 · 나의 집(집 밖 오두막, 집 안 방, 방 가구) 모델.
@@ -34,7 +34,7 @@ function rugTexture(){
  return remasterTexture('home-flower-rug.png',[512,512],(c,w,h)=>{
   c.clearRect(0,0,w,h);c.translate(w/2,h/2);
   const flower=(r:number,fill:string,stroke:string,lw:number)=>{c.beginPath();for(let i=0;i<=360;i++){const a=i/360*Math.PI*2,rr=r*(.72+.28*Math.pow(Math.abs(Math.cos(3*a)),.6));i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();};
-  flower(248,'#c79a6c','#8a5a44',6);flower(232,'#fbf0da','#c79a6c',3);
+  flower(248,'#b0784e','#7a4a34',6);flower(232,'#ecd3a6','#b0784e',3);
   c.setLineDash([10,9]);flower(205,'rgba(0,0,0,0)','#b07a52',3);c.setLineDash([]);
   for(let i=0;i<6;i++){c.save();c.rotate(i/6*Math.PI*2+Math.PI/6);c.fillStyle='#f6c6cd';c.beginPath();c.ellipse(0,130,34,58,0,0,Math.PI*2);c.fill();c.restore();}
   c.fillStyle='#e9a23b';c.beginPath();c.arc(0,0,62,0,Math.PI*2);c.fill();c.strokeStyle='#c27c22';c.lineWidth=4;for(let r=14;r<60;r+=12){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();}
@@ -70,13 +70,17 @@ export function createHomeExterior(){
  const plinth=new T.Mesh(new T.ExtrudeGeometry(flowerShape(2.55,10,.1),{depth:.32,bevelEnabled:false,curveSegments:4}),paint(0xcdb995));plinth.rotation.x=-Math.PI/2;plinth.castShadow=plinth.receiveShadow=true;root.add(plinth);
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;sp(root,i%2?0xbfa985:0xd7c6a2,Math.cos(a)*2.18,.38,Math.sin(a)*2.18,.2,1.5,.5,1,6);}
  // 둥근 벽(크림 회벽) + 나무 기둥
- const wall=mk(root,new T.CylinderGeometry(2.02,2.1,2.5,28,1,true),paint(0xf8e9c8,{flat:false}),0,1.55,0);outline.push(wall);
+ // 벽은 눈보다 진한 따뜻한 회벽 + 아래 돌 띠 + 가로 나무띠로 '두꺼운 집 벽'처럼 읽혀요.
+ const wall=mk(root,new T.CylinderGeometry(2.04,2.12,2.5,28,1,false),paint(0xefcf9c,{flat:false}),0,1.55,0);outline.push(wall);
+ outline.push(mk(root,new T.CylinderGeometry(2.2,2.26,.78,28),paint(0xa8957a),0,.7,0));
+ for(let i=0;i<22;i++){const a=i/22*Math.PI*2+(i%2)*.07;const st=sp(root,i%3?0x9c876b:0xbcaa8c,Math.cos(a)*2.24,.52+(i%2)*.34,Math.sin(a)*2.24,.22,1.35,.7,.6,6);st.rotation.y=-a;}
+ to(root,0x8a5a3a,0,2.05,0,2.09,.07,Math.PI*2,28).rotation.x=Math.PI/2;
  cy(root,0xf3e1bb,0,2.85,0,2.12,2.12,.14,28);
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/10;if(Math.abs(Math.sin(a)-1)<.15)continue;const p=mk(root,new T.BoxGeometry(.16,2.5,.12),wood(0x9a6f4c),Math.cos(a)*2.06,1.55,Math.sin(a)*2.06);p.rotation.y=-a+Math.PI/2;}
  // 지붕 1층: 이끼 초록 돔 + 물결 처마
  const dome=(r:number,sy:number,y:number,c:number)=>{const m=mk(root,new T.SphereGeometry(r,26,12,0,Math.PI*2,0,Math.PI/2),paint(c),0,y,0);m.scale.y=sy;outline.push(m);return m;};
- dome(2.6,.66,2.85,0x6f9e61);
- for(let i=0;i<20;i++){const a=i/20*Math.PI*2;sp(root,i%2?0x5d8c55:0x76a866,Math.cos(a)*2.5,2.88,Math.sin(a)*2.5,.32,1,.55,1,8);}
+ dome(2.38,.7,2.85,0x6f9e61);
+ for(let i=0;i<20;i++){const a=i/20*Math.PI*2;sp(root,i%2?0x5d8c55:0x76a866,Math.cos(a)*2.3,2.88,Math.sin(a)*2.3,.3,1,.5,1,8);}
  // 지붕 2층: 베리 분홍 돔
  dome(2.0,.72,3.55,0xd9677f);
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2;sp(root,0xf3c0c8,Math.cos(a)*1.93,3.6,Math.sin(a)*1.93,.2,1,.6,1,6);}
@@ -94,6 +98,18 @@ export function createHomeExterior(){
  for(let i=0;i<4;i++)bx(chimney,0xc98a6c,Math.cos(i*1.6)*.31,.25+i*.24,Math.sin(i*1.6)*.31,.16,.1,.08);
  // 현관: 둥근 아치문 + 덩굴 아치 + 계단
  const front=2.05;
+ // 현관 앞벽: 두께 있는 네모 벽 + 박공 지붕(집 모양 실루엣) — 둥근 벽 앞에 붙은 불투명한 정면
+ {const fw=2.5,fh=2.55,fz=1.72,fd=.66;
+  outline.push(bx(root,0xefcf9c,0,.32+fh/2,fz,fw,fh,fd));
+  for(const x of [-fw/2,fw/2])bx(root,0x8a5a3a,x,.32+fh/2,fz+fd/2+.02,.16,fh,.06);
+  bx(root,0x8a5a3a,0,.32+fh-.06,fz+fd/2+.02,fw+.1,.14,.06);
+  bx(root,0xa8957a,0,.62,fz-.03,fw+.12,.6,fd);
+  const gable=new T.Shape();gable.moveTo(-fw/2-.3,0);gable.lineTo(fw/2+.3,0);gable.lineTo(0,1.05);gable.lineTo(-fw/2-.3,0);
+  const gableWall=mk(root,new T.ExtrudeGeometry(gable,{depth:fd+.05,bevelEnabled:false}),paint(0xefcf9c),0,.32+fh,fz-fd/2);outline.push(gableWall);
+  for(const side of [-1,1]){const roof=bx(root,0xc84f6b,side*.78,.32+fh+.55,fz+.02,1.78,.16,fd+.5);roof.rotation.z=-side*.6;outline.push(roof);}
+  sp(root,0xe9788b,0,.32+fh+1.12,fz+.05,.17);
+  const vent=mk(root,new T.CircleGeometry(.2,14),glow(0xffe3a3,.55),0,.32+fh+.42,fz+fd/2+.06);vent.castShadow=false;to(root,0x8a5a3a,0,.32+fh+.42,fz+fd/2+.06,.21,.05,Math.PI*2,14);}
+ const doorFrame=mk(root,new T.ExtrudeGeometry(archRing(1.05,1.75,.16),{depth:.16,bevelEnabled:false,curveSegments:10}),paint(0xbcaa8c),0,.32,front-.04);outline.push(doorFrame);
  const door=mk(root,new T.ExtrudeGeometry(archShape(1.05,1.75),{depth:.12,bevelEnabled:false,curveSegments:10}),wood(0x8a5a3a),0,.32,front-.02);outline.push(door);
  for(const x of [-.25,0,.25])bx(root,0x74482e,x,1.05,front+.11,.05,1.3,.02);
  sp(root,P.gold,.33,1.08,front+.14,.06);
@@ -186,6 +202,12 @@ export function createRoomShell(parent:T.Object3D){
  // 꽃잎 러그(꽃 모양 테두리 + 짠 꽃 그림)
  const rugMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,alphaTest:.4});const rt=rugTexture();if(rt)rugMat.map=rt;else rugMat.color.setHex(0xf3d6d4);rugMat.userData.sharedStorybookAsset=true;
  // 꽃 모양 러그(그림 테두리 그대로, 바깥은 alphaTest로 비워요)
+ // 러그 테두리 띠: 바깥 초록 띠 + 진한 베리 바탕(꽃잎 사이로 비쳐 바닥과 갈라져요). 겨울 장식이 재질색을 바꿔도 남게 꼭짓점 색으로 칠해요.
+ for(const [r,c,y] of [[4.12,0x4f7d4b,.112],[3.86,0x9c2f52,.116],[3.62,0xc8506f,.118]] as const){
+  const geo=new T.CircleGeometry(r,56),col=new T.Color(c),n=geo.getAttribute('position').count,arr=new Float32Array(n*3);
+  for(let i=0;i<n;i++)col.toArray(arr,i*3);geo.setAttribute('color',new T.BufferAttribute(arr,3));
+  const band=new T.Mesh(geo,vertexPaint());band.rotation.x=-Math.PI/2;band.position.y=y;band.scale.set(1.12,.8,1);band.receiveShadow=true;raw.add(band);
+ }
  const rug=new T.Mesh(new T.PlaneGeometry(7.4,7.4),rugMat);rug.rotation.x=-Math.PI/2;rug.position.y=.12;rug.scale.set(1.12,.8,1);rug.receiveShadow=true;raw.add(rug);
  // 출입문: 아치 문틀 + 덩굴
  for(const x of [-1.35,1.35])mk(raw,new T.BoxGeometry(.24,2.5,.28),wood(0x9e795e),x,1.25,5.48);
