@@ -311,7 +311,7 @@ export class SpellShapes {
       }
       // 단일 공격은 한 점에 크게 모아요(폰 거리에서도 대표 형상이 보이게).
       if (!area && (p.role === 'missile' || p.role === 'trail' || p.role === 'burst' || p.role === 'glow')) { k *= 1.6; if (p.role !== 'missile' && p.role !== 'trail' && !p.flat) y += .55; }
-      if (p.role === 'drop' && !p.face) k *= 1.7;
+      if (!area && p.role === 'drop' && !p.face) k *= 1.7;
       if (!area && p.role === 'rise') { k *= 1.9; x *= 1.5; z *= 1.5; }
       if (low && p.detail) visible = false;
       if (p.detail && mesh.userData.spellReclaimed) visible = false;
