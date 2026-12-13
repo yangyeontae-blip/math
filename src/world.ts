@@ -1,5 +1,5 @@
 import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
-import {createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
+import {toonCompanion,createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
 import {ChampionStatue} from './champion-statue';
 import {CHAMPION_SPOT,type ChampionEntry} from './champion';
 import {OUTFIT_ART} from './equipment-art';
@@ -205,6 +205,8 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
   for(const part of [...body.children])if(part instanceof T.Mesh&&part.material instanceof T.MeshStandardMaterial&&(part.material.color.getHex()===o.color||part.material.color.getHex()===o.accent))styleEquipment(part,0,o.accent);
   if(weapon>=0&&WEAPONS[weapon]){
     const rank=ITEM_RARITIES.indexOf(itemRarity('weapon',weapon,WEAPONS[weapon].price));
+    const swing=new T.Group();
+    swing.add(...w.children.slice());w.add(swing);g.userData.weaponSwing=swing;
     w.scale.setScalar(weapon<27?1.08:1.02);styleEquipment(w,rank,0xffe59c);
   }else w.visible=false;
   return g;
@@ -227,7 +229,7 @@ function makeYeontae() {
   return g;
 }
 
-const makeRide = smoothModel(buildRide);
+const makeRide = smoothModel((id:number)=>toonCompanion(buildRide(id)));
 function buildRide(id: number) {
   if(id>=V2_START.ride) return paintRide(id,skywardKit);
   else if(id>=24)return createDawnRide(id,skywardKit);
@@ -392,7 +394,7 @@ function buildRide(id: number) {
   return g;
 }
 
-const makePet = smoothModel(buildPet);
+const makePet = smoothModel((id:number)=>toonCompanion(buildPet(id)));
 function buildPet(id: number) {
   if(id>=V2_START.pet) return paintPet(id,skywardKit);
   else if(id>=24)return createDawnPet(id,skywardKit);
@@ -2174,7 +2176,7 @@ export class World {
     const reducedSkyward=matchMedia('(prefers-reduced-motion: reduce)').matches;
     animateSkywardTree(this.player,this.time,this.walkBlend>.05,reducedSkyward);
     if(this.petModel&&this.petIndex>=21)animateSkywardTree(this.petModel,this.time,this.petMotion,reducedSkyward);
-    updateEquipmentEffects(this.player,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);
+    updateEquipmentEffects(this.player,this.time,this.lowQuality,reducedSkyward,this.walkBlend);
     const ppoAura=this.player.userData.ppoAura as T.Group|undefined;if(ppoAura)animatePpojjakiAura(ppoAura,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);
     const heroAura = this.player.userData.heroPetAura as T.Group | undefined;
     if (heroAura) {

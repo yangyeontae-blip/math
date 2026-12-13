@@ -1,12 +1,14 @@
+import {PAL} from './equipment-style';
 import * as T from 'three';
 import {registerSkywardMotion as motion,type SkywardKit} from './skyward-art';
-const gold=0xe6bf78,cream=0xffefd5,ink=0x2e394a;
+const {gold, cream, ink}=PAL.dawn;
 const line=(k:SkywardKit,p:T.Object3D,c:number,points:number[][],radius=.025)=>k.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(v=>new T.Vector3(v[0],v[1],v[2]))),16,radius,6,false),c,0,0,0,p);
 function ring(k:SkywardKit,g:T.Group,c:number,x:number,y:number,z:number,r:number){return k.mesh(new T.TorusGeometry(r,.035,6,24),c,x,y,z,g);}
 function eyes(k:SkywardKit,g:T.Group,body:T.Group,spread:number,y:number,z:number){for(const side of [-1,1]){const e=k.ball(body,ink,side*spread,y,z,.065,.08,.045);motion(g,e,'blink');k.ball(body,0xffffff,side*spread-.017,y+.025,z+.035,.021,.026,.012);k.ball(body,0xeaa6a3,side*(spread+.09),y-.09,z-.025,.07,.034,.02);}}
 function legs(k:SkywardKit,g:T.Group,body:T.Group,c:number,x:number,front:number,back:number,y:number,length:number){for(const side of [-1,1])for(const [i,z]of [front,back].entries()){const p=new T.Group();p.position.set(side*x,y,z);body.add(p);k.cylinder(p,c,0,-length*.45,0,.055,.075,length,8);k.ball(p,cream,0,-length,0,.09,.07,.12);motion(g,p,'gait',(side===1?0:Math.PI)+(i?Math.PI:0),.4);}}
 export function createDawnWeapon(id:number,k:SkywardKit){const g=new T.Group();g.name='dawn-weapon-'+id;
- if(id===42){k.cylinder(g,0x594a50,0,.15,0,.06,.07,.42,10);k.mesh(new T.ConeGeometry(.22,1.25,4),cream,0,1.0,0,g);for(const side of [-1,1]){const blade=k.box(g,gold,side*.16,.48,0,.43,.07,.1);blade.rotation.z=side*.3;}const sun=ring(k,g,gold,0,.53,.09,.15);motion(g,sun,'orbit',0,.35);k.mesh(new T.OctahedronGeometry(.09),0xf1a45c,0,.53,.1,g);
+ if(id===42){k.cylinder(g,0x594a50,0,.15,0,.06,.07,.42,10);k.mesh(new T.ConeGeometry(.24,1.36,4),ink,0,1.05,0,g);
+   k.mesh(new T.ConeGeometry(.20,1.24,4),cream,0,1.03,.065,g);for(const side of [-1,1]){const blade=k.box(g,gold,side*.16,.48,0,.43,.07,.1);blade.rotation.z=side*.3;}const sun=ring(k,g,gold,0,.53,.09,.15);motion(g,sun,'orbit',0,.35);k.mesh(new T.OctahedronGeometry(.09),0xf1a45c,0,.53,.1,g);
  }else if(id===43){line(k,g,gold,[[-.28,.18,0],[-.42,.65,0],[-.18,1.3,0],[.4,1.52,0],[.28,.2,0]],.065);line(k,g,0xc888a5,[[-.28,.18,.02],[.28,.2,.02],[.4,1.52,.02]],.045);for(let i=0;i<6;i++)line(k,g,cream,[[-.24+i*.09,.24,.02],[-.18+i*.105,1.12+i*.045,.02]],.009);for(const side of [-1,1])k.mesh(new T.OctahedronGeometry(.09),cream,side*.3,.2,.05,g);const gem=k.mesh(new T.OctahedronGeometry(.12),0xe7a9c6,.4,1.51,0,g);motion(g,gem,'orbit');
  }else{line(k,g,gold,[[.1,.1,0],[-.35,.45,0],[-.38,.95,0],[.08,1.7,0]],.06);line(k,g,cream,[[.1,.1,0],[.08,1.7,0]],.012);for(let i=0;i<5;i++){const f=k.ball(g,0x91c8cc,-.33-i*.025,.9+i*.12,.03,.09,.25,.035);f.rotation.z=-.5;}k.mesh(new T.OctahedronGeometry(.11),0xbcdce3,-.32,.86,.08,g);}
  return g;}

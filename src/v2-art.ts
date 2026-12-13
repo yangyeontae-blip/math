@@ -1,15 +1,19 @@
+import {PAL} from './equipment-style';
 import * as T from 'three';
 import {registerSkywardMotion as motion, type SkywardKit} from './skyward-art';
 import {V2_START,V2_WEAPONS,V2_OUTFITS,V2_PETS,V2_RIDES} from './v2-collection';
 
-const cream=0xffefd5, gold=0xffcb50, ink=0x463249;
+const {cream, gold, ink}=PAL.paint;
 export function paintWeapon(id:number,k:SkywardKit) {
   const i=id-V2_START.weapon, c=V2_WEAPONS[i].color, g=new T.Group();
-  k.cylinder(g,i<3?c:gold,0,.48,0,.08,.08,1,10);
-  for(const y of [.12,.76,.86]) k.cylinder(g,cream,0,y,0,.085,.085,.045);
+  // Short, broad wax crayon versus the long, narrow pencil.
+  const width=i===0?.12:i===1?.065:.08;
+  k.cylinder(g,i<3?c:gold,0,.48,0,width,width,1,10);
+  for(const y of [.12,.76,.86]) k.cylinder(g,cream,0,y,0,width+.005,width+.005,.045);
   if(i<=1){
-    k.cylinder(g,i?0xf6ce96:c,0,1.08,0,.03,.08,.2,8);
+    k.cylinder(g,i?0xf6ce96:c,0,1.08,0,.03,width,.2,8);
     k.cylinder(g,i?ink:c,0,1.21,0,0,.03,.06,8);
+    if(!i)g.scale.y=.78;
     if(i) k.ball(g,0xff9698,0,0,0,.085,.12,.085);
   } else if(i===2){
     k.cylinder(g,0xb7c7cf,0,.98,0,.13,.08,.2);

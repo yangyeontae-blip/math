@@ -8,3 +8,8 @@ export function weaponMaterial(id:number):'wood'|'steel'|'crystal'|'starlight' {
   if(id>=26||[7,11,17,22].includes(id))return 'starlight';
   return 'steel';
 }
+
+/** Blade proportions relative to the grip. Used by both inventory views. */
+export const bladeLengths:Readonly<Record<number,number>>={
+  0:.72,4:.84,9:1.1,17:.94,26:1.12,27:1.06,30:.8,33:1.12,42:1.15
+};
