@@ -717,15 +717,15 @@
     "src/finance-woodland.css": "661ae0048384091b99491b0b5f7d1abeffa5fc9e1463a7d4d6d438b4d6867843",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
-    "src/world.ts": "ee65c73adae4eeabccf90f783e786ace0ce2e2e48c5c4466c380c975dcc824b2",
+    "src/world.ts": "3e5d838ecec08f32da57f6f828660a96e3206df6ee92815a84ac3335da1d84e1",
     "src/vfx/pixel-burst.ts": "8e9e864578284554aa0ca96c23f191f2229412d97c7604b77814eb37b9fcf640",
     "src/vfx/pixelfx/sheets.ts": "15300db991d34bd08091d79a56031089aef3187b536fbed18035adfb3da185f1",
     "public/art/vfx/hit-pop.png": "c06c299cdf9fba3c410fc1e47a6905b6dc92f6d2554246fd4c826fd20a5f2f00",
     "public/art/vfx/crit-burst.png": "c695f539f61a6da2c144a4c7ca330450d4761f103ccaa756cb37f457c5f4da26",
     "public/art/vfx/defeat-sparkle.png": "c492b938530b78baac05d35da736bfbbbe078c93d427f800672b9475f49c5f75",
     "tests/pixel-burst.test.ts": "8e4c4864893a621153da14cc16dd6b960b7c65de7521a604d9b8b9aa51df876a",
-    "src/remaster/village-details.ts": "c625efea4316e53b718a40c2b7e52f7c5245160694905e50848fddebeefaee56",
-    "src/remaster/home-art.ts": "d8aa92f158e6f8604f089e4085ea6220269e98ab9f933273d34a81a9f9db5d16",
+    "src/remaster/village-details.ts": "b57a8aaa76911dc872ff13135665a1538a82ad9c0617d734f08f74613c394223",
+    "src/remaster/home-art.ts": "f5c3287d80b1ecbcae86c6ef60a2753b8f8b99c595e4d9187622c492b51e0a94",
     "tests/remaster-env.test.ts": "9e313bd994dbc42d39548b81e2baf04d989553b0938ba661abce7e4aad25c994"
   },
   "generation": "bb24e873ba04d787f4c6e2e7846b93946d6da66cf43e9877f34abafb77d6ceae"
