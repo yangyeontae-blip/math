@@ -106,7 +106,7 @@
     "src/world-two-ui.ts": "27e6de9182eef4f8356a3584e6f12e7093fb035805e54ba94b68373da3014683",
     "src/world-two-models.ts": "1556cdc00a679e8e4565fb1f351db4037f00be9c0084544e1d7a69bea282e5cf",
     "tests/world-two.test.ts": "f0eacb73776649a840e04524836e0c36a636f396fd16a96b55e689e7b67adef1",
-    "e2e/world-two.spec.mjs": "c30d46ff13815fd358c38542d3772d6770c0f879c560ab5c8a2fb9203ef50da8",
+    "e2e/world-two.spec.mjs": "e34929a8d716f2853d387ee0c732d739a18ac9b26047af45472673e474798183",
     "src/plaza-protocol.ts": "6328db239c42eec882d63d89dbfca8118c5a02e91659029fe8597f55b8e276dc",
     "src/plaza-identity.ts": "15eed9eb320cb8c8e25f5e46160dbbb98da8b70a92cbb04b7e5b9e870f65f17f",
     "src/plaza-client.ts": "eabc7197528cd17b0fc5e3b438adee0636f567cabc93d093a5522de48c230ec8",
@@ -730,5 +730,5 @@
     "src/remaster/spell-shapes.ts": "9b04525ad3554ba210e09ebdb13347d42bffdbf1e067227bc2b9bf6e0b3a3bea",
     "tests/spell-shapes.test.ts": "017af948c7389494f545033296d1f67b08259f271879dcfacc9f8252ae0aaef2"
   },
-  "generation": "8100b5fc2f045991dfe85f609d2d9adabf42680e62d002927ccac21370d04f56"
+  "generation": "6652ca73bed4abc27969eb67f8ff55539a94c979addcb1a693f2198667258645"
 }
