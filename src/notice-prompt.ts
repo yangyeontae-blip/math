@@ -3,7 +3,12 @@ import {sortedNotices, type VillageNotice} from './notices';
 export const NOTICE_READ_KEY = 'berry-forest-notice-read';
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 let dismissedThisSession = false;
-export function newestNoticeId(notices: readonly VillageNotice[]): string | null { return sortedNotices(notices)[0]?.id ?? null; }
+/** 가장 새로운 날짜의 공지 id를 모두 묶어 기억해요(같은 날 공지가 여럿이거나 순서가 바뀌어도 새 소식을 놓치지 않게). */
+export function newestNoticeId(notices: readonly VillageNotice[]): string | null {
+  const list = sortedNotices(notices); if (!list.length) return null;
+  const day = list.reduce((m, n) => n.publishedAt > m ? n.publishedAt : m, list[0].publishedAt);
+  return list.filter(n => n.publishedAt === day).map(n => n.id).sort().join('|');
+}
 /** 읽지 않은 공지가 있고, 이번 접속에서 '나중에'를 누르지 않았을 때만 true예요. */
 export function shouldPromptNotice(store: Store, notices: readonly VillageNotice[]): boolean {
   const id = newestNoticeId(notices); if (!id || dismissedThisSession) return false;
