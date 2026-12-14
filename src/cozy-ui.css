@@ -185,3 +185,15 @@ dialog::backdrop{background:#315a4140;backdrop-filter:blur(3px)}
 .start-tools button{font-size:13px;min-height:40px}.welcome-card .start-support .legal-link{font-size:12px}
 .selected-character-info>small{font-size:12px}.character-stage-label{font-size:12px}
 @media(max-width:800px){.start-tools button{font-size:12px;min-height:40px}.welcome-card .start-support .legal-link{font-size:12px}.selected-character-info>small{font-size:12px}.selected-character-info>p{font-size:13px}.character-stage-label{font-size:12px}.start-personalize .name-label{font-size:14px}.start-personalize .grade-picker small{font-size:12px}}
+
+/* 이어서 모험하기: 캐릭터 바로 아래 큰 주 단추, 이름·학년은 그 아래 */
+.returning-adventure #continue{margin-top:14px;min-height:56px}
+.returning-player{padding:12px 0 2px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px}
+.returning-player strong{font-size:22px}
+.start-new-adventure>summary{min-height:48px}
+@media(max-height:500px) and (orientation:landscape){
+ .returning-adventure{padding:12px 16px}.returning-heading{font-size:13px}
+ .returning-character-stage{height:clamp(120px,38vh,160px);margin-top:8px}
+ .returning-adventure #continue{margin-top:8px;min-height:48px;font-size:17px}
+ .returning-player{padding:6px 0 0}.returning-player strong{font-size:18px}
+}

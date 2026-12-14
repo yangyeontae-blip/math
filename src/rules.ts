@@ -3,6 +3,7 @@ import { emptyMarket, validMarket, type MarketSave } from './stock-market';
 import {DAWN_WEAPONS,DAWN_OUTFITS,DAWN_PETS,DAWN_RIDES,dawnItem} from './dawn-collection';
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
 import {operatorAccess} from './operator-access';
+import {burningBerryMultiplier,burningXpMultiplier} from './burning';
 import {SKYWARD_WEAPONS,SKYWARD_OUTFITS,SKYWARD_RIDES,SKYWARD_PETS,skywardItem} from './skyward-collection';
 import {emptyAstralStudy,validAstralStudy,type AstralStudy} from './astral-study';
 import { isBlockedNickname } from './nickname';
@@ -375,10 +376,10 @@ export function completeCurriculumMission(s: Save, unit: NewCurriculumUnitId, mi
   const progress = s.curriculum.units[unit], firstCompletion = !progress.completedMissions.includes(mission);
   progress.stars[mission] = Math.max(progress.stars[mission], stars);
   let berries = 0;
-  if (firstCompletion) { progress.completedMissions.push(mission); progress.completedMissions.sort((a, b) => a - b); berries += 30 + mission * 5; }
+  if (firstCompletion) { progress.completedMissions.push(mission); progress.completedMissions.sort((a, b) => a - b); berries += Math.floor((30 + mission * 5) * burningBerryMultiplier()); }
   const unitCompleted = progress.completedMissions.length === 10;
   const unitRewarded = unitCompleted && !progress.rewardClaimed;
-  if (unitRewarded) { progress.rewardClaimed = true; berries += 300; }
+  if (unitRewarded) { progress.rewardClaimed = true; berries += Math.floor(300 * burningBerryMultiplier()); }
   s.berries += berries;
   return { firstCompletion, unitCompleted, unitRewarded, berries };
 }
@@ -401,7 +402,7 @@ export function canEnter(s: Save, stage: number, forest: ForestKind = s.forest) 
 export function collectBerry(s: Save, id: number) {
   const journey = journeyFor(s), stage = journey.stage, map = journey.maps[stage];
   if (!Number.isInteger(id) || !stageBerries(stage)[id] || map.berries.includes(id)) return 0;
-  const value = berryValue(stage) + OUTFITS[s.outfit].berryBonus; map.berries.push(id); s.berries += value; s.tutorial.collected = true; recordDaily(s, 'berry'); return value;
+  const value = (berryValue(stage) + OUTFITS[s.outfit].berryBonus) * burningBerryMultiplier(); map.berries.push(id); s.berries += value; s.tutorial.collected = true; recordDaily(s, 'berry'); return value;
 }
 export function recordWrongAnswer(s: Save, q: Question) {
   s.learning.wrong++;
@@ -419,14 +420,14 @@ export function treeDamage(s: Save) { return WEAPONS[s.weapon].treePower + s.wea
 export function fellTree(s: Save, id: number, reward: 2 | 3 | 4) {
   const journey = journeyFor(s), map = journey.maps[journey.stage];
   if (!Number.isInteger(id) || !stageTrees(journey.stage)[id] || map.trees.includes(id) || ![2, 3, 4].includes(reward)) return 0;
-  map.trees.push(id); s.berries += reward; return reward;
+  const gain = reward * burningBerryMultiplier(); map.trees.push(id); s.berries += gain; return gain;
 }
 export function finishHunt(s: Save, id: number, rewardEligible = true) {
   const journey = journeyFor(s), stage = journey.stage, map = journey.maps[stage], monsters = stageMonsters(stage);
   if (!Number.isInteger(id) || !monsters[id] || map.monsters.includes(id)) return null;
   map.monsters.push(id); const reward = grantReward(s, monsters[id].type, false, Date.now(), rewardEligible);
   let clearReward = 0;
-  if (stage > 0 && map.monsters.length === monsters.length && !map.cleared) { map.cleared = true; clearReward = clearBonus(stage) + OUTFITS[s.outfit].clearBonus; s.berries += clearReward; }
+  if (stage > 0 && map.monsters.length === monsters.length && !map.cleared) { map.cleared = true; clearReward = (clearBonus(stage) + OUTFITS[s.outfit].clearBonus) * burningBerryMultiplier(); s.berries += clearReward; }
   let completionReward = 0;
   if (map.cleared && stage === 10 && (s.forest === 'addition' || s.forest === 'subtraction')) {
     const key = s.forest === 'addition' ? 'additionCompleted' : 'subtractionCompleted';
@@ -683,7 +684,7 @@ export const MATH_BERRY_PER_LEVEL=8;
 export function mathLevelBerries(level:number,rounds=1){const safe=Math.max(1,Math.min(100000,Math.floor(Number.isFinite(level)?level:1)));return safe*MATH_BERRY_PER_LEVEL*Math.max(1,Math.floor(rounds));}
 /** A correct math answer keeps at least 20% of the next-level XP at high levels. */
 export function mathQuestionXp(level:number,base:number,questions=1){return 2*Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
-export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*berryMachineMultiplier(s));s.berries=Math.min(1e9,s.berries+berries);const xp=mathQuestionXp(s.level,base)*effects.xpMultiplier;s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
+export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*burningBerryMultiplier(now)*berryMachineMultiplier(s));s.berries=Math.min(1e9,s.berries+berries);const xp=mathQuestionXp(s.level,base)*effects.xpMultiplier*burningXpMultiplier(now);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
 export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const m = MONSTERS[monster], w = WEAPONS[s.weapon];
   const { berryMultiplier, xpMultiplier } = potionEffects(s, now);
@@ -693,8 +694,8 @@ export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.n
   const xp = stage > 0 ? Math.round(m.xp * 1.1) : m.xp;
   const levelBerries = mathLevelBerries(s.level, arena ? 1 : monsterBattleRounds(monster, false));
   return {
-    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * berryMachineMultiplier(s)) : 0,
-    xp: eligible ? (mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier : 0,
+    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * burningBerryMultiplier(now) * berryMachineMultiplier(s)) : 0,
+    xp: eligible ? (mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier * burningXpMultiplier(now) : 0,
     score: eligible && arena ? Math.round(m.score * (w.multiplier + s.weapons[s.weapon] * 0.1)) : 0,
   };
 }
@@ -721,7 +722,7 @@ export function huntingRewardFor(s:Save,zone:number,now=Date.now()){
   // Never penalize the highest zone this player can actually enter.
   const higherZoneOpen=HUNT_ZONES.some(next=>next.level>z.level&&s.level>=next.level);
   const multiplier=(higherZoneOpen&&s.level>=z.level+20?.1:1)*(count>=HUNT_DAILY_FULL_REWARDS?.25:1),potion=potionEffects(s,now);
-  return {berries:Math.floor(z.berries*multiplier*potion.berryMultiplier*titleEffect(s).berries*berryMachineMultiplier(s)*(s.pet===PPOJJAK_PET_ID?1.5:1)),xp:Math.floor(z.xp*multiplier*potion.xpMultiplier*(s.pet===PPOJJAK_PET_ID?1.4:1)),eligible:true,multiplier};
+  return {berries:Math.floor(z.berries*multiplier*potion.berryMultiplier*burningBerryMultiplier(now)*titleEffect(s).berries*berryMachineMultiplier(s)*(s.pet===PPOJJAK_PET_ID?1.5:1)),xp:Math.floor(z.xp*multiplier*potion.xpMultiplier*burningXpMultiplier(now)*(s.pet===PPOJJAK_PET_ID?1.4:1)),eligible:true,multiplier};
 }
 const huntingClaims=new WeakMap<Save,Set<string>>();
 export function grantHuntingReward(s:Save,zoneOrEvent:number|HuntDefeatEvent,enemyTypeOrNow:string|number='melee',now=Date.now()){

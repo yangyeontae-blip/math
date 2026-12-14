@@ -1,3 +1,4 @@
+import {burningBerryMultiplier,burningXpMultiplier} from './burning';
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
 import {titleEffect} from './titles';
 import {operatorAccess} from './operator-access';
@@ -19,7 +20,7 @@ export function worldTwoRewardFor(s:Save,region:number,boss=false,now=Date.now()
   const count = s.world2.daily.date===todayKey(new Date(now)) ? s.world2.daily.counts[dailySlot(region,boss)] : 0;
   const multiplier = count>=(boss?3:100) ? .25 : 1;
   const potion = potionEffects(s,now), guardian = s.pet===PPOJJAK_PET_ID;
-  return {berries:Math.floor(base.berries*multiplier*potion.berryMultiplier*titleEffect(s).berries*berryMachineMultiplier(s)*(guardian?1.5:1)),xp:Math.floor(base.xp*multiplier*potion.xpMultiplier*(guardian?1.4:1)),multiplier};
+  return {berries:Math.floor(base.berries*multiplier*potion.berryMultiplier*burningBerryMultiplier(now)*titleEffect(s).berries*berryMachineMultiplier(s)*(guardian?1.5:1)),xp:Math.floor(base.xp*multiplier*potion.xpMultiplier*burningXpMultiplier(now)*(guardian?1.4:1)),multiplier};
 }
 export function grantWorldTwoReward(s:Save,event:HuntDefeatEvent,seconds:number,now=Date.now()) {
   const empty={berries:0,xp:0,levels:0,completed:false,boss:false,first:false,multiplier:0};
