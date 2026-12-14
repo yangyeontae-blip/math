@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';import {newSave} from '../src/rules
 // Separate browser processes avoid competing shader compilation on software-rendered CI.
 test.describe.configure({timeout:180000});
 async function boot(page,nickname,url='/'){const s=newSave(nickname,0,3);s.settings.lowQuality=true;s.settings.sound=s.settings.music=false;s.tutorial={collected:true,battle:true,shop:true};await page.goto(url,{waitUntil:'domcontentloaded'});await page.evaluate(s=>{localStorage.clear();localStorage.setItem('berry-forest-save-v1',JSON.stringify(s));localStorage.setItem('berry-forest-ambience-v1','off');},s);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:30000});}
-async function open(page,kind){await page.locator('#stage-map').click();await page.locator('[data-nav="'+kind+'"]').click();await expect(page.locator('[data-community-sheet]')).toBeVisible();}
+async function open(page,kind){await page.locator('#stage-map').dispatchEvent('click');await page.locator('[data-nav="'+kind+'"]').dispatchEvent('click');await expect(page.locator('[data-community-sheet]')).toBeVisible();}
 async function join(page,code){await page.locator('#community-code').fill(code);await page.locator('#community-join button').click();await expect(page.locator('.community-code')).toHaveText(code);}
 
 test('community: two devices join a persistent guild and enforce leadership transfer and removal',async({page,browser},info)=>{

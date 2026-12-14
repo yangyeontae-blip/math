@@ -162,7 +162,7 @@
     "src/display-controls.ts": "e9ad98305414809c60a8dc5d41de3380a367d6c7b77d30867bbc095b8655f8bb",
     "src/feedback-ui.css": "44efc3db48b0d28985967e4579375d0259fa5157e4466f1667694062e47f4868",
     "tests/feedback-upgrade.test.ts": "f88cfe0f74a405cb593e8c4ee82fe0bd5a0e4a0475f8a75d08d375628d8fb8c0",
-    "e2e/feedback-upgrade.spec.mjs": "da1cea960e6c2a581718b8c454926fa05bee654a7b263fef318eead228a67eb6",
+    "e2e/feedback-upgrade.spec.mjs": "02a7969b26fb6eb1916cf4e9d87ab5a78ee16be71d48104f3e73965758530d4e",
     "src/character-stats.ts": "7a6725eae36a31761b0efb6f3e8e4ff550f8a8f97ba0e16004ce58b6f6fe9463",
     "src/operator-access.ts": "06bc1b039dc487cbb92e4205e78518d01a7441619dbc5c2629ce139438e3038d",
     "src/operator-checkpoint.ts": "fc6c0ff1b6b2f744716241093a13af89f640b7006852b9350b2f0162bb0712c4",
@@ -195,7 +195,7 @@
     "tests/berry-machine.test.ts": "81007146e56989ee16c959601e1e7c811a8f7d7e9419441deeaabc0d59c2cfa6",
     "tests/world-three.test.ts": "081b8110972b8b3489b8363c9235cf25fcd6f85f3d46bd2705518957145748af",
     "e2e/community-server.mjs": "78d3fc2437502282789d93f8bac1293ca9843423a3a9b0c1345cc276f9feeafe",
-    "e2e/community.spec.mjs": "5282fe7e4bab69409a1d15c5eefc29d8e1e5f38426d2e2deebf337598869a8ce",
+    "e2e/community.spec.mjs": "da416251c306e7b18a3fbc8b6362fd682544d8ae89113a1aa4ec0245ba9cc0b8",
     "src/graphics-recovery.ts": "55315957165d5c1d6f77d11f9c131ad1721d43860bda43646be1d7121de19bcb",
     "src/graphics-recovery.css": "a7389ddc64c391021977237331977b5d59f7afa459e6bfde00fcaa10bd0fba10",
     "e2e/stability-feedback.spec.mjs": "3e86fcab89d249cc08c1d4e769c2c47e3906423f5980e1b757d193475973aeb5",
@@ -730,5 +730,5 @@
     "src/remaster/spell-shapes.ts": "9b04525ad3554ba210e09ebdb13347d42bffdbf1e067227bc2b9bf6e0b3a3bea",
     "tests/spell-shapes.test.ts": "017af948c7389494f545033296d1f67b08259f271879dcfacc9f8252ae0aaef2"
   },
-  "generation": "6652ca73bed4abc27969eb67f8ff55539a94c979addcb1a693f2198667258645"
+  "generation": "8f44a25c21208e49b550d92e5096b8f75e6ffe3d770b657d75ed5e7e4b0c10b0"
 }
