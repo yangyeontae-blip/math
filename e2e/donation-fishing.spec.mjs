@@ -30,7 +30,7 @@ test('donation box shows the shared total, takes berries only after the server a
   await page.evaluate(() => window.__berry.openDonation());
   await expect(page.locator('.donation-total strong')).toHaveText('123,456');
   await expect(page.locator('.donation-goals li.is-done')).toHaveCount(2);
-  await page.evaluate(() => document.getAnimations().forEach(a => a.finish())); await page.screenshot({ path: info.outputPath('donation-box.png') });
+  await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch {} })); await page.screenshot({ path: info.outputPath('donation-box.png') });
   await page.locator('[data-donate="100"]').click();
   await expect(page.locator('.donation-total strong')).toHaveText('123,556');
   await expect(page.locator('.donation-mine')).toContainText('내가 낸 베리 100');
@@ -62,7 +62,7 @@ test('fishing pays berries per catch and a finished tier gives its reward button
   const after = await page.evaluate(() => window.__berry.getState().berries);
   expect(after).toBeGreaterThan(1000 - 50);
   await expect(page.locator('[data-fish-set="rare"]')).toBeVisible();
-  await page.evaluate(() => document.getAnimations().forEach(a => a.finish())); await page.screenshot({ path: info.outputPath('fishing-rewards.png') });
+  await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch {} })); await page.screenshot({ path: info.outputPath('fishing-rewards.png') });
   await page.locator('[data-fish-set="rare"]').click();
   await expect(page.locator('.fishing-set.is-done')).toContainText('반짝 물결 낚시꾼');
   expect(await page.evaluate(() => window.__berry.getState().berries)).toBe(after + 3000);
