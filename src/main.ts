@@ -74,6 +74,8 @@ import { worldMap } from './world-map';
 import { adventureFocus, HUB_DESTINATIONS, savedGardenPosition, MenuHistory } from './navigation';
 import './salon.css';
 import { VILLAGE_NOTICES, noticeListHtml, noticeDetailHtml } from './notices';
+import { showNoticePrompt, markNoticesRead } from './notice-prompt';
+import './notice-prompt.css';
 import './notices.css';
 import { showHomestead, showHomeRequests, homeHeading, type HomeHooks } from './homestead-view';
 import { HOME_ITEMS, HOME_REQUESTS } from './homestead';
@@ -138,6 +140,8 @@ import { mountPhoneHud } from './phone-hud';
 import { checkForestGraphics, readChoices, rememberChoices, moveDismissed, dismissMove } from './start-session';
 import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
+import { burningBerryMultiplier } from './burning';
+import { mountBurningBanner, burningX2Html, burningX2Text, burningStartLine, burningHelpHtml } from './burning-banner';
 
 const CLIENT_BUILD = '2026-12-03.feedback-fixes.1';
 document.documentElement.dataset.clientBuild = CLIENT_BUILD;
@@ -524,6 +528,7 @@ const isStaleSaveProgress = (incoming: Save, existing: Save) =>
   incoming.profileId === existing.profileId &&
   (incoming.level < existing.level || (incoming.level === existing.level && incoming.xp < existing.xp));
 const saveStore = new SafeSaveStore<Save>(() => localStorage, STORAGE, validateSave, isStaleSaveProgress);
+mountBurningBanner();
 saved = saveStore.load(); storageError = saveStore.status === 'error';
 function renderSaveStatus() {
   const el = document.querySelector<HTMLElement>('#save-status'); if (!el) return;
@@ -587,7 +592,7 @@ function refresh() {
   const selected=selectedNameplate(s);if(s.selectedTitleId&&!selected){s.selectedTitleId=null;toast('칭호 착용 조건이 바뀌어 표시를 해제했어요. 가방에서 다른 칭호를 골라요.');}
   const plate=$('#level-milestone');if(plate.dataset.selectedTitle!==(selected?.id??'')){plate.innerHTML=selected?renderTitle(selected):'';plate.dataset.selectedTitle=selected?.id??'';}plate.hidden=!selected;plate.classList.toggle('has-title-effects',!s.settings.lowQuality&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
   $('#level').textContent=String(s.level);$('#nickname').textContent=s.nickname;$('#berries').textContent=s.berries.toLocaleString();const careerBadge=$('#career-title');const careerRank=s.career.job?s.career.ranks[s.career.job]:0;careerBadge.textContent=career.jobName()+(careerRank?' · '+careerRank+'차':'');careerBadge.dataset.job=s.career.job??'novice';$('#guardian-title').hidden=true;
-  $('#xp-fill').style.width = `${s.xp / (s.level * 40) * 100}%`; $('#xp-text').textContent = `경험치 ${s.xp} / ${s.level * 40}`;
+  $('#xp-fill').style.width = `${s.xp / (s.level * 40) * 100}%`; $('#xp-text').textContent = `경험치 ${s.xp} / ${s.level * 40}${burningX2Text('xp')}`;
   $('#weapon-name').textContent = `${WEAPONS[s.weapon].icon} ${WEAPONS[s.weapon].name} +${s.weapons[s.weapon]} · ${OUTFITS[s.outfit].name}`;decorateCatalogUI($('#weapon-name'));
   $('#weapon-effect').textContent = equipmentEffectText(s);
   const expedition = s.forest === 'division' ? s.expedition.active : null;
@@ -769,11 +774,11 @@ function showStart() {
       <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1><b>베리</b>의 숲<br><span>모험학교</span></h1>
       <p class="intro">풀어 봐요! 수학 문제를 풀며 숲을 모험해요.</p>
       <div class="start-trail" aria-hidden="true">${uiIcon('compass')}<span></span>${uiIcon('book')}<span></span>${uiIcon('home')}</div>
-      <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p>
+      <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p><p class="burning-rule" id="start-burning">${burningStartLine()}</p>
       <div class="start-world-caption" id="start-weather" aria-live="polite">${uiIcon('cloud')} 기상청 날씨를 확인하고 있어요…</div>
     </div>
     <div class="start-actions">
-      ${saved ? `<section class="returning-adventure" aria-label="저장된 모험"><button class="primary wide" id="continue">이어서 놀기</button><div class="returning-heading">${uiIcon('book')} 이 기기에 저장된 모험</div><div class="returning-character-stage"><div id="returning-avatar" role="img" aria-label="저장된 캐릭터의 현재 옷차림"><span class="start-preview-loading">내 캐릭터를 불러오는 중…</span></div></div><div class="returning-player"><strong>${escape(saved.nickname)}</strong><span>${saved.grade}학년 · Lv.${saved.level}</span></div></section>` : ''}
+      ${saved ? `<section class="returning-adventure" aria-label="저장된 모험"><div class="returning-heading">${uiIcon('book')} 이 기기에 저장된 모험</div><div class="returning-character-stage"><div id="returning-avatar" role="img" aria-label="저장된 캐릭터의 현재 옷차림"><span class="start-preview-loading">내 캐릭터를 불러오는 중…</span></div></div><button class="primary wide" id="continue">이어서 놀기</button><div class="returning-player"><strong>${escape(saved.nickname)}</strong><span>${saved.grade}학년 · Lv.${saved.level}</span></div></section>` : ''}
       <p id="start-save-warning" class="start-save-warning" role="alert"></p>
       <details class="start-new-adventure" id="start-new-adventure" data-has-save="${!!saved}" ${saved && !choices ? '' : 'open'}><summary>${uiIcon('leaf')} 새로운 모험 만들기 <span>＋</span></summary>
       <div class="start-departure"><div class="departure-kicker"><h2>친구를 골라요</h2><span>마음에 드는 모습을 골라요</span></div>
@@ -869,6 +874,7 @@ async function begin(s: Save, fresh: boolean, imported = false) {
   } else {
     // 이어하기에서는 안내 창을 띄우지 않아요. 도움말은 모험 수첩에 있어요.
   }
+  setTimeout(() => { if (state === s) showNoticePrompt({notices: VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive()), openBoard: openNoticeBoard}); }, 700);
   if (!fresh && shouldRemindBackup(localStorage, s.level)) setTimeout(() => toast('💾 설정(⚙)에서 저장 파일을 내려받아 두면 기기를 바꿔도 모험을 지킬 수 있어요.'), 3500);
 }
 function showSessionSummary() {
@@ -996,7 +1002,7 @@ function renderVillageProject(message = '', hint = false) {
 function openGuide() {
   if (!state) return;
   rememberMenu('help', openGuide);
-  navPage('도움말', '<div class="nav-intro"><h3>수학숲에서 시작하는 모험</h3><p>아래쪽 메인 입구에서 내 학년의 수학숲을 탐험해요. 광장에서는 학년과 관계없이, 수학숲에서는 같은 학년·숲·단계의 친구들을 만나요. 모험학교에서 직업과 스킬을 배우고, 상점과 나의 집도 둘러보세요.</p></div><div class="nav-section"><h3>어디에 있나요?</h3><p>이야기 의뢰 → <b>수학숲으로 모험하기</b><br>방·정원·주민 → <b>나의 집</b><br>오늘의 미션 → <b>오늘의 모험</b><br>발견·친구·학습 기록 → <b>모험 수첩</b><br>운영자 소식 → <b>광장 입구 공지판</b></p><p>PC: 방향키 또는 WASD로 이동, E로 대화, Space로 점프해요.<br>휴대폰: 왼쪽 조이스틱으로 이동하고 가까이 가서 대화 버튼을 눌러요.</p></div><div class="nav-section"><h3>세 걸음이면 시작해요</h3><p>① 조이스틱·방향키로 이동 → ② 가까이서 E·대화 → ③ 지도에서 목적지를 골라요.<br>직업은 레벨 10에 선택하고 30·60·100·200에 전직해요. 학교에서 무료 실습을 마치면 돼요.<br>친구와 대화하려면 중앙 광장의 💬 광장 대화를 눌러요.<br>화면 접기는 큰 정보를 숨기고, 시야의 넓게는 게임 속 풍경을 더 보여줘요.</p></div><button class="secondary wide" data-nav="school">모험학교로 · 전직과 수련</button><button class="secondary wide" data-nav="chat">중앙 광장에서 대화 열기</button><button class="secondary wide" data-nav="hall">🏆 명예의 전당 · 레벨·베리 부자</button><button class="primary wide" data-nav="map">지도 펼치기</button>',{map:openNavigation,hall:()=>hall.show(),school:enterAcademy,chat:()=>{closeModal();switchStage(0);plaza.sync();document.querySelector<HTMLButtonElement>('#plaza-chat-toggle')?.click();}});
+  navPage('도움말', '<div class="nav-intro"><h3>수학숲에서 시작하는 모험</h3><p>아래쪽 메인 입구에서 내 학년의 수학숲을 탐험해요. 광장에서는 학년과 관계없이, 수학숲에서는 같은 학년·숲·단계의 친구들을 만나요. 모험학교에서 직업과 스킬을 배우고, 상점과 나의 집도 둘러보세요.</p></div><div class="nav-section"><h3>어디에 있나요?</h3><p>이야기 의뢰 → <b>수학숲으로 모험하기</b><br>방·정원·주민 → <b>나의 집</b><br>오늘의 미션 → <b>오늘의 모험</b><br>발견·친구·학습 기록 → <b>모험 수첩</b><br>운영자 소식 → <b>광장 입구 공지판</b></p><p>PC: 방향키 또는 WASD로 이동, E로 대화, Space로 점프해요.<br>휴대폰: 왼쪽 조이스틱으로 이동하고 가까이 가서 대화 버튼을 눌러요.</p></div>'+burningHelpHtml()+'<div class="nav-section"><h3>세 걸음이면 시작해요</h3><p>① 조이스틱·방향키로 이동 → ② 가까이서 E·대화 → ③ 지도에서 목적지를 골라요.<br>직업은 레벨 10에 선택하고 30·60·100·200에 전직해요. 학교에서 무료 실습을 마치면 돼요.<br>친구와 대화하려면 중앙 광장의 💬 광장 대화를 눌러요.<br>화면 접기는 큰 정보를 숨기고, 시야의 넓게는 게임 속 풍경을 더 보여줘요.</p></div><button class="secondary wide" data-nav="school">모험학교로 · 전직과 수련</button><button class="secondary wide" data-nav="chat">중앙 광장에서 대화 열기</button><button class="secondary wide" data-nav="hall">🏆 명예의 전당 · 레벨·베리 부자</button><button class="primary wide" data-nav="map">지도 펼치기</button>',{map:openNavigation,hall:()=>hall.show(),school:enterAcademy,chat:()=>{closeModal();switchStage(0);plaza.sync();document.querySelector<HTMLButtonElement>('#plaza-chat-toggle')?.click();}});
 }
 function setLightGraphics(low: boolean) {
   if (!state) return;
@@ -1492,7 +1498,7 @@ async function submitCurriculumAnswer(value: string) {
   const numberEntry = document.querySelector<HTMLElement>('.curriculum-number');
   if (numberEntry) numberEntry.hidden = true;
   const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state):{xp:0,levels:0,berries:0};refresh();
-  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+' · 베리 +'+mathReward.berries.toLocaleString():'');
+  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry'):'');
   const result = $('#curriculum-result'); result.hidden = false;
   result.innerHTML = `<div class="curriculum-explanation"><strong>🌟 이렇게 생각해요</strong><p>${mathTextHtml(q.explanation)}</p></div><button id="curriculum-next" class="primary wide">${run.story ? '이야기 의뢰로 돌아가기 ✉️' : run.index + 1 < run.total ? '다음 문제 →' : run.review ? '복습 마치기' : run.graduation ? '졸업 모험 마치기 🎓' : '임무 완료하기 ✨'}</button>`;
   const recoveryFinished = run.review && run.index + 1 === run.total;
@@ -1510,7 +1516,7 @@ async function submitCurriculumAnswer(value: string) {
     const defeated = run.shadow, waiting = shadowList.some(item => item.unit === defeated.unit && item.skill === defeated.skill);
     state.curriculum.wrongSkills = state.curriculum.wrongSkills.filter(item => !(item.unit === defeated.unit && item.skill === defeated.skill));
     syncShadows();
-    if (waiting && run.hints === 0) { state.berries += SHADOW_REWARD; refresh(); toast(`🌟 그림자 몬스터를 물리쳤어요! 🍓 +${SHADOW_REWARD}`); }
+    if (waiting && run.hints === 0) { const shadowGain = SHADOW_REWARD * burningBerryMultiplier(); state.berries += shadowGain; refresh(); toast(`🌟 그림자 몬스터를 물리쳤어요! 🍓 +${shadowGain}${burningX2Text('berry')}`); }
   }
   audio.play('correct'); persist(); $('#curriculum-next').onclick = finishCurriculumQuestion;
 }
@@ -1764,7 +1770,7 @@ function submitAnswer() {
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   if(b.encounter.arena)career.recordMathAnswer('arena');else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
-  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state);toast('경험치 +'+growth.xp.toLocaleString()+' · 베리 +'+growth.berries.toLocaleString());}
+  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state);toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
   if (!b.encounter.arena && !['multiplicationGate', 'expGate'].includes(b.kind) && b.round < (b.goalRounds ?? 1)) {
     audio.play('correct'); world.celebrate(); persist();
@@ -1807,7 +1813,7 @@ function submitAnswer() {
     $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.kind === 'expGate' ? '🌟 별빛 원정 완수!' : '✦ 별빛 시합 성공!'}</strong><p>${b.kind === 'expGate' ? `🍓 완주 보상 +${b.result.berries}베리! 원정 ${state.expedition.completed}번을 완료했어요. ${b.newTitle && b.newTitle > 0 ? `새 칭호 「${EXPEDITION_TITLES[b.newTitle].name}」도 얻었어요!` : '다음 원정도 바로 떠날 수 있어요.'}` : `시합 ${state.expedition.active?.monsters.length ?? 2} / 2 · 출구까지 가 볼까요?`}</p><p>${b.kind === 'expGate' ? '원정을 끝까지 해냈어요! 다음 원정도 떠나 볼까요?' : '출구 문제까지 풀면 원정 완주 베리를 받아요.'}</p></div><button class="primary wide" id="next-battle">${b.kind === 'expGate' ? '다음 원정 고르기 →' : '숲으로 돌아가기'}</button>`;
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
   }
-  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리 · 경험치 +${b.result.xp}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${practiceMessage ? `<p class="note">${practiceMessage}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
+  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry'):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp'):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${practiceMessage ? `<p class="note">${practiceMessage}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
   $('#next-battle').onclick = nextBattle; $('#next-battle').focus();
 }
 function nextBattle() {

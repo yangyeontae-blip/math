@@ -1,3 +1,4 @@
+import {burningBerryMultiplier} from './burning';
 import {operatorAccess} from './operator-access';
 import { pickQuestion, type Question, type Save } from './rules';
 import { stageMonsters, stageSize } from './stages';
@@ -74,7 +75,7 @@ export function canFinishExpedition(s: Save) {
 export function expeditionBerryReward(stage: number) { return 60 + Math.min(10, Math.max(1, stage)) * 15; }
 export function finishExpedition(s: Save, answer: number) {
   if (!canFinishExpedition(s) || answer !== s.expedition.active!.gateQuestion.answer) return null;
-  const berries = expeditionBerryReward(s.expedition.active!.stage);
+  const berries = expeditionBerryReward(s.expedition.active!.stage) * burningBerryMultiplier();
   s.expedition.active = null;
   s.expedition.completed++;
   s.berries += berries;

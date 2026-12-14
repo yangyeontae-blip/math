@@ -1,0 +1,41 @@
+// 버닝타임: 한국 시간 매일 10~14시는 열매(베리) 2배, 18~20시는 경험치 2배예요 (시작 포함·끝 제외).
+// 시간 기준은 숲 서버 시각(시세 응답의 serverTime)과 기기 시계의 차이를 기억해 쓰고, 아직 못 받았으면 기기 시계를 써요.
+export type BurningKind = 'berry' | 'xp';
+export const BURNING_WINDOWS: readonly {kind: BurningKind; from: number; to: number}[] = [{kind: 'berry', from: 10, to: 14}, {kind: 'xp', from: 18, to: 20}];
+export const BURNING_RULE_TEXT = '버닝타임 · 10~14시 열매 2배 · 18~20시 경험치 2배';
+export const BURNING_KIND_NAME: Record<BurningKind, string> = {berry: '열매', xp: '경험치'};
+const KST_OFFSET = 9 * 3600_000, HOUR = 3600_000, DAY = 24 * HOUR;
+let serverOffset = 0;
+/** 서버 시각을 받으면 기기 시계와의 차이를 저장해요. 잘못된 값은 무시해요. */
+export function syncBurningClock(serverTime: unknown, deviceNow = Date.now()) {
+  if (typeof serverTime === 'number' && Number.isFinite(serverTime) && serverTime > 0) serverOffset = serverTime - deviceNow;
+}
+export function resetBurningClock() { serverOffset = 0; }
+export function burningNow() { return Date.now() + serverOffset; }
+function kstMs(now: number) { return ((now + KST_OFFSET) % DAY + DAY) % DAY; }
+/** 시험 전용: true/false로 고정하거나 undefined로 풀어요. 기존 시험이 실제 시각에 흔들리지 않게 하려는 장치예요. */
+let forced: boolean | undefined;
+export function forceBurningForTests(value: boolean | undefined) { forced = value; }
+function inWindow(kind: BurningKind, now: number) {
+  if (forced !== undefined) return forced;
+  if (!Number.isFinite(now)) return false;
+  const t = kstMs(now);
+  return BURNING_WINDOWS.some(w => w.kind === kind && t >= w.from * HOUR && t < w.to * HOUR);
+}
+export function isBurningTime(now = burningNow()): boolean { return inWindow('berry', now) || inWindow('xp', now); }
+/** 열매(베리) 보상에 곱하는 수: 10~14시면 2, 아니면 1. 경험치에는 쓰지 않아요. */
+export function burningBerryMultiplier(now = burningNow()): 1 | 2 { return inWindow('berry', now) ? 2 : 1; }
+/** 경험치 보상에 곱하는 수: 18~20시면 2, 아니면 1. 열매에는 쓰지 않아요. */
+export function burningXpMultiplier(now = burningNow()): 1 | 2 { return inWindow('xp', now) ? 2 : 1; }
+export function burningMultiplierFor(kind: BurningKind, now = burningNow()) { return kind === 'berry' ? burningBerryMultiplier(now) : burningXpMultiplier(now); }
+/** 진행 중이면 그 종류와 끝나는 시각(KST 시), 아니면 다음 시작 종류와 시각. */
+export function burningStatus(now = burningNow()): { active: boolean; kind: BurningKind; hour: number } {
+  const t = kstMs(now);
+  for (const w of BURNING_WINDOWS) if (t >= w.from * HOUR && t < w.to * HOUR) return {active: true, kind: w.kind, hour: w.to};
+  const next = BURNING_WINDOWS.find(w => t < w.from * HOUR) ?? BURNING_WINDOWS[0];
+  return {active: false, kind: next.kind, hour: next.from};
+}
+export function burningChipText(now = burningNow()) {
+  const s = burningStatus(now);
+  return s.active ? `버닝타임 ${BURNING_KIND_NAME[s.kind]} 2배 · ${s.hour}:00까지` : `다음 버닝타임 ${BURNING_KIND_NAME[s.kind]} 2배 ${s.hour}:00`;
+}

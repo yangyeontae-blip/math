@@ -1,3 +1,4 @@
+import {burningBerryMultiplier} from './burning';
 import type { Save } from './rules';
 
 export interface DailyState { date: string; progress: number[]; claimed: boolean[]; allClaimed: boolean; streak: number; lastStamp: string }
@@ -46,7 +47,7 @@ export function claimDaily(s: Save, index: number, today = todayKey()) {
   const d = ensureDaily(s, today), mission = dailyMissions(d.date)[index];
   if (!mission || d.claimed[index] || d.progress[index] < mission.goal) throw new Error('아직 받을 수 없는 보상이에요.');
   d.claimed[index] = true;
-  let berries = mission.reward, stamp = false, potion = false, allClear = false;
+  let berries = Math.floor(mission.reward * burningBerryMultiplier()), stamp = false, potion = false, allClear = false;
   if (d.lastStamp !== today) {
     d.streak = d.lastStamp === previousDay(today) ? d.streak + 1 : 1; d.lastStamp = today; stamp = true;
     berries += 20 * dailyStampsShown(d.streak);
