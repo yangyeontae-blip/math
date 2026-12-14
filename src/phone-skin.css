@@ -1,0 +1,296 @@
+/* 2026-12-14 폰 HUD 재질 한 벌(선생님: "B급 게임 냄새 난다, 어서 고쳐").
+   phone-hud.css는 배치, 이 파일은 겉모습만 맡아요. html[data-phone-hud]가 붙는 폰 크기에서만 써요.
+   문법 하나: 반투명 유리(blur) + 아주 옅은 종이 결 + 1px 금빛 헤어라인 + 1px 안쪽 흰 선 + 낮고 넓은 그림자. 간격은 8px 격자.
+   글자 위계 셋: 제목 16 · 본문 14 · 보조 11. 숫자는 모두 같은 숫자 글꼴(둥근 시스템 글꼴, 고정폭 숫자). 글자 외곽선·그림자는 쓰지 않아요.
+   아이콘은 phone-icons.ts 한 벌(--ph-i-이름). 참고한 느낌: 동물의 숲·젤다 야숨의 정돈된 유리·종이 패널(코드·그림은 가져오지 않음). */
+html[data-phone-hud]{
+ --ph-ink:#2f281b;--ph-sub:#6b5d45;--ph-forest:#1f5a45;--ph-berry:#b8313f;--ph-gold:#c9a04f;
+ --ph-hair:#c29a52a6;--ph-hair-soft:#c29a5259;
+ --ph-glass:linear-gradient(180deg,#fffdf8d6,#fff7e8c7);
+ --ph-glass-strong:linear-gradient(180deg,#fffdf8f0,#fff7e8e8);
+ --ph-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ --ph-edge-in:inset 0 0 0 1px #ffffffa6,inset 0 1px 0 #ffffff;
+ --ph-shadow:0 1px 2px #3a2a0f1a,0 10px 24px -10px #3a2a0f59;
+ --ph-blur:blur(14px) saturate(1.4);
+ --ph-r:16px;--ph-r-sm:12px;
+ --ph-t1:800 16px/22px var(--ph-font);--ph-t2:700 14px/20px var(--ph-font);--ph-t3:700 11px/14px var(--ph-font);
+ --ph-num-font:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',system-ui,sans-serif;
+ --ph-ease:cubic-bezier(.2,.8,.2,1);
+}
+
+/* ───── 공통 유리 패널 ───── */
+html[data-phone-hud] #game #hud :is(.topbar .player-card,.topbar>.wallet,.location-pill),
+html[data-phone-hud] #game .navigation-guide,
+html[data-phone-hud] #toast,
+html[data-phone-hud] #game #hud .phone-dock::before,
+html[data-phone-hud] #game #hud .career-combat :is(.career-hp,.career-target-hp,.career-combat-status),
+html[data-phone-hud] #game #hud :is(.career-combat-menu button,.career-supply,.career-combat-skill,.career-attack){
+ background:var(--ph-tex),var(--ph-glass)!important;
+ border:1px solid var(--ph-hair)!important;border-image:none!important;
+ box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);
+ text-shadow:none!important;filter:none!important;outline:0
+}
+/* 겨울 장식(눈 모자)·잎 장식은 패널 위에서 스티커처럼 보여 폰에서는 빼요. 장면의 눈은 그대로예요. */
+html[data-phone-hud] body.is-christmas #game #hud :is(.player-card,.wallet,.location-pill)::before,
+html[data-phone-hud] #game #hud :is(.player-card,.wallet)::before{content:none!important;display:none!important}
+html[data-phone-hud] #game #hud .location-pill::before{content:none!important}
+
+/* ───── 위 한 줄: 레벨 링 · 이름 · 베리(높이 48, 위 여백 8) ───── */
+html[data-phone-hud] #game #hud .topbar .player-card{height:48px!important;padding:4px 14px 4px 4px!important;border-radius:var(--ph-r)!important;gap:8px}
+html[data-phone-hud] #game #hud .player-card>.ph-xp-ring{position:absolute;left:4px;top:4px;width:40px;height:40px;transform:rotate(-90deg);pointer-events:none;z-index:1;overflow:visible}
+html[data-phone-hud] #game #hud .ph-xp-ring circle{fill:none;stroke-width:3.6;stroke-linecap:round}
+html[data-phone-hud] #game #hud .ph-xp-ring .ph-xp-track{stroke:#3b2f1d1f}
+html[data-phone-hud] #game #hud .ph-xp-ring .ph-xp-fill{stroke:var(--ph-gold);stroke-dasharray:0 100;transition:stroke-dasharray .9s var(--ph-ease),opacity .2s}
+html[data-phone-hud] #game #hud .player-card>#level{
+ width:40px!important;min-width:40px!important;height:40px!important;z-index:2;
+ background:radial-gradient(circle,var(--ph-forest) 0 14px,transparent 14.5px)!important;
+ box-shadow:none!important;border:0!important;color:#fffaf0!important;
+ font:700 14px/1 var(--ph-num-font)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em
+}
+html[data-phone-hud] #game #hud .player-card #nickname{font:var(--ph-t1)!important;color:var(--ph-ink)!important;letter-spacing:-.01em}
+html[data-phone-hud] #game #hud .player-card .career-badges>*,
+html[data-phone-hud] #game #hud .player-card #level-milestone .chosen-title{font:var(--ph-t3)!important;color:var(--ph-sub)!important;text-shadow:none!important}
+html[data-phone-hud] #game #hud .player-card #level-milestone .chosen-title{background:#c29a521f!important;border:0!important;border-radius:6px!important;box-shadow:none!important;padding:1px 6px!important}
+html[data-phone-hud] #game #hud .topbar>.wallet{height:48px!important;min-height:48px!important;padding:0 12px 0 8px!important;gap:4px;border-radius:var(--ph-r)!important}
+html[data-phone-hud] #game #hud .topbar>.wallet img{content:var(--ph-i-berry)!important;width:24px!important;height:24px!important;border-radius:0!important;filter:none!important}
+html[data-phone-hud] #game #hud .topbar>.wallet #berries{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap}
+html[data-phone-hud] #game #hud .topbar>.wallet .ph-roll{display:block;text-align:right;color:var(--ph-ink);font:700 17px/1 var(--ph-num-font)!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em;transition:color .3s}
+html[data-phone-hud] #game #hud .topbar>.wallet .ph-roll.is-rolling.is-up{color:var(--ph-berry)}
+
+/* ───── 위치: 작은 칩(높이 32) ↔ 잠깐 펼치는 안내 카드 ───── */
+html[data-phone-hud] #game #hud .location-pill{
+ height:32px;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:6px;padding:0 12px 0 8px!important;border-radius:var(--ph-r-sm)!important;
+ font:var(--ph-t2)!important;color:var(--ph-ink)!important;opacity:1;animation:ph-rise .24s var(--ph-ease) both
+}
+html[data-phone-hud] #game #hud .location-pill>.ui-icon{width:16px!important;height:16px!important;flex:0 0 16px;margin:0!important}
+html[data-phone-hud] #game #hud .location-pill.is-announcing{
+ height:auto;display:block!important;padding:12px 20px!important;border-radius:var(--ph-r)!important;
+ font:var(--ph-t1)!important;background:var(--ph-tex),var(--ph-glass-strong)!important;animation:ph-rise .24s var(--ph-ease) both
+}
+html[data-phone-hud] #game #hud .location-pill.is-announcing>.ui-icon{width:18px!important;height:18px!important;margin:0 6px 0 0!important;vertical-align:-3px}
+html[data-phone-hud] #game #hud .location-pill.is-announcing>span:not(.ui-icon){font:var(--ph-t2)!important;color:var(--ph-sub)!important;margin-top:2px!important}
+html[data-phone-hud] #game #hud .location-pill.is-announcing::after{font:var(--ph-t3)!important;color:var(--ph-sub)!important;border-top:1px solid var(--ph-hair-soft)!important;margin-top:8px!important;padding-top:8px!important}
+
+/* ───── 알림: 같은 유리 알약 ───── */
+html[data-phone-hud] #toast{
+ border-radius:var(--ph-r)!important;padding:8px 16px!important;font:var(--ph-t2)!important;color:var(--ph-ink)!important;
+ display:flex;align-items:center;gap:6px;white-space:nowrap;
+ transition:opacity .24s var(--ph-ease),transform .24s var(--ph-ease)!important
+}
+html[data-phone-hud] #toast .ui-icon{width:18px;height:18px;flex:0 0 18px;margin:0}
+
+/* 알림·위치 안에 자주 나오는 그림 글자는 같은 선 아이콘으로 바꿔 그려요(나머지는 원래 그림) */
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=berry]{content:var(--ph-i-berry)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=leaf]{content:var(--ph-i-leaf)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=star]{content:var(--ph-i-star)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=spark]{content:var(--ph-i-spark)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=heart]{content:var(--ph-i-heart)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=home]{content:var(--ph-i-home)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=map]{content:var(--ph-i-map)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=bag]{content:var(--ph-i-bag)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=compass]{content:var(--ph-i-compass)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=sword]{content:var(--ph-i-attack)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=chat]{content:var(--ph-i-chat)}
+html[data-phone-hud] :is(#toast,#game #hud .location-pill) img.ui-icon[data-ui-icon=friends]{content:var(--ph-i-friends)}
+
+/* ───── '연태쌤 · 마을 안내' 길잡이: 같은 유리 + 숲 초록 원 안의 화살표 ───── */
+html[data-phone-hud] #game .navigation-guide{
+ box-sizing:border-box;max-width:200px;min-height:40px;padding:4px 14px 4px 4px;gap:8px;border-radius:var(--ph-r)!important;
+ color:var(--ph-ink)!important;animation:ph-fade .24s var(--ph-ease) both
+}
+html[data-phone-hud] #game .navigation-guide>span{
+ width:32px!important;height:32px!important;flex:0 0 32px;border-radius:10px!important;font-size:0!important;color:transparent!important;
+ background:var(--ph-i-arrow-on) center/20px 20px no-repeat,var(--ph-forest)!important;box-shadow:inset 0 1px 0 #ffffff33!important;border:0!important
+}
+html[data-phone-hud] #game .navigation-guide b{font:var(--ph-t2)!important;color:var(--ph-ink)!important;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html[data-phone-hud] #game .navigation-guide small{font:700 11px/14px var(--ph-num-font)!important;font-variant-numeric:tabular-nums;color:var(--ph-sub)!important;display:block}
+
+/* ───── 아래 독: 유리 막대(높이 56) · 칸 48 · 아이콘 22 + 보조 글자 ───── */
+html[data-phone-hud]{--ph-dock-h:56px}
+html[data-phone-dock=bar] #game #hud .phone-dock{border-radius:20px;padding:0 4px;gap:0}
+html[data-phone-hud] #game #hud .phone-dock::before{border-radius:inherit}
+html[data-phone-hud] #game #hud .phone-dock #inventory{--glyph:var(--ph-i-bag)}
+html[data-phone-hud] #game #hud .phone-dock #stage-map{--glyph:var(--ph-i-map)}
+html[data-phone-hud] #game #hud .phone-dock #plaza-return{--glyph:var(--ph-i-home)}
+html[data-phone-hud] #game #hud .phone-dock #party-open{--glyph:var(--ph-i-compass)}
+html[data-phone-hud] #game #hud .phone-dock #plaza-status{--glyph:var(--ph-i-friends)}
+html[data-phone-hud] #game #hud .phone-dock #plaza-chat-toggle{--glyph:var(--ph-i-chat)}
+html[data-phone-hud] #game #hud .phone-dock #settings{--glyph:var(--ph-i-gear)}
+html[data-phone-hud] #game #hud .phone-dock #view-toggle{--glyph:var(--ph-i-view)}
+html[data-phone-hud] #game #hud .phone-dock #hud-toggle{--glyph:var(--ph-i-fold)}
+html[data-phone-hud] #game #hud .phone-dock #hud-toggle[aria-expanded=false]{--glyph:var(--ph-i-unfold)}
+html[data-phone-hud] #game #hud .phone-dock #phone-more{--glyph:var(--ph-i-more)}
+html[data-phone-hud] #game #hud .phone-dock #phone-more[aria-expanded=true]{--glyph:var(--ph-i-close)}
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle,#phone-more){
+ height:48px!important;max-width:64px;border-radius:14px!important;
+ background:var(--glyph) center 6px/22px 22px no-repeat!important;
+ transition:transform .12s var(--ph-ease),background-color .2s,opacity .2s
+}
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle,#phone-more):active{transform:scale(.92)}
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle,#phone-more)::after{
+ inset:auto 0 6px 0!important;font:var(--ph-t3)!important;color:var(--ph-sub)!important
+}
+/* 활성 칸: 옅은 숲빛 바탕 + 글자 숲 초록 */
+html[data-phone-hud] #game #hud .phone-dock button.is-active{background:var(--glyph) center 6px/22px 22px no-repeat,#1f5a451f!important}
+html[data-phone-hud] #game #hud .phone-dock button.is-active::after{color:var(--ph-forest)!important}
+html[data-phone-hud] #game #hud .phone-dock button:disabled{opacity:.4}
+/* 광장 인원 숫자 */
+html[data-phone-hud] #game #hud .phone-dock #plaza-status[data-count]:not([data-count=""])::before{
+ height:16px!important;min-width:16px;top:2px!important;inset:2px auto auto calc(50% + 6px)!important;border-radius:8px!important;
+ background:var(--ph-forest)!important;color:#fffaf0!important;font:700 10px/16px var(--ph-num-font)!important;box-shadow:0 0 0 1.5px #fffaf0!important
+}
+/* 더 보기 안의 칸(시야·접기): 같은 유리 줄 */
+html[data-phone-dock=bar] #game #hud .phone-dock.is-open :is(#view-toggle,#hud-toggle){
+ height:48px!important;width:120px!important;border-radius:var(--ph-r)!important;
+ inset:auto 0 calc(100% + 8px + var(--ph-fan-i) * 56px) auto!important;transform:none!important;
+ background:var(--glyph) 14px center/22px 22px no-repeat,var(--ph-tex),var(--ph-glass-strong)!important;
+ border:1px solid var(--ph-hair)!important;box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);
+ animation:ph-rise .24s var(--ph-ease) both;animation-delay:calc(var(--ph-fan-i) * 40ms)
+}
+html[data-phone-dock=bar] #game #hud .phone-dock.is-open :is(#view-toggle,#hud-toggle)::after{inset:0 12px 0 44px!important;font:var(--ph-t2)!important;line-height:46px!important;color:var(--ph-ink)!important}
+html[data-phone-hud] #game #hud .phone-scrim{background:#1b231c29}
+html[data-phone-hud] #game #hud .phone-dock #view-presets:not([hidden]),
+html[data-phone-hud] #game #hud .phone-dock .plaza-panel:not([hidden]){
+ background:var(--ph-tex),var(--ph-glass-strong)!important;border:1px solid var(--ph-hair)!important;
+ box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;-webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);
+ border-radius:var(--ph-r)!important;animation:ph-rise .24s var(--ph-ease) both
+}
+
+/* ───── 펼침 단추(사냥 중·접힘안): 48 유리 둥근 사각 ───── */
+html[data-phone-dock=fan] #game #hud .phone-dock #phone-more{
+ width:48px!important;height:48px!important;border-radius:var(--ph-r)!important;
+ background:var(--glyph) center 6px/22px 22px no-repeat,var(--ph-tex),var(--ph-glass)!important;
+ border:1px solid var(--ph-hair)!important;box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur)
+}
+html[data-phone-dock=fan] #game #hud .phone-dock{width:48px}
+html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle){
+ width:120px!important;height:48px!important;border-radius:var(--ph-r)!important;
+ background:var(--glyph) 14px center/22px 22px no-repeat,var(--ph-tex),var(--ph-glass-strong)!important;
+ border:1px solid var(--ph-hair)!important;box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);animation:ph-rise .24s var(--ph-ease) both
+}
+html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle)::after{inset:0 12px 0 44px!important;font:var(--ph-t2)!important;line-height:46px!important;color:var(--ph-ink)!important}
+
+/* ───── 조이스틱 · 행동 단추: 같은 크기의 유리 원 ───── */
+html[data-phone-hud] #game #touch-controls #joystick{
+ background:radial-gradient(circle,#ffffff14 0 58%,#ffffff2e 59% 100%),#1d2a2230!important;
+ border:1px solid #ffffffa6!important;outline:0!important;
+ box-shadow:inset 0 0 0 1px #c29a5240,inset 0 2px 10px #00000014,0 10px 24px -12px #1a120559!important;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur)
+}
+html[data-phone-hud] #game #touch-controls #stick{
+ background:radial-gradient(circle at 50% 38%,#fffefa,#fff3da)!important;outline:0!important;border:1px solid var(--ph-hair)!important;
+ box-shadow:inset 0 0 0 4px #ffffff99,inset 0 0 0 5px #c29a5233,0 6px 14px -4px #3a2a0f66!important
+}
+html[data-phone-hud] #game #touch-controls :is(#touch-talk,#touch-jump){
+ width:56px!important;min-width:56px!important;height:56px!important;min-height:56px!important;padding:0!important;border-radius:50%!important;
+ font-size:0!important;color:transparent!important;text-shadow:none!important;
+ background:var(--ph-a-icon) center/26px 26px no-repeat,var(--ph-tex),var(--ph-glass)!important;
+ border:1px solid var(--ph-hair)!important;box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);
+ transition:transform .12s var(--ph-ease),opacity .2s
+}
+html[data-phone-hud] #game #touch-controls #touch-talk{--ph-a-icon:var(--ph-i-talk)}
+html[data-phone-hud] #game #touch-controls #touch-jump{--ph-a-icon:var(--ph-i-jump)}
+html[data-phone-hud] #game #touch-controls :is(#touch-talk,#touch-jump)::before,
+html[data-phone-hud] #game #touch-controls :is(#touch-talk,#touch-jump)::after{content:none!important;display:none!important}
+html[data-phone-hud] #game #touch-controls :is(#touch-talk,#touch-jump)>*{display:none!important}
+html[data-phone-hud] #game :is(#touch-controls button,#hud .career-combat button,#hud .career-combat-menu button):active{transform:scale(.92)}
+html[data-phone-hud] #game #touch-controls button:disabled,html[data-phone-hud] #game #hud .career-combat .career-attack:disabled{opacity:.45}
+html[data-phone-hud] #game #touch-controls .touch-actions{gap:8px!important}
+
+/* ───── 사냥 중: 체력 · 상태 · 물약 · 메뉴 · 공격을 같은 유리 문법으로 ───── */
+html[data-phone-hud] #game #hud .career-combat :is(.career-hp,.career-target-hp){
+ border-radius:var(--ph-r-sm)!important;padding:6px 12px 8px!important;color:var(--ph-ink)!important
+}
+html[data-phone-hud] #game #hud .career-combat :is(.career-hp,.career-target-hp) span{font:var(--ph-t3)!important;color:var(--ph-sub)!important}
+html[data-phone-hud] #game #hud .career-combat :is(.career-hp,.career-target-hp) b{font:700 11px/14px var(--ph-num-font)!important;font-variant-numeric:tabular-nums;color:var(--ph-ink)!important}
+html[data-phone-hud] #game #hud .career-combat .career-health-track{height:6px!important;margin-top:4px!important;border:0!important;border-radius:3px!important;background:#3b2f1d1a!important;box-shadow:none!important;overflow:hidden}
+html[data-phone-hud] #game #hud .career-combat .career-hp .career-health-track i{background:var(--ph-forest)!important;border-radius:3px!important;transition:width .4s var(--ph-ease)}
+html[data-phone-hud] #game #hud .career-combat .career-target-hp .career-health-track i{background:var(--ph-berry)!important;border-radius:3px!important;transition:width .4s var(--ph-ease)}
+html[data-phone-hud] #game #hud .career-combat .career-combat-status{
+ border-radius:var(--ph-r-sm)!important;padding:6px 12px!important;font:var(--ph-t3)!important;color:var(--ph-sub)!important;text-align:left
+}
+/* 물약·음식: 48 유리 둥근 사각 + 숫자 배지 */
+html[data-phone-hud] #game #hud .career-combat .career-supply{
+ position:relative;width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;border-radius:var(--ph-r)!important;
+ display:grid!important;place-items:center;grid-template-columns:1fr!important;transition:transform .12s var(--ph-ease),opacity .2s
+}
+html[data-phone-hud] #game #hud .career-combat .career-supply :is(.career-supply-name,.career-supply-note,kbd){display:none!important}
+html[data-phone-hud] #game #hud .career-combat .career-supply-icon{grid-row:auto!important;grid-column:auto!important;margin:0!important;line-height:0}
+html[data-phone-hud] #game #hud .career-combat .career-supply-icon img{width:28px!important;height:28px!important}
+html[data-phone-hud] #game #hud .career-combat .career-supply-stock{
+ position:absolute!important;right:-6px!important;top:-6px!important;left:auto!important;bottom:auto!important;min-width:20px;height:20px;padding:0 6px!important;box-sizing:border-box;
+ border-radius:10px!important;background:var(--ph-forest)!important;color:#fffaf0!important;border:0!important;box-shadow:0 0 0 1.5px #fffaf0!important;
+ font:700 11px/20px var(--ph-num-font)!important;font-variant-numeric:tabular-nums;text-align:center;opacity:1
+}
+/* 비활성(0개·빈 칸): 유리판은 그대로, 안의 그림·글자만 옅게(판까지 투명하면 뒤가 비쳐 지저분해요) */
+html[data-phone-hud] #game #hud .career-combat .career-supply:disabled{opacity:1!important}
+html[data-phone-hud] #game #hud .career-combat .career-supply:disabled .career-supply-icon{opacity:.4;filter:grayscale(.6)}
+html[data-phone-hud] #game #hud .career-combat .career-supply:disabled .career-supply-stock{background:#8a7f6c!important}
+/* 왼쪽 메뉴(광장으로 · 음식 가방): 48 높이 유리 줄 + 같은 아이콘 */
+html[data-phone-hud] #game #hud .career-combat-menu{gap:8px!important}
+html[data-phone-hud] #game #hud .career-combat-menu button{
+ min-height:48px!important;height:48px;padding:0 16px 0 44px!important;border-radius:var(--ph-r)!important;
+ font:var(--ph-t2)!important;color:var(--ph-ink)!important;text-align:left;white-space:nowrap;
+ background:var(--ph-cm-icon,none) 14px center/22px 22px no-repeat,var(--ph-tex),var(--ph-glass)!important;
+ transition:transform .12s var(--ph-ease)
+}
+html[data-phone-hud] #game #hud .career-combat-menu button:first-child{--ph-cm-icon:var(--ph-i-home)}
+html[data-phone-hud] #game #hud .career-combat-menu button:nth-child(2){--ph-cm-icon:var(--ph-i-potion)}
+/* 공격: 가장 큰 유리 원(72) + 칼 아이콘 + 보조 글자 */
+html[data-phone-hud] #game #hud .career-combat .career-attack{
+ width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important;padding:0!important;border-radius:50%!important;
+ display:block!important;
+ background:var(--ph-i-attack) center 14px/28px 28px no-repeat,var(--ph-tex),var(--ph-glass-strong)!important;
+ transition:transform .12s var(--ph-ease),opacity .2s
+}
+html[data-phone-hud] #game #hud .career-combat .career-attack>:not(span:last-of-type){display:none!important}
+html[data-phone-hud] #game #hud .career-combat .career-attack>kbd{display:none!important}
+html[data-phone-hud] #game #hud .career-combat .career-attack>span:last-of-type{position:absolute;left:0;right:0;bottom:12px;display:block!important;font:var(--ph-t3)!important;color:var(--ph-ink)!important;text-align:center;text-shadow:none!important;background:none!important}
+html[data-phone-hud] #game #hud .career-combat .career-attack::before,html[data-phone-hud] #game #hud .career-combat .career-attack::after{content:none!important;display:none!important}
+/* 스킬 칸: 같은 유리, 빈 칸은 점선 없이 옅게 */
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill{border-radius:var(--ph-r)!important;color:var(--ph-ink)!important}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill kbd{display:none!important}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill:not([data-cast-skill]){opacity:1!important}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill:not([data-cast-skill])>*{opacity:.5}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill .career-empty-slot{background:none!important;color:var(--ph-sub)!important;font:400 20px/1 var(--ph-num-font)!important}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill>span:not(.career-empty-slot){font:var(--ph-t3)!important;color:var(--ph-sub)!important;background:none!important}
+html[data-phone-hud] #game #hud .career-combat .career-cooldown{font:700 14px/1 var(--ph-num-font)!important;font-variant-numeric:tabular-nums}
+
+/* ───── 전환: 뜨는 것은 모두 같은 0.24초 오르며 나타나기 ───── */
+@keyframes ph-rise{from{opacity:0;translate:0 6px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+@keyframes ph-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ html[data-phone-hud] #game :is(#hud *,.navigation-guide),html[data-phone-hud] #toast{animation:none!important;transition:none!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+ html[data-phone-dock=fan] #game #hud .phone-dock.is-open{grid-template-columns:repeat(4,120px)}
+ /* 가로는 세로 높이가 귀해서 독을 52로(칸은 48 그대로) */
+ html[data-phone-hud]{--ph-dock-h:52px}
+ html[data-phone-dock=bar] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#phone-more){height:48px!important}
+}
+
+/* ───── 스킬 막대(실내·마을): 같은 유리 판 + 48 칸 ───── */
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar:not(.is-collapsed){
+ border:1px solid var(--ph-hair)!important;border-radius:var(--ph-r)!important;background:var(--ph-tex),var(--ph-glass)!important;
+ box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;-webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur)
+}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar button{
+ border:1px solid var(--ph-hair-soft)!important;border-radius:var(--ph-r-sm)!important;background:#fffdf8b3!important;box-shadow:none!important;transition:transform .12s var(--ph-ease)
+}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar button:active{transform:scale(.92)}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar button.is-active{border-color:var(--ph-forest)!important;background:#1f5a451a!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .career-sigil{width:36px!important;height:36px!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button{border-radius:50%!important;background:#fffdf8b3!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button::after{border-top-color:var(--ph-forest)!important}
+/* 가로 화면에서도 세로와 같은 모양: 칸 아래 글자·남은 시간 글자 숨김(화면 읽기 이름은 단추에 그대로), 접기 단추는 세모 하나 */
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar :is(button>small,.academy-cooldown){display:block!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar kbd{display:none!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button{position:relative;font-size:0!important;color:transparent!important;border:1px solid var(--ph-hair-soft)!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button>*{font-size:0!important}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-35%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:11px solid var(--ph-forest)}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button[aria-expanded="false"]::after{transform:translate(-50%,-65%) rotate(180deg)}

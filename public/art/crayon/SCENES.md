@@ -47,7 +47,6 @@
 |뺄셈숲|world.ts:637|#F8DCC0|autumn|
 |상점거리|world.ts:817|#D4E9DF|spring|
 |아카데미 실내|world.ts:1100|#E9DFC5|gold|
-|금융의 숲|world.ts:1122|#D2EBDC|spring|
 |수련장|world.ts:1202|#E4DDC2|river|
 |집 마당|world.ts:1286|#D5EDDB|spring|
 |집 실내|world.ts:1576|#F1DFC5|gold|

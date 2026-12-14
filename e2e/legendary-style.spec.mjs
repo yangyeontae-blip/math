@@ -28,7 +28,7 @@ async function start(page, berries) {
 async function resume(page) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#continue').click();
-  await expect(page.locator('#hud')).toBeVisible({ timeout: 20000 });if(await page.getByRole('button',{name:'화면 펼치기',exact:true}).isVisible())await page.getByRole('button',{name:'화면 펼치기',exact:true}).click();
+  await expect(page.locator('#hud')).toBeVisible({ timeout: 20000 });if(!(await page.getByRole('button',{name:'화면 펼치기',exact:true}).isVisible())&&await page.locator('#hud-toggle[aria-expanded=false]').count()&&await page.locator('#phone-more').isVisible())await page.locator('#phone-more').click();/* 폰 HUD(12/14): 펴기는 아래 독의 '더 보기' 안 */if(await page.getByRole('button',{name:'화면 펼치기',exact:true}).isVisible())await page.getByRole('button',{name:'화면 펼치기',exact:true}).click();
   await expect.poll(() => page.evaluate(() => !!window.__berry), { timeout: 30000 }).toBe(true);
 }
 function expectNoLearningCredit(state, fixture) {

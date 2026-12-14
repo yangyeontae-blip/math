@@ -24,6 +24,22 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <script>
+    /* 2026-12-14: 텔레그램 같은 앱 안 브라우저가 저장소(localStorage) 접근을 막으면 게임 코드가 처음에 멈춰 시작 화면이 배경 그림만 남았어요.
+       읽기조차 막힌 경우에만 이 탭 동안 쓰는 임시 저장소로 바꿔 끼워 화면이 뜨게 해요(창을 닫으면 기록은 사라져요). */
+    (function () {
+      function memory() {
+        var data = {};
+        return { getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; }, setItem: function (k, v) { data[k] = String(v); }, removeItem: function (k) { delete data[k]; }, clear: function () { data = {}; }, key: function (i) { var keys = Object.keys(data); return i < keys.length ? keys[i] : null; }, get length() { return Object.keys(data).length; } };
+      }
+      ['localStorage', 'sessionStorage'].forEach(function (name) {
+        var works = false;
+        try { var store = window[name]; if (store) { store.getItem('berry-storage-probe'); works = true; } } catch (e) { /* 막힘 */ }
+        if (works) return;
+        try { Object.defineProperty(window, name, { value: memory(), configurable: true }); window.__berryStorageFallback = true; } catch (e) { /* 바꿀 수 없으면 그대로 */ }
+      });
+    })();
+  </script>
   <style>
     #boot{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(145deg,#cce9d5,#eaf4cf);font-family:'Jua','Gowun Dodum','Noto Sans KR',system-ui,sans-serif;color:#32634d;text-align:center}
     #boot b{display:block;font-size:1.35rem;margin-bottom:10px}

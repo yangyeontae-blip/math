@@ -68,6 +68,13 @@ export {classic,classicLook} from './look';
 let look=readLook();
 const art = './art/crayon/';
 const mobile = () => globalThis.matchMedia?.('(pointer: coarse), (max-width: 768px)').matches ?? false;
+// 2026-12-14 폰 세로 화면: 가로 그림(16:9)을 세로로 꽉 채우면 1024px 그림이 4~5배로 늘어나 붓자국이 줄무늬처럼 번졌어요.
+// 세로 화면은 큰 그림(2560×1440)을 써서 늘어남을 2배 안쪽으로 줄이고, 화면을 돌리면 알맞은 그림으로 다시 골라요.
+const portrait = () => globalThis.matchMedia?.('(orientation: portrait) and (max-aspect-ratio: 4/5)').matches ?? false;
+export function skyPicture(theme:string, low:boolean, phone:boolean, tall:boolean) {
+  return art+'bg_'+theme+((low || phone) && !tall ? '_1024.jpg' : '.webp');
+}
+const skyScenes = new Set<T.Scene>();
 type Panorama = {sky:number; texture?:T.Texture; low:boolean; fog:number; url?:string; request?:symbol};
 const scenes = new WeakMap<T.Scene, Panorama>();
 const layers = new WeakMap<T.Scene, HTMLElement>();
@@ -81,6 +88,8 @@ export function mountSky(scene:T.Scene,host:HTMLElement) {
   host.style.isolation='isolate';
   host.prepend(layer);
   layers.set(scene,layer);
+  skyScenes.add(scene);
+  if (skyScenes.size === 1) globalThis.matchMedia?.('(orientation: portrait) and (max-aspect-ratio: 4/5)').addEventListener?.('change',()=>{for(const sc of skyScenes)syncSky(sc);});
 }
 export function disposeSky(scene:T.Scene) {
   scenes.get(scene)?.texture?.dispose();
@@ -107,7 +116,7 @@ function syncSky(scene:T.Scene) {
     if (picture) picture.style.opacity = sunset && look !== 'weak' ? '.66' : '';
     scene.background=null;
   }
-  const url=look==='classic' ? '' : art+'bg_'+theme+(state.low || mobile() ? '_1024.jpg' : '.webp');
+  const url=look==='classic' ? '' : skyPicture(theme,state.low,mobile(),portrait());
   if (url===state.url) return;
   state.url=url;
   state.texture?.dispose();

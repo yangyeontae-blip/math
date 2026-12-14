@@ -73,6 +73,8 @@ function fixture(t: TestContext, context = { ...idle }) {
 
 for (const [name, context] of [
   ['시합장 대련', { ...idle, modalOpen: true, battling: true, paused: true }],
+  ['신비의 대련장 시작 전 대기(안내 창)', { ...idle, modalOpen: true, paused: true }],
+  ['친구 대전 상대 기다리는 중(대전 창)', { ...idle, modalOpen: true, paused: true }],
   ['일반 수학숲', { ...idle, inTradeArea: false, modalOpen: true, battling: true, paused: true }],
   ['별너머 심화숲', { ...idle, inTradeArea: false, modalOpen: true }],
   ['커리큘럼 활동', { ...idle, modalOpen: true, battling: true }],
@@ -89,8 +91,9 @@ for (const [name, context] of [
     const f = fixture(t, { ...context });
     f.desk.receive(invite);
     assert.equal(f.modal.isOpen, false); assert.equal(f.dialogs[1].opens, 0);
-    assert.deepEqual(f.sent, [{ type: 'trade-reply', tradeId: invite.tradeId, accept: false }]);
-    f.desk.receive({ type: 'trade-closed', tradeId: invite.tradeId, reason: 'declined' });
+    // 2026-12-14: 바쁜 동안의 자동 거절은 '지금 받지 않아요(refused)' 사유를 함께 보내요.
+    assert.deepEqual(f.sent, [{ type: 'trade-reply', tradeId: invite.tradeId, accept: false, reason: 'refused' }]);
+    f.desk.receive({ type: 'trade-closed', tradeId: invite.tradeId, reason: 'refused' });
     f.assertPreserved();
   });
 }

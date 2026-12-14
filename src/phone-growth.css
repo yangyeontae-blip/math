@@ -1,0 +1,132 @@
+/* 2026-12-14 왼쪽 위 레벨 메달 패널 + '내 성장' 시트(선생님: "왼쪽 위 UI 그림도 구리다", "A안에 경험치 볼 수 있게 창 만들어").
+   phone-skin.css의 유리 문법(종이 결 + 반투명 유리 + 1px 금빛 헤어라인 + 낮고 넓은 그림자)을 그대로 써요. 폰 크기(html[data-phone-hud])에서만. */
+
+/* ───── 위 줄: 메달 패널(높이 64)과 베리(48)는 윗선을 맞춰요 ───── */
+html[data-phone-hud] #game #hud .topbar{height:64px!important;align-items:flex-start!important}
+
+/* ───── 레벨 메달 패널: [메달 56] [이름 · 칭호 · 위치 알약] 한 덩어리 ───── */
+html[data-phone-hud] #game #hud .topbar .player-card{
+ height:64px!important;padding:4px 10px 4px 4px!important;gap:8px!important;align-items:center!important;
+ border-radius:32px 20px 20px 32px!important;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ max-width:min(62vw,240px)!important
+}
+html[data-phone-hud] #game #hud .player-card>div{max-width:100px;min-width:0;gap:0!important}
+html[data-phone-hud] #game #hud .player-card #nickname{font:800 16px/20px var(--ph-font)!important;max-width:100px}
+html[data-phone-hud] #game #hud .player-card .career-badges{max-width:100px}
+html[data-phone-hud] #game #hud .player-card .career-badges>*{font:700 11px/14px var(--ph-font)!important}
+
+/* 메달: 굵은 경험치 링(5, 끝 둥글게) · 깊은 초록 원판 · 금빛 안쪽 선 · 큰 숫자 */
+html[data-phone-hud] #game #hud .ph-medal{
+ position:relative;flex:0 0 56px;width:56px;height:56px;padding:0;margin:0;border:0;border-radius:50%;background:none;
+ cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--ph-ease)
+}
+html[data-phone-hud] #game #hud .ph-medal:active{transform:scale(.94)}
+html[data-phone-hud] #game #hud .ph-medal:focus-visible{outline:2px solid var(--ph-forest);outline-offset:2px}
+html[data-phone-hud] #game #hud .ph-medal>.ph-xp-ring{position:absolute;inset:0;width:56px;height:56px;transform:rotate(-90deg);pointer-events:none;overflow:visible}
+html[data-phone-hud] #game #hud .ph-medal .ph-xp-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+html[data-phone-hud] #game #hud .ph-medal .ph-xp-track{stroke:#2f281b1f}
+html[data-phone-hud] #game #hud .ph-medal .ph-xp-fill{stroke:url(#ph-ring-gold);stroke-dasharray:0 100;transition:stroke-dasharray .9s var(--ph-ease),opacity .2s}
+html[data-phone-hud] #game #hud .ph-medal>#level{
+ position:absolute!important;left:7px!important;top:7px!important;right:auto!important;bottom:auto!important;margin:0!important;
+ display:grid!important;place-items:center;box-sizing:border-box;width:42px!important;min-width:42px!important;height:42px!important;padding:8px 0 0!important;
+ border:0!important;border-radius:50%!important;transform:none!important;
+ background:radial-gradient(circle at 34% 28%,#3a8a69 0,#22634b 46%,#174636 100%)!important;
+ box-shadow:inset 0 0 0 2.5px #174636,inset 0 0 0 3.5px #dcb862,inset 0 2px 3px #ffffff2e,0 1px 2px #1a12062e!important;
+ color:#fffaf0!important;text-shadow:none!important;
+ font:700 19px/1 var(--ph-num-font)!important;font-variant-numeric:tabular-nums;letter-spacing:-.03em;z-index:1
+}
+html[data-phone-hud] #game #hud .ph-medal>#level::before,html[data-phone-hud] #game #hud .ph-medal>#level::after{content:none!important;display:none!important}
+html[data-phone-hud] #game #hud .ph-medal[data-digits="3"]>#level{font-size:16px!important}
+html[data-phone-hud] #game #hud .ph-medal[data-digits="4"]>#level{font-size:13px!important}
+html[data-phone-hud] #game #hud .ph-medal:is([data-digits="5"],[data-digits="6"])>#level{font-size:10.5px!important}
+html[data-phone-hud] #game #hud .ph-medal>.ph-lv{
+ position:absolute;left:0;right:0;top:15px;z-index:2;text-align:center;pointer-events:none;
+ font:800 7px/1 var(--ph-num-font);letter-spacing:.14em;color:#e8c977
+}
+
+/* 위치 알약(잎): 이름·칭호 아래 */
+html[data-phone-hud] #game #hud .ph-place{
+ display:inline-flex;align-items:center;align-self:flex-start;gap:3px;box-sizing:border-box;max-width:100%;height:20px;margin-top:3px;padding:0 8px 0 5px;
+ border-radius:10px;background:#1f5a4512;border:1px solid #1f5a451f;color:var(--ph-forest);font:700 11px/14px var(--ph-font);white-space:nowrap
+}
+html[data-phone-hud] #game #hud .ph-place[hidden]{display:none}
+html[data-phone-hud] #game #hud .ph-place>i{flex:0 0 12px;width:12px;height:12px;display:block}
+html[data-phone-hud] #game #hud .ph-place>i>svg{width:12px;height:12px;display:block}
+html[data-phone-hud] #game #hud .ph-place>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 위치는 패널 안 알약이 맡아요. 원래 위치 카드는 장소가 바뀔 때 잠깐 펼치는 안내로만 남겨요. */
+html[data-phone-hud] #game #hud .location-pill:not(.is-announcing){display:none!important}
+html[data-phone-hud] #game #hud .location-pill.is-announcing{top:calc(var(--ph-st) + 80px)!important}
+html[data-phone-hud] #hud:has(.location-pill.is-announcing) ~ #toast{top:var(--ph-island-b,calc(var(--ph-st) + 192px))!important}
+html[data-phone-hud=fold] #game #hud .topbar .player-card:not(.is-peek){padding:4px!important;border-radius:32px!important}
+
+/* ───── '내 성장' 시트 ───── */
+html[data-phone-hud] #game #hud .ph-growth-scrim{position:fixed;inset:0;z-index:70;background:#1d160a1f;animation:ph-fade .24s var(--ph-ease) both;touch-action:none;pointer-events:auto}
+html[data-phone-hud] #game #hud .ph-growth-scrim[hidden],html[data-phone-hud] #game #hud .ph-growth[hidden]{display:none!important}
+html[data-phone-hud] #game #hud .ph-growth{
+ position:fixed;z-index:71;top:calc(var(--ph-st) + 8px);left:max(10px,var(--ph-sl));width:min(370px,calc(100vw - 20px - var(--ph-sl) - var(--ph-sr)));box-sizing:border-box;
+ padding:12px 12px 12px 16px;border-radius:24px;
+ background:var(--ph-tex),var(--ph-glass-strong);border:1px solid var(--ph-hair);box-shadow:var(--ph-edge-in),0 1px 2px #3a2a0f1a,0 18px 40px -16px #3a2a0f73;
+ -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);
+ color:var(--ph-ink);font:var(--ph-t2);touch-action:none;user-select:none;pointer-events:auto;-webkit-user-select:none;
+ transform-origin:36px 36px;animation:ph-sheet-in .3s var(--ph-ease) both;transition:translate .2s var(--ph-ease)
+}
+html[data-phone-hud] #game #hud .ph-growth.is-dragging{transition:none}
+html[data-phone-hud] #game #hud .ph-growth.is-closing{animation:ph-sheet-out .2s var(--ph-ease) both}
+@keyframes ph-sheet-in{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ph-sheet-out{from{opacity:1}to{opacity:0;transform:translateY(-12px) scale(.97)}}
+@keyframes ph-fade{from{opacity:0}to{opacity:1}}
+html[data-phone-hud] #game #hud .ph-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+html[data-phone-hud] #game #hud .ph-growth-head{display:flex;align-items:center;gap:8px;min-height:44px}
+html[data-phone-hud] #game #hud .ph-growth-lv{flex:1;min-width:0}
+html[data-phone-hud] #game #hud .ph-growth-title{margin:0;font:var(--ph-t3);color:var(--ph-sub);letter-spacing:.02em}
+html[data-phone-hud] #game #hud .ph-growth-level{margin:0;display:flex;align-items:baseline;gap:3px;color:var(--ph-forest)}
+html[data-phone-hud] #game #hud .ph-growth-lv-label{font:800 13px/1 var(--ph-num-font);letter-spacing:.02em}
+html[data-phone-hud] #game #hud .ph-growth-level>b{font:800 28px/30px var(--ph-num-font);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+/* 버닝타임 ×2 칩 자리(다른 모듈이 'berry:burning'으로 켜요). 지금은 숨김 */
+html[data-phone-hud] #game #hud .ph-growth-burn{
+ flex:none;height:24px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;
+ background:#b8313f14;border:1px solid #b8313f40;color:var(--ph-berry);font:var(--ph-t3);font-variant-numeric:tabular-nums
+}
+html[data-phone-hud] #game #hud .ph-growth-burn[hidden]{display:none}
+html[data-phone-hud] #game #hud .ph-growth-close{
+ flex:none;width:44px;height:44px;padding:12px;margin:0;border-radius:50%;border:1px solid var(--ph-hair-soft);
+ background:#fffdf8b3;box-shadow:var(--ph-edge-in);cursor:pointer;transition:transform .12s var(--ph-ease)
+}
+html[data-phone-hud] #game #hud .ph-growth-close>svg{width:18px;height:18px;display:block}
+html[data-phone-hud] #game #hud .ph-growth-close:active{transform:scale(.92)}
+html[data-phone-hud] #game #hud .ph-growth-close:focus-visible{outline:2px solid var(--ph-forest);outline-offset:2px}
+
+html[data-phone-hud] #game #hud .ph-growth-bar{position:relative;height:12px;margin:12px 64px 0 0;border-radius:6px;background:#2f281b14;box-shadow:inset 0 1px 1px #2f281b14}
+html[data-phone-hud] #game #hud .ph-growth-fill{
+ position:absolute;left:0;top:0;bottom:0;width:0;min-width:0;border-radius:6px;
+ background:linear-gradient(90deg,#2a6e53,#3f9170);box-shadow:inset 0 1px 0 #ffffff40;transition:width .9s var(--ph-ease)
+}
+html[data-phone-hud] #game #hud .ph-growth-pct{
+ position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);width:56px;text-align:right;white-space:nowrap;
+ font:800 14px/1 var(--ph-num-font);font-variant-numeric:tabular-nums;color:var(--ph-forest)
+}
+html[data-phone-hud] #game #hud .ph-growth-nums{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;font:600 12px/16px var(--ph-num-font);font-variant-numeric:tabular-nums;color:var(--ph-sub)}
+html[data-phone-hud] #game #hud .ph-growth-nums b{color:var(--ph-ink);font-weight:800}
+html[data-phone-hud] #game #hud .ph-growth-remain{font-family:var(--ph-font);font-weight:700;font-size:11px}
+html[data-phone-hud] #game #hud .ph-growth-remain b{font-family:var(--ph-num-font);font-size:12px;color:var(--ph-forest)}
+html[data-phone-hud] #game #hud .ph-growth-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--ph-hair-soft);min-height:20px}
+html[data-phone-hud] #game #hud .ph-growth-row[hidden]{display:none}
+html[data-phone-hud] #game #hud .ph-growth-row-label{display:inline-flex;align-items:center;gap:6px;font:var(--ph-t2);color:var(--ph-sub)}
+html[data-phone-hud] #game #hud .ph-growth-berry-icon{width:18px;height:18px;display:block}
+html[data-phone-hud] #game #hud .ph-growth-berry-icon>svg{width:18px;height:18px;display:block}
+html[data-phone-hud] #game #hud .ph-growth-row>b{font:800 17px/1 var(--ph-num-font);font-variant-numeric:tabular-nums;color:var(--ph-ink)}
+
+/* 시트가 열려 있는 동안: 시트가 위 줄을 대신하고, 아래 독은 잠깐 물러나요(장면을 덜 가리게) */
+html[data-phone-hud] #game #hud.has-growth-open .topbar :is(.player-card,.wallet),
+html[data-phone-hud] #game #hud.has-growth-open .location-pill{opacity:0!important;pointer-events:none!important;transition:opacity .16s}
+html[data-phone-hud] #game #hud.has-growth-open .phone-dock{opacity:0;pointer-events:none;transition:opacity .2s}
+html[data-phone-hud][data-growth-open] #game .navigation-guide{opacity:0!important;pointer-events:none!important;transition:opacity .16s}
+
+@media (max-height:500px) and (orientation:landscape){
+ html[data-phone-hud] #game #hud .location-pill.is-announcing{top:calc(var(--ph-st) + 8px)!important}
+ html[data-phone-hud] #game #hud .ph-growth{width:min(360px,calc(100vw - 20px))}
+}
+@media (prefers-reduced-motion:reduce){
+ html[data-phone-hud] #game #hud :is(.ph-growth,.ph-growth-scrim,.ph-growth-fill,.ph-medal,.ph-medal .ph-xp-fill){animation:none!important;transition:none!important}
+}

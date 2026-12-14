@@ -79,7 +79,7 @@ export class PlazaWorld {
   this.hudDirty=false;this.hudKey=key;
   if(!this.hudObserver&&typeof ResizeObserver!=='undefined')this.hudObserver=new ResizeObserver(()=>{this.hudDirty=true;});
   this.hudBoxes=[];
-  for(const node of document.querySelectorAll<HTMLElement>('#hud .player-card,#hud .top-actions,#hud .brand-mini,#hud .display-controls,#hud .plaza-tools,#hud .plaza-chat,#hud .location-pill,#joystick,.touch-actions')){
+  for(const node of document.querySelectorAll<HTMLElement>('#hud .player-card,#hud .wallet,#hud .phone-dock,#hud .top-actions,#hud .brand-mini,#hud .display-controls,#hud .plaza-tools,#hud .plaza-chat,#hud .location-pill,#joystick,.touch-actions')){
    if(!this.observedHud.has(node)){this.hudObserver?.observe(node);this.observedHud.add(node);}
    const r=node.getBoundingClientRect();if(r.width>0&&r.height>0)this.hudBoxes.push({x:r.x+r.width/2,top:r.top-6,bottom:r.bottom+6,width:r.width+12,soft:node.classList.contains('plaza-chat')});
   }

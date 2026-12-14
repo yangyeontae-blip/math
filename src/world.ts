@@ -59,10 +59,9 @@ import { STORYBOOK_LIGHTING, storybookMaterial, seasonalParticleAt } from './sto
 import { StorybookScene, leafMaterial } from './storybook-scene';
 import { winterLamp } from "./winter-scenery";
 import { ChristmasOverlay, SIGN_SPOT } from './christmas-overlay';
-import { buildFinanceForestScene, financeForestGateModel, FINANCE_FOREST_GATE_SPOT, FINANCE_FOREST_SPOTS } from './finance-forest-world';
 
 type Entity = { id: string; name: string; x: number; z: number; mesh: T.Group; label: HTMLDivElement };
-export type GuideKind = 'village' | 'roomExit' | 'academyExit' | 'astralQuestion' | 'astralNext' | 'astralExit' | 'world2Gate' | 'world2Beacon' | 'huntingGate' | 'huntingExit' | 'academyGate' | 'academyBook' | 'guide' | 'marketExit' | 'financeForestGate' | 'financeForestExit' | 'finSeedBooth' | 'finGoalBooth' | 'finJuiceBooth' | 'finDetectiveBooth' | 'finCoopBooth' | 'finForestBoard' | 'noticeBoard' | 'homesteadGate' | 'shopStreet' | 'homeEditor' | 'homeExit' | 'homeVisitor' | 'discovery' | 'forestWork' | 'trailSeed' | 'trailLamp' | 'berry' | 'monster' | 'shop' | 'journey' | 'next' | 'star' | 'expMonster' | 'roomExit' | 'storyClue' | 'storyPuzzle' | 'storyMailbox' | 'village' | 'villageProject0' | 'villageProject1' | 'villageProject2';
+export type GuideKind = 'village' | 'roomExit' | 'academyExit' | 'astralQuestion' | 'astralNext' | 'astralExit' | 'world2Gate' | 'world2Beacon' | 'huntingGate' | 'huntingExit' | 'academyGate' | 'academyBook' | 'guide' | 'marketExit' | 'noticeBoard' | 'homesteadGate' | 'shopStreet' | 'homeEditor' | 'homeExit' | 'homeVisitor' | 'discovery' | 'forestWork' | 'trailSeed' | 'trailLamp' | 'berry' | 'monster' | 'shop' | 'journey' | 'next' | 'star' | 'expMonster' | 'roomExit' | 'storyClue' | 'storyPuzzle' | 'storyMailbox' | 'village' | 'villageProject0' | 'villageProject1' | 'villageProject2';
 export type TrainingOptions = { job?: JobId | null; mode: 'single' | 'multi' | 'attacking'; skills: readonly SkillId[]; trialRank?: 1 | 2 | 3 | 4 | 5; skill?: SkillId | null };
 export const PLAZA_COMBAT_GATES = { hunting: { x: -18, z: -3 }, market: { x: -18, z: 5.5 } } as const;
 const mat = (color: number, roughness = .86) => new T.MeshStandardMaterial({ color, roughness });
@@ -701,7 +700,7 @@ export class World {
   onPetWalk = (_distance: number) => {};
   private shadowSweep = 0; private tempScale = new T.Vector3(); private tempSphere = new T.Sphere();
   private tempProjection = new T.Vector3(); private tempTarget = new T.Vector3(); private tempWorld = new T.Vector3(); private cameraTarget = new T.Vector3();
-  inMarket=false; inFinanceForest=false; private financeCoopDecor: T.Group | null = null; private signResources:{texture:T.Texture;material:T.Material;geometry:T.BufferGeometry}[]=[];
+  inMarket=false; /** 금융의 숲은 2026-12-14에 닫혔어요. 옛 검사식과 맞추려고 늘 false로 남겨요. */ readonly inFinanceForest=false; private signResources:{texture:T.Texture;material:T.Material;geometry:T.BufferGeometry}[]=[];
   private signFontReady: Promise<unknown> | null = null;
   inAcademy=false; readonly skillRuntime=new SkillRuntime(); private skillModels=new Map<SkillId,T.Group>(); private skillGuide=false; private trial:{id:SkillId;started:number;distance:number;last:T.Vector3}|null=null; onAcademyTrial=(_id:SkillId)=>{};
   inAstralStudy:AstralLocation|null=null;private astralSave:Save|null=null;
@@ -882,9 +881,7 @@ export class World {
       this.sign(model,bank?'베리 은행':'숲속 주식 거래소',0,bank?3.63:4.08,2.2,bank?3.45:4.05,'#36543d',false,true);
       this.addEntity(bank?'berryBank':'stockExchange',bank?'베리 은행 · 예금과 적금':'숲속 주식 거래소 · 가게의 꿈 응원하기',spot.x,spot.doorZ,makeCharacter(bank?1:3,bank?14:15,bank?3:0));
     }
-    const finGate=financeForestGateModel();finGate.position.set(FINANCE_FOREST_GATE_SPOT.gateX,0,FINANCE_FOREST_GATE_SPOT.gateZ);this.scene.add(finGate);
-    this.sign(finGate,'금융의 숲',0,4.55,0.4,3.4,'#2d6840',true);
-    this.addEntity('financeForestGate','🌿 금융의 숲 · 베리로 배우는 장터',FINANCE_FOREST_GATE_SPOT.keeperX,FINANCE_FOREST_GATE_SPOT.keeperZ,makeCharacter(2,13,0));
+    // 2026-12-14 선생님 지시로 금융의 숲 입구를 없앴어요(돈 공부는 베리 인생길에서). 은행·주식 거래소 건물은 아이들 예금을 위해 남겨요.
     const exit=this.gate(0x91b9a1);this.addEntity('marketExit','중앙 광장 · 돌아가기',0,11,exit);this.sign(exit,'중앙 광장',0,4.6,0,4.5);
     stoneLane(this.scene,0,8,4,18);
     for(const x of [-23,23])for(const z of [-16,-5,7]){this.tree(x,z,.75,false,0x7fad78);cylinder(this.scene,0x8b6e52,x*.9,.9,z+3,.07,.09,1.8,8);ball(this.scene,0xffe9af,x*.9,1.9,z+3,.2);}
@@ -1052,7 +1049,7 @@ export class World {
     this.shadowFloor=0;
     this.storybook.clear(this.scene);
     this.inAcademy=false;this.trial=null;this.skillRuntime.clear();this.skillGuide=false;for(const id of [...this.skillModels.keys()])this.removeSkillModel(id);
-    this.inMarket=false;this.inFinanceForest=false;this.financeCoopDecor=null;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];
+    this.inMarket=false;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];
     this.endStoryActivity();
     if(this.discoveryRoot)this.disposeModel(this.discoveryRoot);this.discoveryRoot=null;this.homeTargets=[];this.homeVisitors.forEach(v=>this.disposeModel(v.entity.mesh));
     if(this.homeRoot)this.disposeModel(this.homeRoot);this.homeRoot=null;this.homeVisitors=[];this.homeSave=null;this.inHomestead=false;
@@ -1166,52 +1163,6 @@ export class World {
   get trainingStatus() { return this.inTraining ? { ...this.trainingStats } : null; }
   private placeAt(x: number, z: number) { this.chargeMotion = null; this.player.position.set(x, 0, z); this.vy = 0; this.grounded = true; this.lastSafe.copy(this.player.position); this.follow.copy(this.player.position); this.placePetNearPlayer(); this.resize(); this.renderOnce(); }
   exitMarket(s: Save) { this.loadStage(s, true); this.placeAt(PLAZA_COMBAT_GATES.market.x + 2.8, PLAZA_COMBAT_GATES.market.z); }
-  enterFinanceForest(s: Save, coopChoice: string | null = null) {
-    this.clearInput(); this.clearMap(); this.inFinanceForest = true; this.inRoom = false; s.room.inside = false; s.homestead.inside = false; this.stage = 0; this.forest = s.forest; this.platforms = [];
-    applyWatercolorScene(this.scene, 0xd2ebdc, 50, 100);
-    const built = buildFinanceForestScene();
-    this.scene.add(built.staticGroup); this.scene.add(built.coopDecor); this.financeCoopDecor = built.coopDecor;
-    this.sign(built.booths.seed, '다람쥐 촌장의 도토리 금고', 0, 3.35, 0.6, 3.6, '#2f6a43', true);
-    this.sign(built.booths.juice, '곰돌이 주스 가게', 0, 3.35, 0.6, 3.4, '#925b1b', true);
-    this.sign(built.booths.detective, '여우 탐정 사무소', 0, 3.35, 0.6, 3.5, '#453f6e', true);
-    this.sign(built.booths.coop, '토끼 목수 공방', 0, 5.65, 0.2, 3.8, '#2f6a43', true);
-    this.sign(built.booths.board, '금융의 숲 안내', 0, 2.55, 0.1, 2.6, '#5c4631', true);
-    this.addEntity('finSeedBooth', '다람쥐 촌장의 도토리 금고', FINANCE_FOREST_SPOTS.seed.npcX, FINANCE_FOREST_SPOTS.seed.npcZ, makeCharacter(0, 13, 0));
-    this.addEntity('finJuiceBooth', '🧃 곰돌이 주스 가게 · 직접 팔아 보기', FINANCE_FOREST_SPOTS.juice.npcX, FINANCE_FOREST_SPOTS.juice.npcZ, makeCharacter(1, 16, 12));
-    this.addEntity('finDetectiveBooth', '🕵️ 여우 탐정 · 가짜 세일 찾기', FINANCE_FOREST_SPOTS.detective.npcX, FINANCE_FOREST_SPOTS.detective.npcZ, makeCharacter(3, 15, 0));
-    this.addEntity('finCoopBooth', '토끼 목수 공방', FINANCE_FOREST_SPOTS.coop.npcX, FINANCE_FOREST_SPOTS.coop.npcZ, makeCharacter(2, 4, 2));
-    this.addEntity('finForestBoard', '부엉이 의장 · 금융의 숲 안내판', FINANCE_FOREST_SPOTS.board.x, FINANCE_FOREST_SPOTS.board.z + 1.2, new T.Group());
-    const exit = this.gate(0x7fb48e); this.addEntity('financeForestExit', '🛍️ 상점거리 · 돌아가기', FINANCE_FOREST_SPOTS.exit.x, FINANCE_FOREST_SPOTS.exit.z, exit); this.sign(exit, '상점거리', 0, 4.6, 0, 4.2);
-    this.colliders.push(
-      { x: FINANCE_FOREST_SPOTS.seed.boothX, z: FINANCE_FOREST_SPOTS.seed.boothZ, r: FINANCE_FOREST_SPOTS.seed.r },
-      { x: FINANCE_FOREST_SPOTS.goal.boothX, z: FINANCE_FOREST_SPOTS.goal.boothZ, r: FINANCE_FOREST_SPOTS.goal.r },
-      { x: FINANCE_FOREST_SPOTS.juice.boothX, z: FINANCE_FOREST_SPOTS.juice.boothZ, r: FINANCE_FOREST_SPOTS.juice.r },
-      { x: FINANCE_FOREST_SPOTS.detective.boothX, z: FINANCE_FOREST_SPOTS.detective.boothZ, r: FINANCE_FOREST_SPOTS.detective.r },
-      { x: FINANCE_FOREST_SPOTS.coop.boothX, z: FINANCE_FOREST_SPOTS.coop.boothZ, r: FINANCE_FOREST_SPOTS.coop.r },
-      { x: FINANCE_FOREST_SPOTS.board.x, z: FINANCE_FOREST_SPOTS.board.z, r: FINANCE_FOREST_SPOTS.board.r },
-    );
-    this.refreshFinanceForestCoop(coopChoice, s.finSoc?.builtProps, s.finSoc?.flowerBeds);
-    this.mergeStaticScenery(); this.placeAt(0, 8.2); this.onStageLoaded(0);
-  }
-  exitFinanceForest(s: Save) {
-    this.enterMarket(s);
-    this.placeAt(FINANCE_FOREST_GATE_SPOT.returnX, FINANCE_FOREST_GATE_SPOT.returnZ);
-  }
-  refreshFinanceForestCoop(choice: string | null, builtProps?: readonly string[], flowerBeds=0) {
-    if (!this.financeCoopDecor) return;
-    for (const child of this.financeCoopDecor.children) {
-      if (child.userData.coopKind) child.visible = (builtProps??(choice?[choice]:[])).includes(child.userData.coopKind);
-      if (typeof child.userData.flowerBed==='number') child.visible=child.userData.flowerBed<flowerBeds;
-    }
-    this.renderOnce();
-  }
-  focusFinanceForestBuild() {
-    if(!this.inFinanceForest)return;
-    this.placeAt(0,3.6);
-    this.camera.position.copy(this.player.position).add(CAMERA_OFFSET);
-    this.camera.lookAt(this.player.position);
-    this.renderOnce();
-  }
   exitHunting(s: Save) { const destination=this.inWorldTwo?WORLD_TWO_GATE:PLAZA_COMBAT_GATES.hunting;this.loadStage(s, true); this.placeAt(destination.x+(destination.x>0?-2.8:2.8),destination.z); }
   exitTraining(s: Save) { this.enterAcademy(s); }
   enterWorldTwo(s:Save,region:number,boss=false){return this.enterHunting(s,0,{region,boss});}

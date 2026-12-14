@@ -15,15 +15,15 @@ const manifest: { file:string; bytes:number; scenes:string[] }[] = JSON.parse(re
 const rows = read(root+'SCENES.md').split('\n').filter(line=>line.includes('|#')).map(line=>line.split('|'));
 const world = read('src/world.ts');
 
-test('56 scene routes use their documented sky, including 40 arithmetic stages and planetary variants', () => {
+test('55 scene routes use their documented sky, including 40 arithmetic stages and planetary variants (금융의 숲은 2026-12-14에 닫음)', () => {
   const palettes = [...world.matchAll(/(multiplication|addition|subtraction): \{ sky: (0x\w+)/g)].map(m=>Number(m[2]));
   const planet = (region:number,boss=false) => PLANET_THEMES[planetThemeIndex(region,boss)].sky;
   const fixed = [...world.matchAll(/applyWatercolorScene\(this.scene, (0x\w+)/g)].map(m=>Number(m[1])).slice(1);
   const colors = [...Object.values(VILLAGE_THEMES),...STAGES,...HUNT_THEMES.slice(0,4)].map(t=>t.sky);
   colors.push(...palettes,...fixed,0xd9eddd,0xe4e6ee,...Array.from({length:13},(_,i)=>planet(i)),
     planet(2,true),planet(5,true),planet(12,true),planet(0),planet(1),planet(2));
-  assert.equal(rows.length,56);
-  assert.equal(colors.length,56);
+  assert.equal(rows.length,55);
+  assert.equal(colors.length,55);
   rows.forEach(([,name,,hex,theme],i)=>{
     assert.equal(colors[i],parseInt(hex.slice(1),16),name);
     assert.equal(skies[colors[i]],theme,name);
