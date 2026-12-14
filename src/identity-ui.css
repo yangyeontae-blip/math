@@ -208,3 +208,22 @@
  #game .plaza-nameplate:not(.is-self)[data-title-tier=legend]>strong:before{left:-16px;width:17px;height:16px;margin-top:-9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 26'%3E%3Cg%3E%3Cg stroke='%238f6417' stroke-width='1.2'%3E%3Cpath d='M26 15C18 15 9 10 3 3c9-1 18 3 23 12Z' fill='%23f2be58'/%3E%3Cpath d='M26 16C17 18 8 17 1 12c8-3 18-2 25 4Z' fill='%23ffe2a0'/%3E%3Cpath d='M26 17c-7 4-15 7-22 6 5-5 14-8 22-6Z' fill='%23f6b2bf'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
  #game .plaza-nameplate:not(.is-self)[data-title-tier=legend]>strong:after{left:50%;right:auto;top:-13px;margin:0 0 0 -12px;width:24px;height:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24'%3E%3Cpath d='M12 22 9 9l7 5 8-11 8 11 7-5-3 13Z' fill='%23f2be58' stroke='%238f6417' stroke-width='1.4'/%3E%3Cg fill='%23e9788b' stroke='%239c4558'%3E%3Ccircle cx='24' cy='12' r='3.4'/%3E%3C/g%3E%3C/svg%3E")}
 }
+/* 2026-12-14 기부 칭호: 나눔의 별빛(gift)=금빛 오라·금테, 융의 축복(blessing)=황금 후광·떨어지는 베리 꽃잎·이중 금박 테두리.
+   오라·후광은 가벼운 그림자만 쓰고, 반짝임·꽃잎은 이름표마다 6개까지만 움직여요. 동작 줄이기에서는 정지한 후광만 남아요. */
+.chosen-title[data-title-theme=gift]{--title-ink:#7a5a12;--title-accent:#d9a62e;--title-edge:#e8c66a;--title-paper:#fff6d6;--title-soft:#f6dc8c;color:#7a5a12;border:2px solid #e3b94f;background:linear-gradient(120deg,#fffbe9,#ffeeb0,#fffbe9);box-shadow:0 0 10px 2px #ffe08a99,0 0 0 1px #fff7d0 inset}
+.chosen-title[data-title-theme=gift]>b{color:#b98716;filter:drop-shadow(0 0 3px #ffe08a)}
+.chosen-title[data-title-theme=gift] .title-sparks>i{width:5px;height:5px;font-size:0;border-radius:50%;background:#f7d36a;box-shadow:0 0 6px 1px #ffe9a6}
+.chosen-title[data-title-theme=gift] .title-sparks>i:nth-child(even){background:#fff2bd}
+.chosen-title[data-title-theme=blessing]{--title-ink:#8a5a0a;--title-accent:#e0a82a;--title-edge:#f0cb62;--title-paper:#fff4cc;--title-soft:#f9de8c;color:#7a4d08;border:2px solid #dcae3e;outline:2px solid #f7e08f;outline-offset:2px;background:linear-gradient(120deg,#fff8dc,#ffe9a6 45%,#fff3c8 70%,#ffe3ee);box-shadow:0 0 0 1px #fff7d0 inset,0 0 14px 4px #ffd96b88,0 -9px 16px -4px #fff0a8cc}
+.chosen-title[data-title-theme=blessing]>b{color:#b07a0c;filter:drop-shadow(0 0 4px #ffe08a)}
+.chosen-title[data-title-theme=blessing] .title-sparks>i{top:-10px;width:7px;height:9px;font-size:0;border-radius:90% 0 90% 30%;background:#ec6f93;opacity:0;animation:title-petal-fall 3.4s ease-in infinite;animation-delay:calc(var(--spark)*-.57s)}
+.chosen-title[data-title-theme=blessing] .title-sparks>i:nth-child(even){top:-10px;background:#f5b8c9}
+.chosen-title[data-title-theme=blessing] .title-sparks>i:nth-child(3n){background:#f2c94c}
+@keyframes title-petal-fall{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:.95}100%{transform:translate(8px,40px) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.chosen-title[data-title-theme=blessing] .title-sparks>i,.chosen-title[data-title-theme=gift] .title-sparks>i{animation:none!important}}
+.donation-titles{margin:8px 18px;padding:12px 14px;border-radius:16px;border:2px solid #e8c66a;background:linear-gradient(180deg,#fffbe9,#fff1c4);display:grid;gap:8px;justify-items:center;text-align:center;color:#6b5a35}
+.donation-titles h3{margin:0;font:700 1rem var(--sb-title);color:#7a5b20}
+.donation-titles p{margin:0;font-size:.9rem;line-height:1.5}
+.donation-titles .chosen-title{pointer-events:none}
+.donation-title-row{display:grid;gap:6px;justify-items:center;width:100%}
+.donation-title-row.is-locked .chosen-title{opacity:.6;filter:grayscale(.45)}
