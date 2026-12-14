@@ -21,6 +21,8 @@ export function markNoticesRead(store: Store, notices: readonly VillageNotice[])
 export function resetNoticePromptSession() { dismissedThisSession = false; }
 export function showNoticePrompt(opts: {notices: readonly VillageNotice[]; store?: Store; openBoard: () => void}): boolean {
   const store = opts.store ?? localStorage;
+  // 자동 화면 시험(webdriver)에서는 다른 시험을 가리지 않게 숨기고, 안내창 전용 시험만 ?noticeprompt=1 로 켜요. 실제 사용자에게는 영향이 없어요.
+  if (typeof navigator !== 'undefined' && navigator.webdriver && !/[?&]noticeprompt=1/.test(location.search)) return false;
   if (!shouldPromptNotice(store, opts.notices) || document.getElementById('notice-prompt')) return false;
   const opener = document.activeElement as HTMLElement | null;
   const layer = document.createElement('div');

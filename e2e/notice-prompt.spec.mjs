@@ -6,7 +6,7 @@ test('접속 직후 새 소식 안내: 안 읽음 → 나중에/ESC → 읽기 �
  await context.route('**/*',route=>['GET','HEAD'].includes(route.request().method())&&new URL(route.request().url()).origin===new URL(info.project.use.baseURL).origin?route.continue():route.abort());
  await context.routeWebSocket('**',ws=>ws.close());
  await page.addInitScript(()=>{localStorage.setItem('berry-plaza-enabled-v1','off');localStorage.setItem('berry-forest-ambience-v1','off');});
- await page.goto('/',{waitUntil:'domcontentloaded'});
+ await page.goto('/?noticeprompt=1',{waitUntil:'domcontentloaded'});
  await page.locator('#nickname-input').fill('소식친구');await page.locator('#new-game').click();await expect(page.locator('#hud')).toBeVisible({timeout:45000});
  const prompt=page.locator('#notice-prompt');
  await expect(prompt).toBeVisible();await expect(prompt).toContainText('새 소식이 있어요!');await expect(prompt).toContainText('운영자 소식을 꼭 읽어 주세요');
