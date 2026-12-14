@@ -16,11 +16,15 @@ export const EXPEDITION_TITLES = [
 ] as const;
 
 
-export type TitleId = 'donation-together'|'math-friend'|'level-50'|'level-100'|'level-300'|'level-500'|'level-1000'|'level-2000'|'ppojjaki'|'multiplication'|`grade-${number}`|`expedition-${number}`|'rich-1m'|'rich-10m'|'rich-100m'|'fish-common'|'fish-rare'|'fish-hero';
-export type TitleStyle = 'leaf'|'star'|'divine'|'pet'|'study'|'explorer'|'wealth';
-export type TitleDefinition = {id:TitleId;name:string;style:TitleStyle;icon:string;requirement:string;level?:number;grade?:number;expeditions?:number;berries?:number};
+export type TitleId = 'donation-together'|'donation-star'|'donation-blessing'|'math-friend'|'level-50'|'level-100'|'level-300'|'level-500'|'level-1000'|'level-2000'|'ppojjaki'|'multiplication'|`grade-${number}`|`expedition-${number}`|'rich-1m'|'rich-10m'|'rich-100m'|'fish-common'|'fish-rare'|'fish-hero';
+export type TitleStyle = 'leaf'|'star'|'divine'|'pet'|'study'|'explorer'|'wealth'|'gift';
+export type TitleDefinition = {id:TitleId;name:string;style:TitleStyle;icon:string;requirement:string;level?:number;grade?:number;expeditions?:number;berries?:number;donated?:number};
+/** 기부 칭호가 열리는 누적 기부액(내 기기에 저장된 donation.given 기준). */
+export const DONATION_TITLE_STEPS = [{id:'donation-star',at:50_000_000},{id:'donation-blessing',at:100_000_000}] as const;
 export const TITLES:readonly TitleDefinition[] = [
  {id:'donation-together',name:'함께 빛낸 숲',style:'leaf',icon:'🌈',requirement:'기부함 3천만 달성 선물 받기'},
+ {id:'donation-star',name:'나눔의 별빛',style:'gift',icon:'✨',requirement:'기부함에 모두 합쳐 5천만 베리 기부하기',donated:50_000_000},
+ {id:'donation-blessing',name:'융의 축복',style:'gift',icon:'🌟',requirement:'기부함에 모두 합쳐 1억 베리 기부하기',donated:100_000_000},
  {id:'level-50',name:'베리의 숲 지킴이',style:'leaf',icon:'🍃',requirement:'레벨 50 달성',level:50},
  {id:'level-100',name:'베리의 숲 전설',style:'star',icon:'✦',requirement:'레벨 100 달성',level:100},
  {id:'level-300',name:'베리의 숲 신',style:'divine',icon:'✧',requirement:'레벨 300 달성',level:300},
@@ -44,6 +48,7 @@ export function titleAvailable(s:Save,t:TitleDefinition){
  if(operatorAccess())return true;
  if(t.level)return s.level>=t.level;
  if(t.id==='donation-together')return !!s.donationClaims?.includes(30000000);
+ if(t.donated)return (s.donation?.given??0)>=t.donated;
  if(t.berries)return s.berries>=t.berries;
  if(t.grade)return s.grade===t.grade&&!!s.curriculum?.graduationClaimed;
  if(t.expeditions!==undefined)return (s.expedition?.completed??-1)>=t.expeditions;
@@ -65,6 +70,7 @@ export function activeTitle(s:Save){const t=titleDefinition(s.selectedTitleId);r
 export function titleEffect(s:Save){
  if(s.selectedTitleId==='donation-together')return {attack:1,berries:1,label:'꾸미기용 기념 칭호'};
  const t=activeTitle(s);
+ if(t?.donated)return {attack:1,berries:1,label:'꾸미기용 기부 칭호 · 반짝이는 효과만 있어요'};
  if(!t||t.id==='expedition-0')return {attack:1,berries:1,label:'칭호 능력 효과 없음'};
  const bonus=t.style==='explorer'?Math.min(.15,(t.expeditions??0)*.005):t.style==='wealth'?({'rich-1m':.05,'rich-10m':.1,'rich-100m':.15} as Record<string,number>)[t.id]??.05:t.style==='divine'?.15:t.style==='star'?.1:.05;
  return {attack:1+bonus,berries:1+bonus,label:`사냥 공격력·사냥 베리 +${Math.round(bonus*100)}%`};
@@ -74,18 +80,19 @@ export function selectTitle(s:Save,id:TitleId|null){
  if(id!==null&&(!t||!titleAvailable(s,t)))throw Error('아직 사용할 수 없는 칭호예요.');
  s.selectedTitleId=id;if(t?.id.startsWith('expedition-')&&s.expedition.completed>=(t.expeditions??0))s.expedition.selectedTitle=Number(t.id.slice(11));
 }
-export type TitleTheme = 'leaf'|'astral'|'divine'|'spirit'|'royal'|'pet'|'study'|'explorer'|'scholar'|'wealth'|'vip';
+export type TitleTheme = 'leaf'|'astral'|'divine'|'spirit'|'royal'|'pet'|'study'|'explorer'|'scholar'|'wealth'|'vip'|'gift'|'blessing';
 export function titleTheme(t:TitleDefinition):TitleTheme {
  if(t.id==='level-2000')return 'vip';
  if(t.id==='level-1000')return 'royal';
  if(t.id==='level-500')return 'spirit';
  if(t.id==='math-friend')return 'scholar';
+ if(t.id==='donation-blessing')return 'blessing';
  return t.style==='star'?'astral':t.style;
 }
 export function titleThemeLabel(t:TitleDefinition){return {
  leaf:'생명의 잎사귀와 초록빛 수호진',astral:'보라·금빛 별자리와 유성',divine:'무지개빛 성환과 빛의 날개',
  spirit:'민트빛 정령불과 달빛 고리',royal:'황금 왕관과 로열 별빛',pet:'살구빛 발자국과 꽃잎',
- study:'푸른 지혜의 문양',wealth:'황금 동전과 산딸기 보석',vip:'산딸기 보석 왕관과 금빛 리본',explorer:'황금 나침반과 숲빛 궤적',scholar:'오로라 책갈피와 지혜의 별',
+ study:'푸른 지혜의 문양',wealth:'황금 동전과 산딸기 보석',vip:'산딸기 보석 왕관과 금빛 리본',explorer:'황금 나침반과 숲빛 궤적',scholar:'오로라 책갈피와 지혜의 별',gift:'은은한 금빛 오라와 금테 이름표',blessing:'황금 후광과 떨어지는 베리 꽃잎',
  }[titleTheme(t)];}
 function titleCrest(t:TitleDefinition){
  const shapes:Record<TitleTheme,string>={
@@ -99,6 +106,8 @@ function titleCrest(t:TitleDefinition){
   explorer:'<circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-7 3 3-7Z"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2"/>',
   vip:'<path d="M6 4h12l4 5-10 12L2 9Z"/><path d="M2 9h20M9 4l3 5 3-5M7.5 9 12 21l4.5-12"/>',
   wealth:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 8.5c-2 0-3 1-3 2.2 0 2.6 3 2.6 3 4.8m0-7c1.6 0 2.6.7 2.9 1.8M12 15.5c-1.4 0-2.6-.6-3-1.6M12 6.8v1.7m0 7v1.7"/>',
+  gift:'<path d="m12 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8Z"/>',
+  blessing:'<circle cx="12" cy="9" r="6"/><ellipse cx="12" cy="3.5" rx="5" ry="1.6"/><path d="M12 15v6m-4-3h8M9 8.5c1 1.2 5 1.2 6 0"/>',
   scholar:'<path d="M12 9c-4-3-7-3-10-2v13c4-1 7 0 10 2 3-2 6-3 10-2V7c-3-1-6-1-10 2Zm0 0v13"/><path d="m12 1 1.2 3.2 3.3 1.3-3.3 1.2L12 10l-1.2-3.3-3.3-1.2 3.3-1.3Z"/>',
  };
  return '<svg class="title-crest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">'+shapes[titleTheme(t)]+'</svg>';
