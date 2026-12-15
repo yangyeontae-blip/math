@@ -3,6 +3,7 @@
 // 겹친 카드는 조각이 되고, 조각으로 아직 없는 카드를 바꿀 수 있어 운이 나빠도 반드시 모을 수 있어요.
 import type { Save } from './rules';
 
+import { dropFishingIngredient, type IngredientDrop } from './potion-workshop';
 export type CardTier = 'common' | 'rare' | 'hero' | 'legend';
 export type MathCard = { id: string; name: string; tier: CardTier; era: string; deed: string; story: string; emblem: string; portrait: boolean };
 export type FishingState = { day: string; casts: number; cards: Record<string, number>; pieces: number; completed: boolean; tierClaimed?: CardTier[] };
@@ -87,7 +88,7 @@ export function rollCard(random: () => number): MathCard {
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }
 
-export type CastResult = { card: MathCard; fresh: boolean; pieces: number; berries: number; treasure: Treasure | null };
+export type CastResult = { card: MathCard; fresh: boolean; pieces: number; berries: number; treasure: Treasure | null; ingredients: IngredientDrop[] };
 export function rollTreasure(random: () => number): Treasure | null {
   if (random() >= TREASURE_CHANCE) return null;
   let roll = random() * TREASURES.reduce((sum, t) => sum + t.weight, 0);
@@ -116,7 +117,7 @@ export function castLine(s: Save, today: string, random: () => number = Math.ran
     if ((s.potions.stock[treasure.potion] ?? 0) < 99) s.potions.stock[treasure.potion] = (s.potions.stock[treasure.potion] ?? 0) + 1;
     else s.berries = Math.min(1e9, s.berries + 140);
   }
-  return { card, fresh, pieces, berries, treasure };
+  return { card, fresh, pieces, berries, treasure, ingredients: dropFishingIngredient(s, card.tier) };
 }
 
 /** 조각으로 아직 없는 카드를 받아요. */

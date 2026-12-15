@@ -23,7 +23,7 @@ import {emptyCareer,validCareer,expandCareer,type CareerProgress} from './academ
 import {HUNT_ZONES,type HuntDefeatEvent} from './hunting';
 import {todayKey} from './daily';
 import { emptyFishing, validFishing, type FishingState } from './fishing';
-import { emptyPotionWorkshop, validPotionWorkshop, potionWorkshopOf, chargePotionWorkshop, shopBoostRemaining, recordShopBoost, workshopRecipe, WORKSHOP_ONLY_POTIONS, SHOP_LIMITED_POTIONS, SHOP_BOOST_DAILY_LIMIT, type PotionWorkshop } from './potion-workshop';
+import { emptyPotionWorkshop, validPotionWorkshop, potionWorkshopOf, chargePotionWorkshop, dropHuntingIngredient, dropMathBattleIngredient, nextDropSeq, type IngredientDrop, shopBoostRemaining, recordShopBoost, workshopRecipe, WORKSHOP_ONLY_POTIONS, SHOP_LIMITED_POTIONS, SHOP_BOOST_DAILY_LIMIT, type PotionWorkshop } from './potion-workshop';
 export const WEAPONS = [
   { name: '새싹 나무검', price: 0, bonus: 0, multiplier: 1, treePower: 1, icon: '🌱', color: 0x96bf6a },
   { name: '도토리 망치', price: 80, bonus: 2, multiplier: 1.2, treePower: 2, icon: '🔨', color: 0xbf8c52 },
@@ -708,14 +708,14 @@ export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.n
 export function grantReward(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const reward = rewardFor(s, monster, arena, now, eligible); let levels = 0;
   const milestones: { level: number; berries: number }[] = [];
-  s.berries = Math.min(1e9,s.berries + reward.berries); s.xp += reward.xp; s.tutorial.battle = true; if (eligible) { recordDaily(s, 'monster'); chargePotionWorkshop(s, arena ? 1 : monsterBattleRounds(monster, false)); }
+  s.berries = Math.min(1e9,s.berries + reward.berries); s.xp += reward.xp; s.tutorial.battle = true; let ingredients: IngredientDrop[] = []; if (eligible) { recordDaily(s, 'monster'); chargePotionWorkshop(s, arena ? 1 : monsterBattleRounds(monster, false)); ingredients = arena || monster >= 5 ? dropMathBattleIngredient(s, monster, arena) : dropHuntingIngredient(s, monster >= 3 ? 1 : 0, nextDropSeq(s)); }
   while (s.level < 100000 && s.xp >= s.level * 40) {
     s.xp -= s.level * 40; s.level++; s.berries = Math.min(1e9,s.berries + 20); levels++;
     const gift = s.level === 30 ? 30_000 : s.level === 50 ? 50_000 : s.level === 100 ? 100_000 : 0;
     if (gift) { s.berries = Math.min(1e9,s.berries + gift); milestones.push({ level: s.level, berries: gift }); }
   }
   if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);
-  return { ...reward, levels, milestones };
+  return { ...reward, levels, milestones, ingredients };
 }
 /** Combat power is separate from all learning reward bonuses. */
 export function huntingCompanionStats(s:{pet?:number;outfit?:number}){const armor=s.outfit===undefined?1:dawnItem('outfit',s.outfit)?1.25:skywardItem('outfit',s.outfit)?1.2:worldTwoEquipment('outfit',s.outfit)?1.15:1;return s.pet===PPOJJAK_PET_ID?{maxHpMultiplier:1.35*armor,damageReduction:.2}:{maxHpMultiplier:armor,damageReduction:0};}

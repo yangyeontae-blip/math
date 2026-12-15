@@ -3,6 +3,7 @@ import type { Save } from './rules';
 import { CAST_COST, COMPLETE_BERRIES, COMPLETE_TITLE, DAILY_CASTS, MATH_CARDS, TIERS, TIER_SETS, castLine, castsLeft, claimCompletion, claimTierSet, exchangeCard, fishingOf, ownedCount, tierClaimed, tierComplete, treasureLabel, type CardTier, type MathCard } from './fishing';
 import { PORTRAIT_CREDITS } from './mathematician-portraits';
 import { todayKey } from './daily';
+import { ingredientDropText } from './potion-workshop';
 import './storybook-paper.css';
 import './fishing-paper.css';
 
@@ -61,7 +62,7 @@ export function showFishing(s: Save, h: Hooks, view: 'dock' | 'book' = 'dock', m
     try { result = castLine(s, today); } catch (error) { showFishing(s, h, 'dock', `<p class="error" role="alert">${esc((error as Error).message)}</p>`); return; }
     save();
     const tag = (result.fresh ? '<p class="math-card-new">새 카드!</p>' : `<p class="math-card-dup">이미 있는 카드 · 조각 +${result.pieces}</p>`)
-      + `<p class="fishing-gain">🍓 +${n(result.berries)}베리</p>` + (result.treasure ? `<p class="fishing-treasure">🎁 보물도 올라왔어요! ${esc(treasureLabel(result.treasure))}</p>` : '');
+      + `<p class="fishing-gain">🍓 +${n(result.berries)}베리</p>` + (ingredientDropText(result.ingredients) ? `<p class="fishing-gain">🌿 ${ingredientDropText(result.ingredients)}</p>` : '') + (result.treasure ? `<p class="fishing-treasure">🎁 보물도 올라왔어요! ${esc(treasureLabel(result.treasure))}</p>` : '');
     showFishing(s, h, 'dock', `<div class="fishing-catch tier-${result.card.tier}">${detailHtml(result.card)}${tag}</div>`);
   });
   document.querySelectorAll<HTMLButtonElement>('[data-fish-card]').forEach(b => b.onclick = () => {
