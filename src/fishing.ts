@@ -3,11 +3,12 @@
 // 겹친 카드는 조각이 되고, 조각으로 아직 없는 카드를 바꿀 수 있어 운이 나빠도 반드시 모을 수 있어요.
 import type { Save } from './rules';
 import { TITLE_BONUS_CAPS, titleBonus } from './titles';
+import { validPond, type PondState } from './pond';
 
 import { dropFishingIngredient, type IngredientDrop } from './potion-workshop';
 export type CardTier = 'common' | 'rare' | 'hero' | 'legend';
 export type MathCard = { id: string; name: string; tier: CardTier; era: string; deed: string; story: string; emblem: string; portrait: boolean };
-export type FishingState = { day: string; casts: number; cards: Record<string, number>; pieces: number; completed: boolean; tierClaimed?: CardTier[] };
+export type FishingState = { day: string; casts: number; cards: Record<string, number>; pieces: number; completed: boolean; tierClaimed?: CardTier[]; pond?: PondState };
 
 export const CAST_COST = 50;
 export const DAILY_CASTS = 10;
@@ -72,6 +73,7 @@ export function validFishing(v: unknown): v is FishingState {
   return typeof f.day === 'string' && f.day.length <= 10 && Number.isSafeInteger(f.casts) && f.casts >= 0 && f.casts <= DAILY_CASTS
     && Number.isSafeInteger(f.pieces) && f.pieces >= 0 && f.pieces <= 1_000_000 && typeof f.completed === 'boolean'
     && !!f.cards && typeof f.cards === 'object' && Object.entries(f.cards).every(([id, n]) => ids.has(id) && Number.isSafeInteger(n) && n >= 1 && n <= 100_000)
+    && (f.pond === undefined || validPond(f.pond))
     && (f.tierClaimed === undefined || Array.isArray(f.tierClaimed) && f.tierClaimed.length <= TIER_SETS.length && f.tierClaimed.every(t => TIER_SETS.some(set => set.tier === t)) && new Set(f.tierClaimed).size === f.tierClaimed.length);
 }
 
