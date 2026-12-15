@@ -8,7 +8,7 @@ export type CurriculumVisual =
   | { kind: 'circle'; focus: 'center' | 'radius' | 'diameter' | 'compass' | 'given-radius' | 'given-diameter' | 'radius-only' | 'diameter-only'; radius: number; unit?: 'cm' | 'm' }
   | { kind: 'geometry'; shape: 'segment' | 'line' | 'ray' | 'angle' | 'right-angle' | 'right-triangle' | 'rectangle' | 'square' | 'circle' | 'triangle'; label?: string }
   | { kind: 'length-time'; measure: 'length' | 'time'; values: number[]; unit: 'mm' | 'cm' | 'm' | 'km' | '초' | '분' | '시간'; labels?: string[]; clock?: boolean }
-  | { kind: 'decimal'; tenths: number; compare?: number }
+  | { kind: 'decimal'; tenths: number; compare?: number; hideLabels?: boolean }
   | { kind: 'fraction'; numerator: number; denominator: number; groups?: number; compare?: { numerator: number; denominator: number } }
   | { kind: 'measure'; measure: 'capacity' | 'weight'; values: number[]; unit: 'mL' | 'L' | 'g' | 'kg' | 't'; labels?: string[] }
   | { kind: 'pictograph'; icon: string; value: number; unitLabel?: string; rows: { label: string; icons: number }[] }

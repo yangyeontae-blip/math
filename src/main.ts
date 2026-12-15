@@ -32,7 +32,7 @@ import {mathForestEntryHtml} from './math-forest-entry';
 import {plazaGuideHtml} from './plaza-guide-view';
 import {shopStreetHtml} from './shop-street-view';
 import {forestStageHtml} from './forest-stage-view';
-import {WORKSHOP_ONLY_POTIONS,SHOP_LIMITED_POTIONS,SHOP_BOOST_DAILY_LIMIT,shopBoostRemaining} from './potion-workshop';
+import {WORKSHOP_ONLY_POTIONS,SHOP_LIMITED_POTIONS,SHOP_BOOST_DAILY_LIMIT,shopBoostRemaining,ingredientDropText} from './potion-workshop';
 import {mountCommunity} from './community';
 import {mountAdventureAccount} from './account-view';
 import {mountHall} from './hall-controller';
@@ -299,7 +299,7 @@ function openResidents() {
 function openDonation(){if(state)showDonation(state,{open:openModal,close:closeModal,persist,refresh,toast,total:t=>world.setDonationGoals(goalsReached(t.total))});}
 function openFishing(){if(state)showFishing(state,{open:openModal,close:closeModal,persist,stored:()=>saveStore.status!=='error',refresh,toast,trophy:on=>world.setFishingTrophy(on)});}
 function openBerryMachine(){if(state)showBerryMachine(state,{open:openModal,persist,refresh,toast});}
-function openPotionWorkshop(){rememberMenu('potionWorkshop',openPotionWorkshop);if(state)showPotionWorkshop(state,{open:openModal,persist,refresh,toast,toShop:()=>openPotionShop('boost'),toMath:openAdventureMap});}
+function openPotionWorkshop(tab:'brew'|'shop'|'book'='brew'){rememberMenu('potionWorkshop',()=>openPotionWorkshop(tab));if(state)showPotionWorkshop(state,{open:openModal,persist,refresh,toast,toMath:openAdventureMap,selectSupply:id=>career.selectSupply(id),sound:n=>audio.play(n as never)},tab);}
 function enterShopStreet() {
   if(!state)return;
   switchStage(0);world.enterMarket(state);closeModal();refresh();persist();toast('상점거리에 왔어요. 아래쪽 길로 나가면 중앙 광장이에요.');
@@ -329,7 +329,7 @@ function openEnhancedStockMarket(){
 }
 function openShopStreet() {
   rememberMenu('shops', openShopStreet);
-  navPage('상점거리', shopStreetHtml(import.meta.env.BASE_URL, navButton('bank','🏦 차곡차곡 베리 은행','목돈은 예금, 매일 모으는 적금')+navButton('stocks','🏡 숲속 주식 거래소','가격을 보고 가게 주식을 사고팔아요')+navButton('workshop','⚗️ 물약 공방','수학 정답으로 모은 지혜 구슬로 물약 만들기')) + '<div class="nav-links">'+navButton('walk','상점거리로 이동')+navButton('plaza','중앙 광장으로 돌아가기')+navButton('back','← 전체 지도')+'</div>', {outfit:()=>openShop('outfit'),beauty:openBeauty,pet:openPetShop,ride:openRideShop,weapon:()=>openShop('weapon'),potion:openPotionShop,bank:openEnhancedBank,stocks:openEnhancedStockMarket,workshop:openPotionWorkshop,walk:()=>world.inMarket?closeModal():walkTo('shopStreet','상점거리 입구',enterShopStreet),plaza:()=>walkTo('marketExit','중앙 광장 쪽 출구',()=>switchStage(0)),back:openNavigation});
+  navPage('상점거리', shopStreetHtml(import.meta.env.BASE_URL, navButton('bank','🏦 차곡차곡 베리 은행','목돈은 예금, 매일 모으는 적금')+navButton('stocks','🏡 숲속 주식 거래소','가격을 보고 가게 주식을 사고팔아요')  ) + '<div class="nav-links">'+navButton('walk','상점거리로 이동')+navButton('plaza','중앙 광장으로 돌아가기')+navButton('back','← 전체 지도')+'</div>', {outfit:()=>openShop('outfit'),beauty:openBeauty,pet:openPetShop,ride:openRideShop,weapon:()=>openShop('weapon'),potion:()=>openPotionWorkshop(),bank:openEnhancedBank,stocks:openEnhancedStockMarket,workshop:()=>openPotionWorkshop(),walk:()=>world.inMarket?closeModal():walkTo('shopStreet','상점거리 입구',enterShopStreet),plaza:()=>walkTo('marketExit','중앙 광장 쪽 출구',()=>switchStage(0)),back:openNavigation});
 }
 function openAdventureBook(tab: 'discover' | 'collection' | 'learning' = 'discover') {
   if (!state) return;
@@ -1804,15 +1804,15 @@ function submitAnswer() {
     const gate = answerMultiplicationFinal(state, b.encounter.question.answer);
     if (!gate.correct) return;
     if (!gate.complete) { persist(); battle = null; toast('첫 번째 식을 풀었어요! 이어지는 나눗셈을 만나 봐요.'); startMultiplicationGate(); return; }
-    b.result = { berries: 0, xp: 0, score: 0, levels: 0, milestones: [] };
+    b.result = { berries: 0, xp: 0, score: 0, levels: 0, milestones: [], ingredients: [] };
   } else if (b.kind === 'expMonster') {
     if (!defeatExpeditionMonster(state, Number(b.id.slice('expMonster'.length)))) return;
-    b.result = { berries: 0, xp: 0, score: 0, levels: 0, milestones: [] };
+    b.result = { berries: 0, xp: 0, score: 0, levels: 0, milestones: [], ingredients: [] };
   } else if (b.kind === 'expGate') {
     const completed = finishExpedition(state, b.encounter.question.answer);
     if (!completed) return;
     b.newTitle = completed.newTitle;
-    b.result = { berries: completed.berries, xp: 0, score: 0, levels: 0, milestones: [] };
+    b.result = { berries: completed.berries, xp: 0, score: 0, levels: 0, milestones: [], ingredients: [] };
   } else {
     const rewardEligible = !battleRewardReason(state, b.encounter.question, !!b.hintUsed, b.practice?.operation === b.encounter.question.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined);
     b.result = b.encounter.arena ? grantReward(state, b.encounter.monster, true, Date.now(), rewardEligible) : (finishHunt(state, Number(b.id.slice(7)), rewardEligible) ?? rematchHunt(state, Number(b.id.slice(7)), rewardEligible));
@@ -1835,7 +1835,7 @@ function submitAnswer() {
     $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.kind === 'expGate' ? '🌟 별빛 원정 완수!' : '✦ 별빛 시합 성공!'}</strong><p>${b.kind === 'expGate' ? `🍓 완주 보상 +${b.result.berries}베리! 원정 ${state.expedition.completed}번을 완료했어요. ${b.newTitle && b.newTitle > 0 ? `새 칭호 「${EXPEDITION_TITLES[b.newTitle].name}」도 얻었어요!` : '다음 원정도 바로 떠날 수 있어요.'}` : `시합 ${state.expedition.active?.monsters.length ?? 2} / 2 · 출구까지 가 볼까요?`}</p><p>${b.kind === 'expGate' ? '원정을 끝까지 해냈어요! 다음 원정도 떠나 볼까요?' : '출구 문제까지 풀면 원정 완주 베리를 받아요.'}</p></div><button class="primary wide" id="next-battle">${b.kind === 'expGate' ? '다음 원정 고르기 →' : '숲으로 돌아가기'}</button>`;
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
   }
-  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry'):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp'):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${practiceMessage ? `<p class="note">${practiceMessage}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
+  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry'):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp'):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${ingredientDropText(b.result.ingredients) ? `<p class="note">🌿 ${ingredientDropText(b.result.ingredients)} · 물약 공방에서 써요</p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
   $('#next-battle').onclick = nextBattle; $('#next-battle').focus();
 }
 function nextBattle() {
@@ -2109,18 +2109,8 @@ function openPetShop(selectedId?: number) {
   $('#buy-pet').onclick = () => { try { const msg = buyPet(s, id); if (!s.discoveries.pets.includes(id)) s.discoveries.pets.push(id); audio.play('buy'); syncAvatar(); refresh(); persist(); const buy=$('#buy-pet') as HTMLButtonElement; buy.disabled=true;buy.textContent='지금 함께하고 있어요'; const balance=document.querySelector('.shop-explainer b');if(balance)balance.textContent='🍓 '+s.berries.toLocaleString()+'베리';document.querySelectorAll<HTMLButtonElement>('[data-shop-pet]').forEach(card=>{const petId=Number(card.dataset.shopPet),selected=s.pet===petId;card.classList.toggle('active',selected);const small=card.querySelector('small');if(small)small.textContent=selected?'함께하는 중':s.pets[petId]?'보유 중':'🍓 '+PETS[petId].price.toLocaleString();}); toast(msg); } catch (e) { $('#pet-error').textContent = (e as Error).message; } };
 }
 
-function openPotionShop(group:'recovery'|'boost'='boost') {
-  rememberMenu('potions', openPotionShop);
-  if (!state) return; const s = state, recovery=group==='recovery';
-  const effect = potionEffects(s), active = (effect.berrySeconds?'🍓 베리 '+effect.berryMultiplier+'배 · '+buffTime(effect.berrySeconds)+' 남음':'🍓 베리 효과 없음')+'<br>'+(effect.xpSeconds?'🧪 경험치 '+effect.xpMultiplier+'배 · '+buffTime(effect.xpSeconds)+' 남음':'🧪 경험치 효과 없음');
-  const cards=POTIONS.map((potion,id)=>({potion,id})).filter(({potion})=>recovery?(potion.kind==='food'||potion.kind==='health'):(potion.kind==='berry'||potion.kind==='xp'));
-  openModal(title('음식과 물약 상점',recovery?'사냥을 도와주는 보급품':'베리·경험치 보너스')+'<div class="nav-tabs"><button class="secondary" data-potion-tab="recovery" aria-pressed="'+recovery+'">🍪 음식·회복물약</button><button class="secondary" data-potion-tab="boost" aria-pressed="'+!recovery+'">🧪 베리·경험치</button></div><p class="shop-explainer">'+(recovery?'사냥터에서 Q(회복물약) · R(음식), 또는 큰 버튼으로 사용해요. 체력이 가득 차거나 대기 중이면 소모되지 않아요.':'물약은 사용한 순간부터 시간이 줄어요. 문제나 메뉴를 보는 동안에도 시간이 흘러요.')+' <b>🍓 '+s.berries.toLocaleString()+'베리</b></p><p class="note" id="potion-status">지금 효과<br>'+active+'</p>'+(recovery?'':'<div class="pw-shop-link"><p>⚗️ <b>물약 공방</b>에서는 수학 정답으로 모은 지혜 구슬로 베리 없이 물약을 만들어요. 강한 물약은 공방에서만 만들어요.<br>베리·경험치 물약 구매: 오늘 '+shopBoostRemaining(s)+' / '+SHOP_BOOST_DAILY_LIMIT+'병 남음</p><button class="primary" data-open-workshop>공방 가기</button></div>')+'<div class="inventory-list">'+cards.map(({potion,id})=>'<article class="inventory-item"><span class="inventory-icon potion-icon">'+itemIcon('potion',id)+'</span><div><strong>'+potion.name+'</strong><small>'+potion.desc+'<br>가방에 '+s.potions.stock[id]+'개'+(SHOP_LIMITED_POTIONS.includes(id)?' · 하루 '+SHOP_BOOST_DAILY_LIMIT+'병까지':'')+'</small>'+(WORKSHOP_ONLY_POTIONS.includes(id)?'<span class="pw-only">⚗️ 공방 전용 · 수학 지혜 구슬로 만들어요</span>':'')+'</div><div class="potion-actions">'+(WORKSHOP_ONLY_POTIONS.includes(id)?'<button class="primary" data-open-workshop>⚗️ 공방에서 만들기</button>':'<button class="primary" data-buy-potion="'+id+'">🍓 '+potion.price+'</button>')+'<button class="secondary" '+(recovery?'data-pick-supply':'data-use-potion')+'="'+id+'" '+(s.potions.stock[id]?'':'disabled')+'>'+(recovery?'빠른 칸에 넣기':'사용하기')+'</button></div></article>').join('')+'</div><p class="error" id="potion-error" role="alert"></p>', 'inventory-modal potion-shop');
-  document.querySelectorAll<HTMLButtonElement>('[data-potion-tab]').forEach(button=>button.onclick=()=>openPotionShop(button.dataset.potionTab as 'recovery'|'boost'));
-  document.querySelectorAll<HTMLButtonElement>('[data-open-workshop]').forEach(button=>button.onclick=()=>openPotionWorkshop());
-  document.querySelectorAll<HTMLButtonElement>('[data-buy-potion]').forEach(button => button.onclick = () => { try { const msg = buyPotion(s, Number(button.dataset.buyPotion)); audio.play('buy'); refresh(); persist(); openPotionShop(group); toast(msg); } catch (e) { $('#potion-error').textContent = (e as Error).message; } });
-  document.querySelectorAll<HTMLButtonElement>('[data-use-potion]').forEach(button => button.onclick = () => { try { const msg = usePotion(s, Number(button.dataset.usePotion)); audio.play('level'); refresh(); persist(); openPotionShop(group); toast(msg); } catch (e) { $('#potion-error').textContent = (e as Error).message; } });
-  document.querySelectorAll<HTMLButtonElement>('[data-pick-supply]').forEach(button=>button.onclick=()=>{career.selectSupply(Number(button.dataset.pickSupply));toast('빠른 칸에 넣었어요. 사냥 화면으로 돌아가 사용해요.');});
-}
+/** 2026-12-16: 물약 가게를 물약 공방의 '공방 가게' 탭으로 합쳤어요(옛 주소는 그대로 이어져요). */
+function openPotionShop(_group:'recovery'|'boost'='boost'){openPotionWorkshop('shop');}
 
 function openBeauty(kind: 'hairstyle' | 'face' = 'hairstyle', selectedId?: number) {
   if (!state) return;
