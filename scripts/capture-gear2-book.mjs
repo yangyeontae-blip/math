@@ -1,0 +1,26 @@
+import {chromium} from '@playwright/test';
+import {mkdirSync} from 'node:fs';
+import {newSave,PETS,OUTFITS} from '../src/rules.ts';
+const out='screenshots/1216/장비펫';mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+const page=await ctx.newPage(),bad=[];
+page.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});page.on('pageerror',e=>bad.push('ERR '+e.message));
+const s=newSave('숲꾸밈모험가',0,3);s.level=200;s.berries=3000000;
+s.discoveries.pets=PETS.map((_,i)=>i);s.discoveries.outfits=OUTFITS.map((_,i)=>i).filter(i=>i%2===0);
+PETS.forEach((_,i)=>s.pets[i]=true);OUTFITS.forEach((_,i)=>s.outfits[i]=i<3?1:0);
+s.settings.lowQuality=true;s.settings.music=s.settings.sound=false;s.tutorial={collected:true,battle:true,shop:true};
+await page.addInitScript(s=>{localStorage.setItem('berry-forest-save-v1',JSON.stringify(s));localStorage.setItem('berry-forest-ambience-v1','off');localStorage.setItem('berry-plaza-enabled-v1','off')},s);
+await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
+await page.locator('#continue').click();await page.waitForFunction(()=>!!window.__berry?.getWorld());
+await page.evaluate(()=>window.__berry.openNotebook());
+await page.waitForTimeout(800);
+const btn=page.locator('[data-book-tab=collection]');
+if(await btn.count())await btn.click();
+await page.waitForTimeout(1200);
+await page.evaluate(()=>document.querySelector('#modal img.catalog-item-icon')?.decode?.());
+await page.locator('#modal').screenshot({path:out+'/mobile-book-collection.png'});
+for(const [kind,fn] of [['pets','openPetShop']]){await page.evaluate(f=>window.__berry[f](),fn);await page.waitForTimeout(1500)}
+console.log('icons',await page.locator('img.catalog-item-icon').count());
+console.log('bad',JSON.stringify(bad));
+await browser.close();

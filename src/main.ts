@@ -319,10 +319,10 @@ function openAdventureBook(tab: 'discover' | 'collection' | 'learning' = 'discov
   else {
     const s = state, entries = [
       {title:'몬스터 친구', seen:s.discoveries.monsters, items:MONSTERS, icons:MONSTERS.map(m=>m.icon)},
-      {title:'펫 친구', seen:s.discoveries.pets, items:PETS, icons:PETS.map(p=>p.icon)},
-      {title:'옷', seen:s.discoveries.outfits, items:OUTFITS, icons:OUTFIT_ICONS},
+      {title:'펫 친구', seen:s.discoveries.pets, items:PETS, icons:PETS.map(p=>p.icon), kind:'pet' as const},
+      {title:'옷', seen:s.discoveries.outfits, items:OUTFITS, icons:OUTFIT_ICONS, kind:'outfit' as const},
     ];
-    openModal(title('모험 수첩', '친구·아이템') + '<div class="codex-list">' + entries.map(e=>`<section><h3>${e.title} ${e.seen.length}/${e.items.length}</h3><p>${e.items.map((item,i)=>e.seen.includes(i)?`${e.icons[i]} ${item.name}`:'❔ 아직 못 만났어요').join('　')}</p></section>`).join('') + '</div>');
+    openModal(title('모험 수첩', '친구·아이템') + '<div class="codex-list">' + entries.map(e=>`<section><h3>${e.title} ${e.seen.length}/${e.items.length}</h3>${'kind' in e?`<div class="codex-icon-grid">${e.items.map((item,i)=>e.seen.includes(i)?`<figure class="codex-icon-cell">${itemIcon(e.kind!,i)||e.icons[i]}<figcaption>${escape(item.name)}</figcaption></figure>`:`<figure class="codex-icon-cell is-unseen"><span aria-hidden="true">❔</span><figcaption>아직 못 만났어요</figcaption></figure>`).join('')}</div>`:`<p>${e.items.map((item,i)=>e.seen.includes(i)?`${e.icons[i]} ${item.name}`:'❔ 아직 못 만났어요').join('　')}</p>`}</section>`).join('') + '</div>');
   }
   const tabs = document.createElement('nav'); tabs.className = 'nav-tabs notebook-tabs'; tabs.setAttribute('aria-label','모험 수첩 분류');
   tabs.innerHTML = ([['discover','발견·추억'],['collection','친구·아이템'],['learning','학습 기록']] as const).map(([id,name])=>`<button class="secondary" data-book-tab="${id}" aria-pressed="${id===tab}">${name}</button>`).join('');
