@@ -164,7 +164,7 @@ const RAW_ITEMS: readonly FinSocMathItem[] = [
     question: {
       unit: 'multiplication',
       skill: '주스 가게 남은 돈 구하기',
-      prompt: '곰돌이가 주스를 1잔 500베리에 8잔 팔았어요. 재료값은 모두 2,600베리였어요. 진짜 남은 돈은 몇 베리일까요?',
+      prompt: '꿀꺽이가 주스를 1잔 500베리에 8잔 팔았어요. 재료값은 모두 2,600베리였어요. 진짜 남은 돈은 몇 베리일까요?',
       kind: 'number',
       answer: '1400',
       visual: {

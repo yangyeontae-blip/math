@@ -2,11 +2,11 @@ import type { Save } from './rules';
 import { ensureFinanceSociology, kstDayNumber, FOREST_QUEST_REWARD, BUILD_COST, STICKER_IDS, MAX_WALLET_BERRIES, recordDecision, type CoopBuildKind, type ForestResident } from './finance-sociology';
 
 export const QUESTS = [
-  '곰돌이 가게에서 주스를 2번 팔아 줄래요?',
-  '여우 탐정이 못 푼 사건 하나를 도와 주세요.',
+  '꿀꺽이 가게에서 주스를 2번 팔아 줄래요?',
+  '살구 탐정이 못 푼 사건 하나를 도와 주세요.',
   '꿈 저금통에 50베리를 넣어 볼까요?',
   '오늘의 쪽지가 진짜인지 봐 줄래요?',
-  '곰돌이 가게에서 딱 맞는 값을 찾아 주세요.',
+  '꿀꺽이 가게에서 딱 맞는 값을 찾아 주세요.',
 ] as const;
 export function todayQuest(day: number) { return ((day % 5) + 5) % 5; }
 export function questProgress(s: Save, now = Date.now()) {
@@ -24,7 +24,7 @@ export function questStatus(s: Save, now = Date.now()) {
   const f = ensureFinanceSociology(s), p = questProgress(s,now), first = !f.tutorialDone && !(f.forestQuestsDone ?? 0);
   const id = first ? 0 : todayQuest(p.day), target = id === 0 ? (first ? 1 : 2) : id === 2 ? 50 : 1;
   const value = [p.juice,Number(p.caseSolved),p.saved,Number(p.paper),Number(p.bestPrice)][id];
-  return { id, target, value: f.forestQuestDay===p.day ? target : Math.min(value,target), ready:value>=target, claimed:f.forestQuestDay===p.day, text:first ? '첫 부탁이에요. 곰돌이 가게에서 주스 1번 팔아 주세요.' : QUESTS[id] };
+  return { id, target, value: f.forestQuestDay===p.day ? target : Math.min(value,target), ready:value>=target, claimed:f.forestQuestDay===p.day, text:first ? '첫 부탁이에요. 꿀꺽이 가게에서 주스 1번 팔아 주세요.' : QUESTS[id] };
 }
 export function claimForestQuest(s: Save, now = Date.now()) {
   const q = questStatus(s,now), f = ensureFinanceSociology(s);

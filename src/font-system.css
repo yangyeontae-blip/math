@@ -1,0 +1,40 @@
+/* 베리숲 글꼴 체계 (2026-12-16). 글꼴 변수는 이 파일 한 곳에서만 정해요.
+   역할별로 섞어 쓰되 한 화면에는 3종(제목·본문·버튼 또는 대사)을 넘기지 않아요.
+   모두 SIL OFL 또는 웹 삽입이 허용된 글꼴이고 자체 호스팅(/fonts/forest, /fonts/fairy)해요. 외부 요청 없음. */
+@font-face{font-family:'Berry Display';src:url('/fonts/forest/blackhan.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Berry Body';src:url('/fonts/forest/gowun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Berry Hand';src:url('/fonts/forest/uiyeun-npc.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Berry Num';src:url('/fonts/forest/meetme-num.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0020-007E,U+00D7,U+00F7,U+2212}
+@font-face{font-family:'Berry Ribbon';src:url('/fonts/fairy/HakgyoansimNadeuri-B.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Berry Dot';src:url('/fonts/fairy/Galmuri11.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+
+:root,html,html[data-phone-hud],html[data-phone-hud] #game{
+  /* 로고·큰 제목·포스터 제목: 굵고 장난스러운 디스플레이 */
+  --font-display:'Berry Display','Jua','Malgun Gothic',sans-serif;
+  --font-brand:var(--font-display);
+  /* 버튼·메뉴 이름: 둥근 고딕 */
+  --font-control:'Jua','Berry Body','Malgun Gothic',sans-serif;
+  /* 본문·설명: 읽기 편한 둥근 본문체 */
+  --font-body:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
+  /* NPC 대사·말풍선: 손글씨(의연체). 대사에 없는 글자는 나눔손글씨로 이어져요 */
+  --font-npc:'Berry Hand','Nanum Pen Script','Jua',sans-serif;
+  /* 편지·일기 종이: 기존 나눔손글씨 유지 */
+  --font-note:'Nanum Pen Script','Jua',sans-serif;
+  /* 숫자(레벨·베리·타이머): 밋미체 숫자. 글자는 아래 글꼴로 이어져요 */
+  --font-num:'Berry Num','Jua',sans-serif;
+  --ph-num-font:'Berry Num',ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',system-ui,sans-serif;
+  /* 이름표·칭호 띠: 장식체 */
+  --font-ribbon:'Berry Ribbon','Jua','Malgun Gothic',sans-serif;
+  --font-name:'Jua','Berry Body','Malgun Gothic',sans-serif;
+  /* 도트 장면 */
+  --font-dot:'Berry Dot','Galmuri11','Malgun Gothic',monospace;
+  --storybook-font:var(--font-control);
+  --ph-font:var(--font-control);
+}
+#modal :is(.stock-paper,.bank-paper).finance-paper{--fin-title:var(--font-display)}
+/* NPC 말풍선: 이름표는 둥근 고딕, 대사는 손글씨 */
+.talk-name{font-family:var(--font-control)}
+.talk-text{font-family:var(--font-npc);font-weight:400;font-size:28px;line-height:1.5}
+@media (max-width:600px){.talk-bubble .talk-text{font-size:25px;line-height:1.45}}
+/* 칭호 띠 글자는 장식체 */
+.chosen-title,.title-preview>strong{font-family:var(--font-ribbon)}

@@ -95,7 +95,7 @@ export interface FinanceSociologySave {
   /** 실제 상점 목표와 연결된 내 꿈 저금통 */
   dreamGoal: DreamGoalState | null;
   completedGoals: string[];
-  /** 곰돌이 주스 가게 일일 운영 기록 */
+  /** 꿀꺽이 주스 가게 일일 운영 기록 */
   juiceDay: number;
   juiceRunsToday: number;
   juiceReceipts: JuiceReceipt[];

@@ -9,7 +9,7 @@ export const icon = (name:string, label='') => `<img class="ff-icon" src="${art(
 const special:Record<ForestResident,string>={bear:'네가 오면 가게가 반짝반짝해져요, 음~',squirrel:'이제 너는 우리 숲의 저금 대장이에요!',fox:'찾았다! 역시 내 조수예요.',rabbit:'짠! 이제 친구들도 여기서 쉴 수 있어요.',owl:'부엉! 약속을 지켰네요. 별 하나 받아요!'};
 export function frame(s:Save, title:string, scene:string, who:ForestResident, speech:string, body:string, happy=false) {
   const f=ensureFinanceSociology(s), hearts=f.hearts?.[who]?.n??0;
-  const names={bear:'곰돌이 사장',squirrel:'다람쥐 촌장',fox:'여우 탐정',rabbit:'토끼 목수',owl:'부엉이 의장'};
+  const names={bear:'꿀꺽이 사장',squirrel:'밤톨 촌장',fox:'살구 탐정',rabbit:'톱톱이 목수',owl:'솔솔이 의장'};
   return `<section class="finsoc-paper ff2"><header class="ff-top"><b>${icon('berry-coin')} 지갑 <span data-ff-wallet>${s.berries.toLocaleString('ko-KR')}</span></b><b>${icon('star-sticker')} 별 <span data-ff-stars>${f.forestStars??0}</span></b></header><div class="ff-scene"><img src="${art(scene)}" alt="${esc(title)}"><h2>${title}</h2></div><div class="ff-chat"><button class="ff-resident" data-resident="${who}" aria-label="${names[who]} 인사하기"><img src="${art(who+(happy||hearts>=3?'-happy':'-default'))}" alt="${names[who]}"><span>${names[who]}${hearts>=5?' ❀':''}</span><span class="ff-hearts" aria-label="하트 ${hearts}개">${'♥'.repeat(hearts)}${'♡'.repeat(5-hearts)}</span></button><p class="ff-bubble" role="status" aria-live="polite">${speech}</p></div><div class="ff-play">${body}</div><footer class="ff-footer"><button type="button" class="secondary" data-finsoc-back>숲 안내판으로</button><button type="button" class="secondary" data-close>닫기</button></footer></section>`;
 }
 export function bindFrame(s:Save,h:FinSocViewHooks) {

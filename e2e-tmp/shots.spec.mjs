@@ -1,0 +1,46 @@
+import {test,expect} from '@playwright/test';
+import {newSave,validateSave} from '../src/rules.ts';
+const OUT='/Users/yeontae/뽀짝/베리숲 앱만들기/math-font-art-1215/screenshots/1216/font-npc/';
+test('font shots',async({page},info)=>{
+  test.setTimeout(240000);
+  const dev=info.project.name; const mobile=!!info.project.use.isMobile;
+  const s=newSave('별모험가',0,3);s.level=30;s.settings.lowQuality=true;s.settings.music=s.settings.sound=false;s.tutorial={collected:true,battle:true,shop:true};s.berries=12345;validateSave(s);
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>localStorage.clear());await page.reload({waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1200);
+  await page.screenshot({path:OUT+dev+'-1-start.png'});
+  await page.evaluate(s=>{localStorage.setItem('berry-forest-save-v1',JSON.stringify(s));localStorage.setItem('berry-forest-ambience-v1','off');},s);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').click();await page.waitForTimeout(4000);await page.screenshot({path:OUT+dev+'-1b-afterContinue.png'});await expect(page.locator('#hud')).toBeVisible({timeout:30000});
+  await page.waitForTimeout(1500);await page.screenshot({path:OUT+dev+'-2-hud.png'});
+  const fonts=await page.evaluate(()=>({loaded:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family+' '+f.weight),all:[...document.fonts].length}));
+  console.log(dev,'FONTS',JSON.stringify(fonts));
+  console.log(dev,'ENTS',await page.evaluate(()=>window.__berry.getWorld().entities.map(e=>e.id).join(',')));
+  const talk=async(id,name)=>{
+    await page.evaluate(id=>{const w=window.__berry.getWorld(),e=w.entities.find(e=>e.id===id);w.player.position.set(e.x,0,e.z+1.2);},id);
+    await expect(page.locator(mobile?'#touch-talk':'#interact')).toBeVisible({timeout:8000});await page.waitForTimeout(500);
+    if(mobile)await page.locator('#touch-talk').click();else await page.keyboard.press('e');
+    await expect(page.locator('.talk-bubble')).toHaveClass(/finished/,{timeout:8000});
+    await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
+    await page.screenshot({path:OUT+dev+'-'+name+'.png'});
+    const ff=await page.evaluate(()=>({n:getComputedStyle(document.querySelector('.talk-name')).fontFamily.slice(0,40),t:getComputedStyle(document.querySelector('.talk-text')).fontFamily.slice(0,40),check:document.fonts.check('24px "Berry Hand"','안녕')}));
+    console.log(dev,name,JSON.stringify(ff));
+  };
+  const adv=async()=>{if(mobile)await page.locator('.talk-bubble').click();else await page.keyboard.press('e');};
+  const closeModal=async()=>{await page.keyboard.press('Escape');await page.locator('#modal [data-close]').first().click({timeout:1500}).catch(()=>{});await page.waitForTimeout(500);};
+  await talk('guide','3-bubble-guide');await adv();await page.waitForTimeout(800);await closeModal();
+  await talk('noticeBoard','4-bubble-notice');await adv();
+  await expect(page.locator('#modal')).toBeVisible({timeout:8000});await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1000);
+  await page.screenshot({path:OUT+dev+'-5-notice.png'});await closeModal();
+  
+  await page.evaluate(()=>{const w=window.__berry.getWorld(),e=w.entities.find(e=>e.id==='shopStreet');w.player.position.set(e.x,0,e.z+.4);});
+  await expect(page.locator('#interact')).toContainText('상점',{timeout:10000});
+  if(mobile)await page.locator('#touch-talk').click();else await page.keyboard.press('e');
+  await expect.poll(()=>page.evaluate(()=>window.__berry.getWorld().inMarket),{timeout:20000}).toBe(true);
+  await page.waitForTimeout(1500);await page.screenshot({path:OUT+dev+'-7-market.png'});
+  await talk('weapon','8-bubble-weapon');await adv();
+  await expect(page.locator('#modal')).toBeVisible({timeout:8000});await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1500);
+  await page.screenshot({path:OUT+dev+'-9-shop.png'});await closeModal();
+  await talk('pet','10-bubble-pet');
+  const loaded=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded'&&/Berry/.test(f.family)).map(f=>f.family));
+  console.log(dev,'BERRY-LOADED',JSON.stringify([...new Set(loaded)]));
+});

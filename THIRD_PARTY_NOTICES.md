@@ -1,13 +1,19 @@
 # Third-party notices
 
-## Role-based game typography
+## Role-based game typography (2026-12-16 update)
 
-- Titles and world signs: Maplestory Bold, copyright Nexon Korea Corporation. Official terms: https://maplestory.nexon.com/Media/Font. Unmodified font distribution and software embedding are permitted with the original copyright notice; selling or altering the font is prohibited.
-- Body copy and numerals: Lotte Mart Dream Medium / Bold, copyright LOTTE Mart. Terms and embedding permission: https://www.sandollcloud.com/free-font/16813/LotteMartDream. Unmodified fonts are free for personal and commercial use; font modification, sale and CI/BI use are prohibited. Used for interface copy, not the game's logo.
-- Buttons and tabs: Jua by Woowa Brothers, distributed through `@fontsource/jua` under SIL OFL 1.1.
-- Short notes and NPC dialogue: Nanum Pen Script by NHN Corporation, under SIL OFL 1.1.
-- Original TTF files remain unchanged. Complete notices and upstream/distribution links accompany them in `public/fonts/cozy/LICENSES.txt`, `Jua-OFL.txt` and `NanumPenScript-OFL.txt`. The in-game copyright dialog links to these notices.
-- Previously bundled notebook fonts below remain available as fallbacks.
+All fonts are self-hosted from `public/fonts/` (no external font requests) and loaded with `font-display: swap`. Roles and variables live in `src/font-system.css`. Hangul subsets (KS X 1001 2,350 syllables plus every syllable used in the game text) were cut with fontTools; no glyph outlines were modified.
+
+- Logo, large titles, world signs (`--font-display`): Black Han Sans, Copyright 2015 The Black Han Sans Project Authors, SIL OFL 1.1 (`public/fonts/forest/LICENSE-BlackHanSans.txt`).
+- Buttons and menus (`--font-control`): Jua by Woowa Brothers, via `@fontsource/jua`, SIL OFL 1.1.
+- Body copy (`--font-body`): Gowun Dodum, Copyright 2021 The Gowun Dodum Project Authors, SIL OFL 1.1 (`public/fonts/forest/LICENSE-GowunDodum.txt`); Lotte Mart Dream remains a fallback.
+- NPC dialogue and speech bubbles (`--font-npc`): Ownglyph Euiyeon-chae (온글잎 의연체), subset limited to the NPC dialogue text. Terms copied from Noonnu in `public/fonts/forest/LICENSE-Uiyeun.txt`; Nanum Pen Script (SIL OFL 1.1) continues any other glyph.
+- Numerals (`--font-num`, HUD numbers): Ownglyph Meetme (온글잎 밑미체), digits and ASCII symbols only. Terms in `public/fonts/forest/LICENSE-Meetme.txt`.
+- Title ribbons (`--font-ribbon`): Hakgyoansim Nadeuri (학교안심 나들이) Bold, SIL OFL 1.1 (`public/fonts/fairy/HakgyoansimNadeuri-LICENSE.txt`).
+- Pixel scenes and damage numbers (`--font-dot`): Galmuri11, SIL OFL 1.1 (`public/fonts/fairy/Galmuri-OFL.txt`).
+- Letters and diary paper (`--font-note`): Nanum Pen Script by NHN Corporation, SIL OFL 1.1.
+- Maplestory Bold (Nexon Korea Corporation) is no longer part of the default stack; its files and terms (`public/fonts/LICENSE-Maplestory.txt`) remain in the repository for existing fallback references.
+- The in-game copyright dialog (Settings) lists every font above and links to these notices.
 
 ## Local notebook typography (OFL 1.1)
 
