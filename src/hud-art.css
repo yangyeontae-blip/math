@@ -1,0 +1,1300 @@
+/* 2026-12-15 베리숲 그림판 HUD & 동화책 모달 스킨(선생님 요청: 손그림 메달 아이콘·따뜻한 종이·나무 톤 복원).
+   phone-skin.css / phone-growth.css 뒤에 로드되어 폰(세로·가로)과 PC 모두를 일관된 수채·구아슈 그림판으로 입혀요.
+   외부 요청 없음 · 기존 id·이벤트·저장·aria-label·테스트 유지. */
+
+:root {
+  --art-paper-top: #fffaf0;
+  --art-paper-mid: #f7e7c2;
+  --art-paper-bot: #eed39c;
+  --art-rim: #c97b2e;
+  --art-rim-dark: #8c4d18;
+  --art-rim-soft: #dfb572;
+  --art-ink: #3e230d;
+  --art-sub: #6b431f;
+  --art-forest: #245c3c;
+  --art-berry: #9e2724;
+  --art-gold: #f5be3e;
+  --art-gold-glow: #ffe885;
+  --art-paper-bg: linear-gradient(180deg, var(--art-paper-top) 0%, var(--art-paper-mid) 68%, var(--art-paper-bot) 100%);
+  --art-paper-strong: linear-gradient(180deg, #fffcf4 0%, #f9ebd0 65%, #f0d7a6 100%);
+  --art-plate-shadow: 0 3px 0 var(--art-rim-dark), 0 8px 18px #3d210944, inset 0 1.5px 0 #fffef9, inset 0 -1.5px 0 #e0b872;
+  --art-medallion-shadow: drop-shadow(0 2px 3px #4b280a44);
+  --art-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --art-font-ui: var(--font-control, 'Jua', 'Maplestory', sans-serif);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   1. 폰 HUD: 상단 레벨 카드 · 베리 지갑 · 위치 칩 · 알림 · 길잡이
+   ═══════════════════════════════════════════════════════════════ */
+html[data-phone-hud] {
+  --ph-dock-h: 76px;
+  --ph-dock-gap: 8px;
+  --ph-lift: calc(var(--ph-dock-h) + var(--ph-dock-gap) + 8px);
+  --ph-touch-h: 108px;
+  --ph-l3: calc(var(--ph-sb) + var(--ph-lift) + var(--ph-touch-h) + 8px);
+  --ph-ink: var(--art-ink);
+  --ph-sub: var(--art-sub);
+  --ph-forest: var(--art-forest);
+}
+
+/* 공통 종이 현판(유리·블러 대신 따뜻한 크림 종이 + 주황·갈색 나무 테두리) */
+html[data-phone-hud] #game #hud :is(.topbar .player-card, .topbar > .wallet, .location-pill),
+html[data-phone-hud] #game .navigation-guide,
+html[data-phone-hud] #toast,
+html[data-phone-hud] #game #hud .career-combat :is(.career-hp, .career-target-hp, .career-combat-status),
+html[data-phone-hud] #game #hud .career-combat-menu button {
+  background: var(--ph-tex), var(--art-paper-bg) !important;
+  border: 2.5px solid var(--art-rim) !important;
+  box-shadow: var(--art-plate-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 상단 바 */
+html[data-phone-hud] #game #hud .topbar {
+  height: 68px !important;
+  top: calc(var(--ph-st) + 8px) !important;
+  left: max(8px, var(--ph-sl)) !important;
+  right: max(8px, var(--ph-sr)) !important;
+  align-items: flex-start !important;
+}
+
+/* 왼쪽 위 레벨 카드(종이 현판 + 잎 장식) */
+html[data-phone-hud] #game #hud .topbar .player-card {
+  height: 68px !important;
+  padding: 4px 14px 4px 4px !important;
+  gap: 8px !important;
+  border-radius: 34px 20px 20px 34px !important;
+  max-width: min(63vw, 248px) !important;
+  overflow: visible !important;
+}
+html[data-phone-hud] #game #hud .topbar .player-card::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  left: -8px !important;
+  top: -10px !important;
+  width: 28px !important;
+  height: 32px !important;
+  background: url('/art/hud/forest-sprig.svg') center/contain no-repeat !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+  transform: rotate(-16deg);
+}
+html[data-phone-hud] #game #hud .player-card > div {
+  max-width: 136px;
+  min-width: 0;
+  gap: 1px !important;
+}
+html[data-phone-hud] #game #hud .player-card #nickname {
+  font: 800 17px/20px var(--ph-font) !important;
+  color: var(--art-ink) !important;
+  max-width: 136px;
+  text-shadow: 0 1px 0 #fffdf4 !important;
+}
+html[data-phone-hud] #game #hud .player-card .career-badges > *,
+html[data-phone-hud] #game #hud .player-card #level-milestone .chosen-title {
+  font: 700 12px/15px var(--art-font-ui) !important;
+  color: var(--art-sub) !important;
+}
+html[data-phone-hud] #game #hud .player-card #level-milestone .chosen-title {
+  background: #f4d79980 !important;
+  border: 1px solid #d7a658 !important;
+  border-radius: 8px !important;
+  padding: 1px 7px !important;
+}
+
+/* 레벨 메달: hud2/level.webp 위에 경험치 링 + 레벨 숫자 */
+html[data-phone-hud] #game #hud .ph-medal {
+  position: relative;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: url('/art/hud2/level.webp') center/contain no-repeat !important;
+  filter: var(--art-medallion-shadow);
+  transition: transform .18s var(--art-bounce);
+}
+html[data-phone-hud] #game #hud .ph-medal:active {
+  transform: scale(.92);
+}
+html[data-phone-hud] #game #hud .ph-medal > .ph-xp-ring {
+  position: absolute;
+  inset: -2px;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+html[data-phone-hud] #game #hud .ph-medal .ph-xp-ring circle {
+  fill: none;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+html[data-phone-hud] #game #hud .ph-medal .ph-xp-track {
+  stroke: #8c4d1822;
+}
+html[data-phone-hud] #game #hud .ph-medal .ph-xp-fill {
+  stroke: #ffd24d;
+  filter: drop-shadow(0 0 2px #b86812);
+}
+html[data-phone-hud] #game #hud .ph-medal > #level {
+  position: absolute !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  height: 60px !important;
+  padding: 9px 0 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fffdf4 !important;
+  text-shadow: 0 1.5px 2px #103222, 0 0 6px #103222aa !important;
+  font: 800 20px/1 var(--ph-num-font) !important;
+  z-index: 2;
+}
+html[data-phone-hud] #game #hud .ph-medal[data-digits="3"] > #level { font-size: 16px !important; }
+html[data-phone-hud] #game #hud .ph-medal[data-digits="4"] > #level { font-size: 13px !important; }
+html[data-phone-hud] #game #hud .ph-medal:is([data-digits="5"], [data-digits="6"]) > #level { font-size: 11px !important; }
+html[data-phone-hud] #game #hud .ph-medal > .ph-lv {
+  top: 14px;
+  font: 800 8px/1 var(--ph-num-font);
+  letter-spacing: .12em;
+  color: #ffe99e;
+  text-shadow: 0 1px 2px #103222;
+  z-index: 3;
+}
+
+/* 위치 칩(수채화 잎 아이콘 + 따뜻한 초록 종이 칩) */
+html[data-phone-hud] #game #hud .ph-place {
+  height: 21px;
+  margin-top: 2px;
+  padding: 0 8px 0 5px;
+  gap: 4px;
+  border-radius: 10px;
+  background: #edf6dc !important;
+  border: 1.5px solid #96b86e !important;
+  color: #255534 !important;
+  font: 700 12px/15px var(--art-font-ui) !important;
+}
+html[data-phone-hud] #game #hud .ph-place > i {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+html[data-phone-hud] #game #hud .ph-place > i > img {
+  width: 14px;
+  height: 14px;
+  display: block;
+  object-fit: contain;
+}
+
+/* 오른쪽 위 베리 지갑(종이 현판 + hud2/berry.webp) */
+html[data-phone-hud] #game #hud .topbar > .wallet {
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 14px 0 7px !important;
+  gap: 6px !important;
+  border-radius: 26px !important;
+}
+html[data-phone-hud] #game #hud .topbar > .wallet img {
+  content: url('/art/hud2/berry.webp') !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  filter: var(--art-medallion-shadow) !important;
+}
+html[data-phone-hud] #game #hud .topbar > .wallet .ph-roll {
+  color: #7c2319 !important;
+  font: 800 18px/1 var(--ph-num-font) !important;
+  text-shadow: 0 1px 0 #fffdf4;
+}
+html[data-phone-hud] #game #hud .topbar > .wallet .ph-roll.is-rolling.is-up {
+  color: #c7322c !important;
+}
+
+/* 알림·장소 안내 안의 수채화 아이콘은 선 그림 SVG로 덮어쓰지 않고 원래 그림 유지 */
+html[data-phone-hud] :is(#toast, #game #hud .location-pill) img.ui-icon[data-ui-icon] {
+  content: normal !important;
+  width: 22px !important;
+  height: 22px !important;
+  object-fit: contain;
+}
+html[data-phone-hud] #toast {
+  color: var(--art-ink) !important;
+  font: 700 15px/20px var(--art-font-ui) !important;
+  border-radius: 20px !important;
+  padding: 10px 18px !important;
+}
+html[data-phone-hud] #game #hud .location-pill.is-announcing {
+  border-radius: 22px !important;
+  color: var(--art-ink) !important;
+  font: 700 20px/26px var(--font-place, var(--ph-font)) !important;
+  background: var(--ph-tex), var(--art-paper-strong) !important;
+}
+html[data-phone-hud] #game #hud .location-pill.is-announcing > span:not(.ui-icon) {
+  color: var(--art-sub) !important;
+  font-size: 15px !important;
+}
+
+/* 마을 길잡이: 크림 현판 + 나침반 메달 */
+html[data-phone-hud] #game .navigation-guide {
+  max-width: 224px;
+  min-height: 48px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 24px !important;
+  color: var(--art-ink) !important;
+}
+html[data-phone-hud] #game .navigation-guide > span {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px;
+  border-radius: 50% !important;
+  background: url('/art/hud2/adventure.webp') center/contain no-repeat !important;
+  box-shadow: none !important;
+  filter: var(--art-medallion-shadow);
+}
+html[data-phone-hud] #game .navigation-guide b {
+  font: 700 15px/18px var(--art-font-ui) !important;
+  color: var(--art-ink) !important;
+}
+html[data-phone-hud] #game .navigation-guide small {
+  font: 700 12px/15px var(--ph-num-font) !important;
+  color: var(--art-sub) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. 하단 독: 따뜻한 나무·종이 바탕판 + 손그림 메달 + 잎 장식
+   ═══════════════════════════════════════════════════════════════ */
+html[data-phone-dock=bar] #game #hud .phone-dock {
+  width: min(444px, calc(100vw - 12px - var(--ph-sl) - var(--ph-sr)));
+  height: var(--ph-dock-h);
+  padding: 0 6px;
+  gap: 1px;
+  border-radius: 24px;
+}
+html[data-phone-dock=bar] #game #hud .phone-dock::before {
+  background:
+    radial-gradient(ellipse at 50% 0%, #fffdf6e0 0%, transparent 65%),
+    var(--ph-tex),
+    var(--art-paper-bg) !important;
+  border: 2.5px solid var(--art-rim) !important;
+  box-shadow:
+    0 4px 0 var(--art-rim-dark),
+    0 10px 22px #3b20094d,
+    inset 0 2px 0 #fffef9,
+    inset 0 -2px 0 #deb571 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* 독 모서리 잎 장식 */
+html[data-phone-dock=bar] #game #hud .phone-dock::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: -12px;
+  width: 30px;
+  height: 34px;
+  background: url('/art/hud/forest-sprig.svg') center/contain no-repeat;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 독 아이콘 매핑: 모두 손그림 메달(hud2 + hud + kit2) */
+html[data-phone-hud] #game #hud .phone-dock #inventory { --art-medal: url('/art/hud2/bag.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #stage-map { --art-medal: url('/art/hud2/map.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #plaza-return { --art-medal: url('/art/hud2/home.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #party-open { --art-medal: url('/art/hud2/adventure.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #plaza-status { --art-medal: url('/art/hud2/friends.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #plaza-chat-toggle { --art-medal: url('/art/hud2/chat.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #settings { --art-medal: url('/art/hud2/settings.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #phone-more { --art-medal: url('/art/hud2/more.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #phone-more[aria-expanded=true] { --art-medal: url('/art/ui-skin/kit2/close.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #view-toggle { --art-medal: url('/art/hud/icon-view.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #hud-toggle { --art-medal: url('/art/hud/icon-collapse.webp'); }
+html[data-phone-hud] #game #hud .phone-dock #hud-toggle[aria-expanded=false] { --art-medal: url('/art/hud/icon-expand.webp'); }
+
+/* 독 각 버튼: 누르는 영역 ≥ 48×68px, 44px 메달 그림 + 진한 갈색 Jua 라벨 */
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle, #phone-more) {
+  min-width: 48px !important;
+  max-width: 72px !important;
+  height: 68px !important;
+  min-height: 54px !important;
+  border-radius: 18px !important;
+  background: var(--art-medal) center 4px/44px 44px no-repeat !important;
+  filter: var(--art-medallion-shadow);
+  transition: transform .22s var(--art-bounce), filter .18s ease !important;
+}
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle, #phone-more)::after {
+  inset: auto -2px 3px -2px !important;
+  color: var(--art-ink) !important;
+  font: 400 13.5px/15px var(--art-font-ui) !important;
+  letter-spacing: -.02em !important;
+  text-shadow: 0 1px 0 #fffaf0, 0 0 4px #fffaf0 !important;
+}
+/* 눌렀을 때 살짝 튀어 오르는 반응 */
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle, #phone-more):hover {
+  transform: translateY(-2px) scale(1.03);
+}
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle, #phone-more):active {
+  transform: translateY(-4px) scale(.94) !important;
+}
+/* 선택 표시: 금빛 링 + 살짝 떠오름 */
+html[data-phone-hud] #game #hud .phone-dock button.is-active {
+  transform: translateY(-4px) scale(1.05);
+  background:
+    var(--art-medal) center 4px/44px 44px no-repeat,
+    radial-gradient(circle at 50% 26px, #fff1a8 0 21px, #f4b234 22px 26px, transparent 27px) !important;
+  filter: drop-shadow(0 0 8px #ffd55eaa) drop-shadow(0 3px 4px #4a280a44) !important;
+}
+html[data-phone-hud] #game #hud .phone-dock button.is-active::after {
+  color: #8a3d0a !important;
+}
+/* 광장 인원 숫자 배지 */
+html[data-phone-hud] #game #hud .phone-dock #plaza-status[data-count]:not([data-count=""])::before {
+  inset: 0 auto auto calc(50% + 10px) !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #56954c, #376e34) !important;
+  color: #fffef5 !important;
+  font: 800 11px/18px var(--ph-num-font) !important;
+  box-shadow: 0 0 0 2px #fffaf0, 0 2px 4px #3b200955 !important;
+}
+html[data-phone-hud] #game #hud .phone-dock #plaza-status:not([data-connection=online]) {
+  filter: saturate(.72) var(--art-medallion-shadow);
+}
+
+/* 더 보기 펼침 칸(시야 · 접기): 따뜻한 종이·나무 알약 + 메달 아이콘 */
+html[data-phone-dock=bar] #game #hud .phone-dock.is-open :is(#view-toggle, #hud-toggle) {
+  width: 138px !important;
+  max-width: none !important;
+  height: 54px !important;
+  min-height: 54px !important;
+  inset: auto 2px calc(100% + 10px + var(--ph-fan-i) * 62px) auto !important;
+  border-radius: 27px !important;
+  border: 2.5px solid var(--art-rim) !important;
+  background:
+    var(--art-medal) 7px center/40px 40px no-repeat,
+    var(--ph-tex),
+    var(--art-paper-strong) !important;
+  box-shadow: var(--art-plate-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+html[data-phone-dock=bar] #game #hud .phone-dock.is-open :is(#view-toggle, #hud-toggle)::after {
+  inset: 0 14px 0 54px !important;
+  font: 400 17px/50px var(--art-font-ui) !important;
+  color: var(--art-ink) !important;
+  text-shadow: 0 1px 0 #fffef9 !important;
+}
+html[data-phone-hud] #game #hud .phone-scrim {
+  background: #2b1d0c42;
+}
+
+/* 접힘안 / 사냥 중(fan) 메뉴 단추와 펼침 목록 */
+html[data-phone-dock=fan] #game #hud .phone-dock {
+  width: 60px;
+}
+html[data-phone-dock=fan] #game #hud .phone-dock #phone-more {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: var(--art-medal) center/contain no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 6px #4a280a55) !important;
+}
+html[data-phone-dock=fan] #game #hud .phone-dock #phone-more::after {
+  inset: auto 0 -6px 0 !important;
+  width: max-content !important;
+  margin: 0 auto !important;
+  padding: 1px 8px !important;
+  border-radius: 999px !important;
+  background: #fff9e8 !important;
+  border: 1.5px solid var(--art-rim) !important;
+  font: 400 12px/15px var(--art-font-ui) !important;
+  color: var(--art-ink) !important;
+}
+html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle) {
+  width: 142px !important;
+  max-width: none !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  border-radius: 26px !important;
+  border: 2.5px solid var(--art-rim) !important;
+  background:
+    var(--art-medal) 6px center/38px 38px no-repeat,
+    var(--ph-tex),
+    var(--art-paper-strong) !important;
+  box-shadow: var(--art-plate-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle)::after {
+  inset: 0 12px 0 52px !important;
+  font: 400 16px/48px var(--art-font-ui) !important;
+  color: var(--art-ink) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3. 오른쪽 아래 원형 버튼(말 걸기·점프·공격·스킬) + 조이스틱
+   ═══════════════════════════════════════════════════════════════ */
+html[data-phone-hud] #game #touch-controls #joystick {
+  background: radial-gradient(circle, #fff9e61c 0 56%, #f4d89a38 57% 100%), #3b240b24 !important;
+  border: 2.5px solid #f7dc9ec4 !important;
+  box-shadow: inset 0 0 0 1.5px #c97b2e66, 0 6px 16px #3b200944 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-phone-hud] #game #touch-controls #stick {
+  background: radial-gradient(circle at 38% 32%, #fffef8, #f7dfaa 72%, #e6bc70 100%) !important;
+  border: 2.5px solid var(--art-rim) !important;
+  box-shadow: inset 0 2px 0 #fffef9, 0 4px 10px #4a280a55 !important;
+}
+
+html[data-phone-hud] #game #touch-controls .touch-actions {
+  gap: 12px !important;
+  align-items: center;
+}
+html[data-phone-hud] #game #touch-controls :is(#touch-talk, #touch-jump, #touch-attack) {
+  position: relative !important;
+  width: 66px !important;
+  min-width: 66px !important;
+  height: 66px !important;
+  min-height: 66px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--art-action-img) center/contain no-repeat !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: drop-shadow(0 4px 6px #4b280a55) !important;
+  transition: transform .18s var(--art-bounce), opacity .2s !important;
+}
+html[data-phone-hud] #game #touch-controls #touch-talk { --art-action-img: url('/art/hud2/talk.webp'); --art-action-cap: '말 걸기'; }
+html[data-phone-hud] #game #touch-controls #touch-jump { --art-action-img: url('/art/hud2/jump.webp'); --art-action-cap: '점프'; }
+html[data-phone-hud] #game #touch-controls #touch-attack { --art-action-img: url('/art/hud2/attack.webp'); --art-action-cap: '공격'; font-size: 0 !important; color: transparent !important; }
+html[data-phone-hud] #game #touch-controls :is(#touch-talk, #touch-jump, #touch-attack)::after {
+  content: var(--art-action-cap) !important;
+  display: block !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: -6px !important;
+  transform: translateX(-50%) !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: #fffaf0 !important;
+  border: 1.5px solid var(--art-rim) !important;
+  box-shadow: 0 2px 0 #8c4d1855 !important;
+  color: var(--art-ink) !important;
+  font: 400 12px/14px var(--art-font-ui) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+html[data-phone-hud] #game #touch-controls :is(#touch-talk, #touch-jump, #touch-attack):active {
+  transform: scale(.91) translateY(2px) !important;
+}
+
+/* 사냥 중 공격 · 스킬 · 물약 · 메뉴 버튼 */
+html[data-phone-hud] #game #hud .career-combat .career-attack {
+  width: 78px !important;
+  height: 78px !important;
+  min-width: 78px !important;
+  min-height: 78px !important;
+  border: 0 !important;
+  background: url('/art/hud2/attack.webp') center/contain no-repeat !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: drop-shadow(0 4px 7px #4b280a66) !important;
+}
+html[data-phone-hud] #game #hud .career-combat .career-attack > span:last-of-type {
+  bottom: -4px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  background: #fffaf0 !important;
+  border: 1.5px solid var(--art-rim) !important;
+  color: var(--art-ink) !important;
+  font: 400 13px/15px var(--art-font-ui) !important;
+  white-space: nowrap;
+}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill {
+  border: 2.5px solid var(--art-rim) !important;
+  border-radius: 18px !important;
+  background: var(--ph-tex), var(--art-paper-bg) !important;
+  box-shadow: var(--art-plate-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--art-ink) !important;
+}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill:not([data-cast-skill]) {
+  background:
+    url('/art/hud2/skills.webp') center 6px/34px 34px no-repeat,
+    var(--ph-tex),
+    var(--art-paper-bg) !important;
+}
+html[data-phone-hud] #game #hud .career-combat .career-combat-skill:not([data-cast-skill]) .career-empty-slot {
+  opacity: 0 !important;
+}
+html[data-phone-hud] #game #hud .career-combat .career-supply {
+  width: 52px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  border-radius: 50% !important;
+  border: 2.5px solid var(--art-rim) !important;
+  background: radial-gradient(circle at 38% 30%, #fffef7, #f4deae) !important;
+  box-shadow: 0 3px 0 var(--art-rim-dark), 0 6px 12px #3b200944 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-phone-hud] #game #hud .career-combat-menu button {
+  min-height: 50px !important;
+  height: 50px !important;
+  padding: 0 16px 0 48px !important;
+  border-radius: 25px !important;
+  font: 400 15px/1 var(--art-font-ui) !important;
+  color: var(--art-ink) !important;
+  background: var(--art-cm-img) 6px center/36px 36px no-repeat, var(--ph-tex), var(--art-paper-bg) !important;
+}
+html[data-phone-hud] #game #hud .career-combat-menu button:first-child { --art-cm-img: url('/art/hud2/home.webp'); }
+html[data-phone-hud] #game #hud .career-combat-menu button:nth-child(2) { --art-cm-img: url('/art/hud2/bag.webp'); }
+
+/* 탐험 스킬 막대(실내·마을) */
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar:not(.is-collapsed) {
+  border: 2.5px solid var(--art-rim) !important;
+  border-radius: 22px !important;
+  background: var(--ph-tex), var(--art-paper-bg) !important;
+  box-shadow: var(--art-plate-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar button {
+  border: 2px solid var(--art-rim-soft) !important;
+  border-radius: 14px !important;
+  background: #fffcf2 !important;
+}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: url('/art/hud2/skills.webp') center/contain no-repeat !important;
+  filter: var(--art-medallion-shadow);
+}
+html[data-phone-hud] #game #hud .academy-bar.career-exploration-bar .academy-toggle-button::after {
+  display: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   4. '내 성장' 시트(레벨 메달 눌렀을 때)
+   ═══════════════════════════════════════════════════════════════ */
+html[data-phone-hud] #game #hud .ph-growth {
+  padding: 16px 16px 16px 18px;
+  border-radius: 26px;
+  background:
+    url('/art/math-forest/parchment.webp') center top/100% auto repeat-y,
+    var(--art-paper-strong) !important;
+  border: 3px solid var(--art-rim) !important;
+  box-shadow: 0 5px 0 var(--art-rim-dark), 0 18px 40px #3b200955, inset 0 2px 0 #fffef9 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--art-ink);
+}
+html[data-phone-hud] #game #hud .ph-growth-title {
+  font: 700 14px/18px var(--art-font-ui);
+  color: var(--art-sub);
+}
+html[data-phone-hud] #game #hud .ph-growth-level {
+  color: var(--art-forest);
+}
+html[data-phone-hud] #game #hud .ph-growth-close {
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-phone-hud] #game #hud .ph-growth-close > img {
+  width: 48px;
+  height: 48px;
+  display: block;
+  object-fit: contain;
+  filter: var(--art-medallion-shadow);
+}
+html[data-phone-hud] #game #hud .ph-growth-bar {
+  height: 16px;
+  border-radius: 999px;
+  background: #e9d7b0;
+  border: 1.5px solid #cfa055;
+}
+html[data-phone-hud] #game #hud .ph-growth-fill {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #88c159, #4e8c3d);
+}
+html[data-phone-hud] #game #hud .ph-growth-nums {
+  font-size: 14px;
+  color: var(--art-sub);
+}
+html[data-phone-hud] #game #hud .ph-growth-remain {
+  font-size: 14px;
+}
+html[data-phone-hud] #game #hud .ph-growth-row {
+  border-top: 2px dashed #dfb873;
+  padding-top: 12px;
+}
+html[data-phone-hud] #game #hud .ph-growth-row-label {
+  font: 700 16px/22px var(--art-font-ui);
+  color: var(--art-ink);
+  gap: 8px;
+}
+html[data-phone-hud] #game #hud .ph-growth-berry-icon {
+  width: 28px;
+  height: 28px;
+}
+html[data-phone-hud] #game #hud .ph-growth-berry-icon > img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: contain;
+}
+html[data-phone-hud] #game #hud .ph-growth-row > b {
+  font-size: 20px;
+  color: var(--art-berry);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   5. 폰 가로 화면(844×390 등) 깨짐 방지
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-height: 500px) and (orientation: landscape) {
+  html[data-phone-hud] {
+    --ph-dock-h: 64px;
+  }
+  html[data-phone-dock=bar] #game #hud .phone-dock {
+    width: min(460px, calc(100vw - 260px - var(--ph-sl) - var(--ph-sr)));
+  }
+  html[data-phone-dock=bar] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #phone-more) {
+    height: 58px !important;
+    min-height: 48px !important;
+    background-size: 36px 36px !important;
+    background-position: center 3px !important;
+  }
+  html[data-phone-dock=bar] #game #hud .phone-dock button.is-active {
+    background-size: 36px 36px, auto !important;
+    background-position: center 3px, center !important;
+  }
+  html[data-phone-hud] #game #touch-controls :is(#touch-talk, #touch-jump, #touch-attack) {
+    width: 58px !important;
+    min-width: 58px !important;
+    height: 58px !important;
+    min-height: 58px !important;
+  }
+  html[data-phone-hud] #game #hud .topbar .player-card {
+    height: 58px !important;
+    transform: none !important;
+  }
+  html[data-phone-hud] #game #hud .ph-medal {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+  }
+  html[data-phone-hud] #game #hud .ph-medal > .ph-xp-ring {
+    width: 54px;
+    height: 54px;
+  }
+  html[data-phone-hud] #game #hud .ph-medal > #level {
+    width: 50px !important;
+    min-width: 50px !important;
+    height: 50px !important;
+    font-size: 17px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   6. PC 화면(1280×800 등) HUD도 같은 손그림 메달(hud2)로 통일
+   ═══════════════════════════════════════════════════════════════ */
+@media (min-width: 701px) and (min-height: 501px) {
+  #game #hud .player-card {
+    background: var(--art-paper-bg) !important;
+    border: 2.5px solid var(--art-rim) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--art-plate-shadow) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  #game #hud .player-card::after {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    left: -10px;
+    top: -12px;
+    width: 34px;
+    height: 38px;
+    background: url('/art/hud/forest-sprig.svg') center/contain no-repeat;
+    pointer-events: none;
+    z-index: 3;
+  }
+  #game #hud .player-card #level {
+    width: 52px !important;
+    min-width: 52px !important;
+    height: 52px !important;
+    padding-top: 12px !important;
+    border: 0 !important;
+    background: url('/art/hud2/level.webp') center/contain no-repeat !important;
+    box-shadow: none !important;
+    filter: var(--art-medallion-shadow);
+    color: #fffdf4 !important;
+    text-shadow: 0 1.5px 2px #103222 !important;
+  }
+  #game #hud .player-card #level::after { display: none !important; }
+  #game #hud .player-card #level::before { color: #ffe99e; font-size: 9px; top: 9px; text-shadow: 0 1px 1px #103222; }
+  #game #hud .top-actions .wallet {
+    background: var(--art-paper-bg) !important;
+    border: 2.5px solid var(--art-rim) !important;
+    border-radius: 24px !important;
+    box-shadow: var(--art-plate-shadow) !important;
+  }
+  #game #hud .wallet img {
+    content: url('/art/hud2/berry.webp') !important;
+    width: 38px !important;
+    height: 38px !important;
+    filter: var(--art-medallion-shadow) !important;
+  }
+  #game #hud .top-actions :is(#inventory, #stage-map, #settings) {
+    width: 66px !important;
+    height: 76px !important;
+    min-width: 66px !important;
+    min-height: 76px !important;
+    border: 0 !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+    background: var(--pc-medal) center 2px/54px 54px no-repeat !important;
+    filter: var(--art-medallion-shadow);
+    transition: transform .2s var(--art-bounce);
+  }
+  #game #hud .top-actions :is(#inventory, #stage-map, #settings):hover {
+    transform: translateY(-2px) scale(1.05);
+  }
+  #game #hud .top-actions #inventory { --pc-medal: url('/art/hud2/bag.webp'); }
+  #game #hud .top-actions #stage-map { --pc-medal: url('/art/hud2/map.webp'); }
+  #game #hud .top-actions #settings { --pc-medal: url('/art/hud2/settings.webp'); }
+  #game #hud .top-actions .icon-button::after {
+    bottom: 2px !important;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #fffaf0f2;
+    border: 1.5px solid var(--art-rim);
+    color: var(--art-ink) !important;
+    font: 400 13px/16px var(--art-font-ui) !important;
+    width: max-content;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+  #game #hud :is(#hud-toggle, #view-toggle, #party-open, #plaza-status, #plaza-chat-toggle)::before {
+    width: 52px !important;
+    height: 52px !important;
+    margin-left: -26px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background-size: contain !important;
+    background-position: center !important;
+    background-color: transparent !important;
+    filter: var(--art-medallion-shadow);
+  }
+  #game #hud #party-open::before { background-image: url('/art/hud2/adventure.webp') !important; }
+  #game #hud #plaza-status::before { background-image: url('/art/hud2/friends.webp') !important; }
+  #game #hud #plaza-chat-toggle::before { background-image: url('/art/hud2/chat.webp') !important; }
+  #game #hud #view-toggle::before { background-image: url('/art/hud/icon-view.webp') !important; }
+  #game #hud #hud-toggle::before { background-image: url('/art/hud/icon-collapse.webp') !important; }
+  #game #hud #hud-toggle[aria-expanded="false"]::before { background-image: url('/art/hud/icon-expand.webp') !important; transform: none !important; }
+  #game #hud :is(#hud-toggle, #view-toggle, #party-open, #plaza-status, #plaza-chat-toggle)::after {
+    top: 54px !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: #fffaf0f2 !important;
+    border: 1.5px solid var(--art-rim) !important;
+    color: var(--art-ink) !important;
+    font: 400 12px/15px var(--art-font-ui) !important;
+    text-shadow: none !important;
+    box-shadow: 0 2px 4px #4a280a2e !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   7. 창(모달·시트·팝업) 전체를 따뜻한 동화책 종이·나무·그림판으로 통일
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 기본 모달 틀: 모든 대화창을 크림 양피지 + 따뜻한 나무 테두리로 */
+#modal:not(.postbox-modal):not(.fishing-modal):not(.potion-workshop-modal):not(.donation-modal):not(.academy-modal) {
+  background: url('/art/math-forest/parchment.webp') center top/100% auto repeat-y, #fbf0d3 !important;
+  border: 3px solid var(--art-rim) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 6px 0 var(--art-rim-dark), 0 20px 44px #3b200955, inset 0 0 0 3px #fffaf0 !important;
+  color: var(--art-ink);
+}
+/* kit2 창 스킨이 적용된 모달은 양피지 프레임(window.webp)을 깨끗하게 유지 */
+#modal[data-skin],
+#modal:is(.shop-modal, .pet-shop, .potion-shop, .salon-modal, .inventory-modal, .notice-modal):not(.postbox-modal) {
+  background: transparent !important;
+  border: 16px solid transparent !important;
+  border-image: url('/art/ui-skin/kit2/window.webp') 150 fill / 50px stretch !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 620px) {
+  #modal[data-skin],
+  #modal:is(.shop-modal, .pet-shop, .potion-shop, .salon-modal, .inventory-modal, .notice-modal):not(.postbox-modal) {
+    border-width: 11px !important;
+    border-image-width: 34px !important;
+    padding: 4px !important;
+  }
+}
+
+/* 모든 모달의 닫기 버튼: 48px 이상 수채화 나무 닫기 메달(kit2/close.webp) */
+#modal .modal-heading {
+  position: relative;
+}
+#modal .modal-heading .close,
+#modal .forest-party-sheet .close,
+#modal .character-stats .status-close {
+  width: 50px !important;
+  min-width: 50px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 50% !important;
+  background: url('/art/ui-skin/kit2/close.webp') center/contain no-repeat !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  filter: var(--art-medallion-shadow);
+  transition: transform .16s var(--art-bounce);
+}
+#modal .modal-heading .close:active,
+#modal .forest-party-sheet .close:active,
+#modal .character-stats .status-close:active {
+  transform: scale(.9);
+}
+#modal .modal-heading .close > *,
+#modal .forest-party-sheet .close > *,
+#modal .character-stats .status-close > * {
+  display: none !important;
+}
+
+/* 가방·지도 창의 머리 띠 위 닫기 버튼 위치 정리 */
+#modal:has(.inventory-tabs) .modal-heading,
+#modal:has(.semester-tabs) .modal-heading {
+  position: relative;
+  min-height: 132px;
+  padding: 16px 64px 16px 16px !important;
+  border: 3px solid var(--art-rim) !important;
+  box-shadow: 0 4px 0 #8c4d1866, inset 0 1px 0 #fffef9 !important;
+}
+#modal:has(.inventory-tabs) .modal-heading .close,
+#modal:has(.semester-tabs) .modal-heading .close {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+}
+#modal:has(.inventory-tabs) .modal-heading .eyebrow,
+#modal:has(.semester-tabs) .modal-heading .eyebrow {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff6df;
+  border: 2px solid #e0a948;
+  color: #8a4f1d;
+  font: 700 13px/1.3 var(--art-font-ui);
+}
+#modal:has(.inventory-tabs) .modal-heading h2,
+#modal:has(.semester-tabs) .modal-heading h2 {
+  font-size: clamp(22px, 5.5vw, 30px) !important;
+  color: #4f2a10 !important;
+}
+
+/* 가방 창: 탭·라벨·빈 상태·버튼 크기와 선명도 보강 */
+#modal .inventory-tabs {
+  gap: 8px 6px !important;
+  margin: 12px 0 10px !important;
+}
+#modal .inventory-tabs button {
+  width: 64px !important;
+  min-width: 58px !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  font: 400 13px/15px var(--art-font-ui) !important;
+  color: var(--art-ink) !important;
+}
+#modal .inventory-tabs button::before {
+  width: 52px !important;
+  height: 52px !important;
+  box-shadow: 0 0 0 2px #d99a44, 0 3px 6px #5a341244 !important;
+}
+#modal .inventory-tabs button.active::before {
+  box-shadow: 0 0 0 3.5px #f5be3e, 0 0 12px #ffe072 !important;
+  transform: translateX(-50%) scale(1.06);
+}
+#modal .inventory-summary {
+  background: #fffaf0e8 !important;
+  border: 2px solid #dfb572 !important;
+  border-radius: 16px !important;
+  padding: 10px 14px !important;
+  color: var(--art-ink) !important;
+  font-size: 15px !important;
+}
+#modal .collection-detail {
+  background: linear-gradient(180deg, #fffdf6, #f6e7c4) !important;
+  border: 2.5px solid var(--art-rim-soft) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 3px 0 #b8844244, inset 0 1px 0 #fff !important;
+}
+#modal .collection-detail h3 {
+  font-size: 20px !important;
+  color: var(--art-ink) !important;
+}
+#modal .collection-detail p {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  color: var(--art-sub) !important;
+}
+#modal .collection-detail #collection-action,
+#modal #collection-shop {
+  min-height: 52px !important;
+  font-size: 18px !important;
+}
+#modal .collection-empty-art {
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+#modal .collection-empty-art img {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #e4b56a, 0 4px 10px #4a280a33;
+}
+
+/* 지도 창: 양피지 배경, 학기 탭, 지역 카드 글자 크기와 여백 정리 */
+#modal:has(.semester-tabs) .semester-tabs {
+  gap: 10px !important;
+  margin: 12px 0 !important;
+}
+#modal:has(.semester-tabs) .semester-tabs button {
+  min-height: 52px !important;
+  padding: 6px 14px !important;
+  border: 2.5px solid var(--art-rim-soft) !important;
+  box-shadow: 0 3px 0 #a9753844 !important;
+}
+#modal:has(.semester-tabs) .semester-tabs button::after {
+  font-size: 18px !important;
+  font-family: var(--art-font-ui) !important;
+}
+#modal:has(.semester-tabs) .semester-tabs button.active {
+  border-color: #7ca34a !important;
+  box-shadow: 0 0 0 3px #f6d16a, 0 3px 0 #5b7c3266 !important;
+}
+#modal:has(.semester-tabs) .map-continue {
+  font-size: 18px !important;
+  min-height: 58px !important;
+}
+#modal:has(.semester-tabs) .semester-heading {
+  font-size: 20px !important;
+  margin: 14px 0 8px !important;
+}
+#modal:has(.semester-tabs) .curriculum-region {
+  min-height: 82px !important;
+  padding: 16px 20px !important;
+}
+#modal:has(.semester-tabs) .curriculum-region strong {
+  font-size: 18px !important;
+}
+#modal:has(.semester-tabs) .curriculum-region small {
+  font-size: 14px !important;
+}
+#modal:has(.semester-tabs) .curriculum-region b {
+  font-size: 14px !important;
+}
+
+/* 설정 창: 배너 + 항목별 손그림 메달(화면·소리·저장·친구·교사용 코드) + 18px 가독성 */
+#modal[data-skin='settings'] .settings-scroll-tip {
+  background: #fff6df;
+  border: 1.5px solid #e0b366;
+  border-radius: 999px;
+  color: var(--art-sub);
+  font: 700 14px/1.4 var(--art-font-ui);
+  padding: 6px 14px;
+  margin-bottom: 10px;
+}
+#modal[data-skin='settings'] .settings-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px !important;
+  color: var(--art-ink) !important;
+  margin: 16px 0 10px !important;
+}
+#modal[data-skin='settings'] .settings-group h3::before {
+  content: '';
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#modal[data-skin='settings'] #settings-screen::before { background-image: url('/art/ui-skin/med/set-screen.webp'); }
+#modal[data-skin='settings'] #settings-sound::before { background-image: url('/art/ui-skin/med/set-sound.webp'); }
+#modal[data-skin='settings'] #settings-save::before { background-image: url('/art/ui-skin/med/set-account.webp'); }
+#modal[data-skin='settings'] #settings-friends::before { background-image: url('/art/hud2/friends.webp'); }
+#modal[data-skin='settings'] .settings-list > label:has(#music-toggle)::before {
+  display: none !important;
+}
+#modal[data-skin='settings'] .settings-list > label > span {
+  font-size: 18px !important;
+  line-height: 1.35 !important;
+}
+#modal[data-skin='settings'] .settings-list > label > span small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+#modal[data-skin='settings'] .settings-buttons {
+  display: grid;
+  gap: 8px;
+}
+#modal[data-skin='settings'] .settings-buttons button {
+  font-size: 16px !important;
+  min-height: 52px !important;
+}
+#modal[data-skin='settings'] .teacher-code {
+  margin-top: 16px;
+  padding: 14px !important;
+  border: 2.5px solid var(--art-rim-soft) !important;
+  border-radius: 18px !important;
+  background: #fff9e8e8 !important;
+  box-shadow: 0 3px 0 #b8844244 !important;
+}
+#modal[data-skin='settings'] .teacher-code strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 18px/1.3 var(--font-brand, 'Maplestory', sans-serif);
+  color: var(--art-ink);
+}
+#modal[data-skin='settings'] .teacher-code strong .ui-icon {
+  width: 28px;
+  height: 28px;
+}
+#modal[data-skin='settings'] .teacher-input input {
+  min-height: 48px !important;
+  font-size: 16px !important;
+}
+
+/* 친구(광장) 패널 · 광장 대화창 · 시야 고르기 팝업: 크림 종이 + 주황 나무 테두리 + 그림 메달 */
+html[data-phone-hud] #game #hud .phone-dock #view-presets:not([hidden]),
+html[data-phone-hud] #game #hud .phone-dock .plaza-panel:not([hidden]),
+#game #hud .plaza-panel:not([hidden]),
+#game #hud .plaza-chat:not([hidden]),
+#game #hud #view-presets:not([hidden]) {
+  background:
+    url('/art/math-forest/parchment.webp') center top/100% auto repeat-y,
+    var(--art-paper-strong) !important;
+  border: 3px solid var(--art-rim) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 5px 0 var(--art-rim-dark), 0 16px 32px #3b200955, inset 0 1.5px 0 #fffef9 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--art-ink) !important;
+}
+#game #hud .plaza-panel > strong,
+#game #hud .plaza-chat > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 19px/1.3 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: var(--art-ink) !important;
+}
+#game #hud .plaza-panel > strong::before {
+  content: '';
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: url('/art/hud2/friends.webp') center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#game #hud .plaza-chat > strong::before {
+  content: '';
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: url('/art/hud2/chat.webp') center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#game #hud .plaza-panel button,
+#game #hud .plaza-chat button,
+#game #hud #view-presets button {
+  min-height: 48px !important;
+  border-radius: 16px !important;
+  border: 2px solid var(--art-rim-soft) !important;
+  background: linear-gradient(180deg, #fffdf4, #f4e3bc) !important;
+  box-shadow: 0 2.5px 0 #a96d2c55 !important;
+  color: var(--art-ink) !important;
+  font: 400 16px/1.3 var(--art-font-ui) !important;
+}
+#game #hud .plaza-panel .plaza-close,
+#game #hud .plaza-chat .plaza-chat-close {
+  border-color: #d98d6c !important;
+  background: linear-gradient(180deg, #fff5ee, #f9dfd2) !important;
+  color: #8c3424 !important;
+}
+#game #hud .plaza-panel .plaza-class {
+  background: #f5f7e2 !important;
+  border: 2px solid #b8cc8e !important;
+  border-radius: 16px !important;
+}
+
+/* 친구와 모험(파티) 창: 같은 동화책 톤 + 나침반 메달 */
+#modal .forest-party-sheet .party-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--art-ink) !important;
+}
+#modal .forest-party-sheet .party-heading h2::before {
+  content: '';
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: url('/art/hud2/adventure.webp') center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#modal .forest-party-sheet .party-destination,
+#modal .forest-party-sheet .party-members li,
+#modal .forest-party-sheet .party-nearby li {
+  background: #fffaf0e8 !important;
+  border: 2px solid var(--art-rim-soft) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2.5px 0 #b8844244 !important;
+}
+#modal .forest-party-sheet .party-members .is-ready {
+  background: #eef6dc !important;
+  border-color: #87b35e !important;
+}
+
+/* 모험 허브(어디로 갈까요?) 카드: 손그림 메달(모험·집·상점) */
+#modal .destination-card {
+  background: linear-gradient(180deg, #fffcf3, #f5e5bf) !important;
+  border: 2.5px solid var(--art-rim-soft) !important;
+  box-shadow: 0 3px 0 #a96d2c44 !important;
+  color: var(--art-ink) !important;
+}
+#modal .destination-card .destination-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font-size: 0 !important;
+  background: center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#modal .destination-card .destination-icon > * { display: none !important; }
+#modal .destination-card[data-nav="explore"] .destination-icon { background-image: url('/art/hud2/adventure.webp'); }
+#modal .destination-card[data-nav="home"] .destination-icon { background-image: url('/art/hud2/home.webp'); }
+#modal .destination-card[data-nav="shops"] .destination-icon { background-image: url('/art/hud2/shop.webp'); }
+
+/* 상점·퀘스트(미션) 창 버튼과 카드 가독성 */
+#modal:is(.shop-modal, .pet-shop, .potion-shop, .salon-modal) .modal-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #4f2a10 !important;
+}
+#modal:is(.shop-modal, .pet-shop, .potion-shop, .salon-modal) .modal-heading h2::before {
+  content: '';
+  flex: none;
+  width: 42px;
+  height: 42px;
+  background: url('/art/hud2/shop.webp') center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#modal[data-skin='daily'] .modal-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#modal[data-skin='daily'] .modal-heading h2::before {
+  content: '';
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: url('/art/hud2/quest.webp') center/contain no-repeat;
+  filter: var(--art-medallion-shadow);
+}
+#modal .legal-notice section {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 16px;
+  background: #fffaf0e6;
+  border: 2px solid var(--art-rim-soft);
+}
+#modal .legal-notice section > span .ui-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-phone-hud] #game #hud :is(.ph-medal, .phone-dock button),
+  html[data-phone-hud] #game #touch-controls button,
+  #modal .modal-heading .close {
+    transition: none !important;
+  }
+}
+
+/* 12/16 보강: 레벨 카드 이름 잘림 방지, 지도 창 바로가기 칩을 크림 종이 판으로 */
+html[data-phone-hud] #game #hud .topbar .player-card {
+  height: auto !important;
+  min-height: 68px !important;
+  padding-block: 6px !important;
+  align-items: center !important;
+}
+#modal .nav-links button,
+#modal .nav-tabs button {
+  background: linear-gradient(180deg, #fffcf3, #f5e5bf) !important;
+  border: 2.5px solid var(--art-rim-soft) !important;
+  box-shadow: 0 2.5px 0 #a96d2c44 !important;
+  color: var(--art-ink) !important;
+  border-radius: 18px !important;
+  transition: transform .15s var(--art-bounce);
+}
+#modal .nav-links button:active,
+#modal .nav-tabs button:active { transform: scale(.95); }
+#modal .nav-tabs button[aria-selected="true"],
+#modal .nav-tabs button.active,
+#modal .nav-tabs button.is-active {
+  border-color: #e8a93a !important;
+  background: linear-gradient(180deg, #fff3c9, #f6d98a) !important;
+}
+/* 이전 메뉴 버튼이 숨어 있을 땐 빈 흰 막대도 감춘다 */
+#modal .modal-navigation:has(> #modal-back[hidden]) { display: none !important; }

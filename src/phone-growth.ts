@@ -7,7 +7,6 @@
 // 를 보내면 켜지고, on:false면 다시 숨어요.
 
 import { parseCount, rollValue } from './phone-hud';
-import { phoneIconSvg } from './phone-icons';
 
 export interface Growth { level: number; xp: number; need: number; pct: number; remain: number; berries: number | null }
 
@@ -33,6 +32,7 @@ export function mountGrowthSheet(hud: HTMLElement, opener: HTMLElement, hooks: {
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
   sheet.setAttribute('aria-labelledby', 'ph-growth-title');
+  const baseUrl = import.meta.env?.BASE_URL ?? './';
   sheet.innerHTML = `
     <div class="ph-growth-head">
       <div class="ph-growth-lv">
@@ -40,7 +40,7 @@ export function mountGrowthSheet(hud: HTMLElement, opener: HTMLElement, hooks: {
         <p class="ph-growth-level"><span class="ph-growth-lv-label">Lv.</span><b data-k="level" aria-hidden="true">1</b><span class="ph-sr" data-sr="level"></span></p>
       </div>
       <span class="ph-growth-burn" hidden>버닝타임 ×2</span>
-      <button type="button" class="ph-growth-close" aria-label="내 성장 닫기">${phoneIconSvg('close')}</button>
+      <button type="button" class="ph-growth-close" aria-label="내 성장 닫기"><img src="${baseUrl}art/ui-skin/kit2/close.webp" alt="" width="44" height="44" decoding="async" draggable="false"></button>
     </div>
     <div class="ph-growth-bar" role="progressbar" aria-valuemin="0">
       <i class="ph-growth-fill"></i>
@@ -52,7 +52,7 @@ export function mountGrowthSheet(hud: HTMLElement, opener: HTMLElement, hooks: {
       <span class="ph-sr" data-sr="remain"></span>
     </div>
     <div class="ph-growth-row ph-growth-berries">
-      <span class="ph-growth-row-label"><i class="ph-growth-berry-icon" aria-hidden="true">${phoneIconSvg('berry')}</i>가진 베리</span>
+      <span class="ph-growth-row-label"><i class="ph-growth-berry-icon" aria-hidden="true"><img src="${baseUrl}art/hud2/berry.webp" alt="" width="26" height="26" decoding="async" draggable="false"></i>가진 베리</span>
       <b data-k="berries" aria-hidden="true">0</b><span class="ph-sr" data-sr="berries"></span>
     </div>`;
   const scrim = document.createElement('div');
