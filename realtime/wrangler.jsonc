@@ -12,6 +12,10 @@
       {
         "name": "PARTIES",
         "class_name": "ForestParty"
+      },
+      {
+        "name": "MAILBOX",
+        "class_name": "MailboxHub"
       }
     ]
   },
@@ -26,6 +30,12 @@
       "tag": "v2-forest-party",
       "new_sqlite_classes": [
         "ForestParty"
+      ]
+    },
+    {
+      "tag": "v3-mailbox",
+      "new_sqlite_classes": [
+        "MailboxHub"
       ]
     }
   ]

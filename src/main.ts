@@ -118,6 +118,7 @@ import { buildReport, reportHtml } from './report';
 import { addBossDamage, bossOfWeek, claimBossReward, readBoss, setClassCode, syncBoss, type BossSummary } from './boss';
 import { bubbleOpen, closeBubble, greetingFor, showBubble } from './bubble';
 import { showPostbox } from './postbox-view';
+import { showPostboxHub } from './postbox-hub-view';
 import { screenSkin } from './screen-skin';
 import './screen-skin.css';
 import { postboxRewardToday } from './postbox';
@@ -687,7 +688,8 @@ function title(kicker: string, name: string) { return `<div class="modal-heading
 ($('#modal') as HTMLDialogElement).addEventListener('cancel', e => { e.preventDefault(); if (battle) exitBattle(); else closeModal(); });
 
 function openFeedback() { showFeedback(openModal, title, closeModal); }
-function openPostbox() { showPostbox({ open: openModal, close: closeModal, toast, reward: berries => {
+function openPostbox() { showPostboxHub({ open: openModal, close: closeModal, toast, state: () => state, persist: () => persist(), refresh: () => refresh(), openLetter: openPostboxLetter }); }
+function openPostboxLetter() { showPostbox({ open: openModal, close: closeModal, toast, reward: berries => {
   if (state && postboxRewardToday(localStorage)) { state.berries += berries; persist(); refresh(); toast(`✉ 편지가 숲길을 따라 날아갔어요! 오늘의 편지 선물 +${berries}베리`); }
   else toast('✉ 편지가 숲길을 따라 날아갔어요! 고마워요.'); } }); }
 
@@ -2356,7 +2358,7 @@ function combatFxTestHandle() {
   };
 }
 if ((import.meta as unknown as { env?: { DEV?: boolean; VITE_BROWSER_TEST?: string } }).env?.DEV || import.meta.env.VITE_BROWSER_TEST === '1') {
-  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openFishing, openFishMerchant, openShopStreet, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openCalendar, openStockMarket:openEnhancedStockMarket, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
+  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openPostbox, openFishing, openFishMerchant, openShopStreet, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openCalendar, openStockMarket:openEnhancedStockMarket, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
   Object.assign(window, { __berry: devApi }); void import('./dev-audit').then(module => module.installAudit(devApi as never));
 }
 
