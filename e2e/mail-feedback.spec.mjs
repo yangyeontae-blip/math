@@ -45,7 +45,7 @@ test('mail feedback: walking into the lake stays on shore without repeated rescu
 
 test('mail feedback: title bonuses and guaranteed weapon upgrades are visible and saved',async({page},info)=>{
  const s=newSave('여명친구',0,3);s.level=300;s.berries=500000;s.weapons[39]=3;s.weapon=39;
- await start(page,s);await page.locator('#inventory').click();await page.locator('[data-inventory-tab="title"]').click();await page.locator('[data-title-choice="level-300"]').click();await expect(page.locator('.title-effect')).toContainText('+15%');
+ await start(page,s);await page.locator('#inventory').click();await page.locator('[data-inventory-tab="title"]').click();await page.locator('[data-title-pick="level-300"]').click();await page.locator('[data-title-choice="level-300"]').click();await expect(page.locator('.title-effect')).toContainText('+15%');
  await page.locator('.title-wardrobe>.close').click();await page.locator('#stage-map').click();await page.locator('[data-nav="shops"]').first().click();await page.locator('[data-nav="weapon"]').click();
  await expect(page.locator('.weapon-detail')).toContainText('여명 숲지기 망치');await page.locator('#upgrade-item').click();await expect(page.locator('.weapon-detail')).toContainText('+4');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('berry-forest-save-v1')).weapons[39])).toBe(4);
