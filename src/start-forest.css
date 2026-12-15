@@ -1,163 +1,935 @@
+/* 2026-12-15 시작 화면 전면 재설계: 벚꽃 배경 위 동화책 종이 카드 · 모든 화면(360~1280·가로) 깨짐 없음 */
 #start-screen.start-layer {
-  background: radial-gradient(ellipse at 28% 16%, #ffefab88, transparent 45%),
-    url('/art/crayon/bg_spring.webp') center/cover no-repeat, #ebefce !important;
-  padding: 16px;
-  align-items: flex-start;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y pinch-zoom;
+  padding:
+    max(14px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px)) !important;
+  background:
+    radial-gradient(ellipse at 24% 14%, rgba(255, 245, 198, 0.55), transparent 46%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.12) 0%, rgba(246, 244, 218, 0.24) 100%),
+    url('/art/crayon/bg_spring.webp') center/cover no-repeat,
+    #ebefce !important;
   isolation: isolate;
 }
-#start-screen.start-layer::before { display: none }
-#start-screen .welcome-card { margin: auto; padding: 10px; row-gap: 18px }
-.forest-landscape { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
-.forest-landscape::before, .forest-landscape::after {
-  content: ''; position: absolute; width: 125%; height: 32%; bottom: -17%; left: -14%;
-  border-radius: 50% 70% 0 0; transform: rotate(5deg);
+#start-screen.start-layer::before {
+  display: none !important;
+}
+
+/* 배경 언덕·꽃잎 */
+.forest-landscape {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.forest-landscape::before,
+.forest-landscape::after {
+  content: '';
+  position: absolute;
+  width: 128%;
+  height: 30%;
+  bottom: -17%;
+  left: -14%;
+  border-radius: 50% 70% 0 0;
+  transform: rotate(4deg);
   background: url('/art/crayon/paper_grain.webp') repeat, #adc967;
-  background-blend-mode: multiply; box-shadow: 0 -4px #f6ed9f88;
+  background-blend-mode: multiply;
+  box-shadow: 0 -4px rgba(246, 237, 159, 0.55);
 }
 .forest-landscape::after {
-  bottom: -20%; transform: rotate(-6deg); background-color: #72a877;
-  box-shadow: 0 -5px #cedf8688;
+  bottom: -20%;
+  transform: rotate(-5deg);
+  background-color: #6ea574;
+  box-shadow: 0 -5px rgba(206, 223, 134, 0.55);
 }
 .forest-landscape i {
-  position: absolute; width: 7px; height: 7px; background: #fffed0;
-  border-radius: 50%; box-shadow: 0 0 9px 3px #fff087;
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fffed0;
+  border-radius: 50%;
+  box-shadow: 0 0 9px 3px #fff087;
 }
 .forest-landscape i:nth-child(odd) {
-  width: 15px; height: 9px; border-radius: 90% 10% 85% 15%;
-  background: linear-gradient(40deg,#f69283,#fff1da); box-shadow: 0 2px 2px #974e3822;
+  width: 14px;
+  height: 9px;
+  border-radius: 90% 10% 85% 15%;
+  background: linear-gradient(40deg, #f69283, #fff1da);
+  box-shadow: 0 2px 2px rgba(151, 78, 56, 0.14);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #start-screen:not(.still-forest) .forest-landscape i { animation: forest-float 8s ease-in-out infinite alternate }
-  #start-screen:not(.still-forest) .forest-landscape::after { animation: meadow 14s ease-in-out infinite alternate }
+  #start-screen:not(.still-forest) .forest-landscape i {
+    animation: forest-float 8s ease-in-out infinite alternate;
+  }
+  #start-screen:not(.still-forest) .forest-landscape::after {
+    animation: meadow 14s ease-in-out infinite alternate;
+  }
 }
-@keyframes forest-float { to { transform: translate(24px,-60px) rotate(155deg) } }
-@keyframes meadow { to { transform: translateX(2%) rotate(-6deg) } }
+@keyframes forest-float { to { transform: translate(22px, -54px) rotate(148deg); } }
+@keyframes meadow { to { transform: translateX(2%) rotate(-5deg); } }
 
-#start-screen .start-story { align-items: center; padding: 0; text-align: center }
+/* 전체 컨테이너: PC 2열 / 모바일 1열 */
+#start-screen .welcome-card {
+  position: relative;
+  z-index: 1;
+  width: min(1060px, 100%);
+  max-width: 100%;
+  min-width: 0;
+  margin: auto;
+  padding: 4px 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 444px) !important;
+  gap: 18px 34px !important;
+  align-items: center !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* 상단 소식 버튼(리본 대신 작고 깔끔한 알림 버튼) + 그래픽 경고 */
+#start-screen .start-topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+#start-screen .start-notice-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 16px 6px 10px !important;
+  border-radius: 999px !important;
+  border: 2px solid #c7984e !important;
+  border-image: none !important;
+  background: linear-gradient(180deg, #fffef7, #f9eccb) !important;
+  color: #4f3112 !important;
+  font: 700 18px/1.2 var(--font-brand, 'Maplestory', sans-serif) !important;
+  box-shadow: 0 4px 0 rgba(154, 108, 44, 0.28), 0 6px 14px rgba(68, 45, 18, 0.16) !important;
+  cursor: pointer;
+}
+#start-screen .start-notice-pill img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+#start-screen .start-notice-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #d64545;
+  border: 2.5px solid #fffdf5;
+  box-shadow: 0 2px 4px rgba(150, 24, 24, 0.35);
+}
+#start-screen .start-notice-dot[hidden] { display: none !important; }
+#start-screen .start-ribbon:not([hidden]) {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #ffead8;
+  color: #5a3418;
+  border: 2px solid #c8874e;
+  border-radius: 18px;
+  font: 600 18px/1.4 var(--font-body, sans-serif);
+  word-break: keep-all;
+}
+#start-screen .start-ribbon button {
+  min-height: 48px;
+  padding: 8px 16px;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* 왼쪽(모바일 상단) 로고 + 한 줄 소개 + 날씨 */
+#start-screen :is(.start-wordmark, .start-story .eyebrow, .start-trail, .start-story-note) {
+  display: none !important;
+}
+#start-screen .start-story {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 14px !important;
+  padding: 8px 4px !important;
+  border: 0 !important;
+  min-width: 0;
+}
+#start-screen .start-story::before { display: none !important; }
+
+#start-screen .start-brand-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+}
 #start-screen .start-berry {
-  width: clamp(110px,12vw,160px); margin: 0 0 -5px;
-  filter: drop-shadow(2px 3px 0 #fff9da) drop-shadow(0 5px 4px #764c3666);
+  display: block;
+  width: clamp(86px, 9.5vw, 112px) !important;
+  height: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  filter: drop-shadow(0 6px 12px rgba(96, 56, 24, 0.24));
 }
 #start-screen .welcome-card h1 {
-  position: relative; margin: 0; line-height: 1.12; white-space: nowrap;
-  font-size: min(6.6vw,80px) !important; color: #285d40 !important;
-  -webkit-text-stroke: .115em #fff9dc; paint-order: stroke fill;
-  text-shadow: 1px 1px #fff9dc, -1px 2px #fff7cf !important;
-  filter: url(#crayon-edge) drop-shadow(0 3px 0 #af793d) drop-shadow(0 5px 4px #78432b40);
-  transform: rotate(-3deg);
+  position: relative;
+  margin: 0 !important;
+  padding: 0 6px;
+  line-height: 1.12 !important;
+  white-space: normal !important;
+  word-break: keep-all;
+  font-family: var(--font-brand, 'Maplestory', sans-serif) !important;
+  font-weight: 700 !important;
+  font-size: clamp(46px, 5vw, 68px) !important;
+  letter-spacing: -0.02em !important;
+  color: #245b3e !important;
+  -webkit-text-stroke: 0.11em #fff9e4;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #b88440, 0 7px 14px rgba(74, 46, 20, 0.24) !important;
+  filter: none !important;
+  transform: none !important;
 }
-#start-screen.still-forest h1 { filter: drop-shadow(0 3px 0 #af793d) }
-#start-screen h1 b { color: #bd4038; font: inherit; paint-order: stroke fill }
+#start-screen h1 b {
+  color: #be3b34;
+  font: inherit;
+  paint-order: stroke fill;
+}
 #start-screen .welcome-card h1 span {
-  color: #80401d !important; font-size: 1em !important; paint-order: stroke fill;
+  display: block !important;
+  margin: 2px 0 0 !important;
+  color: #77401a !important;
+  font-size: 0.92em !important;
+  paint-order: stroke fill;
 }
-#start-screen h1::before, #start-screen h1::after {
-  content: ''; position: absolute; right: -.23em; top: -.18em;
-  width: .41em; height: .24em; border-radius: 90% 0;
-  background: linear-gradient(150deg,#9bc755 48%,#568742 50%);
-  box-shadow: 0 0 0 .04em #fff9dc; transform: rotate(-12deg);
-}
-#start-screen h1::after { right: .14em; top: -.28em; transform: rotate(80deg) scale(.78) }
-#start-screen .start-story .intro, #start-screen .start-world-caption {
-  color: #50371f; background: #fff9e8ef !important; border-radius: 22px;
-  padding: 8px 15px; font-size: clamp(15px,1.6vw,21px); margin-top: 24px;
-}
-#start-screen .start-world-caption { font-size: 14px; margin-top: 10px }
-#start-screen :is(.start-departure,.returning-adventure) {
-  border: 2px solid #af782e !important; border-image: none !important;
-  border-radius: 28px; padding: 22px;
-  background: linear-gradient(145deg,#fffef6fa,#fff8e4f5) !important;
-  box-shadow: inset 0 0 0 4px #fffceb,inset 0 0 0 5px #e1bb6c,
-    0 4px 0 #8f6226,0 14px 25px #503a2240 !important;
-}
-#start-screen .departure-kicker h2 { display: flex; align-items: center; gap: 6px; color: #315c42 }
-#start-screen .departure-kicker h2::before {
-  content: ''; width: 34px; height: 32px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 32'%3E%3Cg fill='%23537b4e'%3E%3Cpath id='l' d='M17 29Q7 29 4 22Q11 22 17 29M10 24Q1 22 1 14Q7 16 10 24M6 17Q0 11 5 6Q8 11 6 17M7 11Q6 4 13 2Q12 8 7 11'/%3E%3Cuse href='%23l' transform='translate(36) scale(-1 1)'/%3E%3C/g%3E%3Cpath fill='%23e7a832' stroke='%23a16820' d='M18 5L20 11L26 12L22 16L23 22L18 19L13 22L14 16L10 12L16 11Z'/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#start-screen :is(.save-note,.departure-kicker>span,.character-stage-label,.selected-character-info small) { color: #536044 }
-#start-screen .character-stage { background: radial-gradient(circle at 25% 38%,#fffbd5,#e3f0d4 55%,#f3f5de); border-color: #c2ce98 }
-#start-screen :is(#new-game,#continue).primary {
-  border: 2px solid #94601b !important; border-image: none !important; border-radius: 99px !important;
-  background: linear-gradient(115deg, transparent 20%,#fff9c76e 32%, transparent 45%),
-    linear-gradient(#fff5ad,#f9cd63 48%,#efb442 51%,#ffdc80) !important;
-  box-shadow: inset 0 0 0 2px #fff5b6,inset 0 0 0 3px #c28a2e,0 4px #926027,0 7px 9px #7e4c2526 !important;
-  color: #55300c !important; text-shadow: 0 1px #fff2ae !important; min-height: 54px;
-}
-#start-screen :is(#new-game,#continue).primary::before { content: '✦'; margin-right: 8px; color: #895114 }
-#start-screen :is(#new-game,#continue).primary:active { transform: translateY(2px) }
-#start-screen .welcome-card .start-support {
-  background: #fff9e9 !important; padding: 4px 16px; border-radius: 20px; justify-content: space-evenly;
-  box-shadow: 0 3px 8px #473b2133;
-}
-#start-screen .start-tools { justify-content: center }
-#start-screen .welcome-card .start-support button { color: #384b31 !important; opacity: 1 }
-#start-screen .start-support button:hover { text-decoration: underline }
-#start-screen .start-tools .ui-icon { color: #537043 }
-.frame-hint {
-  position: fixed; z-index: 1000; bottom: max(12px,env(safe-area-inset-bottom)); left: 50%;
-  transform: translateX(-50%); width: max-content; max-width: 96vw; display: flex; align-items: center;
-  padding: 10px 12px; border-radius: 20px; border: 2px solid #cca458; background: #fff9e9;
-  color: #34482b; box-shadow: 0 5px 18px #44382744; font: 16px/1.5 var(--font-body);
-}
-.frame-hint button { padding: 5px 9px; min-height: 40px; background: #336045; color: white; border-radius: 14px; font-size: 16px }
-.frame-hint > button { min-width: 40px; background: transparent; color: #384b31; font-size: 24px; box-shadow: none }
-@media (max-width: 800px) {
-  #start-screen.start-layer { padding: 12px }
-  #start-screen .welcome-card { padding: 2px; gap: 14px }
-  #start-screen .start-story { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 6px }
-  #start-screen .start-berry { width: 78px; margin: 0 }
-  #start-screen .welcome-card h1 { font-size: clamp(28px,8.6vw,40px) !important }
-  #start-screen .welcome-card h1 br { display: none }
-  #start-screen .start-world-caption { grid-column: 1/-1 }
-  #start-screen .welcome-card h1 span { display: block; margin-left: 0 }
-  #start-screen .start-story .intro { grid-column: 1/-1; margin: 6px 0 0; padding: 4px 12px }
-  #start-screen :is(.start-departure,.returning-adventure) { padding: 16px }
-  #start-screen .departure-kicker h2 { font-size: 18px }
-  #start-screen .departure-kicker h2::before { width: 26px; height: 26px }
-  #start-screen .welcome-card .start-support { padding: 5px }
-  #start-screen .start-tools { gap: 0 9px }
-}
-@media (min-width: 801px) and (max-height: 520px) {
-  #start-screen .start-story { position: sticky; top: 0; align-self: start }
-  #start-screen .start-berry { width: 92px }
-  #start-screen .welcome-card h1 { font-size: 45px !important }
-  #start-screen .start-story .intro { margin-top: 14px }
-  #start-screen .start-world-caption { display: none }
+#start-screen .welcome-card h1::before,
+#start-screen .welcome-card h1::after {
+  display: none !important;
 }
 
-#start-screen .start-ribbon:not([hidden]) {
-  grid-column: 1/-1;
+#start-screen .start-story .intro {
+  margin: 0 !important;
+  padding: 10px 20px !important;
+  max-width: 100%;
+  border-radius: 999px !important;
+  background: rgba(255, 252, 239, 0.94) !important;
+  border: 2px solid rgba(202, 158, 86, 0.65);
+  box-shadow: 0 4px 12px rgba(68, 45, 18, 0.12);
+  font: 700 20px/1.35 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: #4f3518 !important;
+  word-break: keep-all;
+}
+
+#start-screen .start-world-caption {
+  display: inline-flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0 !important;
+  padding: 10px 18px !important;
+  max-width: 100%;
+  border-radius: 20px !important;
+  background: rgba(255, 252, 240, 0.92) !important;
+  border: 1.5px solid rgba(196, 157, 94, 0.5) !important;
+  box-shadow: 0 4px 12px rgba(68, 45, 18, 0.1) !important;
+  color: #47573a !important;
+  font: 600 18px/1.4 var(--font-body, sans-serif) !important;
+  word-break: keep-all;
+}
+#start-screen .start-world-caption .weather-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#start-screen .start-world-caption small {
+  display: block !important;
+  margin: 2px 0 0 !important;
+  font-size: 16px !important;
+  color: #5e6d50 !important;
+}
+
+/* 오른쪽(모바일 중앙) 동화책 종이 카드 */
+#start-screen .start-actions {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#start-screen :is(.returning-adventure, .start-departure) {
+  position: relative;
+  border: 2.5px solid #be8d42 !important;
+  border-image: none !important;
+  border-radius: 30px !important;
+  padding: 20px 22px 22px !important;
+  background:
+    url('/art/crayon/paper_grain.webp') repeat,
+    linear-gradient(168deg, rgba(255, 254, 248, 0.98) 0%, rgba(252, 244, 223, 0.97) 100%) !important;
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    inset 0 0 0 4px #fffdf3,
+    inset 0 0 0 5.5px #e6c684,
+    0 6px 0 rgba(154, 108, 44, 0.34),
+    0 18px 36px rgba(64, 42, 16, 0.24) !important;
+  filter: none !important;
+  color: #3c2a17;
+}
+
+/* 이어하기 카드 위계: 라벨 → 캐릭터 무대 → 이름/레벨 → 큰 '이어서 놀기' 버튼 */
+#start-screen .returning-adventure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#start-screen .returning-heading {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 4px 10px;
-  background: #fff4cf;
-  color: #583b1c;
-  border: 2px solid #bd8747;
-  border-radius: 18px;
-  box-shadow: 0 3px 0 #805a3033;
-  line-height: 1.5;
+  font: 700 18px/1.3 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: #6b4b22 !important;
+}
+#start-screen .returning-heading .ui-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 0;
+}
+#start-screen .returning-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#start-screen .returning-character-stage {
+  position: relative;
+  width: 100%;
+  height: 210px !important;
+  margin: 0 !important;
+  border-radius: 22px !important;
+  border: 2px solid #d5dfb8 !important;
+  background:
+    radial-gradient(ellipse at 50% 34%, #fffef4 0%, #eef6e0 62%, #e0edd0 100%) !important;
+  box-shadow: inset 0 2px 10px rgba(96, 128, 76, 0.12) !important;
+  overflow: hidden;
+}
+#start-screen .returning-character-stage::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: 144px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(132, 168, 106, 0.36), rgba(132, 168, 106, 0.08) 72%, transparent 100%);
+  pointer-events: none;
+}
+#start-screen .returning-character-stage::after {
+  display: none !important;
+}
+#start-screen #returning-avatar {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+#start-screen #returning-avatar canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y pinch-zoom;
+}
+#start-screen .returning-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+#start-screen .returning-player {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  width: 100%;
+}
+#start-screen .returning-player strong {
+  font: 700 26px/1.25 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: #27583c !important;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#start-screen .returning-player span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #eff5df;
+  border: 1.5px solid #c5d6a6;
+  font: 700 18px/1.25 var(--font-body, sans-serif) !important;
+  font-variant-numeric: tabular-nums;
+  color: #46613e !important;
+}
+
+/* 주요 출발 버튼('이어서 놀기' / '모험 시작') — 진초록 고대비 5.3:1+ */
+#start-screen :is(#continue, #new-game).primary {
+  width: 100%;
+  min-height: 58px !important;
+  padding: 12px 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+  border: 2px solid #225437 !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  background:
+    linear-gradient(180deg, #4f9460 0%, #317049 56%, #28613d 100%) !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 236, 0.34),
+    0 5px 0 #1d492e,
+    0 10px 18px rgba(26, 68, 42, 0.24) !important;
+  color: #fffef5 !important;
+  font: 700 21px/1.2 var(--font-brand, 'Maplestory', sans-serif) !important;
+  text-shadow: 0 1px 0 rgba(16, 46, 26, 0.45) !important;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  margin: 0 !important;
+}
+#start-screen :is(#continue, #new-game).primary::before {
+  content: '' !important;
+  display: none !important;
+}
+#start-screen :is(#continue, #new-game).primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+#start-screen :is(#continue, #new-game).primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 236, 0.28), 0 3px 0 #1d492e !important;
+}
+#start-screen :is(#continue, #new-game).primary:focus-visible {
+  outline: 3px solid #f4c150;
+  outline-offset: 3px;
+}
+
+/* '새로운 모험 만들기' 접기/펼치기 버튼 */
+#start-screen .start-new-adventure {
+  min-width: 0;
+  width: 100%;
+}
+#start-screen .start-new-adventure > summary {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 20px !important;
+  border: 2px solid #cda057 !important;
+  border-image: none !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #fffdf6, #f8ebd0) !important;
+  box-shadow: 0 4px 0 rgba(164, 118, 52, 0.26), 0 8px 16px rgba(68, 45, 18, 0.14) !important;
+  color: #4f3518 !important;
+  font: 700 18px/1.25 var(--font-brand, 'Maplestory', sans-serif) !important;
+  cursor: pointer;
+}
+#start-screen .start-new-adventure[data-has-save=false] > summary {
+  display: none !important;
+}
+#start-screen .start-new-adventure > summary .ui-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+#start-screen .start-new-adventure > summary > span:last-child {
+  margin-left: auto;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* 새 모험 만들기 카드 내부 */
+#start-screen .departure-kicker {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1.5px dashed #dac496 !important;
+}
+#start-screen .departure-kicker h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 700 22px/1.2 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: #27583c !important;
+}
+#start-screen .departure-kicker h2::before {
+  content: '';
+  width: 28px;
+  height: 26px;
+  flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 32'%3E%3Cg fill='%23537b4e'%3E%3Cpath id='l' d='M17 29Q7 29 4 22Q11 22 17 29M10 24Q1 22 1 14Q7 16 10 24M6 17Q0 11 5 6Q8 11 6 17M7 11Q6 4 13 2Q12 8 7 11'/%3E%3Cuse href='%23l' transform='translate(36) scale(-1 1)'/%3E%3C/g%3E%3Cpath fill='%23e7a832' stroke='%23a16820' d='M18 5L20 11L26 12L22 16L23 22L18 19L13 22L14 16L10 12L16 11Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#start-screen .departure-kicker > span {
+  font: 600 18px/1.3 var(--font-body, sans-serif) !important;
+  color: #5b4d38 !important;
+}
+#start-screen .character-selection {
+  margin-bottom: 14px !important;
+}
+#start-screen .character-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  min-height: 152px !important;
+  padding: 0 12px 0 0 !important;
+  margin-bottom: 10px !important;
+  border-radius: 20px !important;
+  border: 2px solid #d5dfb8 !important;
+  background: radial-gradient(circle at 28% 36%, #fffef3, #eaf4dc 62%, #dfebd0) !important;
+  overflow: hidden;
+}
+#start-screen .character-stage::after { display: none !important; }
+#start-screen .character-stage .start-avatar {
+  width: 100%;
+  height: 152px !important;
+  min-height: 152px !important;
+  background: none !important;
+  border: 0 !important;
+}
+#start-screen .start-avatar canvas {
+  touch-action: pan-y pinch-zoom;
+}
+#start-screen .selected-character-info {
+  padding: 10px 0 !important;
+  text-align: left;
+}
+#start-screen .character-stage-label {
+  display: block;
+  font: 600 16px/1.2 var(--font-body, sans-serif) !important;
+  color: #5a6a4c !important;
+}
+#start-screen .selected-character-info > strong {
+  display: block;
+  margin: 4px 0 !important;
+  font: 700 24px/1.2 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: #27583c !important;
+}
+#start-screen .selected-character-info > p {
+  margin: 0 0 6px !important;
+  font: 500 16px/1.4 var(--font-body, sans-serif) !important;
+  color: #4f5e44 !important;
   word-break: keep-all;
 }
-#start-screen .start-ribbon button { min-height: 44px; flex-shrink: 0 }
-#start-screen #move-ribbon button { background: transparent; color: inherit; box-shadow: none; border: none; padding: 6px }
-#start-screen #move-guide { flex: 1; line-height: 1.5; white-space: normal; word-break: keep-all }
-#start-screen #move-close { width: 44px; font-size: 24px }
-#start-screen #forest-warning { background: #ffead8; padding: 12px }
-.move-steps li { margin-bottom: 12px; line-height: 1.6; word-break: keep-all }
-#start-screen .start-friend-picture { display: block; width: 100%; height: 100%; object-fit: contain }
-@media (max-width: 800px) {
-  #start-screen.start-layer {
-    overflow-y: auto;
-    touch-action: pan-y pinch-zoom;
-    max-height: 100dvh;
-    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  }
-  #start-screen .welcome-card { min-width: 0; height: auto; max-height: none }
-  #start-screen .welcome-card .start-support { padding-bottom: 16px }
+#start-screen .selected-character-info > small {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 254, 245, 0.85);
+  border: 1px solid #d3e1c2;
+  font: 500 14px/1.35 var(--font-body, sans-serif) !important;
+  color: #546348 !important;
 }
-@media (max-width: 800px) {
-  #start-screen .start-avatar canvas { touch-action: pan-y pinch-zoom }
+
+#start-screen .character-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px !important;
+}
+#start-screen .character-choice {
+  min-height: 80px !important;
+  padding: 6px 4px !important;
+  border-radius: 16px !important;
+  border: 2px solid #dfd3bc !important;
+}
+#start-screen .character-choice[aria-pressed=true] {
+  border-color: #2f6c47 !important;
+  background: linear-gradient(#f8fff2, #dfeed6) !important;
+  color: #235337 !important;
+}
+#start-screen .character-choice-name {
+  font: 700 16px/1.2 var(--font-brand, 'Maplestory', sans-serif) !important;
+}
+
+#start-screen .start-personalize {
+  border-top: 1.5px dashed #dac496 !important;
+  padding-top: 12px !important;
+}
+#start-screen .start-personalize .name-label {
+  display: block;
+  margin: 0 0 6px !important;
+  font: 700 18px/1.3 var(--font-brand, 'Maplestory', sans-serif) !important;
+  color: #44331d !important;
+}
+#start-screen .start-personalize .grade-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px !important;
+  margin-bottom: 12px !important;
+}
+#start-screen .start-personalize .grade-picker button {
+  min-height: 48px !important;
+  padding: 4px 2px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid #d4c8aa !important;
+  background: #fffdf5 !important;
+  color: #4a5a42 !important;
+  font: 700 18px/1.1 var(--font-brand, 'Maplestory', sans-serif) !important;
+}
+#start-screen .start-personalize .grade-picker small {
+  display: block;
+  font-size: 12px !important;
+  font-family: var(--font-body, sans-serif);
+}
+#start-screen .start-personalize .grade-picker button.selected {
+  background: #e2f1d9 !important;
+  border-color: #2f6c47 !important;
+  color: #205236 !important;
+  box-shadow: inset 0 0 0 1px #2f6c47 !important;
+}
+#start-screen .start-personalize #nickname-input {
+  width: 100%;
+  min-height: 50px !important;
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  border: 2px solid #cfbc94 !important;
+  background: #fffef9 !important;
+  font: 600 18px/1.3 var(--font-body, sans-serif) !important;
+  color: #362715 !important;
+  margin-bottom: 12px;
+}
+#start-screen .start-personalize #nickname-input:focus {
+  outline: 3px solid rgba(47, 108, 71, 0.35);
+  border-color: #2f6c47 !important;
+}
+#start-screen .start-departure .save-note {
+  display: block;
+  margin: 10px 0 0 !important;
+  text-align: center !important;
+  font: 500 15px/1.4 var(--font-body, sans-serif) !important;
+  color: #5e6a50 !important;
+}
+#start-screen .start-save-warning:not(:empty) {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff3d2;
+  border: 2px solid #d8a750;
+  color: #5d3e14;
+  font: 600 18px/1.45 var(--font-body, sans-serif);
+}
+#start-screen .start-friend-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 하단 보조 링크 바 */
+#start-screen .welcome-card .start-support {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 16px !important;
+  padding: 6px 18px !important;
+  border-radius: 22px !important;
+  background: rgba(255, 252, 241, 0.94) !important;
+  border: 1.5px solid rgba(196, 151, 78, 0.48) !important;
+  box-shadow: 0 6px 18px rgba(68, 45, 18, 0.14) !important;
+}
+#start-screen .start-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px !important;
+}
+#start-screen .welcome-card .start-support button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  min-height: 48px !important;
+  padding: 6px 8px !important;
+  background: none !important;
+  border: 0 !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  color: #364b2f !important;
+  font: 700 18px/1.25 var(--font-body, sans-serif) !important;
+  opacity: 1 !important;
+  cursor: pointer;
+}
+#start-screen .welcome-card .start-support .legal-link {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #53634a !important;
+}
+#start-screen .start-tools .ui-icon {
+  width: 22px !important;
+  height: 22px !important;
+  flex: none !important;
+  margin: 0 !important;
+}
+#start-screen .start-support button:hover {
+  text-decoration: underline;
+}
+
+/* iframe 안내 막대 */
+.frame-hint {
+  position: fixed;
+  z-index: 1000;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 2px solid #cca458;
+  background: #fff9e9;
+  color: #34482b;
+  box-shadow: 0 5px 18px rgba(68, 56, 39, 0.27);
+  font: 18px/1.45 var(--font-body, sans-serif);
+}
+.frame-hint button {
+  padding: 6px 12px;
+  min-height: 48px;
+  background: #2f6c47;
+  color: #fffef5;
+  border-radius: 14px;
+  font-size: 18px;
+}
+.frame-hint > button {
+  min-width: 48px;
+  background: transparent;
+  color: #384b31;
+  font-size: 24px;
+  box-shadow: none;
+}
+
+/* ── 모바일 세로 (360×740 / 390×844 / 430×932 등 <= 860px) ── */
+@media (max-width: 860px) {
+  #start-screen.start-layer {
+    justify-content: flex-start;
+    padding:
+      max(10px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(22px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px)) !important;
+  }
+  #start-screen .welcome-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: min(440px, 100%) !important;
+    gap: 10px !important;
+    margin: 0 auto !important;
+  }
+  #start-screen .start-topbar {
+    justify-content: flex-end;
+    margin-bottom: -4px;
+  }
+  #start-screen .start-story {
+    gap: 8px !important;
+    padding: 0 !important;
+  }
+  #start-screen .start-brand-lockup {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  #start-screen .start-berry {
+    width: 64px !important;
+    flex: none;
+  }
+  #start-screen .welcome-card h1 {
+    font-size: clamp(30px, 8.2vw, 38px) !important;
+    text-align: left;
+    padding: 0;
+  }
+  #start-screen .start-story .intro {
+    font-size: 18px !important;
+    padding: 7px 14px !important;
+  }
+  #start-screen .start-world-caption {
+    font-size: 16px !important;
+    padding: 7px 14px !important;
+  }
+  #start-screen .start-world-caption small {
+    display: none !important;
+  }
+  #start-screen :is(.returning-adventure, .start-departure) {
+    padding: 16px 16px 18px !important;
+    border-radius: 26px !important;
+  }
+  #start-screen .returning-character-stage {
+    height: 176px !important;
+  }
+  #start-screen .returning-player strong {
+    font-size: 24px !important;
+  }
+  #start-screen .welcome-card .start-support {
+    justify-content: center !important;
+    padding: 8px 12px !important;
+    gap: 2px 10px !important;
+  }
+  #start-screen .start-tools {
+    gap: 2px 10px !important;
+  }
+  #start-screen .welcome-card .start-support button {
+    font-size: 18px !important;
+    padding: 6px 6px !important;
+  }
+  #start-screen .welcome-card .start-support .legal-link {
+    font-size: 15px !important;
+  }
+}
+
+/* 아주 작은 폰 세로 (360×740 등 높이 <= 760px): 한 화면에 이어서 놀기까지 여유 있게 */
+@media (max-width: 400px) and (max-height: 760px) {
+  #start-screen .welcome-card { gap: 8px !important; }
+  #start-screen .start-berry { width: 54px !important; }
+  #start-screen .welcome-card h1 { font-size: 29px !important; }
+  #start-screen .start-story .intro { font-size: 18px !important; padding: 6px 12px !important; }
+  #start-screen .start-world-caption { padding: 5px 12px !important; font-size: 15px !important; }
+  #start-screen .returning-adventure { padding: 13px 14px 14px !important; gap: 9px; }
+  #start-screen .returning-character-stage { height: 148px !important; }
+  #start-screen .returning-player strong { font-size: 22px !important; }
+  #start-screen :is(#continue, #new-game).primary { min-height: 54px !important; font-size: 20px !important; }
+  #start-screen .start-departure { padding: 14px !important; }
+  #start-screen .character-stage { min-height: 126px !important; }
+  #start-screen .character-stage .start-avatar { height: 126px !important; min-height: 126px !important; }
+}
+
+/* ── 폰 가로 화면 (844×390 등 높이 <= 500px, 가로 >= 600px) ── */
+@media (min-width: 600px) and (max-height: 500px) {
+  #start-screen.start-layer {
+    justify-content: flex-start;
+    padding:
+      max(8px, env(safe-area-inset-top, 0px))
+      max(14px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px)) !important;
+  }
+  #start-screen .welcome-card {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr) !important;
+    width: min(820px, 100%) !important;
+    gap: 8px 18px !important;
+    align-items: center !important;
+  }
+  #start-screen .start-topbar {
+    margin-bottom: -6px;
+  }
+  #start-screen .start-notice-pill {
+    min-height: 48px;
+    padding: 4px 14px 4px 8px !important;
+  }
+  #start-screen .start-story {
+    gap: 8px !important;
+    align-self: center;
+  }
+  #start-screen .start-brand-lockup {
+    flex-direction: column;
+    gap: 6px;
+  }
+  #start-screen .start-berry {
+    width: 60px !important;
+  }
+  #start-screen .welcome-card h1 {
+    font-size: 34px !important;
+    text-align: center;
+  }
+  #start-screen .start-story .intro {
+    font-size: 18px !important;
+    padding: 6px 12px !important;
+  }
+  #start-screen .start-world-caption {
+    display: none !important;
+  }
+  /* 가로 화면 이어하기 카드: 캐릭터 왼쪽 + 이름/버튼 오른쪽으로 배치해 390px 높이에 쏙! */
+  #start-screen .returning-adventure {
+    padding: 12px 14px !important;
+    border-radius: 24px !important;
+    gap: 8px;
+  }
+  #start-screen .returning-heading {
+    justify-content: flex-start;
+    font-size: 18px !important;
+  }
+  #start-screen .returning-stage-wrap {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  #start-screen .returning-character-stage {
+    height: 146px !important;
+    border-radius: 18px !important;
+  }
+  #start-screen .returning-meta {
+    align-items: stretch;
+    gap: 10px;
+  }
+  #start-screen .returning-player {
+    align-items: flex-start !important;
+  }
+  #start-screen .returning-player strong {
+    font-size: 22px !important;
+    text-align: left;
+  }
+  #start-screen :is(#continue, #new-game).primary {
+    min-height: 52px !important;
+    font-size: 20px !important;
+  }
+  #start-screen .start-new-adventure > summary {
+    min-height: 48px;
+    padding: 6px 16px !important;
+  }
+  #start-screen .welcome-card .start-support {
+    padding: 4px 12px !important;
+    gap: 4px 12px !important;
+  }
+  #start-screen .welcome-card .start-support button {
+    min-height: 48px !important;
+    font-size: 16px !important;
+  }
 }
