@@ -1,14 +1,14 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { PAL, ramp } from '../equipment-style';
-import { applyCharacterMotion } from '../character-motion';
+import { PAL, softRamp } from '../equipment-style';
+import { applyCharacterMotion, type CharacterEmote, type CharacterExpression } from '../character-motion';
 
 /**
- * 베리숲 2.0 캐릭터 리마스터: 손으로 빚은 인형.
- * - 얼굴: 매끈한 머리, 수채 볼 터치, 앞머리 그림자, 캐릭터별 눈동자 색, 부드러운 눈썹
- * - 의상: 옷깃·부푼 소매·소맷단·주름 옷자락·바느질, 등급이 오를수록 리본·어깨 망토·두 겹 옷자락
- * 장비 id·광장 통신·저장 형식은 건드리지 않고, 기존 모델 위에 덧입혀요.
- * AVATAR_ART를 false로 두면 이전 조립 방식 그대로 돌아가요(설계서 4-5 avatarArt).
+ * 베리숲 2.0 캐릭터 리마스터 (AA급 동화 손그림 업그레이드):
+ * - 얼굴: Vertex 손그림 고해상 표정 텍스처(기본 4캐릭터 + 깜빡임·기쁨·슬픔 표정 전환),
+ *         매끈한 3등신 인형 머리, 앞머리 그림자, 수채 볼터치
+ * - 머리카락·옷·피부: 손그림 붓결/직조/수채 텍스처 + 부드러운 동화 톤 셰이딩(softRamp) + 따뜻한 갈색 윤곽선
+ * - 장비 id·광장 통신·저장 형식·기존 테스트 계약을 모두 유지합니다.
  */
 export const AVATAR_ART = true;
 
@@ -22,18 +22,126 @@ const PLEATED = new Set(['armor', 'suit', 'ranger', 'samurai', 'tunic', 'overall
 const GOLD = 0xf2be58, CREAM = 0xfff6e6;
 /** 인형 비율: 목(y=1.0)을 축으로 머리·머리카락·얼굴·모자를 키워요. 몸·팔·무기 자리는 그대로예요. */
 export const DOLL_HEAD = { scale: 1.22, pivotY: 1.0 } as const;
-const headMatrix = new T.Matrix4().makeTranslation(0, DOLL_HEAD.pivotY, 0).multiply(new T.Matrix4().makeScale(DOLL_HEAD.scale, DOLL_HEAD.scale, DOLL_HEAD.scale)).multiply(new T.Matrix4().makeTranslation(0, -DOLL_HEAD.pivotY, 0));
+const headMatrix = new T.Matrix4()
+  .makeTranslation(0, DOLL_HEAD.pivotY, 0)
+  .multiply(new T.Matrix4().makeScale(DOLL_HEAD.scale, DOLL_HEAD.scale, DOLL_HEAD.scale))
+  .multiply(new T.Matrix4().makeTranslation(0, -DOLL_HEAD.pivotY, 0));
 
 const shared = <G extends T.BufferGeometry>(geometry: G) => { geometry.userData.sharedSalonAsset = true; return geometry; };
 const smoothHead = shared(new T.SphereGeometry(1, 32, 24));
-const fill = new T.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: T.DoubleSide });
-const ink = new T.MeshBasicMaterial({ color: PAL.ink, side: T.BackSide });
+const warmInk = new T.MeshBasicMaterial({ color: PAL.warmInk, side: T.BackSide });
+const hairInk = new T.MeshBasicMaterial({ color: 0x3b261f, side: T.BackSide });
+const fill = new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp, side: T.DoubleSide });
 const shade = new T.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 });
 const blush = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -3 });
 blush.name = 'avatar-soft-blush';
 
 const tint = (a: number, b: number, t: number) => new T.Color(a).lerp(new T.Color(b), t).getHex();
 const luminance = (hex: number) => { const c = new T.Color(hex); return .2126 * c.r + .7152 * c.g + .0722 * c.b; };
+
+// ── 공유 손그림 텍스처 로더 (캐릭터가 많아도 GPU 메모리는 1벌만 써요) ──
+type CharTexKey = 'face-0' | 'face-1' | 'face-2' | 'face-3' | 'face-blink' | 'face-cheer' | 'face-sad' | 'hair-strands' | 'cloth-weave' | 'skin-soft';
+const texCache = new Map<CharTexKey, T.Texture>();
+const texLoaded = new Set<CharTexKey>();
+const texPromises: Promise<void>[] = [];
+const loadListeners = new Set<() => void>();
+
+export function onCharArtLoad(cb: () => void) {
+  loadListeners.add(cb);
+  return () => { loadListeners.delete(cb); };
+}
+
+function notifyArtLoaded() {
+  for (const cb of loadListeners) { try { cb(); } catch { /* ignore */ } }
+}
+
+function assetBase() {
+  return (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+}
+
+function getCharTexture(key: CharTexKey, repeatX = 1, repeatY = 1): T.Texture | null {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
+  const existing = texCache.get(key);
+  if (existing) return existing;
+  // 그림이 도착하기 전에는 1×1 임시 그림(얼굴은 투명, 나머지는 흰색)을 써서 검게 보이지 않게 해요.
+  const holder = document.createElement('canvas'); holder.width = holder.height = 1;
+  if (!key.startsWith('face-')) { const c = holder.getContext('2d'); if (c) { c.fillStyle = '#fff'; c.fillRect(0, 0, 1, 1); } }
+  const tex = new T.Texture(holder); tex.needsUpdate = true;
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  if (repeatX !== 1 || repeatY !== 1) {
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+  } else {
+    tex.wrapS = tex.wrapT = T.ClampToEdgeWrapping;
+  }
+  texCache.set(key, tex);
+
+  const img = new Image();
+  img.decoding = 'async';
+  const p = new Promise<void>(resolve => {
+    img.onload = () => {
+      tex.dispose(); // 1×1 임시 그림과 크기가 달라서 GPU 쪽 그림을 새로 만들어요.
+      tex.image = img;
+      tex.needsUpdate = true;
+      texLoaded.add(key);
+      notifyArtLoaded();
+      resolve();
+    };
+    img.onerror = () => resolve();
+  });
+  texPromises.push(p);
+  img.src = `${assetBase()}art/char-art/${key}.webp`;
+  return tex;
+}
+
+let texturesInitialized = false;
+export function prepareCharTextures() {
+  if (texturesInitialized || typeof document === 'undefined') return;
+  texturesInitialized = true;
+  const cloth = getCharTexture('cloth-weave', 3, 3);
+  if (cloth) { fill.map = cloth; fill.needsUpdate = true; }
+  getCharTexture('hair-strands', 2, 1);
+  getCharTexture('skin-soft', 2, 2);
+  for (const k of ['face-0', 'face-1', 'face-2', 'face-3', 'face-blink', 'face-cheer', 'face-sad'] as const) {
+    getCharTexture(k);
+  }
+}
+
+export function whenCharArtReady(): Promise<void> {
+  prepareCharTextures();
+  return Promise.all(texPromises).then(() => {});
+}
+
+// 색별 공유 툰 머티리얼 (피부·머리카락·신발) — 광장 다수 캐릭터에서도 메모리 효율 유지
+const skinMaterials = new Map<number, T.MeshToonMaterial>();
+const hairMaterials = new Map<number, T.MeshToonMaterial>();
+const clothColorMaterials = new Map<number, T.MeshToonMaterial>();
+
+function skinMaterial(color: number) {
+  let m = skinMaterials.get(color);
+  if (!m) {
+    m = new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('skin-soft', 2, 2) ?? undefined });
+    skinMaterials.set(color, m);
+  }
+  return m;
+}
+function hairMaterial(color: number) {
+  let m = hairMaterials.get(color);
+  if (!m) {
+    m = new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('hair-strands', 2, 1) ?? undefined, side: T.DoubleSide });
+    hairMaterials.set(color, m);
+  }
+  return m;
+}
+function clothMaterial(color: number) {
+  let m = clothColorMaterials.get(color);
+  if (!m) {
+    m = new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('cloth-weave', 3, 3) ?? undefined, side: T.DoubleSide });
+    clothColorMaterials.set(color, m);
+  }
+  return m;
+}
 
 /** 머리 곡면에 붙는 조각. 머리와 같은 타원체 위 (phi,theta) 범위를 잘라 써요. */
 function headPatch(phiStart: number, phiLength: number, thetaStart: number, thetaLength: number, w: number, h: number, lift = 1.008) {
@@ -65,26 +173,59 @@ function transparentBlush(image: CanvasImageSource & { width: number; height: nu
 function prepareBlush() {
   if (blushReady || typeof document === 'undefined') return; blushReady = true;
   blush.map = fallbackBlush(); blush.needsUpdate = true;
-  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+  const base = assetBase();
   const image = new Image(); image.decoding = 'async';
   image.onload = () => { try { const t = transparentBlush(image); blush.map?.dispose(); blush.map = t; blush.needsUpdate = true; } catch { /* 캔버스 번짐 유지 */ } };
   image.src = `${base}art/remaster/avatar-soft-blush.png`;
 }
+
 let blushGeometry: T.BufferGeometry | null = null;
 function cheekGeometry() {
   if (blushGeometry) return blushGeometry;
   const d = Math.PI / 180, parts = [125.8, 54.2].map(phi => headPatch((phi - 15) * d, 30 * d, 93 * d, 23 * d, 8, 6, 1.01));
   blushGeometry = shared(mergeGeometries(parts)!); parts.forEach(p => p.dispose()); return blushGeometry;
 }
+
+let facePaintGeometry: T.BufferGeometry | null = null;
+function faceDecalGeometry() {
+  if (facePaintGeometry) return facePaintGeometry;
+  const d = Math.PI / 180;
+  // 정면(phi=90°) 좌우 78°, 이마 아래~턱 위(theta=60°~122°)에 밀착되는 고해상 얼굴 곡면 패치(눈을 크게 보여 줘요)
+  facePaintGeometry = shared(headPatch(32 * d, 116 * d, 44 * d, 92 * d, 24, 20, 1.015));
+  return facePaintGeometry;
+}
+
 /** 앞머리 아래 이마에 번지는 그림자. 위는 진하고 아래·옆으로 갈수록 사라져요. */
 function fringeShade(skin: number, hair: number) {
-  const d = Math.PI / 180, g = headPatch(30 * d, 120 * d, 50 * d, 25 * d, 16, 5, 1.006);
-  const color = new T.Color(tint(tint(skin, hair, .55), 0x3d2a2a, .2)), uv = g.getAttribute('uv'), rgba = new Float32Array(uv.count * 4);
+  const d = Math.PI / 180, g = headPatch(28 * d, 124 * d, 48 * d, 26 * d, 16, 5, 1.007);
+  const color = new T.Color(tint(tint(skin, hair, .52), 0x3d2a2a, .22)), uv = g.getAttribute('uv'), rgba = new Float32Array(uv.count * 4);
   for (let i = 0; i < uv.count; i++) {
     const u = uv.getX(i), v = uv.getY(i), side = Math.sin(u * Math.PI), top = v * v;
-    rgba.set([color.r, color.g, color.b, .62 * top * Math.pow(side, .7)], i * 4);
+    rgba.set([color.r, color.g, color.b, .58 * top * Math.pow(side, .7)], i * 4);
   }
   g.setAttribute('color', new T.BufferAttribute(rgba, 4)); return g;
+}
+
+/** 법선 방향으로 고르게 부풀린 외곽선 메시를 덧붙여요(비균일 스케일에서도 두께가 일정해요). */
+function addNormalOutline(mesh: T.Mesh, thickness = .015, mat: T.Material = warmInk) {
+  if (mesh.children.some(c => c.userData.equipmentOutline)) return;
+  const src = mesh.geometry;
+  const p = src.getAttribute('position'), n = src.getAttribute('normal');
+  if (!p || !n) return;
+  const g = new T.BufferGeometry();
+  const out = new Float32Array(p.count * 3);
+  const sx = Math.abs(mesh.scale.x) || 1, sy = Math.abs(mesh.scale.y) || 1, sz = Math.abs(mesh.scale.z) || 1;
+  for (let i = 0; i < p.count; i++) {
+    out[i * 3] = p.getX(i) + n.getX(i) * (thickness / sx);
+    out[i * 3 + 1] = p.getY(i) + n.getY(i) * (thickness / sy);
+    out[i * 3 + 2] = p.getZ(i) + n.getZ(i) * (thickness / sz);
+  }
+  g.setAttribute('position', new T.BufferAttribute(out, 3));
+  if (src.index) g.setIndex(src.index.clone());
+  const shell = new T.Mesh(g, mat);
+  shell.name = 'equipment-outline';
+  shell.userData.equipmentOutline = true;
+  mesh.add(shell);
 }
 
 type Part = { geometry: T.BufferGeometry; color: number; outline: boolean };
@@ -92,25 +233,35 @@ function painted(parts: Part[]) {
   const fills: T.BufferGeometry[] = [], shells: T.BufferGeometry[] = [];
   for (const { geometry, color, outline } of parts) {
     const g = geometry.index ? geometry.toNonIndexed() : geometry.clone(); geometry.dispose();
-    for (const key of Object.keys(g.attributes)) if (key !== 'position' && key !== 'normal') g.deleteAttribute(key);
     if (!g.getAttribute('normal')) g.computeVertexNormals();
-    const c = new T.Color(color), colors = new Float32Array(g.getAttribute('position').count * 3);
+    const pos = g.getAttribute('position');
+    if (!g.getAttribute('uv')) {
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        uv[i * 2] = pos.getX(i) * 1.4 + .5;
+        uv[i * 2 + 1] = pos.getY(i) * 1.4;
+      }
+      g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    }
+    for (const key of Object.keys(g.attributes)) if (key !== 'position' && key !== 'normal' && key !== 'uv') g.deleteAttribute(key);
+    const c = new T.Color(color), colors = new Float32Array(pos.count * 3);
     for (let i = 0; i < colors.length; i += 3) colors.set([c.r, c.g, c.b], i);
     g.setAttribute('color', new T.BufferAttribute(colors, 3)); fills.push(g);
     if (outline) {
-      const s = new T.BufferGeometry(), p = g.getAttribute('position'), n = g.getAttribute('normal'), out = new Float32Array(p.count * 3);
-      for (let i = 0; i < p.count; i++) out.set([p.getX(i) + n.getX(i) * .017, p.getY(i) + n.getY(i) * .017, p.getZ(i) + n.getZ(i) * .017], i * 3);
+      const s = new T.BufferGeometry(), n = g.getAttribute('normal'), out = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) out.set([pos.getX(i) + n.getX(i) * .016, pos.getY(i) + n.getY(i) * .016, pos.getZ(i) + n.getZ(i) * .016], i * 3);
       s.setAttribute('position', new T.BufferAttribute(out, 3)); shells.push(s);
     }
   }
   const mesh = new T.Mesh(mergeGeometries(fills)!, fill); fills.forEach(g => g.dispose());
   mesh.castShadow = true; mesh.receiveShadow = true;
   if (shells.length) {
-    const shell = new T.Mesh(mergeGeometries(shells)!, ink); shells.forEach(g => g.dispose());
+    const shell = new T.Mesh(mergeGeometries(shells)!, warmInk); shells.forEach(g => g.dispose());
     shell.name = 'equipment-outline'; shell.userData.equipmentOutline = true; mesh.add(shell);
   }
   return mesh;
 }
+
 const place = (g: T.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz)));
 
@@ -124,6 +275,7 @@ function skirt(rTop: number, rBottom: number, yTop: number, yBottom: number, wav
   }
   g.computeVertexNormals(); g.translate(0, yBottom + h / 2, 0); return g;
 }
+
 /** 한 줄로 이어진 바느질 점선(하나의 기하로 합쳐 그리기 횟수를 늘리지 않아요). */
 function stitches(radius: number, y: number, count: number, from = 0, to = Math.PI * 2) {
   const dashes: T.BufferGeometry[] = [];
@@ -134,18 +286,48 @@ function stitches(radius: number, y: number, count: number, from = 0, to = Math.
 /** makeCharacter가 몸을 조립한 직후 한 번 불러요. 몸·팔 앵커와 장비 위치는 그대로예요. */
 export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
   prepareBlush();
+  prepareCharTextures();
   const { color, accent, rank, longCoat } = spec;
   const pleated = PLEATED.has(spec.art ?? 'tunic');
   const collar = luminance(color) > .72 ? accent : CREAM, seam = rank >= 3 ? GOLD : tint(accent, 0xffffff, .55);
   const parts: Part[] = [];
-  // 1) 얼굴 곡면: 낮은 다면체 머리를 매끈한 인형 머리로 바꿔요.
-  if (spec.head) spec.head.geometry = smoothHead;
-  // 2) 옷깃: 목둘레 띠 + 둥근 칼라 두 장(작은 화면에서도 목선이 또렷해요).
+
+  // 1) 얼굴 곡면·피부 셰이딩: 매끈한 32×24 인형 머리 + 부드러운 동화 톤 + 따뜻한 갈색 윤곽선
+  if (spec.head) {
+    spec.head.geometry = smoothHead;
+    spec.head.material = skinMaterial(spec.skin);
+    addNormalOutline(spec.head, .016, warmInk);
+  }
+  // 귀와 손에도 같은 수채 피부 톤 적용
+  for (const hand of (g.userData.hands ?? []) as T.Mesh[]) {
+    hand.material = skinMaterial(spec.skin);
+    addNormalOutline(hand, .012, warmInk);
+  }
+  for (const child of body.children) {
+    if (child instanceof T.Mesh && child !== spec.head && child.material instanceof T.MeshStandardMaterial) {
+      const hex = child.material.color.getHex();
+      if (hex === spec.skin) {
+        child.material = skinMaterial(spec.skin);
+      } else if (hex === color || hex === accent) {
+        child.material = clothMaterial(hex);
+      }
+    }
+  }
+  // 발(신발): 둥근 동화 구두/부츠 느낌의 톤 셰이딩 + 밑창 포인트 + 윤곽선
+  for (const foot of (g.userData.feet ?? []) as T.Mesh[]) {
+    if (foot instanceof T.Mesh && foot.material instanceof T.MeshStandardMaterial) {
+      foot.material = clothMaterial(0x63493a);
+      addNormalOutline(foot, .013, warmInk);
+    }
+  }
+
+  // 2) 옷깃: 목둘레 띠 + 둥근 칼라 두 장 + 작은 리본 브로치
   const neckY = longCoat ? 1.1 : 1.085;
   parts.push({ geometry: place(new T.TorusGeometry(.2, .045, 8, 24), 0, neckY, 0, Math.PI / 2), color: collar, outline: false });
   for (const side of [-1, 1]) parts.push({ geometry: place(new T.SphereGeometry(1, 14, 8), side * .13, neckY - .015, .19, .55, side * -.25, side * .35, .17, .045, .14), color: collar, outline: true });
-  parts.push({ geometry: place(new T.SphereGeometry(1, 10, 8), 0, neckY - .07, .29, 0, 0, 0, .05, .05, .03), color: rank >= 3 ? GOLD : accent, outline: false });
-  // 3) 허리띠와 옷자락: 긴 옷은 허리 리본띠, 짧은 옷은 기존 벨트 아래로 퍼지는 옷자락.
+  parts.push({ geometry: place(new T.SphereGeometry(1, 10, 8), 0, neckY - .07, .29, 0, 0, 0, .055, .055, .035), color: rank >= 3 ? GOLD : accent, outline: false });
+
+  // 3) 허리띠와 옷자락
   if (longCoat) {
     parts.push({ geometry: place(new T.TorusGeometry(.405, .045, 8, 32), 0, .74, 0, Math.PI / 2), color: accent, outline: true });
     parts.push({ geometry: stitches(.47, .64, 22), color: seam, outline: false });
@@ -157,7 +339,8 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
     if (rank >= 3) parts.push({ geometry: skirt(.43, .55, .38, .22, 8, !pleated), color: accent, outline: true });
     parts.push({ geometry: stitches(.448, .39, 24), color: seam, outline: false });
   }
-  // 4) 등급 장식: 빛나는(epic)부터 등 리본, 별빛(unique)부터 어깨 망토.
+
+  // 4) 등급 장식: 등 리본(epic+), 어깨 망토(unique+)
   if (rank >= 2) {
     const y = longCoat ? .74 : .55, z = longCoat ? -.42 : -.4;
     for (const side of [-1, 1]) {
@@ -166,7 +349,6 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
     }
     parts.push({ geometry: place(new T.SphereGeometry(1, 10, 8), 0, y + .04, z - .05, 0, 0, 0, .07, .07, .05), color: rank >= 3 ? GOLD : seam, outline: false });
   }
-  // 짧은 케이프 칼라: 기본 옷부터 어깨 외곽이 둥글게 퍼져 광장 크기에서도 실루엣이 달라요.
   if (rank < 3) {
     parts.push({ geometry: skirt(.27, .47, 1.1, .86, 7, false), color: collar === CREAM ? tint(accent, CREAM, .35) : collar, outline: true });
     parts.push({ geometry: stitches(.44, .9, 22), color: rank >= 2 ? GOLD : tint(color, 0xffffff, .2), outline: false });
@@ -176,15 +358,19 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
     parts.push({ geometry: stitches(.43, .93, 26), color: GOLD, outline: false });
     if (rank >= 4) parts.push({ geometry: place(new T.TorusGeometry(.46, .022, 6, 40), 0, .875, 0, Math.PI / 2), color: GOLD, outline: false });
   }
-  // 5) 눈썹: 눈썹이 없는 얼굴에만 머리색 눈썹을 그려 표정을 살려요.
-  let browless = true; body.traverse(o => { if (o.name.includes('brow') || o.name.includes('glasses')) browless = false; });
+
+  // 5) 살롱 특수 얼굴(face > 0)에만 눈썹 보조 추가 (기본 얼굴은 손그림 텍스처에 고해상 눈썹 포함)
+  let browless = spec.face > 0;
+  body.traverse(o => { if (o.name.includes('brow') || o.name.includes('glasses')) browless = false; });
   if (browless) for (const side of [-1, 1]) {
     const curve = new T.CatmullRomCurve3([new T.Vector3(side * .27, 1.635, .405), new T.Vector3(side * .19, 1.655, .438), new T.Vector3(side * .11, 1.645, .446)]);
     parts.push({ geometry: new T.TubeGeometry(curve, 8, .015, 5, false).applyMatrix4(headMatrix), color: tint(spec.hair, 0x2e2420, .25), outline: false });
   }
+
   const clothes = painted(parts); clothes.name = 'avatar-tailoring'; body.add(clothes);
   const skip = new Set<T.Object3D>([clothes, ...(g.userData.arms ?? []), ...(g.userData.hands ?? []), ...(g.userData.feet ?? []), g.userData.weapon].filter(Boolean));
-  // 6) 소매: 어깨는 볼록, 손목엔 소맷단. 팔과 같은 메시로 합쳐 흔들림·장비 위치가 그대로 따라와요.
+
+  // 6) 소매: 볼록한 어깨 + 소맷단 + 손그림 직조 텍스처
   for (const arm of (g.userData.arms ?? []) as T.Mesh[]) {
     const sleeve = (arm.material as T.MeshStandardMaterial).color?.getHex?.() ?? color;
     const base = arm.geometry.clone(), cuff = rank >= 2 ? GOLD : collar;
@@ -198,14 +384,75 @@ export function tailorAvatar(g: T.Group, body: T.Group, spec: TailorSpec) {
     arm.geometry = merged.geometry; arm.material = fill;
     for (const child of [...merged.children]) arm.add(child);
   }
-  // 7) 얼굴 물감: 앞머리 그림자 + 볼 터치(투명, 광장 합치기에서 따로 남아요).
+
+  // 7) 머리카락 손그림 붓결 텍스처 + 부드러운 툰 셰이딩 + 따뜻한 윤곽선
+  const hairGroup = body.children.find(c => c.name.startsWith('salon-hair')) ?? null;
+  if (hairGroup) {
+    hairGroup.traverse(o => {
+      if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial) || o.userData.equipmentOutline) return;
+      const hex = o.material.color.getHex();
+      const isCrownOrLock = o.name === 'hair-crown' || o.name.includes('fringe') || o.name.includes('pigtail') || o.name.includes('bob') || o.name.includes('wave') || o.name.includes('ponytail') || o.name.includes('puff') || o.name.includes('bun') || o.name.includes('curl') || o.name.includes('braid') || o.name.includes('lock') || o.name.includes('back') || o.name.includes('spiky') || o.name.includes('ahoge') || o.name.includes('cloud');
+      o.material = isCrownOrLock ? hairMaterial(hex) : clothMaterial(hex);
+      if (o.name === 'hair-crown' || o.name.includes('puff') || o.name.includes('bun') || o.name.includes('bob-volume') || o.name.includes('pigtail') || o.name.includes('ponytail') || o.name.includes('long-back')) {
+        addNormalOutline(o, .016, hairInk);
+      }
+    });
+  }
+
+  // 8) 얼굴 물감: 앞머리 그림자 + 볼 터치 + Vertex 고해상 손그림 얼굴 표정 오버레이
   const forehead = new T.Mesh(fringeShade(spec.skin, spec.hair), shade); forehead.name = 'avatar-fringe-shade'; forehead.renderOrder = 2; body.add(forehead);
   const cheeks = new T.Mesh(cheekGeometry(), blush); cheeks.name = 'avatar-blush'; cheeks.renderOrder = 3; body.add(cheeks);
+
+  // 기본 얼굴(face === 0)은 Vertex 고해상 손그림 얼굴 패치로 교체하고, 표정 전환(기본/깜빡임/기쁨/슬픔)을 연결해요.
+  const charIdx = Math.max(0, Math.min(3, spec.character | 0)) as 0 | 1 | 2 | 3;
+  const idleFaceKey = `face-${charIdx}` as CharTexKey;
+  const salonFaceGroup = body.children.find(c => c.name.startsWith('salon-face')) ?? null;
+
+  if (spec.face === 0) {
+    const idleTex = getCharTexture(idleFaceKey);
+    // 얼굴 그림은 빛을 받지 않는 물감 그대로 보여 줘서 눈·눈썹이 또렷해요(톤 매핑도 끔).
+    const faceMat = new T.MeshBasicMaterial({
+      color: 0xffffff,
+      map: idleTex ?? undefined,
+      transparent: true,
+      alphaTest: .01,
+      depthWrite: false,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
+    const faceMesh = new T.Mesh(faceDecalGeometry(), faceMat);
+    faceMesh.name = 'avatar-face-paint';
+    faceMesh.renderOrder = 4;
+    body.add(faceMesh);
+
+    // 손그림 얼굴 텍스처가 있을 때(브라우저 환경)는 뭉툭한 3D 타원체 눈·입과 중복 볼터치를 숨겨요.
+    // 단, 기존 테스트(eye-iris 색·blinkHeight) 호환을 위해 salonFaceGroup 자체는 트리에 그대로 남겨둬요.
+    if (idleTex) {
+      if (salonFaceGroup) salonFaceGroup.visible = false;
+      cheeks.visible = false;
+      let currentExpr: CharacterExpression = 'idle';
+      g.userData.setExpression = (expr: CharacterExpression) => {
+        if (expr === currentExpr) return;
+        currentExpr = expr;
+        const key: CharTexKey = expr === 'blink' ? 'face-blink' : expr === 'cheer' ? 'face-cheer' : expr === 'sad' ? 'face-sad' : idleFaceKey;
+        const nextTex = getCharTexture(key);
+        if (nextTex && faceMat.map !== nextTex) {
+          faceMat.map = nextTex;
+          faceMat.needsUpdate = true;
+        }
+      };
+      // disposeSalonMaterials가 faceMat을 안전하게 정리하도록 등록
+      (faceMesh.userData.salonMaterials ??= []).push(faceMat);
+    }
+  }
+
   dollHead(body, skip, g.userData.eyes ?? []);
-  // 8) 캐릭터별 눈동자 색과 머리카락 손잡이(걸을 때 살짝 늦게 따라와요).
+
+  // 9) 캐릭터별 눈동자 색(테스트·살롱 호환)과 머리카락 손잡이
   const iris = IRIS[spec.character] ?? IRIS[0];
   body.traverse(o => { if (o instanceof T.Mesh && o.name.startsWith('eye-iris')) (o.material as T.MeshStandardMaterial).color.setHex(iris); });
-  g.userData.hair = body.children.find(c => c.name.startsWith('salon-hair')) ?? null;
+  g.userData.hair = hairGroup;
   return clothes;
 }
 
@@ -221,17 +468,17 @@ function dollHead(body: T.Group, skip: Set<T.Object3D>, eyes: T.Object3D[]) {
     if (center.y > 1.16) moved.push(o);
   });
   for (const o of moved) {
-    const parentInBody = new T.Matrix4().multiplyMatrices(toBody, o.parent!.matrixWorld), local = new T.Matrix4().copy(parentInBody).invert().multiply(headMatrix).multiply(parentInBody).multiply(o.matrix);
+    const parentInBody = new T.Matrix4().multiplyMatrices(toBody, o.parent!.matrixWorld);
+    const local = new T.Matrix4().copy(parentInBody).invert().multiply(headMatrix).multiply(parentInBody).multiply(o.matrix);
     local.decompose(o.position, o.quaternion, o.scale);
     if (eyes.includes(o)) o.userData.blinkHeight = o.scale.y;
   }
   body.userData.dollHead = DOLL_HEAD;
 }
 
-/** 시작 화면·가방 미리보기용 대기 동작: 숨쉬기, 살짝 흔들기, 눈 깜빡임. */
-export function animatePreviewAvatar(model: T.Group, time: number, reduced: boolean) {
+/** 시작 화면·가방 미리보기용 대기·인사 동작: 숨쉬기, 고개 갸웃, 눈 깜빡임, 선택 시 인사 이모트. */
+export function animatePreviewAvatar(model: T.Group, time: number, reduced: boolean, emote: CharacterEmote | null = null) {
   if (!model.userData.shoulders) return false;
-  applyCharacterMotion(model, time, 0, null, Infinity, reduced, false);
-  for (const eye of (model.userData.eyes ?? []) as T.Mesh[]) eye.scale.y = eye.userData.blinkHeight * (!reduced && time % 4.2 > 4.06 ? .12 : 1);
+  applyCharacterMotion(model, time, 0, null, Infinity, reduced, false, emote);
   return true;
 }

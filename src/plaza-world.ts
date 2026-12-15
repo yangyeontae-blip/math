@@ -4,10 +4,12 @@ import {nameFontState} from './name-font';
 import {animateSkywardTree} from './skyward-art';
 import type {PlazaChatMessage} from './plaza-social';
 import * as T from 'three';
+import {applyCharacterMotion,EMOTE_DURATION,type CharacterEmoteKind} from './character-motion';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {profileTitles,PLAZA_EMOTES,PLAZA_CAPACITY,type PlazaProfile,type PlazaPlayer,type PlazaEmote} from './plaza-protocol';
+const PLAZA_EMOTE_KIND:Record<PlazaEmote,CharacterEmoteKind>={wave:'wave',heart:'heart',cheer:'cheer',play:'dance'};
 type Model={root:T.Group;avatar:T.Group;pet:T.Group|null;dispose:()=>void};
-type Actor={state:PlazaPlayer;position:T.Vector3;angle:number;label:HTMLDivElement;name:HTMLElement;title:HTMLElement;bubble:HTMLElement;emoteUntil:number;phase:number;signature:string;appearance:string;model:Model|null};
+type Actor={state:PlazaPlayer;position:T.Vector3;angle:number;label:HTMLDivElement;name:HTMLElement;title:HTMLElement;bubble:HTMLElement;emoteUntil:number;emoteStart:number;speed:number;emoteKind:CharacterEmoteKind|null;phase:number;signature:string;appearance:string;model:Model|null};
 /** Merge opaque static pieces, keeping legs/arms and shader/instanced hair available for animation. */
 export function mergePlazaAvatar(root:T.Group){
  root.updateMatrixWorld(true);const body=root.userData.body as T.Group|undefined;
@@ -114,13 +116,13 @@ export class PlazaWorld {
  private identity(label:ReturnType<PlazaWorld['label']>,p:PlazaProfile,role='player'){this.labelSizes.delete(label.root);const text=profileTitles(p);const level=document.createElement('small'),nickname=document.createElement('span');level.className='nameplate-level';level.textContent='Lv. '+p.level;nickname.className='nameplate-nickname';nickname.textContent=text.nickname;label.name.replaceChildren(level,document.createTextNode(' '),nickname);if(role==='operator'){const badge=document.createElement('small');badge.className='operator-mark';badge.textContent='운영자';label.name.append(badge);}label.title.innerHTML=text.definition?renderTitle(text.definition):'';if(text.definition)label.root.dataset.titleTier=titleTier(text.definition);else delete label.root.dataset.titleTier;label.root.classList.toggle('is-legendary',text.legendary);label.root.dataset.nameLength=String(text.nickname.length+String(p.level).length+5+(role==='operator'?4:0));label.root.dataset.titleLength=String(text.title.length);label.root.dataset.plateWidth=String(Math.min(210,Math.max((text.nickname.length+String(p.level).length+7)*14,(text.title.length+2)*11)));}
  setSelf(profile:PlazaProfile|null,player:T.Group,role='player'){this.self=player;this.selfProfile=profile;const signature=JSON.stringify([profile,role]);if(profile&&signature!==this.selfSignature)this.identity(this.own,profile,role);if(!profile)this.own.root.hidden=true;this.selfSignature=signature;}
  upsert(player:PlazaPlayer){let actor=this.peers.get(player.id);const signature=JSON.stringify([player.profile,player.role]);const p=player.profile,appearance=JSON.stringify([p.character,p.outfit,p.weapon,p.outfitLevel,p.weaponLevel,p.hairstyle,p.face,p.pet,p.ride]);
-  if(!actor){const label=this.label();actor={state:player,position:new T.Vector3(player.pose.x,player.pose.y,player.pose.z),angle:player.pose.angle,label:label.root,name:label.name,title:label.title,bubble:label.bubble,emoteUntil:0,phase:0,signature,appearance,model:null};this.peers.set(player.id,actor);label.root.dataset.playerId=player.id;this.identity(label,player.profile,player.role);}
+  if(!actor){const label=this.label();actor={state:player,position:new T.Vector3(player.pose.x,player.pose.y,player.pose.z),angle:player.pose.angle,label:label.root,name:label.name,title:label.title,bubble:label.bubble,emoteUntil:0,emoteStart:0,speed:0,emoteKind:null,phase:0,signature,appearance,model:null};this.peers.set(player.id,actor);label.root.dataset.playerId=player.id;this.identity(label,player.profile,player.role);}
   else {actor.state=player;if(signature!==actor.signature){if(appearance!==actor.appearance){actor.model?.root.removeFromParent();actor.model?.dispose();actor.model=null;actor.appearance=appearance;}actor.signature=signature;this.identity({root:actor.label,name:actor.name,title:actor.title,bubble:actor.bubble},player.profile,player.role);}}
  }
  remove(id:string){this.clearTitleAura('peer:'+id);const actor=this.peers.get(id);if(!actor)return;this.removeSpeech(actor.label);actor.label.remove();actor.model?.root.removeFromParent();actor.model?.dispose();this.peers.delete(id);}
  clearPeers(){this.clearSpeech();for(const id of [...this.peers.keys()])this.remove(id);for(const part of this.far)part.mesh.count=0;}
  detach(){this.clearPeers();for(const key of [...this.titleAuras.keys()])this.clearTitleAura(key);this.hudObserver?.disconnect();this.hudObserver=undefined;this.observedHud=new WeakSet<Element>();this.hudDirty=true;this.farRoot.removeFromParent();}
- emote(id:string,emote:PlazaEmote){const actor=this.peers.get(id);if(!actor)return;actor.bubble.textContent=PLAZA_EMOTES[emote];actor.bubble.hidden=true;actor.emoteUntil=this.clock+3;}
+ emote(id:string,emote:PlazaEmote){const actor=this.peers.get(id);if(!actor)return;actor.bubble.textContent=PLAZA_EMOTES[emote];actor.bubble.hidden=true;actor.emoteUntil=this.clock+3;actor.emoteStart=this.clock;actor.emoteKind=PLAZA_EMOTE_KIND[emote];}
  selfEmote(emote:PlazaEmote){this.own.bubble.textContent=PLAZA_EMOTES[emote];this.own.bubble.hidden=true;this.own.bubble.dataset.until=String(this.clock+3);}
  speak(playerId:string|null,message:PlazaChatMessage){
   const label=playerId===null?this.own.root:this.peers.get(playerId)?.label;if(!label)return;
@@ -164,7 +166,7 @@ export class PlazaWorld {
   this.updateTitleAura('self',forced?this.debugOwnTitle:this.selfProfile?profileTitles(this.selfProfile).definition:null,player.position,ownEffect,ownMoving,(this.selfProfile?.ride??-1)>=0);
   if(this.own.root.classList.contains('has-title-effects')!==ownEffect)this.own.root.classList.toggle('has-title-effects',ownEffect);
   this.own.bubble.hidden=Number(this.own.bubble.dataset.until??0)<=this.clock;
-  if(this.selfProfile)this.place(this.own.root,player.position,this.selfProfile.ride>=0?4.4:3,camera,width,height,active,occupied);
+  if(this.selfProfile)this.place(this.own.root,player.position,this.selfProfile.ride>=0?4.55:3.15,camera,width,height,active,occupied);
   if(!showPeers){if(this.peers.size)this.clearPeers();this.farRoot.removeFromParent();return;}
   if(this.farRoot.parent!==this.scene)this.scene.add(this.farRoot);
   const sorted=[...this.peers.values()].sort((a,b)=>a.position.distanceToSquared(player.position)-b.position.distanceToSquared(player.position));let farCount=0,nearCount=0,effectCount=0;
@@ -175,8 +177,9 @@ export class PlazaWorld {
    const detail=nearCount<(low?6:10)&&actor.position.distanceToSquared(player.position)<625;if(detail)nearCount++;
    if(detail&&!actor.model){actor.model=this.factory(p);this.scene.add(actor.model.root);}
    if(actor.model){actor.model.root.visible=detail;actor.model.root.position.copy(actor.position);actor.model.avatar.rotation.y=actor.angle;
-    const body=actor.model.avatar.userData.body as T.Group|undefined;if(body)body.position.y=(p.ride>=0?Number(body.userData.plazaRideHeight??0):0)+(reduced?0:Math.sin(actor.phase*.2)*.012);
-    const feet=(actor.model.avatar.userData.feet??[]) as T.Mesh[];feet.forEach((foot,i)=>foot.position.y=.18+(moving&&!reduced?Math.max(0,Math.sin(actor.phase+i*Math.PI))*.12:0));
+    actor.speed=actor.speed+((moving?1:0)-actor.speed)*(1-Math.exp(-dt*10));
+    const kind=actor.emoteKind,elapsed=this.clock-actor.emoteStart,emoteNow=kind&&elapsed<EMOTE_DURATION[kind]?{kind,elapsed}:null;
+    applyCharacterMotion(actor.model.avatar,this.clock,actor.speed,null,Infinity,reduced,p.ride>=0,emoteNow);
     if(actor.model.pet){actor.model.pet.position.set(-1,.1+(moving&&!reduced?Math.abs(Math.sin(actor.phase))*.12:0),1);actor.model.pet.rotation.y=actor.angle;}
     animateSkywardTree(actor.model.root,this.clock,moving,reduced);
     if(!detail&&actor.position.distanceToSquared(player.position)>625){actor.model.root.removeFromParent();actor.model.dispose();actor.model=null;}
@@ -199,7 +202,7 @@ export class PlazaWorld {
    const visible = (width > 600 && height > 500) || this.speeches.has(actor.label) || !actor.bubble.hidden
     || (actor.position.distanceToSquared(player.position) <= 100 && quietLabels < 2);
    if (visible && actor.bubble.hidden && !this.speeches.has(actor.label)) quietLabels++;
-   this.place(actor.label,actor.position,p.ride>=0?4.4:3,camera,width,height,active && visible,occupied);
+   this.place(actor.label,actor.position,p.ride>=0?4.55:3.15,camera,width,height,active && visible,occupied);
   }
   const cached=sorted.filter(a=>a.model&&!a.model.root.visible).reverse();let total=sorted.filter(a=>a.model).length;for(const a of cached){if(total<=(low?8:14))break;a.model!.root.removeFromParent();a.model!.dispose();a.model=null;total--;}
   for(const part of this.far){part.mesh.count=farCount;part.mesh.instanceMatrix.needsUpdate=true;if(part.mesh.instanceColor)part.mesh.instanceColor.needsUpdate=true;}
