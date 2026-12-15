@@ -23,8 +23,9 @@ function yesterdayChange(q:MarketQuote,id:number){return dayBars(q,id,2).at(-1)?
 function shopMascot(shop:typeof STOCKS[number]){return `${import.meta.env.BASE_URL}art/stock-market/${shop.mascot}`;}
 /** Bars for one shop: price on top, ▲/▼ + change, day label below, dotted line for my average buying price. */
 function barChart(q:MarketQuote,id:number,range:number,own:{quantity:number;cost:number},picked:number|null){
- const bars=dayBars(q,id,range),shop=STOCKS[id],span=shop.max-shop.min;
- const height=(p:number)=>Math.round(14+(Math.max(shop.min,Math.min(shop.max,p))-shop.min)/span*86);
+ const bars=dayBars(q,id,range),shop=STOCKS[id];
+ /** 막대는 0베리부터 그려요(선생님 12/16): 바닥을 잘라 변화를 부풀리지 않게, 가게 최고가(max)를 막대 칸 꼭대기로 둬요. */
+ const height=(p:number)=>Math.max(1,Math.round(Math.max(0,Math.min(shop.max,p))/shop.max*100));
  const avg=own.quantity?Math.round(own.cost/own.quantity):null;
  const cols=bars.map((b,i)=>{
   const dir=direction(b.change),ago=bars.length-1-i,label=dayLabel(ago);
@@ -34,7 +35,7 @@ function barChart(q:MarketQuote,id:number,range:number,own:{quantity:number;cost
  return `<div class="stock-graph" data-range="${range}"><div class="stock-graph-head"><div><span class="finance-caption">하루 마지막 값</span><h4>${shop.name} 가격 막대</h4></div><div class="stock-range-tabs" role="group" aria-label="보는 기간">${RANGES.map(r=>`<button type="button" data-stock-range="${r}" aria-pressed="${r===range}">${r}일</button>`).join('')}</div></div>
  <p class="stock-graph-help">막대를 누르면 그날 왜 바뀌었는지 알려 줘요. <span class="stock-key"><b data-dir="rise">▲ 오름</b><b data-dir="fall">▼ 내림</b><b data-dir="flat">＝ 같음</b></span></p>
  <div class="stock-graph-scroll" tabindex="-1"><div class="stock-graph-plot" style="--cols:${bars.length}">${cols}</div></div>
- <p class="stock-graph-note">${avg===null?'':`<span class="stock-avg-key">┈┈ 점선은 내가 산 값(평균 ${n(avg)}베리)이에요.</span><br>`}이 가게의 값은 ${shop.min}~${shop.max}베리 사이에서 움직여요.${bars.length<range?' 아직 기록이 쌓이는 중이에요.':bars.length>7?' 옆으로 밀면 옛날 막대가 나와요.':''}</p></div>`;
+ <p class="stock-graph-note">${avg===null?'':`<span class="stock-avg-key">┈┈ 점선은 내가 산 값(평균 ${n(avg)}베리)이에요.</span><br>`}막대는 0베리부터 그려서 길이가 값과 똑같이 비례해요. 이 가게의 값은 ${shop.min}~${shop.max}베리 사이에서 움직여요.${bars.length<range?' 아직 기록이 쌓이는 중이에요.':bars.length>7?' 옆으로 밀면 옛날 막대가 나와요.':''}</p></div>`;
 }
 /** Speech-bubble card for the tapped bar: news, reason, calculation basis, change and lesson. */
 function reasonCard(q:MarketQuote,id:number,range:number,day:number|null){
