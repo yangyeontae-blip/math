@@ -572,7 +572,7 @@
 {
 "kind": "weapon",
 "id": 16,
-"name": "강지후의 발바닥",
+"name": "단단이의 발바닥",
 "price": "3,200",
 "rar": "epic",
 "set": "베리숲 기본",
@@ -582,7 +582,7 @@
 {
 "kind": "weapon",
 "id": 17,
-"name": "나현이의 칼",
+"name": "바람이의 칼",
 "price": "5,800",
 "rar": "unique",
 "set": "베리숲 기본",
