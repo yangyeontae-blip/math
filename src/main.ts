@@ -79,7 +79,7 @@ import './world-map.css';
 import { worldMap } from './world-map';
 import { adventureFocus, HUB_DESTINATIONS, savedGardenPosition, MenuHistory } from './navigation';
 import './salon.css';
-import { VILLAGE_NOTICES, noticeListHtml, noticeDetailHtml, noticePosterHtml, unseenPosterNotice, readSeenNotices, markNoticeSeen } from './notices';
+import { VILLAGE_NOTICES, noticeListHtml, noticeDetailHtml, noticePosterHtml, noticeMoreHtml, unseenPosterNotice, readSeenNotices, markNoticeSeen, sortedNotices } from './notices';
 import { showNoticePrompt, markNoticesRead } from './notice-prompt';
 import './notice-prompt.css';
 import './notices.css';
@@ -147,7 +147,7 @@ import './phone-growth.css';
 import './hud-art.css';
 import './font-system.css';
 import { mountPhoneHud } from './phone-hud';
-import { checkForestGraphics, readChoices, rememberChoices, moveDismissed, dismissMove } from './start-session';
+import { checkForestGraphics, readChoices, rememberChoices } from './start-session';
 import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
 import { burningBerryMultiplier } from './burning';
@@ -774,6 +774,27 @@ async function showReturningPreview(s:Save){
     showFriendPicture(target, s.character);
   }
 }
+function activeVillageNotices() {
+  return VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive());
+}
+/** 시작 화면 '소식' 알약의 안 읽음 점: 첫 접속 포스터와 같은 본 목록(berry-forest-notice-seen-v1) 하나만 봐요. */
+function startPosterNotice() {
+  const active = activeVillageNotices();
+  return unseenPosterNotice(readSeenNotices(localStorage), active) ?? sortedNotices(active).find(n => n.poster && n.pinned);
+}
+function syncStartNoticeDot() {
+  const dot = document.getElementById('start-notice-unread');
+  if (dot) dot.hidden = !unseenPosterNotice(readSeenNotices(localStorage), activeVillageNotices());
+}
+/** 시작 화면에서 여는 공지 포스터(12/16 합치기): 게임 안 첫 접속 팝업과 같은 포스터 모양을 써요. */
+function openStartNotice() {
+  const notice = startPosterNotice();
+  if (!notice) return;
+  markNoticeSeen(localStorage, notice.id); syncStartNoticeDot();
+  openModal(noticePosterHtml(notice, import.meta.env.BASE_URL, { cta: true }) + noticeMoreHtml(notice), 'notice-modal notice-poster-modal');
+  $('#poster-cta').onclick = () => closeModal();
+  ($('#poster-cta') as HTMLButtonElement).focus({ preventScroll: true }); $('#modal-content').scrollTop = 0; $('#modal').scrollTop = 0;
+}
 function showStart() {
   forestReady = !!world || checkForestGraphics();
   const choices = readChoices(CHARACTERS.length);
@@ -781,6 +802,8 @@ function showStart() {
   stopAmbienceCycle(); if (world!) { world.setActive(false); } disposeStartPreviews(); $('#hud').hidden = true; $('#start-screen').hidden = false;
   const still = saved?.settings.lowQuality || navigator.hardwareConcurrency <= 4 ||
     ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+  const activeNotices = activeVillageNotices();
+  const unreadNotice = !!unseenPosterNotice(readSeenNotices(localStorage), activeNotices);
   $('#start-screen').classList.toggle('still-forest', !!still);
   $('#start-screen').innerHTML = `<div class="forest-landscape" aria-hidden="true">
     <svg width="0" height="0" focusable="false"><filter id="crayon-edge">
@@ -789,23 +812,30 @@ function showStart() {
     </filter></svg>
     ${Array.from({length: 16}, (_, i) => `<i style="left:${(i*37+4)%100}%;top:${(i*23+6)%95}%;animation-delay:-${i*1.7}s"></i>`).join('')}
   </div><section class="welcome-card">
-    <div class="start-ribbon" id="move-ribbon" ${moveDismissed() ? 'hidden' : ''}>
-      <button id="move-guide">1월 1일부터 새 주소로 이사해요. 설정 → 저장 파일 내려받기를 꼭 해 두세요.</button>
-      <button id="move-close" aria-label="이사 소식 닫기">×</button>
-    </div>
-    <div class="start-ribbon" id="forest-warning" role="alert" ${forestReady ? 'hidden' : ''}>
-      <span>이 기기에서는 숲 그림을 못 그려요. 선생님께 다른 기기를 부탁해 보세요.</span>
-      <button class="secondary" id="forest-retry">다시 시도</button>
+    <div class="start-topbar">
+      <div class="start-ribbon" id="forest-warning" role="alert" ${forestReady ? 'hidden' : ''}>
+        <span>이 기기에서는 숲 그림을 못 그려요. 선생님께 다른 기기를 부탁해 보세요.</span>
+        <button class="secondary" id="forest-retry">다시 시도</button>
+      </div>
+      <button type="button" class="start-notice-pill" id="start-notice-dot" aria-label="베리숲 주요 소식 보기">
+        <img src="${import.meta.env.BASE_URL}art/postbox/envelope.webp" alt="" aria-hidden="true" width="28" height="28" decoding="async" draggable="false">
+        <span>소식</span>
+        <i class="start-notice-dot" id="start-notice-unread" ${unreadNotice ? '' : 'hidden'} aria-hidden="true"></i>
+      </button>
     </div>
     <div class="start-story"><div class="start-wordmark"><span class="logo-mark" aria-hidden="true">${uiIcon('leaf')}</span> BERRY FOREST · 모험 수첩</div>
-      <span class="eyebrow">작은 모험, 자라는 생각</span><img class="start-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" aria-hidden="true" width="120" height="120"><h1><b>베리</b>의 숲<br><span>모험학교</span></h1>
-      <p class="intro">풀어 봐요! 수학 문제를 풀며 숲을 모험해요.</p>
+      <span class="eyebrow">작은 모험, 자라는 생각</span>
+      <div class="start-brand-lockup">
+        <img class="start-berry" src="${import.meta.env.BASE_URL}art/start-poster/emblem-berry.webp" alt="" aria-hidden="true" width="104" height="104" decoding="async" draggable="false">
+        <h1><b>베리</b>의 숲<span>모험학교</span></h1>
+      </div>
+      <p class="intro">수학 문제를 풀며 숲을 모험해요</p>
       <div class="start-trail" aria-hidden="true">${uiIcon('compass')}<span></span>${uiIcon('book')}<span></span>${uiIcon('home')}</div>
       <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p><p class="burning-rule" id="start-burning">${burningStartLine()}</p>
-      <div class="start-world-caption" id="start-weather" aria-live="polite">${uiIcon('cloud')} 기상청 날씨를 확인하고 있어요…</div>
+      <div class="start-world-caption" id="start-weather" aria-live="polite"><span class="weather-line">${uiIcon('cloud')} 기상청 날씨를 확인하고 있어요…</span></div>
     </div>
     <div class="start-actions">
-      ${saved ? `<section class="returning-adventure" aria-label="저장된 모험"><div class="returning-heading">${uiIcon('book')} 이 기기에 저장된 모험</div><div class="returning-character-stage"><div id="returning-avatar" role="img" aria-label="저장된 캐릭터의 현재 옷차림"><span class="start-preview-loading">내 캐릭터를 불러오는 중…</span></div></div><button class="primary wide" id="continue">이어서 놀기</button><div class="returning-player"><strong>${escape(saved.nickname)}</strong><span>${saved.grade}학년 · Lv.${saved.level}</span></div></section>` : ''}
+      ${saved ? `<section class="returning-adventure" aria-label="저장된 모험"><div class="returning-heading">${uiIcon('book')} 이 기기에 저장된 모험</div><div class="returning-stage-wrap"><div class="returning-character-stage"><div id="returning-avatar" role="img" aria-label="저장된 캐릭터의 현재 옷차림"><span class="start-preview-loading">내 캐릭터를 불러오는 중…</span></div></div><div class="returning-meta"><div class="returning-player"><strong>${escape(saved.nickname)}</strong><span>${saved.grade}학년 · Lv.${saved.level}</span></div><button class="primary wide" id="continue">이어서 놀기</button></div></div></section>` : ''}
       <p id="start-save-warning" class="start-save-warning" role="alert"></p>
       <details class="start-new-adventure" id="start-new-adventure" data-has-save="${!!saved}" ${saved && !choices ? '' : 'open'}><summary>${uiIcon('leaf')} 새로운 모험 만들기 <span>＋</span></summary>
       <div class="start-departure"><div class="departure-kicker"><h2>친구를 골라요</h2><span>마음에 드는 모습을 골라요</span></div>
@@ -823,19 +853,12 @@ function showStart() {
   if (weatherRegion()) void fetchRealWeather().then(real => {
     const el = document.getElementById('start-weather');
     if (el && !$('#start-screen').hidden) el.innerHTML = real
-      ? `${uiIcon(real.weather === 'snow' ? 'snow' : real.weather === 'rain' ? 'cloud' : 'leaf')} ${escape(realWeatherText(real))}<small>숲에도 같은 날씨가 찾아와요</small>`
-      : `${uiIcon('cloud')} 날씨를 받지 못했어요. 인터넷 확인 후 새로고침해 주세요.<small>모험은 바로 시작할 수 있어요.</small>`;
+      ? `<span class="weather-line">${uiIcon(real.weather === 'snow' ? 'snow' : real.weather === 'rain' ? 'cloud' : 'leaf')} ${escape(realWeatherText(real))}</span><small>숲에도 같은 날씨가 찾아와요</small>`
+      : `<span class="weather-line">${uiIcon('cloud')} 날씨를 받지 못했어요. 인터넷 확인 후 새로고침해 주세요.</span><small>모험은 바로 시작할 수 있어요.</small>`;
   });
-  else $('#start-weather').innerHTML = `${uiIcon('leaf')} 숲의 날씨로 모험해요.<small>실제 날씨는 설정에서 켤 수 있어요.</small>`;
+  else $('#start-weather').innerHTML = `<span class="weather-line">${uiIcon('leaf')} 숲의 날씨로 모험해요.</span><small>실제 날씨는 설정에서 켤 수 있어요.</small>`;
   $('#start-screen').scrollTop = 0;
-  $('#move-close').onclick = () => { dismissMove(); $('#move-ribbon').hidden = true; };
-  $('#move-guide').onclick = () => {
-    openModal(title('베리숲 이사', '모험을 새 주소로 옮겨요') + `<ol class="move-steps">
-      <li>오른쪽 위 설정(⚙)을 눌러요.</li>
-      <li>“저장 파일 내려받기”를 눌러 파일을 보관해요.</li>
-      <li>새 주소에서 시작 화면 아래 “저장 파일 불러오기”를 눌러 그 파일을 골라요.</li>
-    </ol><button class="primary wide" data-close>알겠어요</button>`);
-  };
+  $('#start-notice-dot').onclick = openStartNotice;
   $('#forest-retry').onclick = () => location.reload();
   const nameField = $<HTMLInputElement>('#nickname-input');
   nameField.value = choices?.nickname ?? '';
@@ -2347,7 +2370,7 @@ setInterval(() => {
   }
   if (state) { $('#weapon-effect').textContent = equipmentEffectText(state); $('#daily-open').classList.toggle('ready', dailyReady(state)); }
   const potionStatus = document.querySelector<HTMLElement>('#potion-status');
-  if (state && potionStatus) { const effect = potionEffects(state); potionStatus.innerHTML = `지금 효과<br>${effect.berrySeconds ? `🍓 베리 ${effect.berryPotion}배 · ${buffTime(effect.berrySeconds)} 남음` : '🍓 베리 효과 없음'}<br>${effect.xpSeconds ? `🧪 경험치 ${effect.xpPotion}배 · ${buffTime(effect.xpSeconds)} 남음` : '🧪 경험치 효과 없음'}`; }
+  if (state && potionStatus) { const effect = potionEffects(state); potionStatus.innerHTML = uiLabel(`지금 효과<br>${effect.berrySeconds ? `🍓 베리 ${effect.berryPotion}배 · ${buffTime(effect.berrySeconds)} 남음` : '🍓 베리 효과 없음'}<br>${effect.xpSeconds ? `🧪 경험치 ${effect.xpPotion}배 · ${buffTime(effect.xpSeconds)} 남음` : '🧪 경험치 효과 없음'}`); }
   if (!document.hidden && ++saveTick % 5 === 0) {
     persist();
     if (state && world?.active && !state.teacherMode && !plaza.operatorActive()) {

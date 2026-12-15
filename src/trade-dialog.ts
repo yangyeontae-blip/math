@@ -1,3 +1,5 @@
+import { decorateUiIcons } from './ui-icons';
+
 // 거래는 문제 풀이의 공용 모달을 교체하거나 닫지 않아요.
 export function mountTradeDialog(h: {
   paused: () => boolean;
@@ -17,6 +19,7 @@ export function mountTradeDialog(h: {
       if (!dialog.open) wasPaused = h.paused();
       dialog.className = cls;
       dialog.innerHTML = html;
+      decorateUiIcons(dialog);
       h.setPaused(true);
       if (!dialog.open) dialog.showModal();
     },

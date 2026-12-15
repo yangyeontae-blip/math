@@ -54,5 +54,5 @@
   --space-6: 24px;
   --space-8: 32px;
 }
-.ui-icon { display:inline-block; width:24px; height:24px; flex:0 0 24px; vertical-align:middle; margin-inline-end:4px; pointer-events:none; }
+.ui-icon { display:inline-block; width:24px; height:24px; flex:0 0 24px; object-fit:contain; vertical-align:-0.18em; margin-inline-end:4px; pointer-events:none; }
 .icon-button .ui-icon { margin:0; }

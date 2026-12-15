@@ -41,45 +41,63 @@ export function uiIcon(name: UiIcon) {
 }
 
 const marks: Record<string, UiIcon> = {
-  '🧭':'compass','🌿':'leaf','🍂':'leaf','🍃':'leaf','🌱':'leaf','🌳':'leaf','🌲':'leaf',
-  '🗺':'map','🌐':'globe','🌍':'globe','💬':'chat','🤝':'friends','👋':'friends',
-  '✉':'mail','💌':'mail','📮':'mail','📅':'calendar','🐉':'dragon','📖':'book','📚':'book','📒':'book','🏪':'shop',
-  '📱':'phone','🏅':'medal','🏆':'trophy','🥇':'medal','🥈':'medal','🥉':'medal',
-  '🌧':'cloud','❄':'snow','🌟':'star','⭐':'star','✨':'spark','🔒':'lock',
-  '🏠':'home','🏡':'home','🎒':'bag','🛍':'shop','🍓':'berry','⚔':'sword','🏛':'school',
-  '🐾':'leaf','🌷':'leaf','📐':'map','🪐':'globe','🌌':'star','🎯':'compass',
+  '🧭':'compass','🌿':'leaf','🍂':'leaf','🍃':'leaf','🌱':'leaf','🌳':'leaf','🌲':'leaf','🍁':'leaf',
+  '🌸':'leaf','🌼':'leaf','🌻':'leaf','🍄':'leaf','🎄':'leaf','🪸':'leaf','🪴':'leaf','🌰':'leaf','🪻':'leaf','🪷':'leaf','🪵':'leaf','🪶':'leaf',
+  '🗺':'map','🔺':'map','🌐':'globe','🌍':'globe','💬':'chat','🗣':'chat','🤝':'friends','👋':'friends',
+  '✉':'mail','💌':'mail','📮':'mail','📅':'calendar','🐉':'dragon','🐞':'dragon','📖':'book','📚':'book','📒':'book','🗞':'book','📘':'book','📄':'book','🖨':'book','🧾':'book','✏':'book','✎':'book','✍':'book',
+  '🏪':'shop','🏦':'shop','📱':'phone','🏅':'medal','🏆':'trophy','🥇':'medal','🥈':'medal','🥉':'medal','📌':'medal','🏷':'medal',
+  '🌧':'cloud','☁':'cloud','🌤':'cloud','☔':'cloud','💧':'cloud','🌊':'cloud','🌬':'cloud','❄':'snow','🧊':'snow',
+  '🌟':'star','⭐':'star','🌙':'star','🌑':'star','☀':'star','🌠':'star','☄':'star','🌅':'star','💎':'star',
+  '✨':'spark','⚗':'spark','🔮':'spark','🔥':'spark','⚡':'spark','🌀':'spark','🌪':'spark','🎵':'spark','🎶':'spark','🎼':'spark','🔔':'spark','🎀':'spark','🎨':'spark','🖍':'spark','🖌':'spark',
+  '🔒':'lock','🚫':'lock','🙅':'lock',
+  '🏠':'home','🏡':'home','🚪':'home','🪟':'home','🛏':'home','🪑':'home','⛲':'home','🪧':'home',
+  '🎒':'bag','🧺':'bag','🧥':'bag','👟':'bag','🧸':'bag','🛍':'shop',
+  '🍓':'berry','🪙':'berry','🥐':'berry','🍰':'berry','🥪':'berry','🧃':'berry','🍑':'berry','🫖':'berry',
+  '⚔':'sword','🏹':'sword','🛡':'shield','⚠':'shield','✅':'shield','🏛':'school','🏫':'school','🏰':'school',
+  '🐾':'leaf','🌷':'leaf','📐':'map','🪐':'globe','🌌':'star','🎯':'compass','🎣':'compass','🔭':'compass','🔎':'compass','🔍':'compass','🚀':'compass','🏁':'compass','⛵':'compass','🔜':'compass','🚗':'compass','🚌':'compass','🚂':'compass','🛷':'compass',
   '🦄':'leaf','👗':'shop','🪄':'spark','🧪':'berry','🍪':'berry','🌾':'leaf','🍎':'berry','❋':'leaf',
-  '💇':'scissors','⚙':'gear',
+  '💇':'scissors','✂':'scissors','⚙':'gear',
   '🪽':'leaf','📊':'book','🌈':'star','🐑':'leaf','🎁':'bag','❔':'compass','📜':'book',
   '🧚':'spark',
-  '💛':'heart',
-  '💡':'lamp','🎉':'spark','💾':'book','👍':'medal','👑':'medal',
-  '📏':'ruler','🕰':'clock','📦':'cube','🔢':'book','🔟':'book','🍕':'compass','🧩':'map','🔊':'speaker',
+  '💛':'heart','❤':'heart','♥':'heart','🩷':'heart','💚':'heart','🤍':'heart','🙏':'heart',
+  '💡':'lamp','🏮':'lamp','🕯':'lamp','🧠':'lamp','🎉':'spark','💾':'book','👍':'medal','👑':'medal',
+  '📏':'ruler','⚖':'ruler','🕰':'clock','📦':'cube','🪨':'cube','🎲':'cube','🟫':'cube','🔢':'book','🔟':'book','🍕':'compass','🧩':'map','🔊':'speaker','📣':'speaker',
   '👻':'dragon','🦑':'dragon','🐲':'dragon','🦖':'dragon','🐙':'dragon','🦇':'dragon','🐊':'dragon','🎓':'book',
-  '🧑‍🏫':'school','🏫':'school','⚗':'spark','🚪':'home','🔔':'spark','🔑':'lock',
+  '🐰':'friends','🐇':'friends','🐱':'friends','🐻':'friends','🦊':'friends','🦌':'friends','🦅':'friends','🦉':'friends','🐿':'friends','🐳':'friends','🦋':'friends','🐥':'friends','🐸':'friends','🐝':'friends','🐴':'friends','🐼':'friends','🧑':'friends','🕵':'friends',
+  '🧑‍🏫':'school','🔑':'lock',
 };
 const pattern = new RegExp(`(${Object.keys(marks).join('|')})\uFE0F?`, 'gu');
 /** Only trusted UI strings or previously escaped markup; never call with a player's input. */
 export const uiLabel = (text: string) => text.replace(pattern, (_, mark: string) => uiIcon(marks[mark]));
 
-/** Explicit navigation/status surfaces only. Question statements, answers and learning diagrams are excluded. */
+const EXCLUDED_ICON_ANCESTOR = [
+  'svg', 'script', 'style', 'input', 'textarea', 'select', 'option', 'code', 'pre',
+  '.question', '.curriculum-question-card', '.curriculum-visual', '.curriculum-answers',
+  '.curriculum-activity', '.story-activity', '.tool-boards',
+  '.party-question', '.community-question', '.finsoc-question',
+  '.plaza-chat-log', '.plaza-speech', '.monster-portrait',
+  '.math-card-story', '.math-card-deed',
+].join(',');
+const ALWAYS_DECORATE_CONTROLS = '#curriculum-read,#curriculum-hint-button,.battle-top,.battle-footer,.boss-icon,.arena-symbol';
+
+/** Replace icon emojis across modal/sheet UI surfaces while preserving math problem text, diagrams and chat. */
 export function decorateUiIcons(host: HTMLElement) {
-  const selectors = '.map-group-title,.modal-heading,.nav-list,.nav-links,.nav-tabs,.nav-section,.destination-card,.island-place,.ranking-tabs,.title-heading,.title-list,.ranking-loading,.ranking-unavailable,.inventory-tabs,.inventory-summary,.title-catalog,.hall-heading,.hall-tabs,.hall-rank,.hall-value,.shop-explainer,.item-card small,.collection-card small,.salon-banner,.salon-balance,.salon-tabs,.salon-card small,#buy-look,#buy-item,#buy-pet,#collection-action,.expedition-note,.local-ranking,.location-pill,.battle-top,.battle-footer,[data-curriculum-unit],[data-forest],.stage-card,.map-nav,.unit-progress,#curriculum-read,#curriculum-hint-button,.boss-icon,.arena-symbol,.teacher-code,.settings-group,.collection-empty,.plaza-panel,.plaza-chat,.party-heading';
-  const targets = [...host.querySelectorAll<HTMLElement>(selectors)];
-  if (host.matches(selectors)) targets.unshift(host);
-  for (const target of targets) {
-    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-    const nodes: Text[] = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode as Text;
-      if (!node.parentElement?.closest('svg') && node.textContent && /[\p{Extended_Pictographic}❋]/u.test(node.textContent)) nodes.push(node);
-    }
-    for (const node of nodes) {
-      const escaped = (node.textContent ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const html = uiLabel(escaped);
-      if (html === escaped) continue;
-      const template = document.createElement('template'); template.innerHTML = html;
-      node.replaceWith(template.content);
-    }
+  if (typeof document === 'undefined' || typeof document.createTreeWalker !== 'function') return;
+  const walker = document.createTreeWalker(host, 4 /* NodeFilter.SHOW_TEXT */);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    const parent = node.parentElement;
+    if (!parent || !node.textContent || !/[\p{Extended_Pictographic}❋♥]/u.test(node.textContent)) continue;
+    if (parent.closest(EXCLUDED_ICON_ANCESTOR) && !parent.closest(ALWAYS_DECORATE_CONTROLS)) continue;
+    nodes.push(node);
+  }
+  for (const node of nodes) {
+    const escaped = (node.textContent ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = uiLabel(escaped);
+    if (html === escaped) continue;
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    node.replaceWith(template.content);
   }
 }

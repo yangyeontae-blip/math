@@ -46,12 +46,13 @@
     #boot b{display:block;font-size:1.35rem;margin-bottom:10px}
     #boot span{font-size:.88rem}
     #boot button{display:block;margin:22px auto 0;padding:13px 20px;border:0;border-radius:20px;background:#3b8667;color:white;font:inherit;cursor:pointer}
-    .boot-berry{font-size:2.7rem;animation:bounce .8s ease-in-out infinite alternate}
+    .boot-berry{display:grid;place-items:center;margin:0 auto 10px;width:76px;height:76px;animation:bounce .8s ease-in-out infinite alternate}
+    .boot-berry img{width:100%;height:100%;object-fit:contain;display:block}
     @keyframes bounce{to{transform:translateY(-8px) rotate(8deg)}}
   </style>
 </head>
 <body>
-  <main id="game"><div id="boot"><div><div class="boot-berry">🍓</div><b>베리숲을 준비하고 있어요</b><span>나무와 친구들을 깨우는 중…</span></div></div></main>
+  <main id="game"><div id="boot"><div><div class="boot-berry"><img src="./art/start-poster/emblem-berry.webp" alt="" width="76" height="76"></div><b>베리숲을 준비하고 있어요</b><span>나무와 친구들을 깨우는 중…</span></div></div></main>
   <script>
     (() => {
       let checking = false;
@@ -74,7 +75,7 @@
         } catch (_) { /* Offline or blocked: offer a manual retry. */ }
         const boot = document.getElementById('boot');
         if (!boot) return;
-        boot.innerHTML = '<div><div class="boot-berry">🍓</div><b>새 버전을 불러오지 못했어요</b><span>인터넷을 확인한 뒤 다시 시도해 주세요.</span><button id="boot-retry" type="button">다시 불러오기</button></div>';
+        boot.innerHTML = '<div><div class="boot-berry"><img src="./art/start-poster/emblem-berry.webp" alt="" width="76" height="76"></div><b>새 버전을 불러오지 못했어요</b><span>인터넷을 확인한 뒤 다시 시도해 주세요.</span><button id="boot-retry" type="button">다시 불러오기</button></div>';
         document.getElementById('boot-retry')?.addEventListener('click', () => location.replace(freshUrl.href));
       }
       window.addEventListener('error', event => {

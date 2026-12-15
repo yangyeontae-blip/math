@@ -90,6 +90,11 @@ export function markNoticeSeen(store: Pick<Storage, 'getItem' | 'setItem'>, id: 
   try { const seen = readSeenNotices(store); if (!seen.includes(id)) store.setItem(NOTICE_SEEN_KEY, JSON.stringify([...seen, id].slice(-60))); } catch { /* 선택 기능이라 저장이 막혀도 괜찮아요. */ }
 }
 
+/** 포스터 아래 접힌 본문(시작 화면 소식 알약에서 써요). */
+export function noticeMoreHtml(notice: VillageNotice): string {
+  return `<details class="notice-more"><summary>자세히 보기</summary><p class="notice-body">${text(notice.body)}</p></details>`;
+}
+
 export function noticeListHtml(notices: readonly VillageNotice[] = VILLAGE_NOTICES, base = '/'): string {
   const list = sortedNotices(notices);
   return `<p class="notice-intro">운영자가 전하는 베리숲의 소식이에요.</p><div class="notice-list">${list.length ? list.map(n => `<button class="secondary notice-card${n.poster ? ' has-poster' : ''}" data-notice="${text(n.id)}"${n.christmas ? ' data-christmas-notice' : ''}>${n.poster ? `<img class="notice-thumb" src="${posterSrc(n.poster.image, base)}" alt="" width="72" height="54" loading="lazy">` : ''}<span>${n.pinned ? '<small class="notice-pin">📌 중요 공지</small>' : ''}<strong>${text(n.title)}</strong><time datetime="${text(n.publishedAt)}">${text(n.publishedAt)}</time></span><span aria-hidden="true">›</span></button>`).join('') : '<p class="notice-empty" role="status">아직 등록된 소식이 없어요.</p>'}</div>`;

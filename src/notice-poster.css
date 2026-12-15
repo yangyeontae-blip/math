@@ -1,0 +1,321 @@
+/* 2026-12-15 첫 접속 공지 포스터 팝업 (동화책 인포그래픽 스타일) */
+#modal.notice-poster-modal {
+  width: min(640px, calc(100vw - 24px));
+  max-width: 640px;
+  max-height: calc(100dvh - 24px);
+  padding: 0 !important;
+  border: 3px solid #c3934c !important;
+  border-image: none !important;
+  border-radius: 30px !important;
+  background:
+    url('/art/crayon/paper_grain.webp') repeat,
+    linear-gradient(168deg, #fffdf6 0%, #fdf5df 65%, #f7ebd0 100%) !important;
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    inset 0 0 0 4px #fffcf0,
+    inset 0 0 0 6px #e5c686,
+    0 20px 54px rgba(48, 30, 12, 0.36) !important;
+  filter: none !important;
+  overflow: auto;
+}
+#modal.notice-poster-modal::backdrop {
+  background: rgba(34, 48, 36, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#modal.notice-poster-modal #modal-content {
+  padding: 20px 22px 22px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#modal.notice-poster-modal .modal-navigation {
+  display: none !important;
+}
+
+.notice-poster {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #3c2a17;
+  text-align: left;
+}
+.poster-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.poster-kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fdeac1;
+  border: 1.5px solid #d5a552;
+  color: #6b3d12;
+  font: 700 18px/1.25 var(--font-brand, 'Maplestory', sans-serif);
+  letter-spacing: -0.01em;
+}
+.poster-close {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50% !important;
+  border: 2px solid #dfbf85 !important;
+  background: #fff9ea !important;
+  color: #7c4a1d !important;
+  font-size: 28px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 0 #d5b274 !important;
+  cursor: pointer;
+}
+.poster-close:hover { background: #fff3d2 !important; }
+.poster-close:focus-visible { outline: 3px solid #2b6b48; outline-offset: 2px; }
+
+.poster-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  border-radius: 18px;
+  background: rgba(196, 151, 78, 0.14);
+  border: 1.5px solid rgba(196, 151, 78, 0.34);
+}
+.poster-tab {
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px !important;
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #674723 !important;
+  font: 700 18px/1.2 var(--font-brand, 'Maplestory', sans-serif);
+  cursor: pointer;
+}
+.poster-tab.is-active {
+  background: linear-gradient(180deg, #fffef8, #fff5dc) !important;
+  border-color: #cf9e51 !important;
+  color: #2b5b3e !important;
+  box-shadow: 0 3px 0 rgba(164, 118, 52, 0.25) !important;
+}
+
+.poster-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fffaf0 0%, #f3f7e5 100%);
+  border: 2px solid #d5dfb9;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(74, 58, 30, 0.08);
+}
+.poster-hero-copy {
+  min-width: 0;
+}
+.poster-hero-copy h2 {
+  margin: 0 0 6px;
+  font: 700 clamp(22px, 3.6vw, 28px)/1.25 var(--font-brand, 'Maplestory', sans-serif);
+  color: #27583c;
+  word-break: keep-all;
+}
+.poster-lead {
+  margin: 0;
+  font: 600 18px/1.45 var(--font-body, sans-serif);
+  color: #543e25;
+  word-break: keep-all;
+}
+.poster-hero-art {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(74, 48, 22, 0.22));
+}
+
+.poster-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.poster-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 14px 10px 14px;
+  border-radius: 20px;
+  background: #fffdf7;
+  border: 2px solid #e4caa0;
+  box-shadow: 0 4px 0 rgba(182, 138, 72, 0.2);
+}
+.poster-step-art {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.poster-step-art img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 6px rgba(82, 52, 20, 0.2));
+}
+.poster-step-num {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #2f6c47;
+  color: #fffef5;
+  border: 2.5px solid #fffdf5;
+  font: 700 18px/1 var(--font-brand, 'Maplestory', sans-serif);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 5px rgba(32, 66, 44, 0.3);
+}
+.poster-step-copy {
+  min-width: 0;
+}
+.poster-step-copy strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 18px/1.3 var(--font-brand, 'Maplestory', sans-serif);
+  color: #3d2814;
+  word-break: keep-all;
+}
+.poster-step-copy p {
+  margin: 0;
+  font: 500 18px/1.4 var(--font-body, sans-serif);
+  color: #5b4831;
+  word-break: keep-all;
+}
+
+.poster-footnote {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 246, 218, 0.85);
+  border: 1.5px dashed #d3ab66;
+  font: 600 18px/1.4 var(--font-body, sans-serif);
+  color: #634420;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.poster-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+  margin-top: 2px;
+}
+.poster-actions button {
+  min-height: 54px;
+  padding: 10px 16px;
+  border-radius: 999px !important;
+  font: 700 19px/1.2 var(--font-brand, 'Maplestory', sans-serif) !important;
+  cursor: pointer;
+}
+.poster-today {
+  background: linear-gradient(180deg, #fffdf7, #f4e6c8) !important;
+  border: 2px solid #cfa564 !important;
+  color: #593b18 !important;
+  box-shadow: 0 4px 0 #c59b58 !important;
+  text-shadow: none !important;
+}
+.poster-ok {
+  background: linear-gradient(180deg, #4b8f5c, #2f6c47) !important;
+  border: 2px solid #255739 !important;
+  color: #fffef5 !important;
+  box-shadow: 0 4px 0 #1e492e !important;
+  text-shadow: 0 1px 0 rgba(16, 48, 28, 0.45) !important;
+}
+
+/* 폰 세로 화면(<= 640px): 단계를 가로 1행 카드 3줄로 깔끔하게 쌓아요 */
+@media (max-width: 640px) {
+  #modal.notice-poster-modal {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 26px !important;
+  }
+  #modal.notice-poster-modal #modal-content {
+    padding: 16px 15px 18px;
+  }
+  .notice-poster { gap: 11px; }
+  .poster-kicker { font-size: 16px; padding: 4px 12px; }
+  .poster-hero {
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 10px;
+    padding: 12px 13px;
+  }
+  .poster-hero-art { width: 76px; height: 76px; }
+  .poster-hero-copy h2 { font-size: 21px; }
+  .poster-lead { font-size: 18px; }
+  .poster-steps {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .poster-step {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .poster-step-art { width: 64px; height: 64px; }
+  .poster-step-art img { width: 64px; height: 64px; }
+  .poster-step-num { width: 26px; height: 26px; font-size: 15px; left: -4px; top: -4px; }
+  .poster-step-copy strong { font-size: 18px; margin-bottom: 2px; }
+  .poster-step-copy p { font-size: 18px; line-height: 1.35; }
+  .poster-footnote { font-size: 18px; padding: 9px 12px; }
+  .poster-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .poster-actions .poster-ok { order: -1; }
+  .poster-actions button { min-height: 52px; font-size: 19px !important; }
+}
+
+/* 폰 가로 화면(높이 <= 460px): 한눈에 들어오도록 컴팩트 3단 */
+@media (max-height: 460px) and (orientation: landscape) {
+  #modal.notice-poster-modal {
+    width: min(760px, calc(100vw - 24px));
+    max-width: 760px;
+    max-height: calc(100dvh - 16px);
+    border-radius: 22px !important;
+  }
+  #modal.notice-poster-modal #modal-content { padding: 12px 16px 14px; }
+  .notice-poster { gap: 8px; }
+  .poster-hero {
+    grid-template-columns: minmax(0, 1fr) 68px;
+    padding: 8px 12px;
+  }
+  .poster-hero-art { width: 68px; height: 68px; }
+  .poster-hero-copy h2 { font-size: 20px; margin-bottom: 2px; }
+  .poster-lead { font-size: 18px; }
+  .poster-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .poster-step { flex-direction: column; text-align: center; gap: 6px; padding: 8px; }
+  .poster-step-art { width: 52px; height: 52px; }
+  .poster-step-art img { width: 52px; height: 52px; }
+  .poster-step-copy strong { font-size: 18px; }
+  .poster-step-copy p { font-size: 18px; line-height: 1.3; }
+  .poster-footnote { display: none; }
+  .poster-actions { grid-template-columns: 1fr 1.2fr; gap: 10px; }
+  .poster-actions .poster-ok { order: 0; }
+  .poster-actions button { min-height: 48px; }
+}
