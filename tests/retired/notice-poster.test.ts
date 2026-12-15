@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { VILLAGE_NOTICES, type VillageNotice } from '../src/notices';
+import { VILLAGE_NOTICES, type VillageNotice } from '../../src/notices';
 import {
   posterNotices,
   toPosterEntry,
@@ -11,8 +11,8 @@ import {
   markNoticePosterSeen,
   snoozeNoticePosterToday,
   noticePosterHtml,
-} from '../src/notice-poster';
-import { uiLabel } from '../src/ui-icons';
+} from '../../src/retired/notice-poster';
+import { uiLabel } from '../../src/ui-icons';
 
 function memoryStorage() {
   const map = new Map<string, string>();

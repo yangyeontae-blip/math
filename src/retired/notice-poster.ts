@@ -1,4 +1,5 @@
-import { VILLAGE_NOTICES, sortedNotices, type VillageNotice } from './notices';
+// 12/16 합치기: 시작 화면 공지 팝업(start-art)은 공지 포스터(notices.ts) 하나로 합쳐 쓰지 않아요. 지우지 않고 보관만 해요(tests/retired 참고).
+import { VILLAGE_NOTICES, sortedNotices, type VillageNotice } from '../notices';
 
 export const NOTICE_POSTER_STORAGE_KEY = 'berry-notice-poster-v1';
 
