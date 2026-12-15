@@ -53,6 +53,17 @@ const GRADE_TARGETS:Record<SchoolGrade,readonly RecipeTarget[]>={
  ],
 };
 
+/** 문제 그림 글자가 정답과 같고 문제 글에는 없으면(= 그림이 답을 알려 주면) 그림 글자를 '?'로 가려요. 정답 비노출 규칙. */
+export function hideAnswerInVisual(q:CurriculumQuestion):CurriculumQuestion{
+ const v=q.visual;
+ if(v.kind!=='decimal')return q;
+ const given=q.prompt+(q.detail??'');
+ const shown=[`0.${v.tenths}`,...(v.compare===undefined?[]:[`0.${v.compare}`])];
+ const ans=q.answer.trim();
+ const leaks=shown.some(t=>t===ans&&!given.includes(t));
+ return leaks?{...q,visual:{...v,hideLabels:true}}:q;
+}
+
 /** 레시피 번호와 학생 학년에 맞는 기존 curriculum 문항을 꺼내 공방 수학 레시피로 감싸요. */
 export function generateWorkshopMathRecipe(
  grade:SchoolGrade,
@@ -63,8 +74,9 @@ export function generateWorkshopMathRecipe(
  const g:SchoolGrade=grade>=1&&grade<=6?grade:3;
  const list=GRADE_TARGETS[g];
  const target=list[Math.abs(recipeId+attemptIndex)%list.length];
- const question=g===3
+ const raw=g===3
   ?generateCurriculumQuestion(target.unit,target.mission,random)
   :generateGradeQuestion(g,target.unit,target.mission,random);
+ const question=hideAnswerInVisual(raw);
  return {grade:g,badge:target.badge,flavor:target.flavor,question};
 }

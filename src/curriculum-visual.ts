@@ -86,7 +86,7 @@ function lengthTimeHtml(visual: Extract<CurriculumVisual, { kind: 'length-time' 
 
 function decimalHtml(visual: Extract<CurriculumVisual, { kind: 'decimal' }>) {
   const bar = (tenths: number, label: string) => `<div><strong>${label}</strong><span>${Array.from({ length: 10 }, (_, id) => `<i class="${id < tenths ? 'on' : ''}"></i>`).join('')}</span></div>`;
-  return `<div class="curriculum-visual decimal-visual">${bar(visual.tenths, `0.${visual.tenths}`)}${visual.compare === undefined ? '' : bar(visual.compare, `0.${visual.compare}`)}<small>전체를 10칸으로 똑같이 나누어 살펴봐요</small></div>`;
+  return `<div class="curriculum-visual decimal-visual">${bar(visual.tenths, visual.hideLabels ? '?' : `0.${visual.tenths}`)}${visual.compare === undefined ? '' : bar(visual.compare, visual.hideLabels ? '?' : `0.${visual.compare}`)}<small>전체를 10칸으로 똑같이 나누어 살펴봐요</small></div>`;
 }
 
 const PALETTE = ['#7fb99a', '#f2b86b', '#e9827b', '#8db4e8', '#c79be0', '#e6d36a'];
