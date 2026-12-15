@@ -213,6 +213,7 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
     swing.add(...w.children.slice());w.add(swing);g.userData.weaponSwing=swing;
     w.scale.setScalar(weapon<27?1.08:1.02);styleEquipment(w,rank,0xffe59c);
   }else w.visible=false;
+  g.userData.headMesh = head;
   bindCharacterShoulders(g);
   return g;
 }

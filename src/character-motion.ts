@@ -113,6 +113,8 @@ export function bindCharacterShoulders(avatar: T.Group) {
     for (const child of [...body.children]) {
       if (skip.has(child)) continue;
       if (child.name === 'avatar-tailoring' || child.name.startsWith('inventory-outfit')) continue;
+      // 머리 구슬 자체(맨 아래가 y≈0.98이라 아래 상자 검사에서 빠져요)도 목 축에 묶어야 얼굴 그림이 머리와 같이 돌아요.
+      if (child === avatar.userData.headMesh) { headChildren.push(child); continue; }
       if (child.name.startsWith('salon-hair') || child.name.startsWith('salon-face') || child.name.startsWith('avatar-face') || child.name === 'avatar-blush' || child.name === 'avatar-fringe-shade') {
         headChildren.push(child);
         continue;
