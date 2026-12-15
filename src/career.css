@@ -57,3 +57,16 @@ body:has(.talk-bubble) #academy-skills{visibility:hidden}
 .career-remaster-art{position:absolute;inset:6%;z-index:1;width:88%;height:88%;object-fit:contain;opacity:0;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .career-remaster-art.is-ready{opacity:1}
 .career-remaster-sigil.has-remaster-art .career-painted-dawn{visibility:hidden}
+/* 2026-12-16 새 스킬·직업 그림(skill2): 한 장씩 그린 동그란 메달이라 옛 네모 틀 없이 꽉 채워요. 못 불러오면 옛 그림이 그대로 보여요. */
+.career-remaster-sigil.has-remaster-art svg,.career-remaster-sigil.has-remaster-art .career-painted-sigil{visibility:hidden}
+.career-sigil.career-skill2.has-remaster-art{background:none;border-color:transparent;box-shadow:none;overflow:visible}
+.career-sigil.career-skill2.has-remaster-art:after{display:none}
+.career-skill2 .career-remaster-art{inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px #5b402633)}
+.career-skill-card.is-locked>.career-sigil.career-skill2{filter:grayscale(.35);opacity:.9}
+.career-job-emblem .career-sigil.career-skill2{width:96px;height:96px;transform:none}
+.career-job-emblem .career-skill2 svg{transform:none}
+@media(max-width:650px){.career-job-emblem .career-sigil.career-skill2{width:80px;height:80px}}
+/* 직업을 고른 뒤 화면 머리말: 그 직업의 가로 배너(왼쪽 빈 곳에 글자). 학교 건물 기본 배경(village-boards.css, !important)보다 먼저 보이게 해요. */
+#modal.academy-modal .career-sheet .career-release-heading.has-job-banner{background:linear-gradient(90deg,#fff6dcf5 0,#fff6dcd9 34%,#fff6dc00 70%),var(--job-banner) center/cover no-repeat!important;min-height:170px;justify-content:center;text-align:left}
+#modal.academy-modal .career-sheet .career-release-heading.has-job-banner :is(h2,p,small,.career-edition){max-width:60%}
+@media(max-width:650px){#modal.academy-modal .career-sheet .career-release-heading.has-job-banner{background:linear-gradient(90deg,#fff6dcf5 0,#fff6dce0 48%,#fff6dc33 100%),var(--job-banner) 72% center/cover no-repeat!important}#modal.academy-modal .career-sheet .career-release-heading.has-job-banner :is(h2,p,small,.career-edition){max-width:68%}}
