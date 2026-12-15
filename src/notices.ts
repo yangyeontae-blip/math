@@ -1,4 +1,13 @@
 /** 운영자 공지. 수정 후 두 게임과 보조 주소를 다시 배포합니다. */
+/** 공지 포스터(선생님 12/15): 그림 한 장 + 큰 제목 + 한 줄 설명 + 큰 버튼. 본문 전체는 '자세히'로만 펼쳐요. */
+export interface NoticePoster {
+  image: string; // public/art/notices/<id>.webp 의 파일 이름만 적어요.
+  headline: string; // 큼직한 제목(그림 글자 없이 코드로 얹어요)
+  sub: string; // 한 줄 설명
+  stamp?: string; // 날짜·기한 도장
+  steps?: { art: string; text: string }[]; // 1·2·3 단계 그림 칸(파일 이름, 짧은 글)
+  cta: string; // 큰 버튼 글
+}
 export interface VillageNotice {
   id: string;
   title: string;
@@ -6,12 +15,16 @@ export interface VillageNotice {
   body: string;
   pinned: boolean;
   christmas?: boolean;
+  poster?: NoticePoster;
 }
 
 export const VILLAGE_NOTICES: readonly VillageNotice[] = [
   { id: 'move-2027-01-01', title: '🏡 베리숲이 이사 가요! 저장 파일을 꼭 받아 두세요', publishedAt: '2026-12-13', pinned: true,
+    poster: { image: 'move-2027-01-01.webp', headline: '새 집으로 이사 가요!', sub: '새 주소는 yeontae.com/berryforest 예요. 저장 파일을 꼭 받아 두세요.', stamp: '2027.1.1부터', cta: '알겠어요!',
+      steps: [{ art: 'move-step1.webp', text: '설정(⚙)을 눌러요' }, { art: 'move-step2.webp', text: '저장 파일을 내려받아요' }, { art: 'move-step3.webp', text: '새 집에서 불러와요' }] },
     body: '2027년 1월 1일부터 베리숲 새 집에서 만나요! 🍓\n새 주소는 yeontae.com/berryforest 예요. 지금 주소는 이번 학기까지만 열려요.\n\n저장 파일이 뭐예요? 내 모험 기록을 담은 파일이에요.\n새 집으로 기록이 저절로 옮겨지지 않아요. 지금 저장 파일을 받아 두세요. 부모님·선생님과 같이 해요!\n\n1. 게임 오른쪽 위 설정(⚙)을 눌러요.\n2. “저장 파일 내려받기”를 누르고 파일을 어디에 뒀는지 기억해요.\n3. 새 주소로 가서 시작 화면 아래 “저장 파일 불러오기”를 누르고 그 파일을 골라요.' },
   { id: 'feedback-thanks-2026-12-12', title: '💌 여러분의 의견, 이렇게 반영하고 있어요', publishedAt: '2026-12-12', pinned: true,
+    poster: { image: 'feedback-thanks-2026-12-12.webp', headline: '의견 고마워요!', sub: '보내 준 이야기를 읽고 고친 것과 살펴보는 것을 알려요.', cta: '알겠어요!' },
     body: '🙏 고마워요\n“너무 재밌어요”, “동물들이 귀여워요”라는 말, 감사하다는 마음과 불편한 점 없이 잘 놀고 있다는 응원이 선생님께 큰 힘이 돼요!\n\n✅ 고쳤어요 / 확인하고 있어요\n여러 창을 열었을 때 이름·주식·베리가 옛 기록으로 돌아갈 수 있어, 오래된 창이 덮어쓰지 않게 고쳤어요. 시합장 쉬운 단계를 반복해 보상을 받던 문제도 고쳤고, 작은 기부함에는 한 번에 넣기 버튼을 더했어요.\n레벨이 안 오르거나 내려가 보임, 친구 추가가 안 됨, 화면 잘림은 아직 원인을 확인하고 있어요. 어느 화면에서 무엇을 하다 어떤 글이 나왔는지 우체통으로 알려 주세요. 기기·브라우저·시각도 도움이 돼요.\n별빛 원정은 배운 내용에 맞는 모험으로 준비할 방향을 살피고 있어요. 학년 때문에 막기보다, 아직 배우지 않은 나눗셈이 나와서 배울 내용을 먼저 안내하도록 바꿨어요.\n상점거리 오른쪽의 숲 체험(주스 가게·탐정 사무소·목수 공방)은 문을 닫았어요. 돈 공부는 새 게임 「베리 인생길」에서 이어 가요. 모아 둔 베리와 기록은 그대로 저장돼 있고, 베리 은행 예금·적금과 숲속 주식 거래소도 그대로 쓸 수 있어요.\n\n🔜 좋은 생각이에요, 나중에 생각해 볼게요\n세계 4와 큰 레이드, 6차 전직, 친구와 같이 싸우기, 더 예쁜 집 가구, 차원침공 이벤트, 닉네임 길이 의견도 읽었어요. 어떤 모습이 좋을지 차근차근 생각해 볼게요.\n\n🙅 이건 어려워요\n돌이나 베리를 그냥 많이 달라는 부탁은 들어줄 수 없어요. 문제를 풀며 차근차근 모으는 것이 베리숲의 규칙이니 함께 지켜 주세요.\n\n💌 우체통은 종류에 맞게 상황이나 좋았던 점을 구체적으로 적고, 같은 글과 이름·학교·반·전화번호는 쓰지 않아요.\n게임이 새롭게 좋아질 준비도 하고 있어요. 함께 모험해 줘서 고마워요!\n— 베리숲 운영자' },
   { id: 'save-help-2026-12-12', title: '🍓 내 모험 기록이 달라 보일 때 함께 확인해요', publishedAt: '2026-12-12', pinned: true,
     body: '모험가 여러분, 레벨이나 베리가 달라 보여 놀랐지요? 이름이나 주식이 예전처럼 보이거나 레벨 51에서 멈춘 것 같다는 이야기도 읽었어요. 🌿\n\n게임 기록은 이 기기·이 브라우저·이 접속 주소에 자동으로 저장되고, 오래된 창이 더 높은 레벨 기록을 덮어쓰지 못하도록 만들어져 있어요. 그래도 달라 보이면 먼저 하나씩 확인해 주세요.\n\n1. 같은 기기, 같은 브라우저, 같은 게임 주소인가요? 시크릿 창·다른 브라우저·다른 컴퓨터에서는 다른 기록이 열릴 수 있어요.\n2. 인터넷 연결을 확인해 주세요. 인터넷이 끊겨도 기기 자동 저장은 계속되지만 온라인 보관함과 랭킹은 연결이 필요해요. 랭킹의 최고 레벨과 지금 열린 기록은 다를 수 있어요.\n3. 게임 창을 여러 개 열었다면 기록을 파일로 보관하고 한 창만 열어 주세요. 다른 창에서 기록이 바뀌었다는 안내가 보이면 덮어쓰기를 멈춘 상태예요.\n4. 브라우저에서 사이트 데이터를 지우지 않았는지 확인해 주세요. 사이트 데이터를 지우면 이 브라우저의 자동 저장도 없어질 수 있어요.\n\n💾 저장과 백업은 오른쪽 위 ⚙ 「설정과 저장」에서 해요. 「저장 파일 내려받기」는 지금 기록을 파일로 보관하는 버튼이에요. 내려받기만 해서는 레벨이나 기록이 바뀌지 않아요. 복원하려면 「저장 파일 불러오기」를 누르고 보관한 파일을 고른 뒤 이름과 레벨을 확인해 불러와 주세요. 예전 파일을 고르면 그때 기록으로 바뀌니 현재 기록도 먼저 내려받아 두세요.\n\n레벨 51이 마지막 레벨은 아니에요. 힌트를 보거나 쉬운 문제를 연습할 때는 베리와 경험치가 없는 경우가 있어요. 문제 위의 보상 안내도 확인해 주세요.\n\n계속 이상하면 「의견 보내기」로 날짜, 사용한 기기·브라우저, 어느 화면에서 무엇을 했는지 적어 주세요. 이름·학교·연락처나 비밀번호는 쓰지 않아도 돼요. 보내 주신 상황을 살펴볼게요.\n— 베리숲 운영자' },
@@ -53,11 +66,34 @@ function text(value: string): string {
   return value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-export function noticeListHtml(notices: readonly VillageNotice[] = VILLAGE_NOTICES): string {
-  const list = sortedNotices(notices);
-  return `<p class="notice-intro">운영자가 전하는 베리숲의 소식이에요.</p><div class="notice-list">${list.length ? list.map(n => `<button class="secondary notice-card" data-notice="${text(n.id)}"${n.christmas ? ' data-christmas-notice' : ''}><span>${n.pinned ? '<small class="notice-pin">📌 중요 공지</small>' : ''}<strong>${text(n.title)}</strong><time datetime="${text(n.publishedAt)}">${text(n.publishedAt)}</time></span><span aria-hidden="true">›</span></button>`).join('') : '<p class="notice-empty" role="status">아직 등록된 소식이 없어요.</p>'}</div>`;
+const posterSrc = (file: string, base: string) => `${text(base)}art/notices/${text(file)}`;
+/** 포스터 한 장. 글은 모두 코드로 얹어요(그림 속 글자 없음). */
+export function noticePosterHtml(notice: VillageNotice, base = '/', opts: { cta?: boolean } = {}): string {
+  const p = notice.poster; if (!p) return '';
+  const steps = p.steps?.length ? `<ol class="poster-steps">${p.steps.map((st, k) => `<li><img src="${posterSrc(st.art, base)}" alt="" width="256" height="256" loading="lazy"><b>${k + 1}</b><span>${text(st.text)}</span></li>`).join('')}</ol>` : '';
+  return `<section class="notice-poster" aria-labelledby="notice-title"><div class="poster-art"><img src="${posterSrc(p.image, base)}" alt="" width="960" height="700">${p.stamp ? `<span class="poster-stamp">${text(p.stamp)}</span>` : ''}<h3 id="notice-title" tabindex="-1" class="poster-headline">${text(p.headline)}</h3></div><p class="poster-ribbon">${text(p.sub)}</p>${steps}${opts.cta ? `<button class="primary wide poster-cta" id="poster-cta" type="button">${text(p.cta)}</button>` : ''}</section>`;
 }
 
-export function noticeDetailHtml(notice: VillageNotice): string {
+/** 첫 접속 팝업: 아직 안 본 고정 포스터 공지 중 가장 새 것(없으면 undefined). */
+export function unseenPosterNotice(seen: readonly string[], notices: readonly VillageNotice[] = VILLAGE_NOTICES): VillageNotice | undefined {
+  return sortedNotices(notices).find(n => n.poster && n.pinned && !n.christmas && !seen.includes(n.id));
+}
+export const NOTICE_SEEN_KEY = 'berry-forest-notice-seen-v1';
+export function readSeenNotices(store: Pick<Storage, 'getItem'>): string[] {
+  try { const v = JSON.parse(store.getItem(NOTICE_SEEN_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(-60) : []; } catch { return []; }
+}
+export function markNoticeSeen(store: Pick<Storage, 'getItem' | 'setItem'>, id: string): void {
+  try { const seen = readSeenNotices(store); if (!seen.includes(id)) store.setItem(NOTICE_SEEN_KEY, JSON.stringify([...seen, id].slice(-60))); } catch { /* 선택 기능이라 저장이 막혀도 괜찮아요. */ }
+}
+
+export function noticeListHtml(notices: readonly VillageNotice[] = VILLAGE_NOTICES, base = '/'): string {
+  const list = sortedNotices(notices);
+  return `<p class="notice-intro">운영자가 전하는 베리숲의 소식이에요.</p><div class="notice-list">${list.length ? list.map(n => `<button class="secondary notice-card${n.poster ? ' has-poster' : ''}" data-notice="${text(n.id)}"${n.christmas ? ' data-christmas-notice' : ''}>${n.poster ? `<img class="notice-thumb" src="${posterSrc(n.poster.image, base)}" alt="" width="72" height="54" loading="lazy">` : ''}<span>${n.pinned ? '<small class="notice-pin">📌 중요 공지</small>' : ''}<strong>${text(n.title)}</strong><time datetime="${text(n.publishedAt)}">${text(n.publishedAt)}</time></span><span aria-hidden="true">›</span></button>`).join('') : '<p class="notice-empty" role="status">아직 등록된 소식이 없어요.</p>'}</div>`;
+}
+
+export function noticeDetailHtml(notice: VillageNotice, base = '/'): string {
+  if (notice.poster) {
+    return `<article class="notice-article has-poster"${notice.christmas ? ' data-christmas-notice' : ''}>${noticePosterHtml(notice, base)}<time datetime="${text(notice.publishedAt)}">${text(notice.publishedAt)}</time><details class="notice-more"><summary>자세히 보기</summary><p class="notice-body">${text(notice.body)}</p></details></article><button class="secondary wide" id="notice-back">← 공지 목록</button>`;
+  }
   return `<article class="notice-article"${notice.christmas ? ' data-christmas-notice' : ''} aria-labelledby="notice-title"><h3 id="notice-title" tabindex="-1">${text(notice.title)}</h3><time datetime="${text(notice.publishedAt)}">${text(notice.publishedAt)}</time><p class="notice-body">${text(notice.body)}</p></article><button class="secondary wide" id="notice-back">← 공지 목록</button>`;
 }

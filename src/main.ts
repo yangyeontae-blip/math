@@ -73,7 +73,7 @@ import './world-map.css';
 import { worldMap } from './world-map';
 import { adventureFocus, HUB_DESTINATIONS, savedGardenPosition, MenuHistory } from './navigation';
 import './salon.css';
-import { VILLAGE_NOTICES, noticeListHtml, noticeDetailHtml } from './notices';
+import { VILLAGE_NOTICES, noticeListHtml, noticeDetailHtml, noticePosterHtml, unseenPosterNotice, readSeenNotices, markNoticeSeen } from './notices';
 import './notices.css';
 import { showHomestead, showHomeRequests, homeHeading, type HomeHooks } from './homestead-view';
 import { HOME_ITEMS, HOME_REQUESTS } from './homestead';
@@ -869,6 +869,7 @@ async function begin(s: Save, fresh: boolean, imported = false) {
   } else {
     // 이어하기에서는 안내 창을 띄우지 않아요. 도움말은 모험 수첩에 있어요.
   }
+  if (!fresh) setTimeout(() => { if (state === s && !($('#modal') as HTMLDialogElement).open) showNoticePosterPopup(); }, 900);
   if (!fresh && shouldRemindBackup(localStorage, s.level)) setTimeout(() => toast('💾 설정(⚙)에서 저장 파일을 내려받아 두면 기기를 바꿔도 모험을 지킬 수 있어요.'), 3500);
 }
 function showSessionSummary() {
@@ -1159,15 +1160,26 @@ function beginHuntBattle(monster: number, id: string) {
   startBattle(monster, false, id);
 }
 function openVillageBoard() { if (!state) return; if (state.hub) void openCurriculumUnit(state.hub); else openStageMap(state.forest); }
-function openNoticeBoard() {
+/** 첫 접속 공지 포스터 팝업(선생님 12/15). 본 공지는 저장 기록 밖(localStorage)에 따로 적어요. */
+function showNoticePosterPopup() {
+  if (!state || state.teacherMode) return;
+  const notice = unseenPosterNotice(readSeenNotices(localStorage), VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive()));
+  if (!notice) return;
+  markNoticeSeen(localStorage, notice.id);
+  openModal(noticePosterHtml(notice, import.meta.env.BASE_URL, { cta: true }) + '<button class="secondary wide" id="poster-more" type="button">자세히 보기</button>', 'notice-modal notice-poster-modal');
+  $('#poster-cta').onclick = () => closeModal();
+  $('#poster-more').onclick = () => openNoticeBoard(notice.id);
+  ($('#poster-cta') as HTMLButtonElement).focus({ preventScroll: true }); $('#modal-content').scrollTop = 0; $('#modal').scrollTop = 0;
+}
+function openNoticeBoard(startId?: string) {
   if (!state) return;
-  rememberMenu('notices', openNoticeBoard);
+  rememberMenu('notices', () => openNoticeBoard());
   if (!state) return;
   const show = (id?: string, news = false) => {
     const notices = VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive());
     const notice = notices.find(n => n.id === id);
     const tabs = `<div class="notice-tabs" role="group" aria-label="읽을 소식"><button class="secondary" data-board="notices" aria-pressed="${!news}">운영자 공지</button><button class="secondary" data-board="news" aria-pressed="${news}">우리 동네 소식통</button></div>`;
-    openModal(title('마을 광장', news ? '우리 동네 소식통' : '운영자 소식') + tabs + (news ? townNewsHtml(state!) + '<section class="forest-paper" id="forest-newspaper"></section>' : notice ? noticeDetailHtml(notice) : noticeListHtml(notices)), 'notice-modal');
+    openModal(title('마을 광장', news ? '우리 동네 소식통' : '운영자 소식') + tabs + (news ? townNewsHtml(state!) + '<section class="forest-paper" id="forest-newspaper"></section>' : notice ? noticeDetailHtml(notice, import.meta.env.BASE_URL) : noticeListHtml(notices, import.meta.env.BASE_URL)), 'notice-modal');
     document.querySelectorAll<HTMLButtonElement>('[data-board]').forEach(button => button.onclick = () => { show(undefined, button.dataset.board === 'news'); document.querySelector<HTMLButtonElement>(`[data-board="${button.dataset.board}"]`)?.focus(); });
     const paper=document.getElementById('forest-newspaper');if(paper)mountNewspaper(paper);
     document.querySelectorAll<HTMLButtonElement>('[data-notice]').forEach(button => button.onclick = () => show(button.dataset.notice));
@@ -1177,7 +1189,7 @@ function openNoticeBoard() {
     else document.querySelector<HTMLButtonElement>(news ? '[data-board="news"]' : '[data-notice]')?.focus();
     $('#modal-content').scrollTop = 0; $('#modal').scrollTop = 0;
   };
-  show();
+  show(typeof startId === 'string' ? startId : undefined);
 }
 function openArena() {
   if (!state) return;

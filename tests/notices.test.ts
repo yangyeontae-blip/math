@@ -43,3 +43,34 @@ test('공지: 운영자 데이터의 고유 ID와 유효한 게시일', () => {
 test('공지: 세계 2 요청 범위와 이후 친구 서버 계획을 고정 공지로 안내한다',()=>{const latest=VILLAGE_NOTICES.find(n=>n.id==='world-two-plan-2026-11-03')!;assert.ok(latest);assert.equal(latest.pinned,true);assert.equal(latest.body,'의견 보내기를 검토한 결과 ‘세계 2의 지역 3곳 + 새 장비 12종 + 혼자 도전 가능한 보스 1종’를 추가하고, 이후에 서버를 만들어 친구들과 만날 수 있도록 하겠습니다.');});
 
 test('공지: 렉 완화 안내는 실제 설정과 저장 후 새로고침 순서를 안내한다',()=>{const n=sortedNotices().find(x=>x.id==='lag-help-2026-11-05')!;assert.equal(n.id,'lag-help-2026-11-05');assert.ok(n.pinned);for(const label of ['가벼운 화면','계절과 날씨 이벤트','혼자 다니기','친구들과 만나기','저장 파일 내려받기','의견 보내기'])assert.ok(n.body.includes(label));assert.ok(n.body.indexOf('저장 파일 내려받기')<n.body.indexOf('새로고침'));assert.ok(!/캐시.*삭제|저장소.*삭제/.test(n.body));});
+
+import { noticePosterHtml, unseenPosterNotice, readSeenNotices, markNoticeSeen, NOTICE_SEEN_KEY } from '../src/notices';
+const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
+test('공지 포스터: 이사·의견 감사 공지에 포스터가 있고 한 줄 설명·큰 버튼이 있다', () => {
+  const move = VILLAGE_NOTICES.find(n => n.id === 'move-2027-01-01')!;
+  assert.ok(move.poster && move.poster.steps?.length === 3 && move.poster.cta);
+  const html = noticePosterHtml(move, '/berryforest/', { cta: true });
+  assert.match(html, /art\/notices\/move-2027-01-01\.webp/); assert.match(html, /id="poster-cta"/); assert.match(html, /poster-headline/);
+  assert.ok(!/[🏡💌🍓]/u.test(html), '포스터 제목에 이모지를 쓰지 않는다');
+  assert.ok(move.poster.sub.length <= 60, '한 줄 설명은 짧게');
+});
+test('공지 포스터: 상세는 포스터 + 접힌 자세히 본문, 포스터 없는 공지는 기존 모양', () => {
+  const move = VILLAGE_NOTICES.find(n => n.id === 'move-2027-01-01')!;
+  const html = noticeDetailHtml(move);
+  assert.match(html, /<details class="notice-more">/); assert.ok(html.includes('저장 파일 내려받기')); assert.ok(!html.includes('id="poster-cta"'));
+  assert.ok(!noticeDetailHtml(VILLAGE_NOTICES.find(n => !n.poster)!).includes('notice-poster'));
+});
+test('공지 포스터: 첫 접속 팝업은 안 본 가장 새 포스터 공지 하나, 본 뒤에는 없다', () => {
+  const s = mem();
+  assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'move-2027-01-01');
+  markNoticeSeen(s, 'move-2027-01-01');
+  assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'feedback-thanks-2026-12-12');
+  markNoticeSeen(s, 'feedback-thanks-2026-12-12');
+  assert.equal(unseenPosterNotice(readSeenNotices(s)), undefined);
+  assert.deepEqual(readSeenNotices({ getItem: () => '{깨짐' }), []);
+  assert.deepEqual(JSON.parse(s.getItem(NOTICE_SEEN_KEY)!), ['move-2027-01-01', 'feedback-thanks-2026-12-12']);
+});
+test('공지 포스터: 그림 파일이 실제로 있다', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const n of VILLAGE_NOTICES.filter(n => n.poster)) for (const f of [n.poster!.image, ...(n.poster!.steps ?? []).map(s => s.art)]) assert.ok(existsSync(`public/art/notices/${f}`), f);
+});

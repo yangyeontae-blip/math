@@ -11,3 +11,25 @@
 .notice-modal button{min-height:48px}
 .notice-modal :focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
 .notice-modal .wide{margin-top:12px}
+
+/* 공지 포스터(12/15): 큰 제목 + 그림 + 한 줄 리본 + 단계 칸 + 큰 버튼. 글은 모두 코드, 그림 속 글자 없음. */
+.notice-poster{--poster-berry:#d6334a;--poster-cream:#fff8e6;margin:4px 0 12px;border-radius:24px;overflow:hidden;background:var(--poster-cream);box-shadow:0 8px 22px rgba(96,64,24,.18);border:3px solid #fff}
+.poster-art{position:relative;aspect-ratio:960/700;max-height:42vh;width:100%;background:#fdf6e3}
+.poster-art>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 70%}
+.poster-headline{position:absolute;left:0;right:0;top:10px;margin:0;padding:0 14px;text-align:center;font-size:clamp(1.9rem,8.4vw,2.9rem);line-height:1.15;font-weight:900;color:#fffaf0;letter-spacing:-.02em;transform:rotate(-3deg);text-shadow:0 3px 0 var(--poster-berry),-2px 0 0 var(--poster-berry),2px 0 0 var(--poster-berry),0 -2px 0 var(--poster-berry),0 7px 12px rgba(120,20,30,.35);-webkit-text-stroke:2px var(--poster-berry);paint-order:stroke fill;word-break:keep-all;overflow-wrap:break-word}
+.poster-stamp{position:absolute;right:12px;bottom:12px;padding:7px 13px;border:3px double #b3402a;border-radius:999px;background:rgba(255,248,230,.92);color:#b3402a;font-weight:800;font-size:.95rem;transform:rotate(7deg);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.poster-ribbon{position:relative;margin:-6px 14px 0;padding:11px 16px;background:linear-gradient(#e9f2d3,#dbe9bd);border:2px solid #9bb872;border-radius:12px;color:#2f4a24;text-align:center;font-weight:700;line-height:1.5;box-shadow:0 3px 8px rgba(60,90,30,.18);word-break:keep-all}
+.poster-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 12px 4px;padding:0;list-style:none}
+.poster-steps li{position:relative;display:grid;gap:4px;justify-items:center;padding:8px 6px 10px;border-radius:16px;background:#fff;border:2px solid #f0e2bd;text-align:center}
+.poster-steps img{width:100%;max-width:130px;height:auto;aspect-ratio:1/1;align-self:start;object-fit:cover;border-radius:12px}
+.poster-steps b{position:absolute;left:6px;top:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--poster-berry);color:#fff;font-size:.95rem;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.poster-steps span{font-size:.86rem;font-weight:700;line-height:1.35;color:#4a3b22;word-break:keep-all}
+.notice-poster .poster-cta{width:calc(100% - 24px);margin:14px 12px 16px;min-height:60px;font-size:1.2rem;font-weight:900;border-radius:18px}
+.notice-poster:not(:has(.poster-cta)) .poster-ribbon{margin-bottom:14px}
+.notice-poster:not(:has(.poster-cta)) .poster-steps{margin-bottom:14px}
+.notice-more{margin:10px 0}.notice-more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;color:#4f6b3a}
+.notice-card.has-poster{gap:12px;justify-content:flex-start}
+.notice-thumb{flex:none;width:72px;height:54px;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.notice-card.has-poster>span:nth-of-type(1){flex:1 1 auto;min-width:0;width:auto}
+@media (max-width:420px){.poster-steps{gap:6px;margin-inline:8px}.poster-steps span{font-size:.78rem}}
+@media (prefers-reduced-motion:no-preference){.poster-headline{animation:poster-pop .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes poster-pop{from{transform:rotate(-3deg) scale(.7);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}}
