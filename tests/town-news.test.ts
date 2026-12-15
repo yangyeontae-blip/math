@@ -20,8 +20,8 @@ test('예금 가입·만기 일수와 이자는 은행 지급 규칙과 같고 �
   assert.match(bankSubscriptionSummary(s, start), /아직 가입한 통장이 없어요/);
   startBank(s, 'deposit', 101, start);
   const before = structuredClone(s.bank), end = s.bank.deposit!.endsAt;
-  assert.match(bankSubscriptionSummary(s, start), /만기까지 7일 · 예상 이자 3베리/);
-  assert.match(bankSubscriptionSummary(s, end - 1), /만기까지 1일/);
+  assert.match(bankSubscriptionSummary(s, start), /만기까지 학교 가는 날 5일 · 예상 이자 3베리/);
+  assert.match(bankSubscriptionSummary(s, end - 1), /만기까지 학교 가는 날 1일/);
   assert.match(bankSubscriptionSummary(s, end), /만기가 되었어요 · 이자 3베리/);
   assert.equal(bankPayout(s.bank, 'deposit', end)!.interest, 3);
   assert.deepEqual(s.bank, before);
@@ -30,7 +30,7 @@ test('미완납 적금은 날짜를 단정하지 않고 모두 납입할 때의 
   const s = newSave('모험가', 0); s.berries = 10000;
   startBank(s, 'savings', 101, start);
   const before = structuredClone(s.bank);
-  assert.match(bankSubscriptionSummary(s, start + 20 * BANK_DAY), /1\/5번.*앞으로 4번.*평일 5번을 모으면.*25베리/);
+  assert.match(bankSubscriptionSummary(s, start + 20 * BANK_DAY), /1\/5번.*앞으로 4번.*5번을 모으면.*25베리/);
   assert.deepEqual(s.bank, before);
   // 늦게 넣어도 벌금 없이 실제 마지막 납입 다음 날로 안내해요.
   for (const d of [1, 2, 3, 4]) paySavings(s, start + d * BANK_DAY);

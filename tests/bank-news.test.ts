@@ -1,9 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,validateSave} from '../src/rules';
-import {isSchoolDay,weekSchoolDays,BANK_DAY,startBank,paySavings,withdrawBank,bankPayout,validBank,emptyBank} from '../src/bank';
+import {isSchoolDay,SAVINGS_TOTAL,BANK_DAY,startBank,paySavings,withdrawBank,bankPayout,validBank,emptyBank} from '../src/bank';
 import {marketQuote,marketSlot,slotTime} from '../worker/market.js';
 import {newspaperHtml,mountNewspaper} from '../src/forest-newspaper';
+const savingsTotalOf=(s:any)=>s.bank.savings.total??5;
 const start=Date.parse('2026-12-02T09:00:00+09:00');
 test('deposit pays 3% once after seven actual days, cancellation only returns principal',()=>{
  const s=newSave('저축',0);s.berries=20000;startBank(s,'deposit',10000,start);assert.equal(s.berries,10000);assert.throws(()=>withdrawBank(s,'deposit',start+7*BANK_DAY-1));assert.equal(bankPayout(s.bank,'deposit',start+7*BANK_DAY)!.interest,300);assert.equal(withdrawBank(s,'deposit',start+7*BANK_DAY),10300);assert.equal(s.berries,20300);assert.throws(()=>withdrawBank(s,'deposit',start+8*BANK_DAY));
@@ -47,13 +48,25 @@ test('an open newspaper refreshes at the next server issue and stops when its sc
   now+=BANK_DAY;scheduled!();await wait(()=>container.innerHTML.includes(date(now))&&calls===4);const before=calls;open=false;scheduled!();await new Promise(r=>setTimeout(r,10));assert.equal(calls,before);
  }finally{globalThis.fetch=oldFetch;}
 });
-test('savings: holiday week has four payments, start week decides the count; old 7-day saves still open',()=>{
+test('savings: holiday week keeps five payments and continues on the next school day; old saves still open',()=>{
  const xmas=Date.parse('2026-12-21T09:00:00+09:00'),s=newSave('공휴일',0);s.berries=20000;
- assert.equal(isSchoolDay(Date.parse('2026-12-25T09:00:00+09:00')),false);assert.equal(weekSchoolDays(xmas),4);assert.equal(weekSchoolDays(start),5);
- startBank(s,'savings',1000,xmas);assert.equal(s.bank.savings!.total,4);
- for(const d of [1,2])paySavings(s,xmas+d*BANK_DAY);assert.throws(()=>paySavings(s,xmas+4*BANK_DAY));assert.equal(s.bank.savings!.endsAt,0);
- paySavings(s,xmas+3*BANK_DAY);assert.equal(s.bank.savings!.paid,4);assert.equal(withdrawBank(s,'savings',xmas+3*BANK_DAY),4200);
+ assert.equal(isSchoolDay(Date.parse('2026-12-25T09:00:00+09:00')),false);assert.equal(SAVINGS_TOTAL,5);
+ startBank(s,'savings',1000,xmas);assert.equal(savingsTotalOf(s),5);
+ for(const d of [1,2,3])paySavings(s,xmas+d*BANK_DAY);assert.equal(s.bank.savings!.paid,4);
+ assert.throws(()=>paySavings(s,xmas+4*BANK_DAY),/학교 가는/);assert.throws(()=>paySavings(s,xmas+5*BANK_DAY));assert.equal(s.bank.savings!.endsAt,0);
+ paySavings(s,xmas+7*BANK_DAY);assert.equal(s.bank.savings!.paid,5);assert.equal(withdrawBank(s,'savings',xmas+7*BANK_DAY),5250);
+ const old4:any=structuredClone(newSave('옛4번',0));old4.bank.savings={payment:1000,paid:2,startedAt:xmas,lastPaidAt:xmas+BANK_DAY,endsAt:0,total:4};assert.equal(validateSave(old4).bank.savings!.total,4);
  const legacy:any=structuredClone(newSave('옛적금',0));legacy.berries=5000;legacy.bank.savings={payment:1000,paid:6,startedAt:start,lastPaidAt:start+8*BANK_DAY,endsAt:0};
  const fixed=validateSave(legacy);assert.equal(fixed.bank.savings!.endsAt,start+8*BANK_DAY);
  const mid:any=structuredClone(newSave('옛적금2',0));mid.bank.savings={payment:1000,paid:3,startedAt:start,lastPaidAt:start+3*BANK_DAY,endsAt:0};assert.equal(validateSave(mid).bank.savings!.paid,3);
+});
+test('deposit counts five school days: holiday weeks make it longer, old seven-day deposits are accepted',()=>{
+ const wed=start,mon=Date.parse('2026-12-21T09:00:00+09:00'),sat=Date.parse('2026-12-05T09:00:00+09:00');
+ const s=newSave('예금',0);s.berries=50000;
+ startBank(s,'deposit',1000,wed);assert.equal(s.bank.deposit!.endsAt,wed+7*BANK_DAY);withdrawBank(s,'deposit',wed+1,true);
+ startBank(s,'deposit',1000,mon);assert.equal(s.bank.deposit!.endsAt,mon+8*BANK_DAY);// 12/22 23 24 (28 29 빼고) 25 쉼 → 12/29 화요일
+ assert.throws(()=>withdrawBank(s,'deposit',mon+8*BANK_DAY-1));assert.equal(bankPayout(s.bank,'deposit',mon+8*BANK_DAY)!.mature,true);withdrawBank(s,'deposit',mon+8*BANK_DAY,true);
+ startBank(s,'deposit',1000,sat);assert.equal(s.bank.deposit!.endsAt,sat+6*BANK_DAY);withdrawBank(s,'deposit',sat+1,true);
+ const old:any=structuredClone(newSave('옛예금',0));old.bank.deposit={amount:1000,startedAt:mon,endsAt:mon+7*BANK_DAY};assert.equal(validateSave(old).bank.deposit!.endsAt,mon+7*BANK_DAY);
+ old.bank.deposit.endsAt=mon+5*BANK_DAY;assert.throws(()=>validateSave(old));
 });

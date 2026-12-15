@@ -1,14 +1,15 @@
 import type { Save } from './rules';
-import { SAVINGS_TOTAL, BANK_DAY, BANK_LIMIT, bankDay, bankPayout } from './bank';
+import { SAVINGS_TOTAL, BANK_LIMIT, bankDay, bankPayout } from './bank';
+import { schoolDaysBetween } from './school-days';
 
 const n = (v: number) => v.toLocaleString('ko-KR');
 export const BANK_TIPS = [
-  '7일 예금은 베리를 한 번 맡겨요. 7일 뒤 찾으면 맡긴 베리의 3%를 이자로 더 받아요. 100베리라면 3베리예요.',
-  '적금은 학교 가는 평일(월~금)에 같은 금액을 하루에 한 번, 5번 넣어요. 다 모으면 바로 찾을 수 있고 모은 베리의 5%를 더 받아요. 해마다 받는 이자가 아니에요.',
+  '예금은 베리를 한 번 맡겨요. 학교 가는 날 5일을 기다린 뒤 찾으면 맡긴 베리의 3%를 이자로 더 받아요. 100베리라면 3베리예요.',
+  '적금은 학교 가는 날에 같은 금액을 하루에 한 번, 5번 넣어요. 공휴일이 끼면 다음 학교 가는 날부터 이어서 넣어요. 다 모으면 바로 찾을 수 있고 모은 베리의 5%를 더 받아요. 해마다 받는 이자가 아니에요.',
   '만기는 약속한 베리를 찾는 때예요. 예금과 적금을 만기 전에 해지하면 원금(넣은 베리)만 돌려받고 이자는 없어요.',
   `은행에는 적금에 앞으로 넣을 베리까지 예금과 합쳐 ${n(BANK_LIMIT)}베리까지 맡길 수 있어요. 적금 한 번 금액은 ${n(Math.floor(BANK_LIMIT / SAVINGS_TOTAL))}베리까지예요.`,
-  '적금은 학교 가는 평일(월~금)에 하루 한 번 넣을 수 있어요. 못 넣은 날에도 벌금은 없어요. 하루에 여러 번 넣지는 못해요.',
-  '적금은 평일 5번을 다 넣으면 그날 바로 찾을 수 있어요. 주말은 쉬어요. 평일마다 은행에 들러 한 칸씩 채워 봐요.',
+  '적금은 학교 가는 평일(공휴일은 빼고)에 하루 한 번 넣을 수 있어요. 못 넣은 날에도 벌금은 없어요. 하루에 여러 번 넣지는 못해요.',
+  '적금은 5번을 다 넣으면 그날 바로 찾을 수 있어요. 주말과 공휴일은 쉬어요. 학교 가는 날마다 은행에 들러 한 칸씩 채워 봐요.',
 ] as const;
 export const BANK_SMALL_NEWS = [
   '오늘 쓸 베리를 남겨 두고, 모을 베리를 따로 정해 볼까요?',
@@ -35,11 +36,11 @@ export function bankSubscriptionSummary(s: Pick<Save, 'bank'>, now: number): str
       // 모두 납입했을 때의 예상 이자도 은행의 지급 함수를 사용해요. 실제 통장은 바꾸지 않아요.
       const projected = { ...s.bank, savings: { ...s.bank.savings!, paid: SAVINGS_TOTAL, endsAt: 1 } };
       const interest = bankPayout(projected, kind, 1)!.interest;
-      lines.push(`${name} ${s.bank.savings!.paid}/5번 납입 · 앞으로 ${Math.max(0,5 - s.bank.savings!.paid)}번 더 모아요. 평일 5번을 모으면 바로 받아요. 모두 모을 때 예상 이자 ${n(interest)}베리`);
+      lines.push(`${name} ${s.bank.savings!.paid}/5번 납입 · 앞으로 ${Math.max(0,5 - s.bank.savings!.paid)}번 더 모아요. 5번을 모으면 바로 받아요. 모두 모을 때 예상 이자 ${n(interest)}베리`);
     } else {
       const payout = bankPayout(s.bank, kind, Math.max(now, product.endsAt))!;
-      const remaining = Math.max(0, Math.ceil((product.endsAt - now) / BANK_DAY));
-      lines.push(`${name} ${remaining ? `만기까지 ${remaining}일` : '만기가 되었어요'} · ${remaining ? '예상 ' : ''}이자 ${n(payout.interest)}베리`);
+      const remaining = now >= product.endsAt ? 0 : kind === 'deposit' ? Math.max(1, schoolDaysBetween(bankDay(now), bankDay(product.endsAt))) : Math.max(0, Math.ceil((product.endsAt - now) / 86400000));
+      lines.push(`${name} ${remaining ? `만기까지 ${kind === 'deposit' ? '학교 가는 날 ' : ''}${remaining}일` : '만기가 되었어요'} · ${remaining ? '예상 ' : ''}이자 ${n(payout.interest)}베리`);
     }
   }
   return lines.join(' / ') || '아직 가입한 통장이 없어요. 상점거리의 베리 은행에서 예금과 적금을 살펴보세요.';

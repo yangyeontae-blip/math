@@ -251,7 +251,7 @@ export function attachBankSafetyGuide(
       <p>지금 바로 쓸 수 있는 베리(지갑+비상금)는 <b>${n(readyBerries)}베리</b>예요. 내 베리 전부 중 <b>${liquidPct}%</b>예요. 은행에 맡긴 베리는 <b>${n(bankPrincipal(s.bank))}베리</b>예요.</p>
       <ul>
         <li><b>비상금 주머니:</b> 늘어나지는 않지만, 급할 때 바로 꺼내 쓸 수 있어요.</li>
-        <li><b>은행에 맡기기:</b> 7일 기다리면 베리가 조금 늘어나요(이자). 중간에 찾으면 늘어난 만큼은 못 받아요.</li>
+        <li><b>은행에 맡기기:</b> 학교 가는 날 5일을 기다리면 베리가 조금 늘어나요(이자). 중간에 찾으면 늘어난 만큼은 못 받아요.</li>
       </ul>
       <div class="finsoc-inline-actions">
         <button type="button" class="primary" data-bank-safety-ok>${fin.bankSafetyChecked ? '다짐 완료 ✓' : '🛡 비상금부터 남기기로 약속!'}</button>
