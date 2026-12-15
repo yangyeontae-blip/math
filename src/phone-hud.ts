@@ -14,7 +14,7 @@ export const PHONE_HUD_DEFAULT: PhoneHudLayout = 'dock';
 const STORE_KEY = 'berry-phone-hud-v1';
 const PHONE_QUERY = '(max-width:600px), (max-height:500px) and (orientation:landscape)';
 const ANNOUNCE_MS = 2600;
-const DOCK_ITEMS = '#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#view-toggle,#hud-toggle';
+const DOCK_ITEMS = '#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#view-toggle,#hud-toggle';
 
 export function readPhoneHudLayout(search: string, stored: string | null): PhoneHudLayout {
   const ok = (v: string | null | undefined): v is PhoneHudLayout => v === 'dock' || v === 'fold' || v === 'classic';
