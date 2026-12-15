@@ -34,7 +34,7 @@ export const TEACHER_FINANCE_LESSONS: readonly TeacherFinanceLesson[] = [
   {
     id: 'lesson2-critical',
     order: 2,
-    title: '2차시 · 곰돌이 주스 가게와 수상한 장터 탐정',
+    title: '2차시 · 꿀꺽이 주스 가게와 수상한 장터 탐정',
     duration: '40분',
     targetBooth: 'detective',
     objective: '주스 가게에서 매출과 순이익의 차이를 체험하고, 가짜 할인·다크패턴·숨은 비용을 구별해요.',
@@ -48,7 +48,7 @@ export const TEACHER_FINANCE_LESSONS: readonly TeacherFinanceLesson[] = [
   {
     id: 'lesson3-safety',
     order: 3,
-    title: '3차시 · 다람쥐 촌장의 도토리 금고와 소나기',
+    title: '3차시 · 밤톨 촌장의 도토리 금고와 소나기',
     duration: '40분',
     targetBooth: 'seed',
     objective: '꿈 저금통과 비상금 금고를 비교하고, 소나기 사건으로 미리 남겨 두는 돈의 쓰임을 살펴요.',
@@ -62,7 +62,7 @@ export const TEACHER_FINANCE_LESSONS: readonly TeacherFinanceLesson[] = [
   {
     id: 'lesson4-coop',
     order: 4,
-    title: '4차시 · 토끼 목수 공방 (우리 숲 함께 꾸미기)',
+    title: '4차시 · 톱톱이 목수 공방 (우리 숲 함께 꾸미기)',
     duration: '40분',
     targetBooth: 'coop',
     objective: '오늘의 부탁으로 얻은 별을 모아 모두가 쓰는 벤치·가로등·선물 상자를 짓고 이유를 나눠요.',

@@ -239,7 +239,7 @@ export function testUmbrellaEmergency(s: Save): { prepared: boolean; message: st
     });
     return {
       prepared: true,
-      message: '☔ 갑자기 소나기! 그래도 비상금이 있어서 우산을 바로 고쳤어요. 다람쥐 촌장이 칭찬 선물 🍓 +50베리를 줬어요!',
+      message: '☔ 갑자기 소나기! 그래도 비상금이 있어서 우산을 바로 고쳤어요. 밤톨 촌장이 칭찬 선물 🍓 +50베리를 줬어요!',
     };
   }
   if (prepared) {

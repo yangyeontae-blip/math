@@ -213,7 +213,7 @@ test('new potions have distinct long and strong time effects', () => {
 });
 test('new named equipment is ordered safely and flying pets stay below the hero range', () => {
   const honey = WEAPONS.find(item => item.name === '꿀단지 철퇴')!, book = WEAPONS.find(item => item.name === '구구단 마법책')!;
-  const paw = WEAPONS.find(item => item.name === '강지후의 발바닥')!, bee = WEAPONS.find(item => item.name === '황금벌 지휘봉')!, sword = WEAPONS.find(item => item.name === '나현이의 칼')!;
+  const paw = WEAPONS.find(item => item.name === '단단이의 발바닥')!, bee = WEAPONS.find(item => item.name === '황금벌 지휘봉')!, sword = WEAPONS.find(item => item.name === '바람이의 칼')!;
   assert.ok(paw.bonus > honey.bonus && paw.bonus < book.bonus); assert.ok(paw.multiplier > honey.multiplier && paw.multiplier < book.multiplier);
   assert.ok(sword.bonus > bee.bonus && sword.multiplier > bee.multiplier && sword.treePower > bee.treePower);
   assert.ok(OUTFITS.some(item => item.name === '송하나의 별고양이 갑옷'));

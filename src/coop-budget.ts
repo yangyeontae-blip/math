@@ -57,9 +57,9 @@ export const COOP_PROPOSALS: readonly CoopProposal[] = [
 
 /** 교실 토의용 가상 주민 의견 예시 (실제 참여 집계에는 포함되지 않습니다). */
 export const COOP_RESIDENT_SAMPLE_OPINIONS: readonly CoopResidentSampleOpinion[] = [
-  { npc: '🐿 다람쥐 촌장 (예시)', optionId: 'flowers', quote: '누구나 베리 없이도 쉬어 갈 수 있는 꽃길 벤치가 있으면 좋겠어요.' },
-  { npc: '🐰 토끼 목수 (예시)', optionId: 'starter', quote: '처음 온 새싹 친구들을 응원하는 상자도 꼭 필요하지 않을까요?' },
-  { npc: '🦉 부엉이 의장 (예시)', optionId: 'lanterns', quote: '길눈이 어두운 친구도 안전하게 걸을 수 있도록 가로등을 켜 두면 편해요.' },
+  { npc: '🐿 밤톨 촌장 (예시)', optionId: 'flowers', quote: '누구나 베리 없이도 쉬어 갈 수 있는 꽃길 벤치가 있으면 좋겠어요.' },
+  { npc: '🐰 톱톱이 목수 (예시)', optionId: 'starter', quote: '처음 온 새싹 친구들을 응원하는 상자도 꼭 필요하지 않을까요?' },
+  { npc: '🦉 솔솔이 의장 (예시)', optionId: 'lanterns', quote: '길눈이 어두운 친구도 안전하게 걸을 수 있도록 가로등을 켜 두면 편해요.' },
 ];
 
 export interface CoopTally {

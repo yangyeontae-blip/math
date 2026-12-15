@@ -770,7 +770,7 @@ export class World {
         const cx=512+side*445;ctx.fillStyle='#8daa75';ctx.beginPath();ctx.ellipse(cx-7,134,10,21,-.55,0,Math.PI*2);ctx.ellipse(cx+10,145,9,18,.65,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#e7bd6d';ctx.beginPath();ctx.arc(cx,101,6,0,Math.PI*2);ctx.fill();
       }
-      let size=116;const font=()=>`700 ${size}px "Maplestory", "Malgun Gothic", sans-serif`;ctx.font=font();
+      let size=116;const font=()=>`400 ${size}px "Berry Display", "Malgun Gothic", sans-serif`;ctx.font=font();
       while(size>52&&ctx.measureText(text).width>834){size-=2;ctx.font=font();}
       ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,512,143);
     };
@@ -784,8 +784,8 @@ export class World {
     const signAt=new T.Vector3();
     plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);if(this.combatWorld?.monsterNear(signAt.x,signAt.z,width/2))material.opacity=Math.min(material.opacity,.3);};
     if(document.fonts){
-      // 주아 글꼴은 글자 묶음별로 나눠 받아요. 이 간판에 쓰인 글자 묶음을 모두 받은 뒤 다시 그려야 글꼴이 섞이지 않아요.
-      void document.fonts.load('700 116px "Maplestory"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});
+      // 간판 글꼴은 글자 묶음별로 나눠 받아요. 이 간판에 쓰인 글자 묶음을 모두 받은 뒤 다시 그려야 글꼴이 섞이지 않아요.
+      void document.fonts.load('400 116px "Berry Display"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});
     }
     // Seasonal signs can be removed repeatedly without retaining canvas/GPU resources.
     return () => {
@@ -811,7 +811,7 @@ export class World {
     this.addEntity('guide','연태쌤 · 마을 안내',0,3,makeCharacter(0,6,0));
     const arena=VILLAGE_SPOTS.arena;
     cylinder(this.scene,0xf1deb4,arena.x,.08,arena.z,2.4,2.4,.1,32);
-    this.addEntity('arena','신비 · 수학 시합',arena.x,arena.z,makeCharacter(3,8,4));
+    this.addEntity('arena','호두 · 수학 시합',arena.x,arena.z,makeCharacter(3,8,4));
     // 광장 연못 서쪽 선착장 옆 낚시터: 낚싯대 거치대, 미끼 바구니, 작은 간판. 수학자 카드를 다 모으면 황금 낚싯대와 명패가 생겨요.
     {const dock=new T.Group();box(dock,0x9a7650,0,.08,0,1.5,.16,1.1, 'wood');cylinder(dock,0x7b5a3e,-.55,.6,-.35,.06,.07,1.1,8);cylinder(dock,0x7b5a3e,.55,.6,-.35,.06,.07,1.1,8);box(dock,0x8a6448,0,1.12,-.35,1.3,.08,.1);
      const rod=new T.Group();rod.position.set(.15,.55,.1);rod.rotation.z=-.9;cylinder(rod,0x6b4a2f,0,0,0,.025,.035,1.9,6);rod.userData.fishingRod=true;dock.add(rod);
@@ -852,12 +852,12 @@ export class World {
     this.clearInput();this.clearMap();this.inMarket=true;this.inRoom=false;s.room.inside=false;s.homestead.inside=false;this.stage=0;this.forest=s.forest;this.platforms=[];
     applyWatercolorScene(this.scene, 0xd4e9df, 58, 112);
     box(this.scene,VILLAGE_ART.grass,0,-.55,0,51,1.1,41, 'grass');box(this.scene,VILLAGE_ART.earth,0,-1.3,0,50,.5,40, 'dirt');this.buildMarket();this.scene.add(marketGarden());MARKET_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchMarket'+i,x,z,r));
-    this.addEntity('weapon', shopInteraction(0) + ' · 강지후', MARKET_SHOPS[0].x, MARKET_SHOPS[0].z+MARKET_DOOR_OFFSET, makeCharacter(1, 6, 1));
-    this.addEntity('outfit', shopInteraction(1) + ' · 오지후', MARKET_SHOPS[1].x, MARKET_SHOPS[1].z+MARKET_DOOR_OFFSET, makeCharacter(2, 4, 2));
-    this.addEntity('ride', shopInteraction(3) + ' · 나현이', MARKET_SHOPS[3].x, MARKET_SHOPS[3].z+MARKET_DOOR_OFFSET, makeCharacter(0, 10, 6));
-    this.addEntity('pet', shopInteraction(2) + ' · 윤준', MARKET_SHOPS[2].x, MARKET_SHOPS[2].z+MARKET_DOOR_OFFSET, makeCharacter(1, 12, 10));
-    this.addEntity('potion', shopInteraction(5) + ' · 박준우', MARKET_SHOPS[5].x, MARKET_SHOPS[5].z+MARKET_DOOR_OFFSET, makeCharacter(0, 16, 12));
-    this.addEntity('beauty', shopInteraction(4) + ' · 가영이', MARKET_SHOPS[4].x, MARKET_SHOPS[4].z+MARKET_DOOR_OFFSET, makeCharacter(2, 15, 2));
+    this.addEntity('weapon', '단단이 · ' + shopInteraction(0), MARKET_SHOPS[0].x, MARKET_SHOPS[0].z+MARKET_DOOR_OFFSET, makeCharacter(1, 6, 1));
+    this.addEntity('outfit', '고운이 · ' + shopInteraction(1), MARKET_SHOPS[1].x, MARKET_SHOPS[1].z+MARKET_DOOR_OFFSET, makeCharacter(2, 4, 2));
+    this.addEntity('ride', '바람이 · ' + shopInteraction(3), MARKET_SHOPS[3].x, MARKET_SHOPS[3].z+MARKET_DOOR_OFFSET, makeCharacter(0, 10, 6));
+    this.addEntity('pet', '몽실이 · ' + shopInteraction(2), MARKET_SHOPS[2].x, MARKET_SHOPS[2].z+MARKET_DOOR_OFFSET, makeCharacter(1, 12, 10));
+    this.addEntity('potion', '쑥이 · ' + shopInteraction(5), MARKET_SHOPS[5].x, MARKET_SHOPS[5].z+MARKET_DOOR_OFFSET, makeCharacter(0, 16, 12));
+    this.addEntity('beauty', '꽃단이 · ' + shopInteraction(4), MARKET_SHOPS[4].x, MARKET_SHOPS[4].z+MARKET_DOOR_OFFSET, makeCharacter(2, 15, 2));
 
     const merchant = makeCharacter(3, 15, 0, 0, 0, 10, 14);
     this.addEntity('secretMerchant', '비밀상인 · 닉네임 변경', 6, -7.4, merchant);
@@ -875,7 +875,7 @@ export class World {
     const workshop=potionWorkshopModel();workshop.position.set(POTION_WORKSHOP_SPOT.x,0,POTION_WORKSHOP_SPOT.z);workshop.scale.setScalar(MARKET_SCALE);this.scene.add(workshop);
     this.colliders.push({x:POTION_WORKSHOP_SPOT.x,z:POTION_WORKSHOP_SPOT.z,r:POTION_WORKSHOP_SPOT.radius});
     this.sign(workshop,'물약 공방',0,5.05,1.3,3.2,'#3f5e48',true);
-    this.addEntity('potionWorkshop','물약 공방 · 이슬이',POTION_WORKSHOP_SPOT.keeper.x,POTION_WORKSHOP_SPOT.keeper.z,makeCharacter(1, 14, 3));
+    this.addEntity('potionWorkshop','방울이 · 물약 공방',POTION_WORKSHOP_SPOT.keeper.x,POTION_WORKSHOP_SPOT.keeper.z,makeCharacter(1, 14, 3));
     for(const [kind,spot] of Object.entries(FINANCE_STALLS)){
       const bank=kind==='bank',model=financeStallModel(bank);model.position.set(spot.x,0,spot.z);this.scene.add(model);this.colliders.push({x:spot.x,z:spot.z,r:spot.r});
       this.sign(model,bank?'베리 은행':'숲속 주식 거래소',0,bank?3.63:4.08,2.2,bank?3.45:4.05,'#36543d',false,true);
@@ -1452,7 +1452,7 @@ export class World {
     // Shared garden activities now live beside the personal garden.
     if (s.story.completed.includes(0)) {
       const friend = makePet(1); friend.scale.setScalar(1.4);
-      this.addEntity('storyFriend', '편지 친구 · 솜이', -4.2, -3, friend);
+      this.addEntity('storyFriend', '달래 · 편지 친구', -4.2, -3, friend);
       for (const side of [-1, 1]) { cylinder(g, 0xbb8f62, -4.2 + side * .9, .25, -3, .3, .35, .5); ball(g, 0xf4b6cd, -4.2 + side * .9, .7, -3, .4); }
     }
     if (this.restoredBridge) {

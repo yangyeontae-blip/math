@@ -160,7 +160,7 @@ function buildDreamGoalWorkshop(): T.Group {
   return g;
 }
 
-/** 3. 곰돌이 주스 가게 — 주황 줄무늬 차양 + 과일 상자 + 주스 병 진열 + 가격표 칠판 + 손님 의자 */
+/** 3. 꿀꺽이 주스 가게 — 주황 줄무늬 차양 + 과일 상자 + 주스 병 진열 + 가격표 칠판 + 손님 의자 */
 function buildJuiceStandBooth(): T.Group {
   const g = new T.Group();
   addBox(g, 0xd8cba8, 0, 0.1, 0.1, 4.1, 0.2, 3.5);
@@ -320,7 +320,7 @@ export function buildFinanceForestScene(): {
   goal.position.set(FINANCE_FOREST_SPOTS.goal.boothX, 0, FINANCE_FOREST_SPOTS.goal.boothZ);
   // 저금통은 도토리 금고 안에서 함께 놀아요. 구형 goal 위치 키는 유지합니다.
 
-  // 3. 곰돌이 주스 가게
+  // 3. 꿀꺽이 주스 가게
   const juice = buildJuiceStandBooth();
   juice.position.set(FINANCE_FOREST_SPOTS.juice.boothX, 0, FINANCE_FOREST_SPOTS.juice.boothZ);
   staticGroup.add(juice);

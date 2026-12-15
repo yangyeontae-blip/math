@@ -73,7 +73,7 @@ function fixture(t: TestContext, context = { ...idle }) {
 
 for (const [name, context] of [
   ['시합장 대련', { ...idle, modalOpen: true, battling: true, paused: true }],
-  ['신비의 대련장 시작 전 대기(안내 창)', { ...idle, modalOpen: true, paused: true }],
+  ['호두의 대련장 시작 전 대기(안내 창)', { ...idle, modalOpen: true, paused: true }],
   ['친구 대전 상대 기다리는 중(대전 창)', { ...idle, modalOpen: true, paused: true }],
   ['일반 수학숲', { ...idle, inTradeArea: false, modalOpen: true, battling: true, paused: true }],
   ['별너머 심화숲', { ...idle, inTradeArea: false, modalOpen: true }],

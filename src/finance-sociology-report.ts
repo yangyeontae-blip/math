@@ -76,7 +76,7 @@ export function financeSociologyReportHtml(s: Save): string {
         <div><small>장터 탐정·신문</small><strong>${fin.solvedCases.length + fin.paperChecks.length}건</strong></div>
         <div><small>꿈 저금·주스 가게</small><strong>${fin.completedGoals.length + fin.juiceReceipts.length}회</strong></div>
         <div><small>비상금·나눠 사기 실험</small><strong>${(fin.emergencyBerries > 0 ? 1 : 0) + fin.diversifyRuns}회</strong></div>
-        <div><small>토끼 목수 공방</small><strong>${summary.counts.civic}회</strong></div>
+        <div><small>톱톱이 목수 공방</small><strong>${summary.counts.civic}회</strong></div>
       </div>
       <section class="report-section">
         <h3>4가지 돈 습관 발자국</h3>
