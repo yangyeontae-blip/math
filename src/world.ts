@@ -1,4 +1,4 @@
-import { bindCharacterShoulders, applyCharacterMotion, characterAttack } from './character-motion';
+import { bindCharacterShoulders, applyCharacterMotion, characterAttack, EMOTE_DURATION, type CharacterEmote, type CharacterEmoteKind } from './character-motion';
 import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
 import {toonCompanion,createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
 import {ChampionStatue} from './champion-statue';
@@ -213,6 +213,7 @@ export function makeCharacter(character: number, outfit: number, weapon: number,
     swing.add(...w.children.slice());w.add(swing);g.userData.weaponSwing=swing;
     w.scale.setScalar(weapon<27?1.08:1.02);styleEquipment(w,rank,0xffe59c);
   }else w.visible=false;
+  g.userData.headMesh = head;
   bindCharacterShoulders(g);
   return g;
 }
@@ -1817,7 +1818,7 @@ export class World {
   removePlazaPlayer(id:string){this.plazaVisual.remove(id);}
   clearPlazaPlayers(){this.plazaVisual.clearPeers();}
   plazaEmote(id:string,emote:PlazaEmote){this.plazaVisual.emote(id,emote);}
-  selfPlazaEmote(emote:PlazaEmote){this.plazaVisual.selfEmote(emote);}
+  selfPlazaEmote(emote:PlazaEmote){this.plazaVisual.selfEmote(emote);this.playEmote(PLAZA_EMOTE_MOTION[emote]);}
   showPlazaSpeech(id:string|null,message:import('./plaza-social').PlazaChatMessage){if(this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene)this.plazaVisual.speak(id,message);}
   clearPlazaSpeech(filter:{messageId?:string;senderId?:string}){this.plazaVisual.clearSpeech(filter);}
   setActive(active: boolean) { this.active = active; this.paused = !active; if (!active) this.clearInput(); this.syncAnimation(); }
@@ -1869,7 +1870,8 @@ export class World {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motion = this.attackMotion;
     if (motion) motion.elapsed += dt;
-    if (!this.roomActivity) applyCharacterMotion(this.player, this.time, this.motionSpeed, motion, this.time-this.characterHitAt, reduced, this.rideIndex >= 0);
+    if (this.emoteMotion) { this.emoteMotion.elapsed += dt; if (this.emoteMotion.elapsed >= (this.emoteMotion.duration ?? EMOTE_DURATION[this.emoteMotion.kind]) || this.motionSpeed > .45) this.emoteMotion = null; }
+    if (!this.roomActivity) applyCharacterMotion(this.player, this.time, this.motionSpeed, motion, this.time-this.characterHitAt, reduced, this.rideIndex >= 0, this.emoteMotion);
     if (motion && characterAttack(motion.elapsed).done) this.attackMotion = null;
   }
 
@@ -1881,7 +1883,12 @@ export class World {
     return { fell: e.mesh.userData.hp === 0, remaining: e.mesh.userData.hp as number };
   }
   defeat(id: string) { const e = this.entities.find(e => e.id === id); if (e) { const type = id.startsWith('expMonster') ? Number(e.mesh.userData.monsterType) : stageMonsters(this.stage)[Number(id.slice(7))].type; this.burst(e.mesh.position, MONSTERS[type].color); this.combatVfx ??= new CombatVfx({lowQuality:this.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});if(!this.combatVfx.root.parent)this.scene.add(this.combatVfx.root);this.combatVfx.defeat(e.mesh.position,MONSTERS[type].color); e.mesh.visible = false; } }
-  celebrate() { this.burst(this.player.position, 0xffd371, 10); }
+  private emoteMotion: CharacterEmote | null = null;
+  /** 인사·춤·기쁨·슬픔·반가움 전신 모션. 움직임 줄이기에서는 모션 코드가 알아서 가만히 있어요. */
+  playEmote(kind: CharacterEmoteKind) { if (!this.attackMotion && this.rideIndex < 0) this.emoteMotion = { kind, elapsed: 0 }; }
+  celebrate() { this.burst(this.player.position, 0xffd371, 10); this.playEmote('cheer'); }
+  /** 오답이어도 괜찮아요: 고개를 살짝 숙였다가 곧 다시 힘내는 위로 모션. */
+  reactSad() { this.playEmote('sad'); }
   private burst(pos: T.Vector3, color: number, count = 14) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const available = Math.max(0, 48 - this.particles.length); for (let i = 0; i < Math.min(count, available); i++) { const m = mesh(particleGeometry, color, pos.x, pos.y + .9, pos.z, this.scene); this.particles.push({ mesh: m, v: new T.Vector3((Math.random() - .5) * 3.5, 1.5 + Math.random() * 2, (Math.random() - .5) * 3.5), life: .75 }); } }
   private water(x: number, z: number) { return !this.inAstralStudy && !this.inHunting && !this.inTraining && !this.inAcademy && !this.inMarket && !this.inFinanceForest && !this.inHomestead && !this.inRoom && !(this.stage === 0 && this.restoredBridge && x > 14 && x < 24 && Math.abs(z - 8) < 1) && isVillagePond(this.stage, x, z); }
   private viewScale=1;
@@ -2051,7 +2058,7 @@ export class World {
         if (o.userData.gateOrb) { o.userData.gateAngle += dt * o.userData.gateSpeed; o.position.x = Math.cos(o.userData.gateAngle) * o.userData.gateRadius; o.position.z = Math.sin(o.userData.gateAngle) * .48; o.position.y = o.userData.gateBaseY + Math.sin(this.time * 2.1 + o.userData.gateAngle) * .16; }
       }); }
       const d = Math.hypot(p.x - e.x, p.z - e.z), r = reach(e); if (e.mesh.visible && r < distance) { near = e; distance = r; }
-      const v = this.tempProjection.set(e.x, e.id.startsWith('monster') ? 2 : 2.6, e.z).project(this.camera);
+      const v = this.tempProjection.set(e.x, e.id.startsWith('monster') ? 2 : 2.75, e.z).project(this.camera);
       placeLabel(e.label, v, e.id==='championStatue' || !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
       if (phone && !e.label.hidden) {
         const bottom = (.5 - v.y * .5) * viewH;
@@ -2126,19 +2133,38 @@ export class World {
   }
 }
 
+const PLAZA_EMOTE_MOTION: Record<PlazaEmote, CharacterEmoteKind> = { wave: 'wave', heart: 'heart', cheer: 'cheer', play: 'dance' };
+
 export class AvatarPreview {
   private static salonCache=new Map<string,string>();
+  private static shadowTex: T.Texture | null = null;
+  /** 가운데는 진하고 가장자리는 부드럽게 사라지는 바닥 그림자 그림. */
+  private static shadowTexture() {
+    if (AvatarPreview.shadowTex) return AvatarPreview.shadowTex;
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(60,40,30,.9)'); g.addColorStop(.55, 'rgba(60,40,30,.45)'); g.addColorStop(1, 'rgba(60,40,30,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    return AvatarPreview.shadowTex = new T.CanvasTexture(c);
+  }
+  private shadowDisc: T.Mesh;
+  private emote: CharacterEmote | null = null; private emoteStartedAt = 0; private greetedModel: T.Group | null = null;
   private portraitMode=false;
   private scene = new T.Scene(); private camera = new T.PerspectiveCamera(30, 1, .1, 20); private renderer: T.WebGLRenderer; private model = new T.Group(); private resizeObserver: ResizeObserver; private animationFrame = 0; private lastFrame = 0; private drawWidth = 0; private drawHeight = 0;
   constructor(private element: HTMLElement,private lowQuality=false) {
-    this.renderer = new T.WebGLRenderer({ alpha: true, antialias: true }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.lowQuality?1:1.5)); this.renderer.setClearColor(0x000000, 0); this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.4; element.append(this.renderer.domElement); this.scene.add(new T.HemisphereLight(0xffffff, 0xa6ba93, 3)); const light = new T.DirectionalLight(0xffedcd, 3); light.position.set(-3, 4, 5); this.scene.add(light); this.camera.position.set(2.2, 1.9, 5.8); this.camera.lookAt(0, 1.1, 0);
+    this.renderer = new T.WebGLRenderer({ alpha: true, antialias: true }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.lowQuality?1:1.5)); this.renderer.setClearColor(0x000000, 0); this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.4; element.append(this.renderer.domElement); this.scene.add(new T.HemisphereLight(0xfff4e0, 0x9db98a, 2.4)); const light = new T.DirectionalLight(0xffedcd, 2.6); light.position.set(-3, 4, 5); this.scene.add(light);
+    if (!this.lowQuality) { const rim = new T.DirectionalLight(0xffd37a, 1.6); rim.position.set(4, 2.4, -4); this.scene.add(rim); }
+    this.shadowDisc = new T.Mesh(new T.CircleGeometry(1, 28), new T.MeshBasicMaterial({ map: AvatarPreview.shadowTexture(), transparent: true, depthWrite: false, opacity: .55 })); this.shadowDisc.rotation.x = -Math.PI / 2; this.shadowDisc.position.y = .012; this.shadowDisc.visible = false; this.shadowDisc.renderOrder = -1; this.scene.add(this.shadowDisc); this.camera.position.set(2.2, 1.9, 5.8); this.camera.lookAt(0, 1.1, 0);
     this.resizeObserver = new ResizeObserver(() => this.draw()); this.resizeObserver.observe(element); this.animate(performance.now());
   }
   private replaceModel(model: T.Group, camera: [number, number, number], lookY: number, fit = false) {
     this.scene.remove(this.model); disposeSalonMaterials(this.model);disposePpojjakiAssets(this.model);this.model.traverse(x => { if (x instanceof T.Mesh && !sharedGeometries.has(x.geometry)&&!x.geometry.userData.sharedSalonAsset&&!x.geometry.userData.ppoDisposed) x.geometry.dispose(); }); this.model = model; updateEquipmentEffects(model,0,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.model.rotation.y = -.18;
     this.camera.position.set(...camera); this.camera.lookAt(0, lookY, 0);
     if (fit) this.fitCamera(new T.Vector3(...camera).sub(new T.Vector3(0, lookY, 0)).normalize());
-    this.scene.add(this.model); this.draw();
+    this.scene.add(this.model);
+    const isAvatar = model.userData.previewKind === 'avatar';
+    this.shadowDisc.visible = isAvatar && !this.portraitMode; this.shadowDisc.scale.setScalar(.82);
+    this.emote = null;
+    this.draw();
   }
   /** 키가 큰 펫·탈것도 머리끝이 잘리지 않도록 모델 크기에 맞춰 카메라 거리를 정해요. */
   private fitCamera(direction: T.Vector3) {
@@ -2150,7 +2176,7 @@ export class AvatarPreview {
   }
   show(c: number, o: number, w: number, ol = 0, wl = 0, hairstyle = 0, face = 0) { const model = makeCharacter(c, o, w, ol, wl, hairstyle, face); model.userData.previewKind = 'avatar'; this.replaceModel(model, [2.2, 1.9, 5.8], 1.1, true); }
   /** Character creation shows appearance only, with no equipment obscuring the face or silhouette. */
-  showCharacter(c: number) { const model=makeCharacter(c,0,-1,0,0,CHARACTERS[c].style);model.userData.previewKind='avatar';this.replaceModel(model,[.65,1.6,5.4],1.05,true); }
+  showCharacter(c: number) { const model=makeCharacter(c,0,-1,0,0,CHARACTERS[c].style);model.userData.previewKind='avatar';this.replaceModel(model,[.65,1.6,5.4],1.05,true);this.emote={kind:'wave',elapsed:-.15}; }
   showSalon(c: number, o: number, hairstyle: number, face: number) {
     const model = makeCharacter(c, o, 0, 0, 0, hairstyle, face);
     // A salon mirror redraws on selection and resize; idle GPU work delays input on small devices.
@@ -2167,7 +2193,16 @@ export class AvatarPreview {
   showPet(id: number) { const model = makePet(id); model.position.set(0, PETS[id].flying ? -.18 : .08, 0); model.scale.setScalar(id === 10 ? 1.48 : id === HERO_BREAD_PET_ID ? 1.6 : id >= 12 ? 1.55 : 1.72); model.userData.previewKind = 'pet'; model.userData.previewPetId=id; this.replaceModel(model, [2.1, 1.35, 4.15], id === 10 ? .68 : .62, true); }
   showRide(id: number, c: number, o: number, w: number, ol = 0, wl = 0, hairstyle = 0, face = 0) { const model = makeCharacter(c, o, w, ol, wl, hairstyle, face), body = model.userData.body as T.Group; body.position.y = riderHeight(id); model.add(makeRide(id)); model.userData.previewKind = 'ride'; this.replaceModel(model, [3.4, 2.35, 7.7], 1.15, true); }
   private draw() { const w = this.portraitMode?144:this.element.clientWidth, h = this.portraitMode?160:this.element.clientHeight; if (!w || !h) return; if (w !== this.drawWidth || h !== this.drawHeight) { this.drawWidth = w; this.drawHeight = h; this.renderer.setSize(w, h,!this.portraitMode); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); } this.renderer.render(this.scene, this.camera); }
-  private animate = (time: number) => { this.animationFrame = requestAnimationFrame(this.animate); if (time - this.lastFrame < 33 || document.hidden || !this.element.isConnected || this.model.userData.staticSalonPreview) return; this.lastFrame = time; updateEquipmentEffects(this.model,time*.001,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); animateSkywardTree(this.model,time*.001,this.model.userData.previewKind==='ride'||this.model.userData.previewPetId>=21,matchMedia('(prefers-reduced-motion: reduce)').matches); if(this.model.userData.previewPetId===PPOJJAK_PET_ID)animatePpojjakiPet(this.model,time*.001,false,false,matchMedia('(prefers-reduced-motion: reduce)').matches); this.model.rotation.y = -.18 + Math.sin(time * .0007) * .16; const body = this.model.userData.body as T.Group | undefined; if (body && !(this.model.userData.previewKind === 'avatar' && animatePreviewAvatar(this.model, time * .001, matchMedia('(prefers-reduced-motion: reduce)').matches))) { body.userData.baseY ??= body.position.y; body.position.y = (body.userData.baseY as number) + Math.sin(time * .003) * .035; } const sparkles = this.model.userData.sparkles as T.Group | undefined; if (sparkles) sparkles.rotation.y += .025; this.model.traverse(o => { if (o.userData.petCharm) { o.rotation.y += .06; o.userData.baseScale ??= o.scale.clone(); o.scale.copy(o.userData.baseScale as T.Vector3).multiplyScalar(1 + Math.sin(time * .006) * .12); } if (o.userData.petWing) o.rotation.z = Number(o.userData.petWing) * (.4 + Math.sin(time * .011) * .14); if (o.userData.rideWing) o.rotation.z = Number(o.userData.rideWing) * (-.72 + Math.sin(time * .009) * .14); if (o.userData.ridePropeller) o.rotation.z += .18; if (o.userData.rideGlow) o.rotation.z += .025; }); this.draw(); };
+  private animate = (time: number) => { this.animationFrame = requestAnimationFrame(this.animate); if (time - this.lastFrame < 33 || document.hidden || !this.element.isConnected || this.model.userData.staticSalonPreview) return; this.lastFrame = time; updateEquipmentEffects(this.model,time*.001,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); animateSkywardTree(this.model,time*.001,this.model.userData.previewKind==='ride'||this.model.userData.previewPetId>=21,matchMedia('(prefers-reduced-motion: reduce)').matches); if(this.model.userData.previewPetId===PPOJJAK_PET_ID)animatePpojjakiPet(this.model,time*.001,false,false,matchMedia('(prefers-reduced-motion: reduce)').matches); this.model.rotation.y = -.18 + Math.sin(time * .0007) * .16; const body = this.model.userData.body as T.Group | undefined; if (body && !(this.model.userData.previewKind === 'avatar' && animatePreviewAvatar(this.model, time * .001, matchMedia('(prefers-reduced-motion: reduce)').matches, this.advancePreviewEmote(time)))) { body.userData.baseY ??= body.position.y; body.position.y = (body.userData.baseY as number) + Math.sin(time * .003) * .035; } const sparkles = this.model.userData.sparkles as T.Group | undefined; if (sparkles) sparkles.rotation.y += .025; this.model.traverse(o => { if (o.userData.petCharm) { o.rotation.y += .06; o.userData.baseScale ??= o.scale.clone(); o.scale.copy(o.userData.baseScale as T.Vector3).multiplyScalar(1 + Math.sin(time * .006) * .12); } if (o.userData.petWing) o.rotation.z = Number(o.userData.petWing) * (.4 + Math.sin(time * .011) * .14); if (o.userData.rideWing) o.rotation.z = Number(o.userData.rideWing) * (-.72 + Math.sin(time * .009) * .14); if (o.userData.ridePropeller) o.rotation.z += .18; if (o.userData.rideGlow) o.rotation.z += .025; }); this.syncShadow(); this.draw(); };
+  private advancePreviewEmote(time: number) {
+    const e = this.emote; if (!e) return null;
+    if (this.emoteStartedAt === 0 || e.elapsed < 0) { this.emoteStartedAt = time; e.elapsed = 0; }
+    e.elapsed = (time - this.emoteStartedAt) * .001;
+    if (e.elapsed >= (e.duration ?? EMOTE_DURATION[e.kind])) { this.emote = null; this.emoteStartedAt = 0; return null; }
+    return e;
+  }
+  /** 캐릭터가 점프하거나 숨 쉬는 높이에 맞춰 바닥 그림자 크기·농도를 바꿔요. */
+  private syncShadow() { if (!this.shadowDisc.visible) return; const body = this.model.userData.body as T.Group | undefined, lift = Math.max(0, (body?.position.y ?? 0) - (Number(body?.userData.baseY) || 0)); this.shadowDisc.scale.setScalar(.82 * (1 - Math.min(.3, lift * .8))); (this.shadowDisc.material as T.MeshBasicMaterial).opacity = .55 * (1 - Math.min(.45, lift * 1.2)); }
   dispose() { cancelAnimationFrame(this.animationFrame); this.resizeObserver.disconnect(); disposeSalonMaterials(this.model);disposePpojjakiAssets(this.model);this.model.traverse(x => { if (x instanceof T.Mesh && !sharedGeometries.has(x.geometry)&&!x.geometry.userData.sharedSalonAsset&&!x.geometry.userData.ppoDisposed) x.geometry.dispose(); }); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove(); } // 미리보기를 자주 바꿔도 WebGL 창이 쌓여 게임 화면이 꺼지지 않도록 바로 돌려줘요.
 }
 

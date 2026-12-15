@@ -716,7 +716,13 @@ async function showStartPreview(index: number) {
     startPreview.showCharacter(index);
     target.dataset.previewCharacter=String(index);target.setAttribute('aria-label',CHARACTERS[index].name+'의 3D 모습');
     try {
-      startPortraits ??= module.characterPortraits();
+      if (!startPortraits) {
+        // 손그림 얼굴·머리·옷 그림이 도착한 뒤에 초상화를 찍어요(최대 4초만 기다려요).
+        const art = await import('./remaster/avatar-art');
+        await Promise.race([art.whenCharArtReady(), new Promise(resolve => setTimeout(resolve, 4000))]);
+        if (request !== startPreviewRequest || $('#start-screen').hidden) return;
+        startPortraits = module.characterPortraits();
+      }
       document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach((button, i) => {
         if (button.querySelector('.character-thumb')) return;
         const portrait = document.createElement('img'); portrait.className = 'character-thumb'; portrait.alt = '';
@@ -1483,7 +1489,7 @@ async function submitCurriculumAnswer(value: string) {
   if (curriculumRun !== run || state !== owner || run.answered) return;
   if (!module.answerCurriculumQuestion(q, value)) {
     if (!run.missedCurrent) {
-      run.missedCurrent = true; run.wrong++; sessionWrong++; state.learning.wrong++;
+      run.missedCurrent = true; run.wrong++; sessionWrong++; state.learning.wrong++; world.reactSad();
       recordCurriculumAttempt(state, q.unit, false, run.mission, run.recoveryTarget?.skill ?? q.skill);
     }
     $('#curriculum-message').innerHTML = mathTextHtml(module.curriculumWrongFeedback(q, value));
@@ -1771,7 +1777,7 @@ function submitAnswer() {
   const submitted = b.encounter.question.remainder ? `${input.value}R${remainderInput!.value}` : input.value;
   const outcome = b.encounter.answer(submitted);
   if (outcome === 'ignored') return;
-  if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
+  if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   if(b.encounter.arena)career.recordMathAnswer('arena');else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
   if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state);toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
