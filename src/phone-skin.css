@@ -117,18 +117,19 @@ html[data-phone-hud] #game #hud .phone-dock #party-open{--glyph:var(--ph-i-compa
 html[data-phone-hud] #game #hud .phone-dock #plaza-status{--glyph:var(--ph-i-friends)}
 html[data-phone-hud] #game #hud .phone-dock #plaza-chat-toggle{--glyph:var(--ph-i-chat)}
 html[data-phone-hud] #game #hud .phone-dock #settings{--glyph:var(--ph-i-gear)}
+html[data-phone-hud] #game #hud .phone-dock #date-chip{--glyph:var(--ph-i-calendar)}
 html[data-phone-hud] #game #hud .phone-dock #view-toggle{--glyph:var(--ph-i-view)}
 html[data-phone-hud] #game #hud .phone-dock #hud-toggle{--glyph:var(--ph-i-fold)}
 html[data-phone-hud] #game #hud .phone-dock #hud-toggle[aria-expanded=false]{--glyph:var(--ph-i-unfold)}
 html[data-phone-hud] #game #hud .phone-dock #phone-more{--glyph:var(--ph-i-more)}
 html[data-phone-hud] #game #hud .phone-dock #phone-more[aria-expanded=true]{--glyph:var(--ph-i-close)}
-html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle,#phone-more){
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#hud-toggle,#view-toggle,#phone-more){
  height:48px!important;max-width:64px;border-radius:14px!important;
  background:var(--glyph) center 6px/22px 22px no-repeat!important;
  transition:transform .12s var(--ph-ease),background-color .2s,opacity .2s
 }
-html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle,#phone-more):active{transform:scale(.92)}
-html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle,#phone-more)::after{
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#hud-toggle,#view-toggle,#phone-more):active{transform:scale(.92)}
+html[data-phone-hud] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#hud-toggle,#view-toggle,#phone-more)::after{
  inset:auto 0 6px 0!important;font:var(--ph-t3)!important;color:var(--ph-sub)!important
 }
 /* 활성 칸: 옅은 숲빛 바탕 + 글자 숲 초록 */
@@ -166,13 +167,13 @@ html[data-phone-dock=fan] #game #hud .phone-dock #phone-more{
  -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur)
 }
 html[data-phone-dock=fan] #game #hud .phone-dock{width:48px}
-html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle){
+html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#hud-toggle,#view-toggle){
  width:120px!important;height:48px!important;border-radius:var(--ph-r)!important;
  background:var(--glyph) 14px center/22px 22px no-repeat,var(--ph-tex),var(--ph-glass-strong)!important;
  border:1px solid var(--ph-hair)!important;box-shadow:var(--ph-edge-in),var(--ph-shadow)!important;
  -webkit-backdrop-filter:var(--ph-blur);backdrop-filter:var(--ph-blur);animation:ph-rise .24s var(--ph-ease) both
 }
-html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#hud-toggle,#view-toggle)::after{inset:0 12px 0 44px!important;font:var(--ph-t2)!important;line-height:46px!important;color:var(--ph-ink)!important}
+html[data-phone-dock=fan] #game #hud .phone-dock.is-open :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#hud-toggle,#view-toggle)::after{inset:0 12px 0 44px!important;font:var(--ph-t2)!important;line-height:46px!important;color:var(--ph-ink)!important}
 
 /* ───── 조이스틱 · 행동 단추: 같은 크기의 유리 원 ───── */
 html[data-phone-hud] #game #touch-controls #joystick{
@@ -271,7 +272,7 @@ html[data-phone-hud] #game #hud .career-combat .career-cooldown{font:700 14px/1 
  html[data-phone-dock=fan] #game #hud .phone-dock.is-open{grid-template-columns:repeat(4,120px)}
  /* 가로는 세로 높이가 귀해서 독을 52로(칸은 48 그대로) */
  html[data-phone-hud]{--ph-dock-h:52px}
- html[data-phone-dock=bar] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#phone-more){height:48px!important}
+ html[data-phone-dock=bar] #game #hud .phone-dock :is(#inventory,#stage-map,#plaza-return,#party-open,#plaza-status,#plaza-chat-toggle,#settings,#date-chip,#phone-more){height:48px!important}
 }
 
 /* ───── 스킬 막대(실내·마을): 같은 유리 판 + 48 칸 ───── */

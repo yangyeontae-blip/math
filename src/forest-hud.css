@@ -106,12 +106,13 @@ body.is-christmas #game #hud :is(.player-card,.wallet)::before{
 #game #hud #inventory{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M9 7V5a3 3 0 016 0v2'/%3E%3Crect x='4' y='6' width='16' height='15' rx='4' fill='%23ce8052'/%3E%3Cpath fill='%23ffda89' d='M4 10h16l-3 4H7z'/%3E%3Cpath d='M12 13v3M8 18h8'/%3E%3C/svg%3E")}
 #game #hud #stage-map{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%23ffe1a0' d='M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3z'/%3E%3Cpath fill='%238fbc91' d='M9 3l6 3v15l-6-3z'/%3E%3Cpath d='M5 14l5-5 4 5 5-5'/%3E%3C/svg%3E")}
 #game #hud #settings{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%23e4ae59' d='M10 2h4l.7 3 2 .9 2.8-1.3 2 3.6-2.4 2v3.6l2.4 2-2 3.6-2.8-1.3-2 .9-.7 3h-4l-.7-3-2-.9-2.8 1.3-2-3.6 2.4-2v-3.6l-2.4-2 2-3.6 2.8 1.3 2-.9z'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23fff9db'/%3E%3C/svg%3E")}
+#game #hud #date-chip{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3.5' fill='%23fff0bc'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3Cpath d='M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01' stroke-width='2.4'/%3E%3C/svg%3E")}
 #game #hud #hud-toggle{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%23f9d990'/%3E%3Cpath d='M7 13l5-5 5 5M12 9v8'/%3E%3C/svg%3E")}
 #game #hud #view-toggle{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7' fill='%23aad3c0'/%3E%3Cpath d='M15 15l6 6' stroke-width='3'/%3E%3Cpath stroke='white' d='M6 10q0-4 4-4'/%3E%3C/svg%3E")}
 #game #hud #party-open{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23fff0bc'/%3E%3Cpath fill='%2346927b' d='M17 5l-2 10-8 4 2-10z'/%3E%3Cpath fill='%23ed9862' d='M17 5l-2 10-6-6z'/%3E%3C/svg%3E")}
 #game #hud #plaza-status{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%23eab566' d='M11 19v-3a5 5 0 0110 0v3z'/%3E%3Ccircle cx='16' cy='8' r='3.5' fill='%23eab566'/%3E%3Cpath fill='%2380b69b' d='M2 20v-3a6 6 0 0112 0v3z'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2380b69b'/%3E%3C/svg%3E")}
 #game #hud #plaza-chat-toggle{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356391f' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%23589479' d='M4 21l1-5C-2 7 6 3 12 3c14 0 13 17-2 15z'/%3E%3Cpath stroke='%23fff8d8' stroke-width='2.5' d='M8 11h0m4 0h0m4 0h0'/%3E%3C/svg%3E")}
-#game #hud .top-actions :is(#inventory,#settings,#stage-map),
+#game #hud .top-actions :is(#inventory,#settings,#stage-map,#date-chip),
 #game #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)::before{
  background:var(--glyph) center/54% auto no-repeat,var(--hud-face)!important;
  border-color:transparent!important;box-shadow:var(--hud-ring)!important;
@@ -122,7 +123,7 @@ body.is-christmas #game #hud :is(.player-card,.wallet)::before{
  --hud-ring:inset 0 0 0 1px #905924,inset 0 0 0 3px #edcd86,inset 0 4px 9px #78411588,0 1px 2px #59381544;
 }
 @media(min-width:701px){
- #game #hud .top-actions :is(#inventory,#settings,#stage-map){
+ #game #hud .top-actions :is(#inventory,#settings,#stage-map,#date-chip){
   position:relative;background-position:center 28%,center,center!important;background-size:46% auto,cover,cover!important;
  }
  #game #hud .top-actions .icon-button::after{
@@ -132,6 +133,7 @@ body.is-christmas #game #hud :is(.player-card,.wallet)::before{
  #game #hud #inventory::after{content:'가방'}
  #game #hud #stage-map::after{content:'지도'}
  #game #hud #settings::after{content:'설정'}
+ #game #hud #date-chip::after{content:var(--date-cap,'달력')}
 }
 @media(min-width:701px) and (min-height:501px){
  #game #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)::after{
@@ -197,17 +199,18 @@ body.is-christmas #game #hud :is(.player-card,.wallet)::before{
  #game #hud #inventory{--caption:"가방"}
  #game #hud #stage-map{--caption:"지도"}
  #game #hud #settings{--caption:"설정"}
+ #game #hud #date-chip{--caption:var(--date-cap,"달력")}
  #game #hud #hud-toggle{--caption:"접기"}
  #game #hud #hud-toggle[aria-expanded="false"]{--caption:"펴기"}
  #game #hud #view-toggle{--caption:"시야"}
  #game #hud #party-open{--caption:"모험"}
  #game #hud #plaza-status{--caption:"친구"}
  #game #hud #plaza-chat-toggle{--caption:"대화"}
- #game #hud .top-actions :is(#inventory,#stage-map,#settings),
+ #game #hud .top-actions :is(#inventory,#stage-map,#settings,#date-chip),
  #game #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)::before{
   background-size:48% auto,cover,cover!important;background-position:center 20%,center,center!important}
  #game #hud #hud-toggle[aria-expanded=false]::before{background-position:center 80%,center,center!important}
- #game #hud .top-actions :is(#inventory,#stage-map,#settings)::after,
+ #game #hud .top-actions :is(#inventory,#stage-map,#settings,#date-chip)::after,
  #game #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-chat-toggle)::after,
  #game #hud #plaza-status::before{
   content:var(--caption);position:absolute;inset:0;display:flex;align-items:end;justify-content:center;

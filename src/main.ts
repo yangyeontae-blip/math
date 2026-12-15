@@ -1,12 +1,15 @@
 import {claimIntro, classic, readLook, quietBackground, type Look} from './look';
 import './watercolor.css';
 import {showBank} from './bank-view';
+import {showCalendar} from './calendar-view';
+import {dayChip,isSchoolDay,restReason,kstDay} from './school-days';
 import {mountNewspaper} from './forest-newspaper';
 import {townNewsHtml} from './town-news';
 import {showStockMarket} from './stock-market-view';
 // 2026-12-14 금융의 숲은 문을 닫았어요(선생님 지시). 저장의 finSoc 기록은 rules.ts에서 그대로 읽고 지키지만 화면에는 열지 않아요.
 import { christmasActive } from './christmas-event';
 import './christmas-event.css';
+import './calendar.css';
 import './design-tokens.css';
 // 버튼·탭용 주아체(OFL). 제목·본문·손글씨는 cozy-ui.css에서 역할별로 적용해요.
 import '@fontsource/jua/400.css';
@@ -155,7 +158,7 @@ const root = $('#game');
 const COPYRIGHT_OWNER = '양연태';
 const COPYRIGHT_YEAR = 2026;
 root.innerHTML = uiLabel(`<div id="world" aria-label="베리숲 3D 마을"></div><div id="hud" hidden>
-  <header class="topbar"><div class="player-card"><span class="level-badge" id="level">1</span><div><strong id="nickname"></strong><div class="career-badges"><span id="career-title" class="career-title" aria-label="현재 직업">새싹 모험가</span><span id="guardian-title" class="guardian-title" hidden>뽀짝이의 수호자</span></div><span id="level-milestone" class="level-milestone" hidden></span><div class="xp-track"><div id="xp-fill"></div></div><small id="xp-text"></small><span id="save-status" class="save-status" role="status" aria-live="polite">✓ 저장됨</span></div></div><div class="brand-mini">베리의 숲 <span>모험학교</span></div><div class="top-actions"><span class="wallet"><img class="wallet-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" width="40" height="40"> <b id="berries">0</b><span>베리</span></span><button id="inventory" class="icon-button" aria-label="내 가방">🎒</button><button id="stage-map" class="icon-button" aria-label="지도">🗺</button><button id="settings" class="icon-button" aria-label="설정과 저장">⚙</button></div></header>
+  <header class="topbar"><div class="player-card"><span class="level-badge" id="level">1</span><div><strong id="nickname"></strong><div class="career-badges"><span id="career-title" class="career-title" aria-label="현재 직업">새싹 모험가</span><span id="guardian-title" class="guardian-title" hidden>뽀짝이의 수호자</span></div><span id="level-milestone" class="level-milestone" hidden></span><div class="xp-track"><div id="xp-fill"></div></div><small id="xp-text"></small><span id="save-status" class="save-status" role="status" aria-live="polite">✓ 저장됨</span></div></div><div class="brand-mini">베리의 숲 <span>모험학교</span></div><div class="top-actions"><span class="wallet"><img class="wallet-berry" src="${import.meta.env.BASE_URL}art/berry-watercolor-160.webp" alt="" width="40" height="40"> <b id="berries">0</b><span>베리</span></span><button id="date-chip" class="icon-button date-chip" type="button" aria-label="달력 열기"><b id="date-chip-day"></b></button><button id="inventory" class="icon-button" aria-label="내 가방">🎒</button><button id="stage-map" class="icon-button" aria-label="지도">🗺</button><button id="settings" class="icon-button" aria-label="설정과 저장">⚙</button></div></header>
   <aside class="quest-card" hidden aria-hidden="true"><button id="quest-toggle" class="quest-toggle" aria-expanded="true" aria-controls="quest-body"><span>🌿 지금 할 일</span><span class="quest-chevron" aria-hidden="true">⌃</span><span class="quest-peek" id="quest-peek"></span></button><div id="quest-body" class="quest-body"><strong id="quest-title">베리숲에 오신 걸 환영해요</strong><div id="quest-list"></div><button id="daily-open" class="text-button codex-open daily-open">📅 오늘의 미션<i class="daily-dot" aria-hidden="true"></i></button><button id="boss-open" class="text-button codex-open">🐉 우리 반 협동 보스</button><button id="codex-open" class="text-button codex-open">📖 모험 도감</button></div></aside>
   <div class="location-pill" aria-label="현재 위치">❋ 베리숲 마을 <span>평화로운 오후</span></div>
   <div class="equipment-card"><span id="weapon-name"></span><small id="weapon-effect"></small></div>
@@ -309,6 +312,15 @@ function openEnhancedBank(){
   if(!state)return;
   const s=state;
   void showBank(s,{open:openModal,persist,refresh,toast});
+}
+function openCalendar(){
+  if(!state)return;
+  void showCalendar(state,{open:openModal,persist,refresh,toast});
+}
+/** HUD 날짜 칩: 이 기기 시계로 한국 날짜를 보여 줘요(보기만 하고 보상·은행에는 쓰지 않아요). */
+function updateDateChip(){
+  const now=Date.now(),reason=restReason(kstDay(now)),day=document.getElementById('date-chip-day'),chip=document.getElementById('date-chip');
+  if(day)day.textContent=dayChip(now);chip?.style.setProperty('--date-cap',`"${new Date(now+9*3600000).getUTCMonth()+1}/${new Date(now+9*3600000).getUTCDate()}"`);if(chip){chip.setAttribute('title',isSchoolDay(now)?'학교 가는 날':reason==='주말'?'쉬는 날':reason??'');chip.setAttribute('aria-label','달력 열기 · 오늘은 '+dayChip(now));}
 }
 function openEnhancedStockMarket(){
   if(!state)return;
@@ -2299,6 +2311,7 @@ async function openBoss() {
 $('#boss-open').onclick = () => { void openBoss(); };
 $('#daily-open').onclick = openDaily;
 $('#settings').onclick = openSettings;
+$('#date-chip').onclick = openCalendar;updateDateChip();setInterval(updateDateChip,60000);
 $('#stage-map').onclick = openNavigation;
 $('#inventory').onclick = () => openInventory();
 $('#codex-open').onclick = openNotebook;
@@ -2350,7 +2363,7 @@ function combatFxTestHandle() {
   };
 }
 if ((import.meta as unknown as { env?: { DEV?: boolean; VITE_BROWSER_TEST?: string } }).env?.DEV || import.meta.env.VITE_BROWSER_TEST === '1') {
-  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openFishing, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openStockMarket:openEnhancedStockMarket, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
+  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openFishing, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openCalendar, openStockMarket:openEnhancedStockMarket, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
   Object.assign(window, { __berry: devApi }); void import('./dev-audit').then(module => module.installAudit(devApi as never));
 }
 
