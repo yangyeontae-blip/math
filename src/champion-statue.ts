@@ -152,13 +152,16 @@ export class ChampionStatue {
     ctx.strokeStyle = '#d4b56f'; ctx.lineWidth = 6; ctx.stroke();
     ctx.fillStyle = '#725736'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const first = this.entries[0], text = first ? '이번 주 베리숲 1등' : '이번 주 주인공을 기다려요';
-    let size = 70; ctx.font = `${size}px "Jua", "Malgun Gothic", sans-serif`;
+    let size = 56; ctx.font = `${size}px "Jua", "Malgun Gothic", sans-serif`;
     while (ctx.measureText(text).width > 930 && size > 32) ctx.font = `${--size}px "Jua", "Malgun Gothic", sans-serif`;
-    ctx.fillText(text, 512, 93); ctx.fillStyle = '#6e7b56';
-    const name = first ? `${first.nickname} · Lv. ${first.level.toLocaleString()}` : '작은 도전이 모여 빛나는 자리';
-    size = first ? 96 : 48; ctx.font = `${size}px "Jua", "Malgun Gothic", sans-serif`;
+    ctx.fillText(text, 512, 62);
+    const name = first ? first.nickname : '작은 도전이 모여 빛나는 자리';
+    size = first ? 132 : 48; ctx.font = `${size}px "Jua", "Malgun Gothic", sans-serif`;
     while (ctx.measureText(name).width > 930 && size > 40) ctx.font = `${--size}px "Jua", "Malgun Gothic", sans-serif`;
-    ctx.fillText(name, 512, 219);
+    // 이름은 크고 또렷하게(윤곽선+진한 색), 레벨은 아래 작은 줄로 나눠요. 작은 간판에서 글자가 뭉개져 다른 말처럼 읽히던 문제.
+    ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = '#fff3d2'; ctx.strokeText(name, 512, 182);
+    ctx.fillStyle = '#4b5a37'; ctx.fillText(name, 512, 182);
+    if (first) { ctx.font = '52px "Jua", "Malgun Gothic", sans-serif'; ctx.fillStyle = '#725736'; ctx.fillText(`Lv. ${first.level.toLocaleString()}`, 512, 272); }
     this.texture.needsUpdate = true;
   }
   quality(low: boolean) {
