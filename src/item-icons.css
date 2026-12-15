@@ -16,3 +16,22 @@
 @media(max-width:650px){.item-card:has(img.catalog-item-icon){grid-template-columns:minmax(0,1fr);grid-template-rows:64px auto auto;justify-items:center;text-align:center;row-gap:4px;padding:12px 8px;min-height:145px}.item-card .item-swatch:has(img.catalog-item-icon){grid-column:1;grid-row:1;margin:0;transform:none}.item-card:has(img.catalog-item-icon)>strong{grid-column:1;grid-row:2;min-width:0}.item-card:has(img.catalog-item-icon)>small{grid-column:1;grid-row:3;margin:0}}
 @media(max-width:650px){.item-swatch:has(img.catalog-item-icon),.collection-icon:has(img.catalog-item-icon){width:64px;height:64px;border-radius:14px}.catalog-item-icon.catalog-item-icon{width:58px;height:58px;max-width:none;max-height:none}.inventory-icon .catalog-item-icon.catalog-item-icon{width:52px;height:52px}.career-supply-icon .catalog-item-icon.catalog-item-icon{width:27px;height:27px}}
 @media(max-width:650px){.collection-card:has(img.catalog-item-icon){grid-template-columns:minmax(0,1fr);grid-template-rows:64px auto auto;justify-items:center;text-align:center;row-gap:4px;padding:12px 8px;min-height:145px}.collection-card .collection-icon:has(img.catalog-item-icon){grid-column:1;grid-row:1}.collection-card:has(img.catalog-item-icon)>strong{grid-column:1;grid-row:2;padding-right:0;align-self:center}.collection-card:has(img.catalog-item-icon)>small{grid-column:1;grid-row:3;margin-top:0;align-self:start}.item-art-heading .catalog-item-icon.catalog-item-icon{width:32px;height:32px}}
+/* 2026-12-16 gear2: 등급별 광택·오라. 일반은 단순, 전설은 화려하게(그림은 같고 빛만 더한다). */
+img.catalog-item-icon[data-gear-rarity]{image-rendering:auto;filter:drop-shadow(0 2px 2px #6b4a2a38)}
+img.catalog-item-icon[data-gear-rarity=rare]{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 3px #7fd1b266)}
+img.catalog-item-icon[data-gear-rarity=epic]{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 5px #6fa4e888)}
+img.catalog-item-icon[data-gear-rarity=unique]{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 6px #b98ae8aa);animation:gear-aura 3.2s ease-in-out infinite}
+img.catalog-item-icon[data-gear-rarity=legendary]{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 8px #ffd35acc);animation:gear-aura-gold 2.6s ease-in-out infinite}
+.item-swatch:has(img[data-gear-rarity=epic]),.collection-icon:has(img[data-gear-rarity=epic]),.inventory-icon:has(img[data-gear-rarity=epic]){border-color:#a9c6ee;background:radial-gradient(ellipse at 50% 25%,#fbfdff,#e3eefc 78%)}
+.item-swatch:has(img[data-gear-rarity=unique]),.collection-icon:has(img[data-gear-rarity=unique]),.inventory-icon:has(img[data-gear-rarity=unique]){border-color:#cdb0e6;background:radial-gradient(ellipse at 50% 25%,#fffaff,#efe0fa 78%)}
+.item-swatch:has(img[data-gear-rarity=legendary]),.collection-icon:has(img[data-gear-rarity=legendary]),.inventory-icon:has(img[data-gear-rarity=legendary]){border-color:#e0b958;background:radial-gradient(ellipse at 50% 22%,#fffef2,#ffe9a6 70%,#f2cd7a);box-shadow:inset 0 2px 0 #fff,0 0 0 2px #ffe6954d,0 3px 10px #e8b84a55}
+@keyframes gear-aura{0%,100%{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 4px #b98ae888)}50%{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 9px #b98aeacc)}}
+@keyframes gear-aura-gold{0%,100%{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 5px #ffd35a99)}50%{filter:drop-shadow(0 2px 2px #6b4a2a38) drop-shadow(0 0 11px #ffe27af0)}}
+@media(prefers-reduced-motion:reduce){img.catalog-item-icon[data-gear-rarity]{animation:none!important}}
+/* 2026-12-16 모험 수첩(친구·아이템): 펫·옷을 그림 카드로 */
+.codex-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.codex-icon-cell{margin:0;display:grid;justify-items:center;gap:2px;padding:8px 4px 6px;border-radius:14px;background:linear-gradient(#fffdf6,#f7efdc);border:1px solid #e6d7b6;text-align:center}
+.codex-icon-cell .catalog-item-icon.catalog-item-icon{width:56px;height:56px}
+.codex-icon-cell figcaption{font-size:11px;line-height:1.25;color:#6b5a3e;word-break:keep-all}
+.codex-icon-cell.is-unseen{opacity:.55;min-height:92px;align-content:center}
+.codex-icon-cell.is-unseen span{font-size:26px}

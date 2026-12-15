@@ -42,9 +42,18 @@ test('every weapon, outfit, ride and pet shows its painted v3 icon',async()=>{
   const {itemIcon}=await import('../src/item-icons');
   for(const [kind,items] of Object.entries({weapon:WEAPONS,outfit:OUTFITS,ride:RIDES,pet:PETS}))for(let id=0;id<items.length;id++){
     assert.ok(existsSync(`public/art/berry-items-v3/${kind}-${id}.webp`),`${kind}-${id}`);
-    assert.ok(itemIcon(kind as 'weapon',id).includes(`berry-items-v3/${kind}-${id}.webp`));
+    const html=itemIcon(kind as 'weapon',id),gear2=existsSync(`public/art/gear2/${kind}-${id}.webp`);
+    assert.ok(html.includes(gear2?`art/gear2/${kind}-${id}.webp`:`berry-items-v3/${kind}-${id}.webp`),`${kind}-${id} ${gear2?'gear2':'v3'}`);
   }
-  for(let id=0;id<10;id++)assert.ok(itemIcon('potion',id).includes(`berry-items-v3/potion-${id}.webp`)&&existsSync(`public/art/berry-items-v3/potion-${id}.webp`));
+  for(let id=0;id<10;id++)assert.ok(itemIcon('potion',id).includes(existsSync(`public/art/gear2/potion-${id}.webp`)?`art/gear2/potion-${id}.webp`:`berry-items-v3/potion-${id}.webp`)&&existsSync(`public/art/berry-items-v3/potion-${id}.webp`));
+});
+
+test('gear2 manifest only lists icons that exist on disk, with a valid rarity',async()=>{
+  const {GEAR2_ICONS}=await import('../src/gear2-manifest');
+  for(const [key,rar] of Object.entries(GEAR2_ICONS)){
+    assert.ok(existsSync(`public/art/gear2/${key}.webp`),key);
+    assert.match(rar,/^(common|rare|epic|unique|legendary)$/);
+  }
 });
 
 test('plaza batching preserves toon equipment and back-face outlines; low quality hides its effects',()=>{
