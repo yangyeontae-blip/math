@@ -56,6 +56,7 @@ import {mountTrade,setTradeRefused,tradeRefused,tradeAvailable} from './trade-vi
 import {mountTradeDialog} from './trade-dialog';
 import {showFishing} from './fishing-view';
 import {showFishMerchant} from './fish-merchant-view';
+import {scholarBonus} from './scholar-perks';
 import {showDonation,loadDonationTotal} from './donation-view';
 import {goalsReached} from './donation';
 import { type SkillId } from './academy';
@@ -298,7 +299,7 @@ function openResidents() {
   showHomeRequests(state, homesteadHooks());
 }
 function openDonation(){if(state)showDonation(state,{open:openModal,close:closeModal,persist,refresh,toast,total:t=>world.setDonationGoals(goalsReached(t.total))});}
-function openFishing(){if(state)showFishing(state,{open:openModal,close:closeModal,persist,stored:()=>saveStore.status!=='error',refresh,toast,trophy:on=>world.setFishingTrophy(on),openMerchant:openFishMerchant});}
+function openFishing(){if(state)showFishing(state,{open:openModal,close:closeModal,persist,stored:()=>saveStore.status!=='error',refresh,toast,trophy:on=>world.setFishingTrophy(on),openMerchant:openFishMerchant,perks:()=>{if(state)world.setScholarSpeed(1+scholarBonus(state).speed);}});}
 function openFishMerchant(){rememberMenu('fishMerchant',openFishMerchant);if(state)showFishMerchant(state,{open:openModal,persist,stored:()=>saveStore.status!=='error',refresh,toast,toFishing:openFishing});}
 function openBerryMachine(){if(state)showBerryMachine(state,{open:openModal,persist,refresh,toast});}
 function openPotionWorkshop(tab:'brew'|'shop'|'book'='brew'){rememberMenu('potionWorkshop',()=>openPotionWorkshop(tab));if(state)showPotionWorkshop(state,{open:openModal,persist,refresh,toast,toMath:openAdventureMap,selectSupply:id=>career.selectSupply(id),sound:n=>audio.play(n as never)},tab);}
@@ -569,7 +570,7 @@ const account=mountAdventureAccount({current:()=>state??saved,open:openModal,clo
 function escape(s: string) { return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!); }
 function buffTime(seconds: number) { const minutes = Math.floor(seconds / 60), rest = seconds % 60; return minutes ? `${minutes}분 ${rest.toString().padStart(2, '0')}초` : `${rest}초`; }
 function equipmentEffectText(s: Save, now = Date.now()) {
-  const effect = potionEffects(s, now), potion = `${effect.berrySeconds ? ` · 🍓×${effect.berryMultiplier} ${buffTime(effect.berrySeconds)}` : ''}${effect.xpSeconds ? ` · 🧪경험×${effect.xpMultiplier} ${buffTime(effect.xpSeconds)}` : ''}`;
+  const effect = potionEffects(s, now), potion = `${effect.berrySeconds ? ` · 🍓×${effect.berryPotion} ${buffTime(effect.berrySeconds)}` : ''}${effect.xpSeconds ? ` · 🧪경험×${effect.xpPotion} ${buffTime(effect.xpSeconds)}` : ''}`;
   return `시합 ×${(WEAPONS[s.weapon].multiplier + s.weapons[s.weapon] * .1).toFixed(1)} · 나무 힘 ${treeDamage(s)} · ${s.ride >= 0 ? `${RIDES[s.ride].icon} 속도 ×${RIDES[s.ride].speed}` : `옷: ${OUTFITS[s.outfit].effect}`}${s.pet >= 0 ? ` · ${PETS[s.pet].icon} 펫` : ''}${potion}`;
 }
 function weaponExplanation(id: number, level = 0) { const item = WEAPONS[id], power = item.treePower + level; return `사냥 공격력은 약 ${Math.round(huntingPower({level:state?.level??1,weapon:id,weapons:{[id]:level},pet:state?.pet??-1}))}이에요. 좋은 무기일수록 몬스터를 더 빨리 쓰러뜨려서 같은 시간에 더 많이 사냥할 수 있어요. 기본 공격은 맞은 몬스터 옆에 있는 몬스터도 함께 때려요. 강화하면 공격력이 더 올라가요.<br>수학 몬스터 1마리를 이길 때마다 기본 보상에 ${item.bonus}베리를 더 받아요.<br>시합장에서는 문제를 맞혀 받는 기본 점수가 ${(item.multiplier + level * .1).toFixed(1)}배가 돼요.<br>베리나무에 한 번 휘두르면 힘 ${power}만큼 깎여서 약 ${Math.ceil(7 / power)}번이면 벨 수 있어요.`; }
@@ -891,7 +892,7 @@ async function begin(s: Save, fresh: boolean, imported = false) {
     setTimeout(()=>tip.remove(),4000);
   }
   world.resetSkills();career.begin(fresh);
-  world.setFishingTrophy(!!s.fishing?.completed);void loadDonationTotal().then(t=>{if(t)world.setDonationGoals(goalsReached(t.total));});world.restore(s);display.apply(); if(saveStore.status==='recovered')toast('직전 정상 사본에서 모험 기록을 복구했어요.'); world.dressPet(s.pet >= 0 && !!s.petFriends[s.pet]?.accessory); world.setActive(true);if(s.world2.location){const l={...s.world2.location};career.enterWorldTwo(l.region,l.boss);}else if(s.career.location?.kind==='hunting')career.enterHunting(s.career.location.zone); audio.music = s.settings.music; audio.effects = s.settings.sound; startAmbienceCycle(); audio.start(); refresh(); persistState(fresh || imported);
+  world.setFishingTrophy(!!s.fishing?.completed);world.setScholarSpeed(1+scholarBonus(s).speed);void loadDonationTotal().then(t=>{if(t)world.setDonationGoals(goalsReached(t.total));});world.restore(s);display.apply(); if(saveStore.status==='recovered')toast('직전 정상 사본에서 모험 기록을 복구했어요.'); world.dressPet(s.pet >= 0 && !!s.petFriends[s.pet]?.accessory); world.setActive(true);if(s.world2.location){const l={...s.world2.location};career.enterWorldTwo(l.region,l.boss);}else if(s.career.location?.kind==='hunting')career.enterHunting(s.career.location.zone); audio.music = s.settings.music; audio.effects = s.settings.sound; startAmbienceCycle(); audio.start(); refresh(); persistState(fresh || imported);
   if (fresh) {
     try { localStorage.setItem('berry-forest-navigation-intro','2026-10'); } catch { /* Optional guide preference only. */ }
     switchStage(0); world.guideTo('guide'); toast('중앙 광장에 왔어요! 선생님을 만나고, 왼쪽 상점거리 · 오른쪽 나의 집 · 아래쪽 모험 길을 골라요.');
@@ -1521,7 +1522,7 @@ async function submitCurriculumAnswer(value: string) {
   const input = document.querySelector<HTMLInputElement>('#curriculum-answer'); if (input) input.disabled = true;
   const numberEntry = document.querySelector<HTMLElement>('.curriculum-number');
   if (numberEntry) numberEntry.hidden = true;
-  const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state):{xp:0,levels:0,berries:0};refresh();
+  const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state,12,Date.now(),q.unit):{xp:0,levels:0,berries:0};refresh();
   $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry'):'');
   const result = $('#curriculum-result'); result.hidden = false;
   result.innerHTML = `<div class="curriculum-explanation"><strong>🌟 이렇게 생각해요</strong><p>${mathTextHtml(q.explanation)}</p></div><button id="curriculum-next" class="primary wide">${run.story ? '이야기 의뢰로 돌아가기 ✉️' : run.index + 1 < run.total ? '다음 문제 →' : run.review ? '복습 마치기' : run.graduation ? '졸업 모험 마치기 🎓' : '임무 완료하기 ✨'}</button>`;
@@ -1794,7 +1795,7 @@ function submitAnswer() {
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   if(b.encounter.arena)career.recordMathAnswer('arena');else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
-  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state);toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
+  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
   if (!b.encounter.arena && !['multiplicationGate', 'expGate'].includes(b.kind) && b.round < (b.goalRounds ?? 1)) {
     audio.play('correct'); world.celebrate(); persist();
@@ -2329,7 +2330,7 @@ setInterval(() => {
   }
   if (state) { $('#weapon-effect').textContent = equipmentEffectText(state); $('#daily-open').classList.toggle('ready', dailyReady(state)); }
   const potionStatus = document.querySelector<HTMLElement>('#potion-status');
-  if (state && potionStatus) { const effect = potionEffects(state); potionStatus.innerHTML = `지금 효과<br>${effect.berrySeconds ? `🍓 베리 ${effect.berryMultiplier}배 · ${buffTime(effect.berrySeconds)} 남음` : '🍓 베리 효과 없음'}<br>${effect.xpSeconds ? `🧪 경험치 ${effect.xpMultiplier}배 · ${buffTime(effect.xpSeconds)} 남음` : '🧪 경험치 효과 없음'}`; }
+  if (state && potionStatus) { const effect = potionEffects(state); potionStatus.innerHTML = `지금 효과<br>${effect.berrySeconds ? `🍓 베리 ${effect.berryPotion}배 · ${buffTime(effect.berrySeconds)} 남음` : '🍓 베리 효과 없음'}<br>${effect.xpSeconds ? `🧪 경험치 ${effect.xpPotion}배 · ${buffTime(effect.xpSeconds)} 남음` : '🧪 경험치 효과 없음'}`; }
   if (!document.hidden && ++saveTick % 5 === 0) {
     persist();
     if (state && world?.active && !state.teacherMode && !plaza.operatorActive()) {

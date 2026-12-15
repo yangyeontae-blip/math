@@ -24,6 +24,7 @@ import {emptyCareer,validCareer,expandCareer,type CareerProgress} from './academ
 import {HUNT_ZONES,type HuntDefeatEvent} from './hunting';
 import {todayKey} from './daily';
 import { emptyFishing, validFishing, type FishingState } from './fishing';
+import { scholarBonus } from './scholar-perks';
 import { emptyPotionWorkshop, validPotionWorkshop, potionWorkshopOf, chargePotionWorkshop, dropHuntingIngredient, dropMathBattleIngredient, nextDropSeq, type IngredientDrop, shopBoostRemaining, recordShopBoost, workshopRecipe, WORKSHOP_ONLY_POTIONS, SHOP_LIMITED_POTIONS, SHOP_BOOST_DAILY_LIMIT, type PotionWorkshop } from './potion-workshop';
 export const WEAPONS = [
   { name: '새싹 나무검', price: 0, bonus: 0, multiplier: 1, treePower: 1, icon: '🌱', color: 0x96bf6a },
@@ -669,11 +670,14 @@ export function answerMultiplicationFinal(s: Save, answer: number) {
   if (reward) s.multiplicationRewardClaimed = true;
   return { correct: true, complete: true, reward };
 }
-export function potionEffects(s: Save, now = Date.now()) {
+/** 물약 효과. berryMultiplier·xpMultiplier에는 수학자 카드 보너스(2026-12-16)가 곱해져 있어요. 물약만의 배수는 berryPotion·xpPotion. unit을 주면 그 단원에서만 켜지는 카드 효과도 더해요. */
+export function potionEffects(s: Save, now = Date.now(), unit?: CurriculumUnitId) {
+  const scholar = scholarBonus(s, unit), berryPotion = s.potions.berryUntil > now ? s.potions.berryMultiplier : 1, xpPotion = s.potions.xpUntil > now ? s.potions.xpMultiplier : 1;
   return {
-    berryMultiplier: s.potions.berryUntil > now ? s.potions.berryMultiplier : 1,
+    berryPotion, xpPotion,
+    berryMultiplier: berryPotion * (1 + scholar.berry),
     berrySeconds: Math.max(0, Math.ceil((s.potions.berryUntil - now) / 1000)),
-    xpMultiplier: s.potions.xpUntil > now ? s.potions.xpMultiplier : 1,
+    xpMultiplier: xpPotion * (1 + scholar.xp),
     xpSeconds: Math.max(0, Math.ceil((s.potions.xpUntil - now) / 1000)),
   } as const;
 }
@@ -691,7 +695,7 @@ export const MATH_BERRY_PER_LEVEL=8;
 export function mathLevelBerries(level:number,rounds=1){const safe=Math.max(1,Math.min(100000,Math.floor(Number.isFinite(level)?level:1)));return safe*MATH_BERRY_PER_LEVEL*Math.max(1,Math.floor(rounds));}
 /** A correct math answer keeps at least 20% of the next-level XP at high levels. */
 export function mathQuestionXp(level:number,base:number,questions=1){return 2*Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
-export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now),tb=titleBonus(s),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*burningBerryMultiplier(now)*berryMachineMultiplier(s)*tb.berries);s.berries=Math.min(1e9,s.berries+berries);const xp=Math.floor(mathQuestionXp(s.level,base)*effects.xpMultiplier*burningXpMultiplier(now)*tb.xp);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
+export function grantMathQuestionXp(s:Save,base=12,now=Date.now(),unit?:CurriculumUnitId){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now,unit),tb=titleBonus(s),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*burningBerryMultiplier(now)*berryMachineMultiplier(s)*tb.berries);s.berries=Math.min(1e9,s.berries+berries);const xp=Math.floor(mathQuestionXp(s.level,base)*effects.xpMultiplier*burningXpMultiplier(now)*tb.xp);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
 export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const m = MONSTERS[monster], w = WEAPONS[s.weapon];
   const { berryMultiplier, xpMultiplier } = potionEffects(s, now);
@@ -832,9 +836,9 @@ export function usePotion(s: Save, id: number, now = Date.now()) {
   if (potion.kind === 'berry' && effects.berrySeconds) throw new Error(`베리 물약 효과가 ${Math.ceil(effects.berrySeconds / 60)}분 정도 남아 있어요.`);
   if (potion.kind === 'xp' && effects.xpSeconds) throw new Error(`경험치 물약 효과가 ${Math.ceil(effects.xpSeconds / 60)}분 정도 남아 있어요.`);
   s.potions.stock[id]--;
-  if (potion.kind === 'berry') { s.potions.berryMultiplier = potion.multiplier as 2 | 3; s.potions.berryUntil = now + potion.durationMinutes * 60_000; }
-  else { s.potions.xpMultiplier = potion.multiplier as 2 | 3 | 4; s.potions.xpUntil = now + potion.durationMinutes * 60_000; }
-  return `${j(potion.name, '을를')} 사용했어요. ${potion.durationMinutes}분 동안 효과가 있어요!`;
+  if (potion.kind === 'berry') { s.potions.berryMultiplier = potion.multiplier as 2 | 3; s.potions.berryUntil = now + Math.round(potion.durationMinutes * 60_000 * (1 + scholarBonus(s).craft)); }
+  else { s.potions.xpMultiplier = potion.multiplier as 2 | 3 | 4; s.potions.xpUntil = now + Math.round(potion.durationMinutes * 60_000 * (1 + scholarBonus(s).craft)); }
+  return `${j(potion.name, '을를')} 사용했어요. ${Math.round(potion.durationMinutes * (1 + scholarBonus(s).craft))}분 동안 효과가 있어요!`;
 }
 /** 교사용 코드(`teacher`)의 SHA-256. 더 어려운 코드로 바꾸려면 새 코드의 해시로 교체하세요(README 참고). */
 export const TEACHER_CODE_HASH = '1057a9604e04b274da5a4de0c8f4b4868d9b230989f8c8c6a28221143cc5a755';
