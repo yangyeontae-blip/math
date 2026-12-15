@@ -8,3 +8,28 @@ export type ShopNews={shop:number;headline:string;body:string;change:number;pric
 export function shopNews(shop:number,change:number,price:number,variant:number):ShopNews{
  const pool=SHOP_NEWS[shop][change>0?'up':change<0?'down':'flat'];const [headline,body]=pool[Math.abs(variant)%pool.length];return {shop,headline,body,change,price};
 }
+
+/** Why a price moved: the exact rule the market model used in that slot (recorded by worker/market.js). */
+export type ReasonCode='start'|'steady'|'rest'|'grow'|'dip'|'trend'|'turn'|'limit';
+export const REASON_CODES:readonly ReasonCode[]=['start','steady','rest','grow','dip','trend','turn','limit'];
+export type ReasonText={cause:string;basis:string;lesson:string};
+const LESSON={
+ wait:'작게 움직이는 가게는 서두르지 않고 기다려 보는 연습에 좋아요.',
+ split:'크게 움직이는 가게는 한 번에 다 사지 말고 나누어 사면 놀라지 않아요.',
+ news:'소식을 읽고 왜 바뀌었는지 생각해 보면 다음 날이 덜 무서워요.',
+ rest:'값이 많이 오르면 쉬어 가기도 해요. 높을 때 욕심내지 말고 소식을 읽어요.',
+ spread:'한 가게만 고르지 말고 여러 가게에 나누어 담으면 더 든든해요.',
+};
+/** Child-friendly explanation that is always consistent with the model rule behind the code. */
+export function reasonText(shop:number,code:ReasonCode|undefined,change:number):ReasonText{
+ const dir=change>0?'up':change<0?'down':'flat';
+ if(code==='start'||code===undefined)return {cause:'이 날은 가게가 문을 열고 처음 값을 정한 날이에요.',basis:'처음 값은 모두 100베리로 시작해요.',lesson:LESSON.news};
+ if(code==='limit')return {cause:change===0?'가게 값이 더 움직일 수 없는 끝에 닿아 있어요.':'가게 값이 이 가게의 가장 높거나 낮은 값 근처에 닿았어요.',basis:'가게마다 값이 움직이는 범위가 정해져 있어요. 그 끝에서는 더 못 가요.',lesson:LESSON.spread};
+ if(shop===0)return {cause:dir==='up'?'단골 손님이 조금 늘어서 빵이 더 잘 팔렸어요.':dir==='down'?'손님이 조금 줄어서 빵이 덜 팔렸어요.':'손님과 빵의 양이 어제와 비슷했어요.',basis:'수요: 단골 손님 수가 조금 바뀌어요. 이 가게는 한 번에 최대 2베리까지만 움직여요.',lesson:LESSON.wait};
+ if(shop===1){
+  if(code==='rest')return {cause:'꽃값이 많이 올라서 이번에는 쉬어 가요.',basis:'공급: 꽃값이 128베리 이상이면 가게가 값을 조금 내려요.',lesson:LESSON.rest};
+  return {cause:dir==='up'?'꽃밭이 자라서 꽃을 찾는 손님이 조금 늘었어요.':dir==='down'?'모종을 돌보느라 꽃을 파는 일이 조금 줄었어요.':'꽃 소식이 어제와 비슷했어요.',basis:'수요: 꽃을 사는 손님이 조금 늘 때가 많아서 조금씩 오르는 날이 더 자주 와요.',lesson:LESSON.news};
+ }
+ if(code==='turn')return {cause:dir==='up'?'값이 너무 낮아져서 이제 다시 오르기 시작했어요.':'값이 너무 높아져서 이제 내려가기 시작했어요.',basis:'수요·공급: 148베리 이상이면 내려가고 52베리 이하면 오르는 쪽으로 방향이 바뀌어요.',lesson:LESSON.split};
+ return {cause:dir==='up'?'탐험이 잘 풀려서 장비 주문이 크게 늘었어요.':dir==='down'?'탐험이 어려워서 장비 주문이 크게 줄었어요.':'탐험 소식이 어제와 비슷했어요.',basis:'소식: 탐험 소식이 3~6번 이어서 같은 쪽으로 크게 움직여요.',lesson:LESSON.split};
+}
