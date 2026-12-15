@@ -6,7 +6,7 @@
 // 기존 단추(가방·지도·설정·접기·시야·모험·친구·대화)는 새로 만들지 않고 그 자리의 노드를 옮겨요. 그래서 원래 기능·이벤트는 그대로예요.
 // 디자인 아이디어 참고: Lucian UX/UI Prompt(lucianlabs.dev, MIT) 041·011·459·435·099. 코드는 가져오지 않고 새로 짰어요.
 
-import { applyPhoneIcons, clearPhoneIcons, phoneIconSvg } from './phone-icons';
+import { applyPhoneIcons, clearPhoneIcons } from './phone-icons';
 import { mountGrowthSheet } from './phone-growth';
 
 export type PhoneHudLayout = 'dock' | 'fold' | 'classic';
@@ -113,7 +113,8 @@ export function mountPhoneHud(hud: HTMLElement) {
   // 위치 알약(잎): 이름·칭호 아래 한 줄. 원래 위치 카드는 장소가 바뀔 때 펼치는 안내로만 써요.
   const placeChip = document.createElement('span');
   placeChip.className = 'ph-place';
-  placeChip.innerHTML = `<i aria-hidden="true">${phoneIconSvg('leaf')}</i><span></span>`;
+  const baseUrl = import.meta.env?.BASE_URL ?? './';
+  placeChip.innerHTML = `<i aria-hidden="true"><img src="${baseUrl}art/ui-icons/leaf.webp" alt="" width="16" height="16" decoding="async" draggable="false"></i><span></span>`;
   const placeText = placeChip.querySelector('span')!;
   function syncPlaceChip() { const t = place ? placeLabel(place) : ''; placeText.textContent = t; placeChip.hidden = !t; placeChip.setAttribute('aria-label', t ? `현재 위치 ${t}` : ''); }
   function syncMedal() {
