@@ -7,7 +7,7 @@ import {operatorAccess} from './operator-access';
 import {SKYWARD_WEAPONS,SKYWARD_OUTFITS,SKYWARD_RIDES,SKYWARD_PETS,skywardItem} from './skyward-collection';
 import {emptyAstralStudy,validAstralStudy,type AstralStudy} from './astral-study';
 import { isBlockedNickname } from './nickname';
-import {migratedTitle,titleDefinition,titleEffect,type TitleId} from './titles';
+import {migratedTitle,titleBonus,titleDefinition,type TitleId} from './titles';
 import {emptyWorldTwo,expandWorldTwoSave,validWorldTwo,WORLD_TWO_WEAPONS,WORLD_TWO_OUTFITS,worldTwoEquipment,worldTwoEquipmentSource,type WorldTwoProgress} from './world-two';
 import {HUNT_RECOVERY_ITEMS,LEGACY_POTION_COUNT,huntingSupply,supplyFailure,type SupplyUseResult} from './hunt-supplies';
 import { emptyHomestead, validHomestead, type Homestead } from './homestead';
@@ -690,18 +690,19 @@ export const MATH_BERRY_PER_LEVEL=8;
 export function mathLevelBerries(level:number,rounds=1){const safe=Math.max(1,Math.min(100000,Math.floor(Number.isFinite(level)?level:1)));return safe*MATH_BERRY_PER_LEVEL*Math.max(1,Math.floor(rounds));}
 /** A correct math answer keeps at least 20% of the next-level XP at high levels. */
 export function mathQuestionXp(level:number,base:number,questions=1){return 2*Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
-export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*berryMachineMultiplier(s));s.berries=Math.min(1e9,s.berries+berries);const xp=mathQuestionXp(s.level,base)*effects.xpMultiplier;s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
+export function grantMathQuestionXp(s:Save,base=12,now=Date.now()){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now),tb=titleBonus(s),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*berryMachineMultiplier(s)*tb.berries);s.berries=Math.min(1e9,s.berries+berries);const xp=Math.floor(mathQuestionXp(s.level,base)*effects.xpMultiplier*tb.xp);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
 export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const m = MONSTERS[monster], w = WEAPONS[s.weapon];
   const { berryMultiplier, xpMultiplier } = potionEffects(s, now);
+  const tb = titleBonus(s);
   const stage = arena ? 0 : journeyFor(s).stage;
   const baseBerries = m.berry + (arena ? 0 : 2 + stage * 5);
   const berries = stage > 0 ? Math.round(baseBerries * 1.1) : baseBerries;
   const xp = stage > 0 ? Math.round(m.xp * 1.1) : m.xp;
   const levelBerries = mathLevelBerries(s.level, arena ? 1 : monsterBattleRounds(monster, false));
   return {
-    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * berryMachineMultiplier(s)) : 0,
-    xp: eligible ? (mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier : 0,
+    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * berryMachineMultiplier(s) * tb.berries) : 0,
+    xp: eligible ? Math.floor((mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier * tb.xp) : 0,
     score: eligible && arena ? Math.round(m.score * (w.multiplier + s.weapons[s.weapon] * 0.1)) : 0,
   };
 }
@@ -719,7 +720,7 @@ export function grantReward(s: Save, monster: number, arena: boolean, now = Date
 }
 /** Combat power is separate from all learning reward bonuses. */
 export function huntingCompanionStats(s:{pet?:number;outfit?:number}){const armor=s.outfit===undefined?1:dawnItem('outfit',s.outfit)?1.25:skywardItem('outfit',s.outfit)?1.2:worldTwoEquipment('outfit',s.outfit)?1.15:1;return s.pet===PPOJJAK_PET_ID?{maxHpMultiplier:1.35*armor,damageReduction:.2}:{maxHpMultiplier:armor,damageReduction:0};}
-export function huntingPower(s:Pick<Save,'level'|'weapon'|'weapons'>&{pet?:number;selectedTitleId?:TitleId|null}){const w=WEAPONS[s.weapon]??WEAPONS[0],upgrade=Math.max(0,Math.min(10,s.weapons[s.weapon]??0)),level=Math.min(100000,s.level);return (8+level*1.15+Math.sqrt(level)*1.8)*(1+(w.treePower-1)*.22+upgrade*.15)*(s.pet===PPOJJAK_PET_ID?1.45:1)*(s.selectedTitleId?titleEffect(s as Save).attack:1);} // 레벨의 힘을 키우되 기존 무기·강화 배율은 유지해요.
+export function huntingPower(s:Pick<Save,'level'|'weapon'|'weapons'>&{pet?:number;selectedTitleId?:TitleId|null}){const w=WEAPONS[s.weapon]??WEAPONS[0],upgrade=Math.max(0,Math.min(10,s.weapons[s.weapon]??0)),level=Math.min(100000,s.level);return (8+level*1.15+Math.sqrt(level)*1.8)*(1+(w.treePower-1)*.22+upgrade*.15)*(s.pet===PPOJJAK_PET_ID?1.45:1)*(s.selectedTitleId?titleBonus(s as Save).attack:1);} // 레벨의 힘을 키우되 기존 무기·강화 배율은 유지해요.
 /** 2026-11-21: 사냥 구역마다 하루 첫 100마리만 온전한 보상, 그 뒤에는 25%예요. */
 export const HUNT_DAILY_FULL_REWARDS=100;
 export function huntingRewardFor(s:Save,zone:number,now=Date.now()){
@@ -727,8 +728,8 @@ export function huntingRewardFor(s:Save,zone:number,now=Date.now()){
   const date=todayKey(new Date(now)),count=s.career.daily.date===date?s.career.daily.counts[zone]:0;
   // Never penalize the highest zone this player can actually enter.
   const higherZoneOpen=HUNT_ZONES.some(next=>next.level>z.level&&s.level>=next.level);
-  const multiplier=(higherZoneOpen&&s.level>=z.level+20?.1:1)*(count>=HUNT_DAILY_FULL_REWARDS?.25:1),potion=potionEffects(s,now);
-  return {berries:Math.floor(z.berries*multiplier*potion.berryMultiplier*titleEffect(s).berries*berryMachineMultiplier(s)*(s.pet===PPOJJAK_PET_ID?1.5:1)),xp:Math.floor(z.xp*multiplier*potion.xpMultiplier*(s.pet===PPOJJAK_PET_ID?1.4:1)),eligible:true,multiplier};
+  const multiplier=(higherZoneOpen&&s.level>=z.level+20?.1:1)*(count>=HUNT_DAILY_FULL_REWARDS?.25:1),potion=potionEffects(s,now),tb=titleBonus(s);
+  return {berries:Math.floor(z.berries*multiplier*potion.berryMultiplier*tb.huntBerries*berryMachineMultiplier(s)*(s.pet===PPOJJAK_PET_ID?1.5:1)),xp:Math.floor(z.xp*multiplier*potion.xpMultiplier*tb.xp*(s.pet===PPOJJAK_PET_ID?1.4:1)),eligible:true,multiplier};
 }
 const huntingClaims=new WeakMap<Save,Set<string>>();
 export function grantHuntingReward(s:Save,zoneOrEvent:number|HuntDefeatEvent,enemyTypeOrNow:string|number='melee',now=Date.now()){

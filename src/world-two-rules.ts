@@ -1,7 +1,7 @@
 import {CLOUD_ISLANDS,CLOUD_GOAL,BOSS_GOAL,cloudLock,cloudUnits} from './world-four';
 import {generateReviewQuestion,answerCurriculumQuestion} from './curriculum';
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
-import {titleEffect} from './titles';
+import {titleBonus} from './titles';
 import {operatorAccess} from './operator-access';
 import type {Save} from './rules';
 import {appliedAstralQuestion} from './astral-questions';
@@ -24,8 +24,8 @@ export function worldTwoRewardFor(s:Save,region:number,boss=false,now=Date.now()
 }
 function scaledReward(s:Save,base:{berries:number;xp:number},count:number,boss:boolean,now:number){
   const multiplier = count>=(boss?3:100) ? .25 : 1;
-  const potion = potionEffects(s,now), guardian = s.pet===PPOJJAK_PET_ID;
-  return {berries:Math.floor(base.berries*multiplier*potion.berryMultiplier*titleEffect(s).berries*berryMachineMultiplier(s)*(guardian?1.5:1)),xp:Math.floor(base.xp*multiplier*potion.xpMultiplier*(guardian?1.4:1)),multiplier};
+  const potion = potionEffects(s,now), guardian = s.pet===PPOJJAK_PET_ID, tb = titleBonus(s);
+  return {berries:Math.floor(base.berries*multiplier*potion.berryMultiplier*tb.huntBerries*berryMachineMultiplier(s)*(guardian?1.5:1)),xp:Math.floor(base.xp*multiplier*potion.xpMultiplier*tb.xp*(guardian?1.4:1)),multiplier};
 }
 export function grantWorldTwoReward(s:Save,event:HuntDefeatEvent,seconds:number,now=Date.now()) {
   const empty={berries:0,xp:0,levels:0,completed:false,boss:false,first:false,multiplier:0};

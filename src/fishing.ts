@@ -2,6 +2,7 @@
 // 등급을 먼저 뽑고(보통 70% · 희귀 22% · 영웅 7% · 전설 1%) 그 등급 안에서 고르게 한 장을 골라요.
 // 겹친 카드는 조각이 되고, 조각으로 아직 없는 카드를 바꿀 수 있어 운이 나빠도 반드시 모을 수 있어요.
 import type { Save } from './rules';
+import { TITLE_BONUS_CAPS, titleBonus } from './titles';
 
 export type CardTier = 'common' | 'rare' | 'hero' | 'legend';
 export type MathCard = { id: string; name: string; tier: CardTier; era: string; deed: string; story: string; emblem: string; portrait: boolean };
@@ -77,13 +78,20 @@ export function fishingOf(s: Save): FishingState { return (s as Save & { fishing
 export function castsLeft(s: Save, today: string) { const f = fishingOf(s); return f.day === today ? DAILY_CASTS - f.casts : DAILY_CASTS; }
 export function ownedCount(s: Save) { return MATH_CARDS.filter(c => fishingOf(s).cards[c.id]).length; }
 
-export function rollTier(random: () => number): CardTier {
+export function rollTier(random: () => number, rareBonus = 0): CardTier {
+  const shift = Math.max(0, Math.min(TITLE_BONUS_CAPS.fishingRareBonus, Number.isFinite(rareBonus) ? rareBonus : 0)) * 100;
+  const weights: Record<CardTier, number> = {
+    common: TIERS.common.weight - shift,
+    rare: TIERS.rare.weight + shift * 0.7,
+    hero: TIERS.hero.weight + shift * 0.25,
+    legend: TIERS.legend.weight + shift * 0.05,
+  };
   let roll = random() * 100;
-  for (const tier of TIER_ORDER) { roll -= TIERS[tier].weight; if (roll < 0) return tier; }
+  for (const tier of TIER_ORDER) { roll -= weights[tier]; if (roll < 0) return tier; }
   return 'common';
 }
-export function rollCard(random: () => number): MathCard {
-  const tier = rollTier(random), pool = MATH_CARDS.filter(c => c.tier === tier);
+export function rollCard(random: () => number, rareBonus = 0): MathCard {
+  const tier = rollTier(random, rareBonus), pool = MATH_CARDS.filter(c => c.tier === tier);
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }
 
@@ -102,7 +110,7 @@ export function castLine(s: Save, today: string, random: () => number = Math.ran
   if (f.casts >= DAILY_CASTS) throw new Error(`오늘은 ${DAILY_CASTS}번 모두 낚았어요. 내일 다시 와요!`);
   if (s.berries < CAST_COST) throw new Error(`낚싯대를 던지려면 ${CAST_COST}베리가 필요해요. 수학숲에서 문제를 풀면 베리를 모을 수 있어요.`);
   s.berries -= CAST_COST; f.casts += 1;
-  const card = rollCard(random), fresh = !f.cards[card.id];
+  const card = rollCard(random, titleBonus(s).fishingRareBonus), fresh = !f.cards[card.id];
   f.cards[card.id] = (f.cards[card.id] ?? 0) + 1;
   const pieces = fresh ? 0 : TIERS[card.tier].piece;
   f.pieces += pieces;

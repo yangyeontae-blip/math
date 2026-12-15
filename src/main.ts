@@ -40,7 +40,8 @@ import {operatorAccess} from './operator-access';
 import {grantMathQuestionXp} from './rules';
 import {renderCharacterStats} from './character-stats';
 import {mountDisplayControls,storageLocation} from './display-controls';
-import {activeTitle as selectedNameplate,renderTitle,selectTitle} from './titles';
+import {activeTitle as selectedNameplate,renderTitle,selectTitle,titleBonus,initSeenTitles,unseenUnlockedTitles} from './titles';
+let titleSeenReady=false;
 import {titleBag} from './title-view';
 import {skywardItem,skywardShopBanner,skywardShopOrder as oldSkywardShopOrder,SKYWARD_WEAPON_START,SKYWARD_OUTFIT_START,SKYWARD_PET_START,SKYWARD_RIDE_START} from './skyward-collection';
 import './skyward-collection.css';
@@ -130,6 +131,7 @@ import './identity-ui.css';
 import './art-fixes.css';
 import './battle-skin.css';
 import './forest-hud.css';
+import './title-banner.css';
 import './start-forest.css';
 import './phone-hud.css';
 import './phone-skin.css';
@@ -584,7 +586,7 @@ function refresh() {
   const suggested = recommendAdventure(s, curriculumRegions(), () => true);
   todayButton.textContent = world?.inHomestead ? '🏡 꾸미기' : '🧭 오늘의 모험'; todayButton.title = '오늘의 추천: '+suggested.title; todayButton.setAttribute('aria-label',world?.inHomestead?'나의 마을 꾸미기':'오늘의 모험 · '+suggested.title);
   petCareButton.hidden = s.pet < 0;plazaReturn.hidden=!world?.inMarket&&!world?.inAcademy&&!world?.inHomestead&&!world?.inHunting&&!world?.trainingStatus;plazaReturn.textContent='← 중앙 광장';
-  const selected=selectedNameplate(s);if(s.selectedTitleId&&!selected){s.selectedTitleId=null;toast('칭호 착용 조건이 바뀌어 표시를 해제했어요. 가방에서 다른 칭호를 골라요.');}
+  if(!titleSeenReady){titleSeenReady=true;initSeenTitles(s);}const selected=selectedNameplate(s);if(world)world.titleMoveSpeed=titleBonus(s).moveSpeed;if(s.selectedTitleId&&!selected){s.selectedTitleId=null;toast('칭호 착용 조건이 바뀌어 표시를 해제했어요. 가방에서 다른 칭호를 골라요.');}
   const plate=$('#level-milestone');if(plate.dataset.selectedTitle!==(selected?.id??'')){plate.innerHTML=selected?renderTitle(selected):'';plate.dataset.selectedTitle=selected?.id??'';}plate.hidden=!selected;plate.classList.toggle('has-title-effects',!s.settings.lowQuality&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
   $('#level').textContent=String(s.level);$('#nickname').textContent=s.nickname;$('#berries').textContent=s.berries.toLocaleString();const careerBadge=$('#career-title');const careerRank=s.career.job?s.career.ranks[s.career.job]:0;careerBadge.textContent=career.jobName()+(careerRank?' · '+careerRank+'차':'');careerBadge.dataset.job=s.career.job??'novice';$('#guardian-title').hidden=true;
   $('#xp-fill').style.width = `${s.xp / (s.level * 40) * 100}%`; $('#xp-text').textContent = `경험치 ${s.xp} / ${s.level * 40}`;
@@ -1894,7 +1896,7 @@ function openInventory(tab: 'weapon' | 'outfit' | 'ride' | 'pet' | 'title' | 'st
   if (mode === 'shop' && tab !== 'ride') return;
   rememberMenu(mode === 'shop' ? 'ride-shop' : 'inventory', () => openInventory(tab, selectedId, mode));
   const s = state;
-  const tabs = mode === 'shop' ? '<i class="market-mark" hidden></i>' + shopIntro('ride', s) : `<div class="inventory-tabs"><button data-inventory-tab="weapon" class="${tab === 'weapon' ? 'active' : ''}">⚔ 무기</button><button data-inventory-tab="outfit" class="${tab === 'outfit' ? 'active' : ''}">👗 옷</button><button data-inventory-tab="ride" class="${tab === 'ride' ? 'active' : ''}" aria-label="탈것">🪽 탈것</button><button data-inventory-tab="pet" class="${tab === 'pet' ? 'active' : ''}">🐾 펫</button><button data-career-action="show-supplies">🍪 보급품</button><button data-inventory-tab="title">✦ 칭호</button><button data-inventory-tab="status">📊 상태</button></div>`;
+  const tabs = mode === 'shop' ? '<i class="market-mark" hidden></i>' + shopIntro('ride', s) : `<div class="inventory-tabs"><button data-inventory-tab="weapon" class="${tab === 'weapon' ? 'active' : ''}">⚔ 무기</button><button data-inventory-tab="outfit" class="${tab === 'outfit' ? 'active' : ''}">👗 옷</button><button data-inventory-tab="ride" class="${tab === 'ride' ? 'active' : ''}" aria-label="탈것">🪽 탈것</button><button data-inventory-tab="pet" class="${tab === 'pet' ? 'active' : ''}">🐾 펫</button><button data-career-action="show-supplies">🍪 보급품</button><button data-inventory-tab="title">✦ 칭호${unseenUnlockedTitles(s).length?'<i class="title-new-dot" aria-label="새 칭호"></i>':''}</button><button data-inventory-tab="status">📊 상태</button></div>`;
   const summary = mode === 'shop' ? '' : `<p class="inventory-summary"><span>무기 ${Object.keys(s.weapons).length} · 옷 ${Object.keys(s.outfits).length} · 탈것 ${Object.keys(s.rides).length} · 펫 ${Object.keys(s.pets).length}</span><b>🍓 ${s.berries.toLocaleString()}베리</b></p>`;
   if (tab === 'weapon') {
     const ownedIds = Object.keys(s.weapons).map(Number).sort((a, b) => a === s.weapon ? -1 : b === s.weapon ? 1 : a - b);

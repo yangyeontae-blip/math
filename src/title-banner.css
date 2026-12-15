@@ -1,0 +1,117 @@
+/* 2026-12-16 칭호 대개편: 등급별 장식 띠(Vertex 그림, 글자 없음) 위에 이름을 코드로 얹어요.
+   그림은 양쪽 장식만 늘이지 않고(border-image 9분할) 가운데 종이만 글자 길이에 맞춰 늘어나요. */
+.chosen-title.chosen-title.chosen-title[data-title-grade]{
+ --tb-ink:#6b4a24;--tb-glow:#f3c76b;--tb-slice:150;--tb-side:1.8em;
+ box-sizing:border-box;height:2.5em;min-height:0;padding:0 .15em;gap:.35em;
+ border:0;border-style:solid;border-width:0 var(--tb-side);border-radius:0;
+ border-image-source:var(--title-banner-art);border-image-slice:0 var(--tb-slice) 0 var(--tb-slice) fill;border-image-width:0 var(--tb-side) 0 var(--tb-side);border-image-repeat:stretch;
+ background:none;box-shadow:none;animation:none;color:var(--tb-ink);
+ text-shadow:0 1px 0 #fffbe9,0 0 6px #fff7d6;font-size:14px;letter-spacing:.01em;white-space:nowrap;max-width:none;overflow:visible;
+ filter:drop-shadow(0 2px 2px #6b4a2433)}
+.chosen-title[data-title-grade]:before,.chosen-title[data-title-grade]:after,.chosen-title[data-title-grade] .title-frame,.chosen-title[data-title-grade] .title-banner-art,.chosen-title[data-title-grade] .title-orbit{display:none}
+.chosen-title[data-title-grade]>b{width:1.55em;height:1.55em;border:0;border-radius:50%;background:none;box-shadow:none;display:block;flex:none;margin-left:-.1em}
+.chosen-title[data-title-grade] .title-medal-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #5a3a1a55)}
+.chosen-title[data-title-grade]>.title-word{overflow:visible;font-weight:700;line-height:1;position:relative}
+.chosen-title[data-title-grade] .title-sparks{inset:-.25em -1.1em;opacity:1;overflow:visible}
+.chosen-title[data-title-grade] .title-sparks>i{font-size:.6em;line-height:1;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;transform:none;color:var(--tb-glow);text-shadow:0 0 4px #fff,0 0 8px var(--tb-glow);opacity:0}
+/* 글자·빛 색: 등급마다 달라요 */
+.chosen-title[data-title-grade=common]{--tb-ink:#6a4a2a;--tb-glow:#f0b86a}
+.chosen-title[data-title-grade=rare]{--tb-ink:#8a3a30;--tb-glow:#ffb18f}
+.chosen-title[data-title-grade=hero]{--tb-ink:#5d5a1c;--tb-glow:#ffe07a}
+.chosen-title[data-title-grade=legend]{--tb-ink:#7d4a0c;--tb-glow:#ffd45c}
+.chosen-title[data-title-grade=limited]{--tb-ink:#2f6f93;--tb-glow:#bfe8ff}
+.chosen-title[data-title-grade=hero]{--tb-side:2.2em}
+.chosen-title[data-title-grade=legend]{--tb-side:2.3em;margin-top:.5em}
+.chosen-title[data-title-grade=limited]{--tb-side:1.9em}
+/* 반짝임·잎·별·눈꽃·무지개 (정지 화면에서도 모양은 남아요) */
+.chosen-title[data-title-grade] .title-sparks>i:nth-child(1){left:6%;top:-.1em}
+.chosen-title[data-title-grade] .title-sparks>i:nth-child(2){left:30%;top:auto;bottom:-.15em}
+.chosen-title[data-title-grade] .title-sparks>i:nth-child(3){left:52%;top:-.2em}
+.chosen-title[data-title-grade] .title-sparks>i:nth-child(4){left:74%;top:auto;bottom:-.1em}
+.chosen-title[data-title-grade] .title-sparks>i:nth-child(5){left:94%;top:-.1em}
+.chosen-title[data-title-grade] .title-sparks>i:nth-child(6){display:none}
+.chosen-title[data-title-grade=common] .title-sparks{display:none}
+.chosen-title[data-title-grade=rare] .title-sparks>i{opacity:.0}
+.has-title-effects .chosen-title[data-title-grade=rare] .title-sparks>i{animation:tb-glint 3.8s ease-in-out infinite;animation-delay:calc(var(--spark)*-.7s)}
+.has-title-effects .chosen-title[data-title-grade=hero] .title-sparks>i{animation:tb-glint 3s ease-in-out infinite;animation-delay:calc(var(--spark)*-.55s)}
+.has-title-effects .chosen-title[data-title-grade=legend] .title-sparks>i{animation:tb-glint 2.4s ease-in-out infinite;animation-delay:calc(var(--spark)*-.4s);font-size:.75em}
+.has-title-effects .chosen-title[data-title-grade=limited] .title-sparks>i{animation:tb-snow 4.2s ease-in-out infinite;animation-delay:calc(var(--spark)*-.8s)}
+.chosen-title[data-title-grade=hero]:not(.x) .title-sparks>i,.chosen-title[data-title-grade=legend] .title-sparks>i,.chosen-title[data-title-grade=limited] .title-sparks>i,.chosen-title[data-title-grade=rare] .title-sparks>i{opacity:.8}
+/* 전설: 빛이 띠 위를 천천히 돌고, 글자에 금빛이 흘러요 */
+.chosen-title[data-title-grade=legend]>.title-word{background:linear-gradient(100deg,#7d4a0c 0 35%,#d68a12 46%,#fff0a8 50%,#d68a12 54%,#7d4a0c 65% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #fffbe9)}
+.has-title-effects .chosen-title[data-title-grade=legend]>.title-word{animation:tb-text-sweep 5.5s linear infinite}
+.has-title-effects .chosen-title[data-title-grade=legend]{animation:tb-legend-glow 5.5s ease-in-out infinite!important}
+.has-title-effects .chosen-title[data-title-grade=hero]{animation:tb-hero-glow 4s ease-in-out infinite!important}
+/* 한정(계절): 눈꽃 색 글자 + 무지개 밑줄 */
+.chosen-title[data-title-grade=limited]>.title-word{background:linear-gradient(90deg,#2f6f93,#4a8fc4,#2f6f93);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.chosen-title[data-title-grade=limited]>.title-word:after{content:'';position:absolute;left:0;right:0;bottom:-.28em;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff8d8d,#ffcf70,#a8e07a,#79c6ff,#b79cff);opacity:.85}
+@keyframes tb-glint{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(20deg)}70%{opacity:.2;transform:scale(.7) rotate(40deg)}}
+@keyframes tb-snow{0%{opacity:0;transform:translateY(-.4em) rotate(0)}40%{opacity:1}100%{opacity:0;transform:translateY(.7em) rotate(120deg)}}
+@keyframes tb-text-sweep{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes tb-legend-glow{0%,100%{filter:drop-shadow(0 2px 2px #6b4a2433)}50%{filter:drop-shadow(0 0 7px #ffd45cdd) drop-shadow(0 2px 2px #6b4a2433)}}
+@keyframes tb-hero-glow{0%,100%{filter:drop-shadow(0 2px 2px #6b4a2433)}50%{filter:drop-shadow(0 0 4px #ffe07ab0) drop-shadow(0 2px 2px #6b4a2433)}}
+@media(prefers-reduced-motion:reduce){.chosen-title[data-title-grade],.chosen-title[data-title-grade]>.title-word,.chosen-title[data-title-grade] .title-sparks>i{animation:none!important}}
+/* 광장 이름표·HUD·미리보기 크기 */
+.plaza-nameplate .chosen-title.chosen-title.chosen-title[data-title-grade]{font-size:12px;padding:0 .1em}
+#hud #level-milestone .chosen-title.chosen-title.chosen-title[data-title-grade]{font-size:13px}
+.title-preview .chosen-title.chosen-title.chosen-title[data-title-grade]{font-size:18px;padding:0 .15em}
+
+/* ───── 칭호북 ───── */
+.title-book{display:grid;gap:12px}
+.title-book>h2{margin:0}
+.title-progress{display:grid;gap:6px;padding:12px 14px;border:1px solid #ecd9a8;border-radius:18px;background:linear-gradient(180deg,#fffaf0,#fff3d9)}
+.title-progress-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title-progress-top>strong{font-size:28px;line-height:1;color:#6b4a24}.title-progress-top>strong span{font-size:18px;color:#a8875a}
+.title-progress-top>span{color:#8a6a3c;font-size:16px}
+.title-fame-total{margin-left:auto;font-size:16px;color:#9a6a12;background:#fff;border:1px solid #efd18a;border-radius:999px;padding:3px 10px}
+.title-progress-bar{height:12px;border-radius:999px;background:#f1e2bf;overflow:hidden;box-shadow:inset 0 1px 2px #6b4a2422}
+.title-progress-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9ccf6a,#f2bf4e);transition:width .5s}
+.title-book .title-effect{margin:0;font-size:16px;color:#6b4a24}
+.title-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.title-tabs::-webkit-scrollbar{display:none}
+.title-tab{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:48px;padding:4px 12px 4px 8px;border:1.5px solid #ead9b4;border-radius:999px;background:#fffdf6;color:#6b4a24;font-size:16px}
+.title-tab img{width:22px;height:22px}
+.title-tab small{font-size:14px;color:#a8875a}
+.title-tab[aria-selected=true]{background:#ffe9b3;border-color:#e2b24b;box-shadow:0 2px 0 #e2b24b66}
+.title-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.title-grid{grid-template-columns:1fr 1fr}}
+.title-card{position:relative;display:flex;align-items:center;gap:12px;min-height:84px;padding:10px 12px;text-align:left;border:1.5px solid #ecdcb8;border-radius:20px;background:linear-gradient(140deg,#fffdf6,#fbf1d8);color:#5b4120;overflow:visible}
+.title-card[aria-pressed=true]{outline:3px solid #f2b94c;outline-offset:1px}
+.title-card.is-equipped{border-color:#8dc16a;background:linear-gradient(140deg,#fbfff2,#ecf7d9)}
+.title-card-medal{position:relative;flex:none;width:56px;height:56px}
+.title-card-medal img{width:56px;height:56px;display:block}
+.title-card-mark{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#7fbf55;color:#fff;font-style:normal;font-size:14px;border:2px solid #fff}
+.title-card-body{display:grid;gap:8px;min-width:0;justify-items:start;padding-block:4px}
+.title-card-body .chosen-title{max-width:100%}
+.title-card-need{font-size:14px;line-height:1.35;color:#8a7650}
+.title-card.is-locked .title-card-medal img{filter:grayscale(1) brightness(.78) contrast(.9);opacity:.75}
+.title-card.is-locked .title-card-mark{background:#a59a86}
+.title-card.is-locked .chosen-title{filter:grayscale(1) brightness(.85) opacity(.7)}
+.title-card.is-locked .chosen-title *{animation:none!important}
+.title-new,.title-on{position:absolute;top:-7px;right:10px;font-style:normal;font-size:13px;font-weight:800;line-height:1;padding:4px 8px;border-radius:999px;color:#fff}
+.title-new{background:#f0624d;box-shadow:0 2px 0 #b8402f}.title-on{background:#6ea84a;right:auto;left:14px}
+.title-new-dot{display:inline-block;width:9px;height:9px;margin-left:4px;border-radius:50%;background:#f0624d;vertical-align:super}
+.title-detail{position:relative;display:grid;gap:10px;padding:14px;border:2px solid #efd08a;border-radius:22px;background:linear-gradient(180deg,#fffcf1,#fff1d1);box-shadow:0 6px 16px #8a6a3c22}
+.title-detail-head{display:flex;align-items:center;gap:12px}
+.title-detail-medal{width:64px;height:64px;flex:none}
+.title-detail h3{margin:2px 0 0;font-size:21px;color:#5b4120}
+.title-grade-chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:800;color:#fff;background:#b79a6a}
+.title-grade-chip[data-grade=rare]{background:#d9695a}.title-grade-chip[data-grade=hero]{background:#c9a21f}.title-grade-chip[data-grade=legend]{background:linear-gradient(90deg,#e08a10,#f6c548)}.title-grade-chip[data-grade=limited]{background:#4aa0d8}
+.title-detail-stage{display:grid;place-items:center;padding:14px 8px;border-radius:16px;background:radial-gradient(ellipse at center,#fffefa,#f8ecd0)}
+.title-flavor{margin:0;font-size:16px;line-height:1.6;color:#6b5230}
+.title-facts{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:16px}
+.title-facts dt{color:#a8875a;font-weight:700}.title-facts dd{margin:0;color:#5b4120}
+.title-facts dd.is-done{color:#3d7a2a;font-weight:700}
+.title-effect-list{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.title-effect-list li:before{content:'▲ ';color:#4ca13a;font-size:13px}
+.title-fame{color:#9a6a12}
+.title-detail.is-locked .title-detail-medal{filter:grayscale(1) brightness(.8);opacity:.7}
+.title-reveal{display:grid;justify-items:center;gap:10px;padding:16px 12px;border-radius:22px;border:2px solid #f2c75a;background:radial-gradient(circle at 50% 0,#fff9d6,#ffeeb8 70%)}
+.title-reveal>p{margin:0;font-size:20px;font-weight:800;color:#8a5a0a}
+.title-reveal-item{display:grid;justify-items:center;gap:8px}
+.title-reveal-item img{width:72px;height:72px}
+.title-reveal.is-motion .title-reveal-item img{animation:tb-pop .9s cubic-bezier(.2,1.6,.4,1) both}
+.title-reveal.is-motion .title-reveal-item .chosen-title{animation:tb-rise .7s .25s ease-out both!important}
+@keyframes tb-pop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes tb-rise{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@media(max-width:420px){.title-facts{grid-template-columns:1fr;gap:2px}.title-facts dd{margin-bottom:6px}}

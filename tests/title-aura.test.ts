@@ -6,7 +6,7 @@ import type {TitleDefinition,TitleId,TitleStyle} from '../src/titles';
 
 const titles:TitleDefinition[]=(
   [['level-50','leaf'],['level-100','star'],['level-300','divine'],['level-500','divine'],['level-1000','star'],['ppojjaki','pet'],['grade-3','study'],['multiplication','study'],['expedition-10','explorer'],['math-friend','study']] as [TitleId,TitleStyle][]
-).map(([id,style])=>({id,style,name:id,icon:'',requirement:''}));
+).map(([id,style])=>({id,style,name:id,icon:'',requirement:'',category:'adventure' as const,rarity:'common' as const,medal:'adventure' as const,fame:0,flavor:'',stats:{},...(id.startsWith('grade-')?{grade:Number(id.slice(6))}:{})}));
 function meshes(root:T.Group){const result:T.Mesh[]=[];root.traverse(o=>{if(o instanceof T.Mesh)result.push(o);});return result;}
 function snapshot(root:T.Group){return meshes(root).map(mesh=>({position:mesh.position.toArray(),rotation:mesh.rotation.toArray(),matrix:mesh instanceof T.InstancedMesh?Array.from(mesh.instanceMatrix.array):[]}));}
 
