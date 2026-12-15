@@ -731,7 +731,8 @@ export class World {
     mountSky(this.scene,container);
     applyWatercolorScene(this.scene, 0xd0eade, 58, 112);
     const touchDevice = matchMedia('(pointer: coarse)').matches;
-    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: true, powerPreference: 'high-performance' }); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
+    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: true, powerPreference: 'high-performance' }); // 12/16: 셰이더 오류 검사(getProgramInfoLog 등)는 컴파일을 동기로 기다리게 해 느린 그래픽(소프트웨어 렌더)에서 첫 화면이 수십 초 멈췄어요. 개발 판에서만 켜요.
+    this.renderer.debug.checkShaderErrors = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
     paperLayer(this.scene,container,initialLow);
     this.camera = new T.OrthographicCamera(-18, 18, 14, -14, .1, 140);
     this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure;
