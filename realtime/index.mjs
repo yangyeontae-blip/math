@@ -4,6 +4,7 @@ import {hallResponseLimit} from '../src/hall.ts';
 import {parseForestRoom,forestRoomKey,presenceIdFromHash} from '../src/forest-room.ts';
 import {normalizeClassRoomCode,classRoomKey} from '../src/class-room.ts';
 export {ForestParty} from './party.mjs';
+export {MailboxHub} from './mailbox-do.mjs';
 import {PlazaSocial} from './social.mjs';
 import {DurableObject} from 'cloudflare:workers';
 import {PLAZA_VERSION,PLAZA_ROOM,PLAZA_CAPACITY,PLAZA_AVATAR_CATALOG,PLAZA_TITLE_CATALOG,titleCatalogOf,compatibleTitleProfile,compatiblePlazaProfile,parsePlazaProfile,parsePlazaPose,isPlazaEmote} from '../src/plaza-protocol.ts';
@@ -20,6 +21,13 @@ export default {
   // 상점거리: 광장과 같은 규칙의 고정된 방 하나예요.
   if(url.pathname==='/market/connect'){if(!allowedPlazaOrigin(request.headers.get('origin')))return json({error:'origin'},403);if(request.method!=='GET'||request.headers.get('upgrade')?.toLowerCase()!=='websocket')return json({error:'websocket_required'},426);if(url.searchParams.get('v')!==String(PLAZA_VERSION))return json({error:'update_required'},409);return env.PLAZA.get(env.PLAZA.idFromName(MARKET_ROOM)).fetch(request);}
   if(url.pathname==='/party/connect'){if(!allowedPlazaOrigin(request.headers.get('origin')))return json({error:'origin'},403);if(request.method!=='GET'||request.headers.get('upgrade')?.toLowerCase()!=='websocket')return json({error:'websocket_required'},426);const code=url.searchParams.get('code');if(!/^[A-Z0-9]{8}$/.test(code??''))return json({error:'code'},400);return env.PARTIES.get(env.PARTIES.idFromName(code)).fetch(request);}
+  // 우체통 선물 보관함(2026-12-16): 하나뿐인 Durable Object가 모든 선물을 보관해요. 기기 번호는 Authorization 머리글로만 받아요.
+  if(url.pathname==='/mail'||url.pathname==='/mail/reports'){
+   const origin=request.headers.get('origin');if(!allowedPlazaOrigin(origin))return json({error:'origin'},403);
+   const cors={'access-control-allow-origin':origin,'vary':'Origin','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'Authorization, Content-Type'};
+   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+   const r=await env.MAILBOX.get(env.MAILBOX.idFromName('berry-forest-mailbox')).fetch(request);const headers=new Headers(r.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});
+  }
   if(url.pathname==='/health'&&request.method==='GET')return json({ok:true,version:PLAZA_VERSION,room:PLAZA_ROOM,capacity:PLAZA_CAPACITY});
   if(url.pathname==='/operator/session'){
    const origin=request.headers.get('origin');if(!allowedPlazaOrigin(origin))return json({error:'origin'},403);
