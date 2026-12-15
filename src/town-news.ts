@@ -1,13 +1,13 @@
 import type { Save } from './rules';
-import { BANK_DAY, BANK_LIMIT, bankDay, bankPayout } from './bank';
+import { SAVINGS_TOTAL, BANK_DAY, BANK_LIMIT, bankDay, bankPayout } from './bank';
 
 const n = (v: number) => v.toLocaleString('ko-KR');
 export const BANK_TIPS = [
   '7일 예금은 베리를 한 번 맡겨요. 7일 뒤 찾으면 맡긴 베리의 3%를 이자로 더 받아요. 100베리라면 3베리예요.',
   '적금은 학교 가는 평일(월~금)에 같은 금액을 하루에 한 번, 5번 넣어요. 다 모으면 바로 찾을 수 있고 모은 베리의 5%를 더 받아요. 해마다 받는 이자가 아니에요.',
   '만기는 약속한 베리를 찾는 때예요. 예금과 적금을 만기 전에 해지하면 원금(넣은 베리)만 돌려받고 이자는 없어요.',
-  `은행에는 적금에 앞으로 넣을 베리까지 예금과 합쳐 ${n(BANK_LIMIT)}베리까지 맡길 수 있어요. 적금 한 번 금액은 ${n(Math.floor(BANK_LIMIT / 7))}베리까지예요.`,
-  '적금은 한국 시간으로 날짜가 바뀌면 다시 넣을 수 있어요. 못 넣은 날에도 벌금은 없어요. 하루에 여러 번 넣지는 못해요.',
+  `은행에는 적금에 앞으로 넣을 베리까지 예금과 합쳐 ${n(BANK_LIMIT)}베리까지 맡길 수 있어요. 적금 한 번 금액은 ${n(Math.floor(BANK_LIMIT / SAVINGS_TOTAL))}베리까지예요.`,
+  '적금은 학교 가는 평일(월~금)에 하루 한 번 넣을 수 있어요. 못 넣은 날에도 벌금은 없어요. 하루에 여러 번 넣지는 못해요.',
   '적금은 평일 5번을 다 넣으면 그날 바로 찾을 수 있어요. 주말은 쉬어요. 평일마다 은행에 들러 한 칸씩 채워 봐요.',
 ] as const;
 export const BANK_SMALL_NEWS = [
