@@ -11,7 +11,7 @@ const evidence=[];
 try {
  for(const mobile of [false,true]){
   const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
-  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().includes('/art/'))errors.push('HTTP '+r.status()+' '+r.url())});
   const s=newSave('숲꾸밈모험가',0,3);s.level=200;s.berries=3000000;s.room.inside=true;s.weapon=26;s.outfit=25;
   WEAPONS.forEach((_,i)=>s.weapons[i]=i===26?3:0);OUTFITS.forEach((_,i)=>s.outfits[i]=i===25?2:0);
   RIDES.forEach((_,i)=>s.rides[i]=true);PETS.forEach((_,i)=>s.pets[i]=true);

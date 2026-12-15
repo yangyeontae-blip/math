@@ -3,72 +3,96 @@
     "viewport": "desktop",
     "name": "shop-weapons",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "desktop",
     "name": "shop-outfits",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "desktop",
     "name": "bag-weapons",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "desktop",
     "name": "bag-outfits",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "desktop",
     "name": "shop-pets",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "desktop",
     "name": "bag-rides",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "mobile",
     "name": "shop-weapons",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "mobile",
     "name": "shop-outfits",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "mobile",
     "name": "bag-weapons",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "mobile",
     "name": "bag-outfits",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "mobile",
     "name": "shop-pets",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   },
   {
     "viewport": "mobile",
     "name": "bag-rides",
     "overflow": false,
-    "errors": []
+    "errors": [
+      "A network error occurred."
+    ]
   }
 ]
