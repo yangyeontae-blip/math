@@ -6,7 +6,7 @@ import { BANK_TIPS, BANK_SMALL_NEWS, bankNewsForDay, bankSubscriptionSummary, to
 
 const start = Date.parse('2026-12-14T12:00:00+09:00');
 test('은행 소식은 한국 날짜마다 결정적으로 순환하고 쉬운 게임 용어로 안내한다', () => {
-  const boundary = Date.parse('2026-12-13T00:00:00+09:00');
+  const boundary = Date.parse('2026-12-15T00:00:00+09:00');
   assert.deepEqual(bankNewsForDay(start), bankNewsForDay(boundary - 1));
   assert.notDeepEqual(bankNewsForDay(boundary - 1), bankNewsForDay(boundary));
   assert.deepEqual(bankNewsForDay(start), bankNewsForDay(start + BANK_DAY * BANK_TIPS.length));
@@ -33,7 +33,7 @@ test('미완납 적금은 날짜를 단정하지 않고 모두 납입할 때의 
   assert.match(bankSubscriptionSummary(s, start + 20 * BANK_DAY), /1\/5번.*앞으로 4번.*평일 5번을 모으면.*25베리/);
   assert.deepEqual(s.bank, before);
   // 늦게 넣어도 벌금 없이 실제 마지막 납입 다음 날로 안내해요.
-  for (const d of [1, 2, 5, 6]) paySavings(s, start + d * BANK_DAY);
+  for (const d of [1, 2, 3, 4]) paySavings(s, start + d * BANK_DAY);
   const end = s.bank.savings!.endsAt;
   assert.match(bankSubscriptionSummary(s, end), /이자 25베리/);
   assert.equal(bankPayout(s.bank, 'savings', end)!.interest, 25);

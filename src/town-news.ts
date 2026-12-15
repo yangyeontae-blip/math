@@ -31,9 +31,9 @@ export function bankSubscriptionSummary(s: Pick<Save, 'bank'>, now: number): str
     const product = s.bank[kind];
     if (!product) continue;
     const name = kind === 'deposit' ? '예금' : '적금';
-    if (kind === 'savings' && s.bank.savings!.paid < 7) {
+    if (kind === 'savings' && s.bank.savings!.paid < SAVINGS_TOTAL) {
       // 모두 납입했을 때의 예상 이자도 은행의 지급 함수를 사용해요. 실제 통장은 바꾸지 않아요.
-      const projected = { ...s.bank, savings: { ...s.bank.savings!, paid: 7, endsAt: 1 } };
+      const projected = { ...s.bank, savings: { ...s.bank.savings!, paid: SAVINGS_TOTAL, endsAt: 1 } };
       const interest = bankPayout(projected, kind, 1)!.interest;
       lines.push(`${name} ${s.bank.savings!.paid}/5번 납입 · 앞으로 ${Math.max(0,5 - s.bank.savings!.paid)}번 더 모아요. 평일 5번을 모으면 바로 받아요. 모두 모을 때 예상 이자 ${n(interest)}베리`);
     } else {
