@@ -9,16 +9,19 @@ test('deposit pays 3% once after seven actual days, cancellation only returns pr
  const s=newSave('저축',0);s.berries=20000;startBank(s,'deposit',10000,start);assert.equal(s.berries,10000);assert.throws(()=>withdrawBank(s,'deposit',start+7*BANK_DAY-1));assert.equal(bankPayout(s.bank,'deposit',start+7*BANK_DAY)!.interest,300);assert.equal(withdrawBank(s,'deposit',start+7*BANK_DAY),10300);assert.equal(s.berries,20300);assert.throws(()=>withdrawBank(s,'deposit',start+8*BANK_DAY));
  startBank(s,'deposit',10000,start);assert.equal(withdrawBank(s,'deposit',start+1,true),10000);assert.equal(s.berries,20300);
 });
-test('savings accepts only one daily payment, survives reload and matures after last payment',()=>{
+test('savings: weekdays only, five payments, paid out right after the fifth',()=>{
  let s=newSave('꾸준',0);s.berries=20000;startBank(s,'savings',1000,start);assert.throws(()=>paySavings(s,start+1000));
- for(let i=1;i<7;i++){paySavings(s,start+i*BANK_DAY);s=validateSave(JSON.parse(JSON.stringify(s)));}assert.equal(s.bank.savings!.paid,7);assert.equal(bankPayout(s.bank,'savings',start+7*BANK_DAY)!.interest,350);assert.equal(withdrawBank(s,'savings',start+7*BANK_DAY),7350);assert.equal(s.berries,20350);
- startBank(s,'savings',1000,start);paySavings(s,start+3*BANK_DAY);assert.equal(s.bank.savings!.paid,2);assert.equal(withdrawBank(s,'savings',start+3*BANK_DAY,true),2000);
+ for(const d of [1,2,5,6]){paySavings(s,start+d*BANK_DAY);s=validateSave(JSON.parse(JSON.stringify(s)));}
+ assert.equal(s.bank.savings!.paid,5);assert.equal(bankPayout(s.bank,'savings',start+6*BANK_DAY)!.interest,250);assert.equal(withdrawBank(s,'savings',start+6*BANK_DAY),5250);
+ startBank(s,'savings',1000,start);paySavings(s,start+BANK_DAY);assert.equal(withdrawBank(s,'savings',start+BANK_DAY,true),2000);
 });
-test('missed savings extend maturity without fees; late seventh payment gets a full day',()=>{
- const s=newSave('천천히',0);s.berries=20000;startBank(s,'savings',1000,start);for(let i=1;i<7;i++)paySavings(s,start+i*2*BANK_DAY);assert.equal(s.bank.savings!.endsAt,start+13*BANK_DAY);assert.equal(withdrawBank(s,'savings',start+13*BANK_DAY),7350);
+test('savings refuses weekends and weekend start; missing days has no fee',()=>{
+ const sat=start+3*BANK_DAY,s=newSave('쉬는날',0);s.berries=20000;assert.throws(()=>startBank(s,'savings',1000,sat));
+ startBank(s,'savings',1000,start);assert.throws(()=>paySavings(s,sat));assert.throws(()=>paySavings(s,sat+BANK_DAY));
+ paySavings(s,start+5*BANK_DAY);assert.equal(s.bank.savings!.paid,2);assert.equal(s.berries,18000);
 });
 test('bank rejects invalid money, insufficient balance, malformed saves and preserves v27 progress',()=>{
- const s=newSave('검사',0);s.berries=2000000;for(const n of [-1,0,NaN,1.5,1000001])assert.throws(()=>startBank(s,'deposit',n,start));startBank(s,'deposit',950000,start);assert.throws(()=>startBank(s,'savings',10000,start));assert.deepEqual(validateSave(s),s);
+ const s=newSave('검사',0);s.berries=2000000;for(const n of [-1,0,NaN,1.5,1000001])assert.throws(()=>startBank(s,'deposit',n,start));startBank(s,'deposit',950000,start);assert.throws(()=>startBank(s,'savings',11000,start));assert.deepEqual(validateSave(s),s);
  const old:any=structuredClone(s);old.version=27;delete old.bank;const restored=validateSave(old);assert.deepEqual(restored.bank,emptyBank());assert.equal(restored.berries,1050000);assert.equal(restored.version,28);
  assert.equal(validBank({deposit:{amount:1,startedAt:start,endsAt:start+1},savings:null}),false);assert.throws(()=>validateSave({...s,bank:{deposit:null,savings:{payment:1000,paid:7,startedAt:start,lastPaidAt:start,endsAt:start}}}));
 });

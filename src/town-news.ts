@@ -4,11 +4,11 @@ import { BANK_DAY, BANK_LIMIT, bankDay, bankPayout } from './bank';
 const n = (v: number) => v.toLocaleString('ko-KR');
 export const BANK_TIPS = [
   '7일 예금은 베리를 한 번 맡겨요. 7일 뒤 찾으면 맡긴 베리의 3%를 이자로 더 받아요. 100베리라면 3베리예요.',
-  '7일 적금은 같은 금액을 하루에 한 번, 7번 넣어요. 모두 모아 만기에 찾으면 모은 베리의 5%를 더 받아요. 해마다 받는 이자가 아니에요.',
+  '적금은 학교 가는 평일(월~금)에 같은 금액을 하루에 한 번, 5번 넣어요. 다 모으면 바로 찾을 수 있고 모은 베리의 5%를 더 받아요. 해마다 받는 이자가 아니에요.',
   '만기는 약속한 베리를 찾는 때예요. 예금과 적금을 만기 전에 해지하면 원금(넣은 베리)만 돌려받고 이자는 없어요.',
   `은행에는 적금에 앞으로 넣을 베리까지 예금과 합쳐 ${n(BANK_LIMIT)}베리까지 맡길 수 있어요. 적금 한 번 금액은 ${n(Math.floor(BANK_LIMIT / 7))}베리까지예요.`,
   '적금은 한국 시간으로 날짜가 바뀌면 다시 넣을 수 있어요. 못 넣은 날에도 벌금은 없어요. 하루에 여러 번 넣지는 못해요.',
-  '적금은 첫 납입 7일 뒤와 마지막 납입 24시간 뒤 중 더 늦은 때에 찾을 수 있어요. 매일 은행에 들러 한 칸씩 채워 봐요.',
+  '적금은 평일 5번을 다 넣으면 그날 바로 찾을 수 있어요. 주말은 쉬어요. 평일마다 은행에 들러 한 칸씩 채워 봐요.',
 ] as const;
 export const BANK_SMALL_NEWS = [
   '오늘 쓸 베리를 남겨 두고, 모을 베리를 따로 정해 볼까요?',
@@ -35,7 +35,7 @@ export function bankSubscriptionSummary(s: Pick<Save, 'bank'>, now: number): str
       // 모두 납입했을 때의 예상 이자도 은행의 지급 함수를 사용해요. 실제 통장은 바꾸지 않아요.
       const projected = { ...s.bank, savings: { ...s.bank.savings!, paid: 7, endsAt: 1 } };
       const interest = bankPayout(projected, kind, 1)!.interest;
-      lines.push(`${name} ${s.bank.savings!.paid}/7번 납입 · 앞으로 ${7 - s.bank.savings!.paid}번 더 모아요. 만기 날짜는 7번 모으면 정해져요. 모두 모을 때 예상 이자 ${n(interest)}베리`);
+      lines.push(`${name} ${s.bank.savings!.paid}/5번 납입 · 앞으로 ${Math.max(0,5 - s.bank.savings!.paid)}번 더 모아요. 평일 5번을 모으면 바로 받아요. 모두 모을 때 예상 이자 ${n(interest)}베리`);
     } else {
       const payout = bankPayout(s.bank, kind, Math.max(now, product.endsAt))!;
       const remaining = Math.max(0, Math.ceil((product.endsAt - now) / BANK_DAY));
