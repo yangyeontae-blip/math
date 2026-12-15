@@ -856,7 +856,7 @@ export class World {
     this.addEntity('outfit', shopInteraction(1) + ' · 오지후', MARKET_SHOPS[1].x, MARKET_SHOPS[1].z+MARKET_DOOR_OFFSET, makeCharacter(2, 4, 2));
     this.addEntity('ride', shopInteraction(3) + ' · 나현이', MARKET_SHOPS[3].x, MARKET_SHOPS[3].z+MARKET_DOOR_OFFSET, makeCharacter(0, 10, 6));
     this.addEntity('pet', shopInteraction(2) + ' · 윤준', MARKET_SHOPS[2].x, MARKET_SHOPS[2].z+MARKET_DOOR_OFFSET, makeCharacter(1, 12, 10));
-    this.addEntity('potion', shopInteraction(5) + ' · 박준우', MARKET_SHOPS[5].x, MARKET_SHOPS[5].z+MARKET_DOOR_OFFSET, makeCharacter(0, 16, 12));
+    this.addEntity('fishMerchant', shopInteraction(5) + ' · 박준우', MARKET_SHOPS[5].x, MARKET_SHOPS[5].z+MARKET_DOOR_OFFSET, makeCharacter(0, 16, 12));
     this.addEntity('beauty', shopInteraction(4) + ' · 가영이', MARKET_SHOPS[4].x, MARKET_SHOPS[4].z+MARKET_DOOR_OFFSET, makeCharacter(2, 15, 2));
 
     const merchant = makeCharacter(3, 15, 0, 0, 0, 10, 14);
@@ -928,10 +928,12 @@ export class World {
         block(0xf0dfdf,0,1.4,0,3.8,2.8,3.4);const dome=cylinder(g,accent,0,3.12,0,1.25,2.4,1,12);dome.scale.z=.9;door();window(-1.15);
         ball(g,0xc5a477,1.2,1.63,1.8,.48,.7,.08);ball(g,0xc3e4e7,1.2,1.63,1.89,.36,.55,.04);ball(g,0xffffff,1.08,1.85,1.95,.04,.18,.01);
         for(let i=0;i<8;i++)cylinder(g,i%2?cream:accent,-1.83,.65+i*.18,2,.16,.16,.18,10);ball(g,0xe6c887,-1.83,2.12,2,.19);
-      }else{ // Apothecary tower with a pointed roof and coloured bottle shelves.
-        cylinder(g,0xe5e1b6,0,1.4,0,1.8,1.9,2.8,10);mesh(new T.ConeGeometry(2.5,2,10),accent,0,3.65,0,g);door();
-        block(wood,-1.1,1.3,1.9,.9,1.55,.25);for(let row=0;row<2;row++){block(wood,-1.1,.85+row*.7,2.1,.95,.1,.5);for(let i=0;i<3;i++){const px=-1.4+i*.3;cylinder(g,[0xc493bc,0x89bdac,0xdfbb6e][i],px,1.04+row*.7,2.1,.09,.12,.3,8);cylinder(g,0xb69867,px,1.24+row*.7,2.1,.06,.06,.1,6);}}
-        cylinder(g,0xc6d39d,.45,4.72,0,.21,.35,.65,10);cylinder(g,0xbd966c,.45,5.1,0,.14,.14,.15,8);
+      }else{ // 수산물 상점: 줄무늬 차양 아래 얼음 상자와 물고기, 지붕에 매달린 물고기 간판.
+        block(0xe9efe9,0,1.4,0,3.9,2.8,3.4);roof(accent,3.1);door();window(-1.2);
+        const awn=block(accent,0,2.4,2.03,3.4,.16,.85);awn.rotation.x=.17;
+        block(wood,1.35,.42,2.2,1.5,.5,.85);block(0xdcecf0,1.35,.7,2.2,1.35,.08,.72);
+        for(let i=0;i<4;i++){ball(g,[0xb9d3dc,0xe7c58a,0xa9c9a2,0xd9a8a0][i],.95+i*.28,.82,2.2,.26,.08,.11);block([0xb9d3dc,0xe7c58a,0xa9c9a2,0xd9a8a0][i],1.12+i*.28,.82,2.2,.1,.1,.02);}
+        ball(g,0x5f9eb0,0,3.6,1.25,.55,.25,.1);block(0x5f9eb0,.52,3.6,1.25,.2,.28,.06);ball(g,0xffffff,-.3,3.65,1.34,.05,.05,.03);
       }
       // 기능이 바로 보이는 이름을 지붕 위에 두고, 앞줄 차양에도 가리지 않게 해요.
       this.sign(this.scene,shopSignText(kind),x,7.5,z+3.2*MARKET_SCALE,6.5,'#173f30',true);
@@ -946,7 +948,7 @@ export class World {
       }else if(kind===2){ball(g,0xa8c883,-2.6,.4,1.7,.65,.25,.6);for(const px of [-2.9,-2.3])ball(g,0xf1d88a,px,.7,1.7,.16);}
       else if(kind===3){const pony=buildRide(0);pony.scale.setScalar(.6);pony.position.set(-2.8,0,1.4);g.add(pony);}
       else if(kind===0){for(let i=0;i<3;i++){const sword=block(0xc7d9da,-2.9+i*.35,1.4,1.7,.1,1.4,.12);sword.rotation.z=-.2;block(0xe1bb73,-2.9+i*.35,.95,1.7,.4,.09,.16);}}
-      else {cylinder(g,0x6d9d8b,2.7,.38,1.5,.5,.4,.65,12);for(let i=0;i<3;i++)ball(g,0xcce3a1,2.5+i*.2,.9+i*.16,1.5,.09);}
+      else {cylinder(g,0x6d9d8b,2.7,.38,1.5,.5,.4,.65,12);for(let i=0;i<3;i++)ball(g,[0xb9d3dc,0xe7c58a,0xa9c9a2][i],2.5+i*.2,.9+i*.1,1.5,.2,.07,.1);}
       this.colliders.push({x,z,r:MARKET_RADIUS});
     }
   }

@@ -57,8 +57,9 @@ test('fishing pays berries per catch and a finished tier gives its reward button
   s.fishing.cards = Object.fromEntries(['pythagoras', 'hypatia', 'euler', 'newton', 'leibniz', 'choi-seokjeong', 'lovelace'].map(id => [id, 1]));
   await start(page, s);
   await page.evaluate(() => window.__berry.openFishing());
+  await page.locator('[data-fish-view="dock"]').click();
   await page.locator('#fish-cast').click();
-  await expect(page.locator('.fishing-gain')).toContainText('베리');
+  await expect(page.locator('.fishing-gain').first()).toContainText('베리');
   const after = await page.evaluate(() => window.__berry.getState().berries);
   expect(after).toBeGreaterThan(1000 - 50);
   await expect(page.locator('[data-fish-set="rare"]')).toBeVisible();

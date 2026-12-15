@@ -1,0 +1,81 @@
+/* 연못 진짜 물고기 낚시 · 수산물 상점 (2026-12-16) */
+.fishing-paper .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fishing-paper .fishing-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:16px 38px 28px}
+.fishing-paper .fishing-tabs .sb-chip{justify-content:center;min-width:0;padding:5px 6px;font-size:.82rem;white-space:nowrap}
+@media(min-width:700px){.fishing-paper .fishing-tabs{grid-template-columns:repeat(4,auto);justify-content:center;padding:16px 64px 28px}.fishing-paper .fishing-tabs .sb-chip{font-size:.95rem;padding:6px 14px}}
+.pond-scene{position:relative;height:190px;margin:4px 0 12px;border-radius:22px;overflow:hidden;border:3px solid #d9ecef;box-shadow:0 4px 0 #7fb6c788,inset 0 0 0 2px #ffffff99;
+ background:radial-gradient(120% 90% at 50% 0,#e9f7f4 0,#bfe3ea 42%,#7fb6c7 100%)}
+.pond-glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 70% 10%,#fff8d6c0,#fff8d600 70%);pointer-events:none}
+.pond-wave{position:absolute;left:-10%;right:-10%;height:14px;border-radius:50%;border-top:3px solid #ffffffa6;opacity:.7;animation:pond-drift 5s ease-in-out infinite}
+.pond-wave.w1{top:62%}.pond-wave.w2{top:76%;animation-delay:-1.8s;opacity:.5}.pond-wave.w3{top:88%;animation-delay:-3.2s;opacity:.35}
+@keyframes pond-drift{0%,100%{transform:translateX(-4%)}50%{transform:translateX(4%)}}
+.pond-bobber{position:absolute;left:50%;top:34%;width:34px;height:auto;margin-left:-17px;transform:translateY(0);transform-origin:50% 90%;animation:pond-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 2px #0003)}
+.pond-scene[data-phase="idle"] .pond-bobber{opacity:.55;animation:none;top:38%}
+.pond-scene[data-phase="wait"] .pond-bobber{animation:pond-bob 2.2s ease-in-out infinite}
+.pond-scene[data-phase="bite"] .pond-bobber{animation:pond-dip .32s ease-in-out infinite}
+@keyframes pond-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(5px) rotate(2deg)}}
+@keyframes pond-dip{0%,100%{transform:translateY(0)}50%{transform:translateY(22px)}}
+.pond-shadow{position:absolute;left:50%;top:54%;width:84px;height:auto;margin-left:-42px;filter:brightness(0) opacity(.22) blur(1.2px);opacity:0;pointer-events:none}
+.pond-scene[data-phase="wait"] .pond-shadow{animation:pond-glide 4.2s ease-in-out infinite}
+.pond-scene[data-phase="bite"] .pond-shadow{opacity:1;animation:pond-nibble .28s ease-in-out infinite}
+@keyframes pond-glide{0%{transform:translateX(-170px) scaleX(1);opacity:0}15%,85%{opacity:1}50%{transform:translateX(0)}100%{transform:translateX(170px);opacity:0}}
+@keyframes pond-nibble{0%,100%{transform:translate(-4px,-2px)}50%{transform:translate(5px,2px)}}
+.pond-ripple{position:absolute;left:50%;top:60%;width:90px;height:26px;margin-left:-45px;border-radius:50%;border:3px solid #ffffffb8;opacity:0}
+.pond-scene[data-phase="wait"] .pond-ripple{animation:pond-ring 2.4s ease-out infinite}
+.pond-scene[data-phase="bite"] .pond-ripple{animation:pond-ring .7s ease-out infinite}
+@keyframes pond-ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.pond-bang{position:absolute;left:50%;top:6%;margin-left:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#ff8a4d;color:#fff;font:900 2rem var(--sb-title);border:3px solid #fff;box-shadow:0 3px 0 #b8501f;opacity:0;transform:scale(.4)}
+.pond-scene[data-phase="bite"] .pond-bang{opacity:1;transform:scale(1);transition:.12s cubic-bezier(.3,1.6,.5,1)}
+.pond-say{position:absolute;left:12px;right:12px;bottom:10px;margin:0;padding:8px 14px;border-radius:999px;background:#fffaf0e8;color:#35503f;font:700 .98rem var(--sb-title);text-align:center;box-shadow:0 2px 0 #7fb6c755}
+.pond-scene.is-shake{animation:pond-shake .4s}
+@keyframes pond-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pond-act.is-bite{background:linear-gradient(180deg,#ffb067,#ff8a4d 55%,#e0662b)!important;border-color:#ffe0c2!important;box-shadow:0 4px 0 #b8501f!important;animation:pond-pulse .4s ease-in-out infinite}
+@keyframes pond-pulse{50%{box-shadow:0 4px 0 #b8501f,0 0 0 8px #ffb06799}}
+.pond-act{min-height:70px}
+.pond-info{text-align:center;margin:0 0 8px}
+.pond-odds-box{margin:6px 0 12px;border-radius:16px;background:#fffaf0;border:2px solid #ecdcae;padding:8px 12px}
+.pond-odds-box summary{font:700 .98rem var(--sb-title);color:#4a3320;cursor:pointer;min-height:32px}
+.pond-odds{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.pond-odds li{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;background:#f6ecd0;border-left:5px solid var(--tier)}
+.pond-odds li b{font:700 .9rem var(--sb-title);color:#4a3320}.pond-odds li span{font-size:.9rem;font-weight:700;color:#4a3320}
+.pond-rule{margin:8px 0 0;font-size:.85rem;line-height:1.5;color:#5a4330}
+img.pond-fish{display:block;object-fit:contain;filter:drop-shadow(0 2px 2px #5a432f44)}
+img.pond-fish.mini{width:46px;height:34px}img.pond-fish.big{width:min(240px,70%);height:130px;margin:6px auto 0}
+img.pond-fish.is-unknown{filter:brightness(0) opacity(.28)}
+.pond-catch{position:relative;margin:4px 0 14px;padding:14px 14px 12px;text-align:center;border-radius:20px;background:#fffaf0;border:3px solid var(--tier);box-shadow:0 4px 0 color-mix(in srgb,var(--tier) 55%,#0000),0 0 0 4px #ffffffaa inset;animation:pond-pop .5s cubic-bezier(.3,1.5,.5,1)}
+.pond-catch.tier-legend{background:linear-gradient(180deg,#fff7d6,#fffaf0 60%)}
+@keyframes pond-pop{0%{transform:scale(.7) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+.pond-catch-tier{position:absolute;top:10px;left:10px;padding:3px 12px;border-radius:999px;background:var(--tier);color:#fff;font:700 .82rem var(--sb-title)}
+.pond-catch h3{margin:2px 0 0;font:700 1.5rem var(--sb-title);color:#3b2a18}
+.pond-cm{margin:2px 0;font-size:1.05rem;color:#4a3320}.pond-cm b{font:800 1.9rem var(--sb-title);color:var(--tier)}
+.pond-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:6px}
+.pond-tag{display:inline-block;padding:2px 10px;border-radius:999px;font:700 .82rem var(--sb-title);background:#e9f5f7;color:#245a6b;border:1.5px solid #7fb6c7}
+.pond-tag.is-new{background:#ffe9a8;color:#7a4b00;border-color:#e0b43c}.pond-tag.is-record{background:#e6f3d2;color:#3d6a1a;border-color:#9cc267}.pond-tag.is-big{background:#ffd9cf;color:#8a2d12;border-color:#e58a6f}.pond-tag.is-star{background:#f3e3ff;color:#5b2a86;border-color:#b894dc}
+.pond-catch-price{margin:6px 0 0;color:#4a3320}.pond-catch-story{margin:4px 0 0;font-size:.88rem;line-height:1.5;color:#5a4330}.pond-kept{margin:6px 0 0;font-size:.85rem;color:#3d6a1a}.pond-kept.is-full{color:#8a2d12}
+.pond-miss{margin:4px 0 12px;padding:10px 14px;border-radius:16px;background:#fff1e0;border:2px solid #e9b98a;color:#7a3f12;text-align:center;font-weight:700}
+.pond-bag{margin:6px 0 14px;padding:10px 12px;border-radius:18px;background:#fffaf0;border:2px solid #ecdcae}
+.pond-bag h4{margin:0 0 6px;font:700 1rem var(--sb-title);color:#4a3320}.pond-bag h4 small{font-weight:600;color:#7a6850}
+.pond-bag ul{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.pond-bag li{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:6px;padding:3px 8px;border-radius:12px;background:#f6ecd0;border-left:5px solid var(--tier,#c9b98a);font-size:.85rem;font-weight:700;color:#4a3320}
+.pond-bag li img{grid-row:1/3}.pond-bag li small{color:#7a6850;font-weight:600}.pond-bag li.is-empty{display:block;border:0;background:none;color:#7a6850;font-weight:600}
+.pond-book{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pond-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px;text-align:center;border-radius:18px;background:#fffaf0;border:2.5px solid var(--tier);box-shadow:0 3px 0 color-mix(in srgb,var(--tier) 40%,#0000)}
+.pond-slot img{width:min(150px,90%);height:84px}.pond-slot b{font:700 1.05rem var(--sb-title);color:#3b2a18}.pond-slot small{color:var(--tier);font-weight:700}.pond-slot p{margin:2px 0 0;font-size:.8rem;line-height:1.45;color:#5a4330}
+.pond-slot.is-missing{background:#f2ecd9;border-style:dashed}
+.merchant-head>img{object-position:center 40%}
+.merchant-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.merchant-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:6px 10px;border-radius:16px;background:#fffaf0;border:2px solid #ecdcae;border-left:6px solid var(--tier)}
+.merchant-row b{font-size:1rem;color:#3b2a18}.merchant-row small{display:block;color:#7a6850}.merchant-row button{min-height:44px;white-space:nowrap}
+.merchant-list .is-empty{padding:14px;text-align:center;color:#7a6850;background:#f6ecd0;border-radius:14px}
+.merchant-deal{margin:4px 0 10px;padding:10px 14px;border-radius:16px;background:#e6f3d2;border:2px solid #9cc267;color:#2f5a22;text-align:center;font-weight:700}
+.merchant-quiz{margin:12px 0;padding:12px;border-radius:18px;background:#e9f5f7;border:2px solid #7fb6c7}
+.merchant-quiz h4{margin:0 0 4px;font:700 1rem var(--sb-title);color:#245a6b}.merchant-quiz p{margin:4px 0 8px;line-height:1.5}
+.merchant-choices{display:flex;gap:8px;flex-wrap:wrap}.merchant-choices button{flex:1;min-height:48px;min-width:96px}
+.merchant-links{display:flex;gap:8px;padding:8px 16px 14px;flex-wrap:wrap}.merchant-links .secondary{flex:1;min-height:46px}
+@media(max-width:600px){
+ .pond-scene{height:170px}.pond-book{gap:8px}.pond-slot{padding:10px 6px}
+ .merchant-row{grid-template-columns:44px minmax(0,1fr);row-gap:4px}.merchant-row img.pond-fish.mini{width:44px;height:34px}.merchant-row button{grid-column:1/-1}
+ .merchant-row button[data-fish-sell]{grid-column:1/2;grid-column:1/-1}
+ .merchant-links{padding:6px 10px 12px}
+}
+@media(prefers-reduced-motion:reduce){.pond-shadow,.pond-bobber,.pond-wave,.pond-ripple,.pond-act.is-bite,.pond-catch{animation:none!important}}
