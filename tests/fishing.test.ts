@@ -7,9 +7,9 @@ import { titleAvailable, titleDefinition } from '../src/titles.ts';
 const seq = (...values: number[]) => { let i = 0; return () => values[i++] ?? 0; };
 const rich = () => { const s = newSave('베리', 0, 3); s.berries = 100_000; return s; };
 
-test('24 cards in 4 tiers (12/7/4/1) and odds that add up to 100%', () => {
+test('24 cards in 4 tiers (11/5/5/3) and odds that add up to 100%', () => {
   const count = (t: string) => MATH_CARDS.filter(c => c.tier === t).length;
-  assert.deepEqual([count('common'), count('rare'), count('hero'), count('legend')], [12, 7, 4, 1]);
+  assert.deepEqual([count('common'), count('rare'), count('hero'), count('legend')], [11, 5, 5, 3]);
   assert.equal(Object.values(TIERS).reduce((sum, t) => sum + t.weight, 0), 100);
   assert.equal(new Set(MATH_CARDS.map(c => c.id)).size, 24);
   assert.ok(TIERS.common.weight > TIERS.rare.weight && TIERS.rare.weight > TIERS.hero.weight && TIERS.hero.weight > TIERS.legend.weight);
@@ -17,10 +17,11 @@ test('24 cards in 4 tiers (12/7/4/1) and odds that add up to 100%', () => {
 
 test('rolls pick the tier first, then a card inside it', () => {
   assert.equal(rollTier(() => 0), 'common');
-  assert.equal(rollTier(() => .75), 'rare');
-  assert.equal(rollTier(() => .95), 'hero');
-  assert.equal(rollTier(() => .995), 'legend');
-  assert.equal(rollCard(seq(.995, 0)).id, 'gauss');
+  assert.equal(rollTier(() => .79), 'common');
+  assert.equal(rollTier(() => .85), 'rare');
+  assert.equal(rollTier(() => .97), 'hero');
+  assert.equal(rollTier(() => .998), 'legend');
+  assert.equal(rollCard(seq(.998, .99)).id, 'gauss');
 });
 
 test('casting costs berries, is limited to 10 a day, and resets the next day', () => {
@@ -42,7 +43,7 @@ test('duplicates become pieces and pieces buy a missing card', () => {
   assert.equal(first.fresh, true); assert.equal(again.fresh, false); assert.equal(again.pieces, TIERS.common.piece);
   assert.throws(() => exchangeCard(s, first.card.id), /이미 가진/);
   assert.throws(() => exchangeCard(s, 'gauss'), /조각이/);
-  fishingOf(s).pieces = 150;
+  fishingOf(s).pieces = 180;
   assert.equal(exchangeCard(s, 'gauss').name, '가우스');
   assert.equal(fishingOf(s).pieces, 0);
 });
@@ -67,7 +68,7 @@ test('saves without fishing load with an empty fishing state; broken fishing dat
 test('each catch pays tier berries, averaging a little less than the cast cost', () => {
   const expected = Object.values(TIERS).reduce((sum, t) => sum + t.weight / 100 * t.berries, 0);
   assert.ok(expected > 0 && expected < CAST_COST);
-  const s = rich(), r = castLine(s, 'd', seq(.995, 0, .99));
+  const s = rich(), r = castLine(s, 'd', seq(.998, .99, .99));
   assert.equal(r.card.id, 'gauss'); assert.equal(r.berries, TIERS.legend.berries); assert.equal(r.treasure, null);
   assert.equal(s.berries, 100_000 - CAST_COST + TIERS.legend.berries);
 });
