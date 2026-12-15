@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import * as T from 'three';
 import {createTitleAura} from '../src/title-aura';
 import {TITLES,TITLE_TIERS,titleTier,renderTitle,titleDefinition} from '../src/titles';
-import {DAWN_SKILL_ART_IDS,REMASTER_SKILL_ART_IDS,remasterSkillArtPath,dawnSkillArt} from '../src/skill-art';
+import {DAWN_SKILL_ART_IDS,REMASTER_SKILL_ART_IDS,SKILL2_ART_IDS,SKILL2_JOB_IDS,remasterSkillArtPath,dawnSkillArt,skill2ArtPath,skill2JobPortraitPath,skill2JobBannerPath} from '../src/skill-art';
 import {renderSkillIcon} from '../src/career-ui';
 import {ACADEMY_SKILLS} from '../src/academy';
 
@@ -51,8 +51,19 @@ test('twelve remaster skills have their own painting path, distinct from each ot
     assert.ok(!(DAWN_SKILL_ART_IDS as readonly string[]).includes(id));
     assert.ok(dawnSkillArt(id),'fallback cell for '+id);
     const html=renderSkillIcon(id,0);
-    assert.match(html,new RegExp('art/remaster/skills/'+id+'\\.png'));
+    assert.match(html,new RegExp('art/skill2/'+id+'\\.webp')); // 2026-12-16: 새 그림이 먼저, 옛 칸은 대비용
     assert.match(html,/career-painted-dawn/);
   }
-  for(const id of DAWN_SKILL_ART_IDS){assert.equal(remasterSkillArtPath(id),null);assert.ok(!renderSkillIcon(id,0).includes('career-remaster-art'));}
+  for(const id of DAWN_SKILL_ART_IDS){assert.equal(remasterSkillArtPath(id),null);assert.match(renderSkillIcon(id,0),new RegExp('art/skill2/'+id+'\\.webp'));}
+});
+
+test('skill2: every academy skill has a new painting path, ids unchanged, job portraits and banners exist',()=>{
+  for(const s of ACADEMY_SKILLS)assert.equal(skill2ArtPath(s.id),`art/skill2/${s.id}.webp`,s.id);
+  assert.equal(skill2ArtPath('attack'),'art/skill2/attack.webp');
+  assert.equal(skill2ArtPath('nope'),null);
+  assert.equal(new Set(SKILL2_ART_IDS).size,SKILL2_ART_IDS.length);
+  for(const j of SKILL2_JOB_IDS){assert.equal(skill2JobPortraitPath(j),`art/skill2/job-${j}.webp`);assert.equal(skill2JobBannerPath(j),`art/skill2/job-${j}-banner.webp`);}
+  assert.equal(skill2JobPortraitPath('novice'),null);
+  assert.match(renderSkillIcon('knight',3),/art\/skill2\/job-knight\.webp/);
+  assert.match(renderSkillIcon('shield',0),/art\/skill2\/shield\.webp/);
 });
