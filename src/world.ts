@@ -674,6 +674,8 @@ export class World {
   private storybook = new StorybookScene();
   private walkBlend = 0;
   private motionSpeed = 0;
+  /** 칭호 이동 속도 보너스(1.00~1.02). main.ts가 장착 칭호에서 계산해 넣어요. */
+  titleMoveSpeed = 1;
   private characterHitAt = -Infinity;
   private shadowFloor = 0;
   private weatherMesh: T.InstancedMesh | null = null;
@@ -1949,7 +1951,7 @@ export class World {
       if (this.roomActivity&&Math.hypot(dx,dz)>.05)this.stopRoomActivity();
       if (this.chargeMotion) dx = dz = 0;
       const n = Math.hypot(dx, dz); if (n > 1) { dx /= n; dz /= n; }
-      const ride = this.rideIndex >= 0 ? RIDES[this.rideIndex] : null, flying = !!ride?.flying, speed = PLAYER_MOVE_SPEED * (ride?.speed ?? 1) * (this.combatRuntime?.snapshot().speedMultiplier ?? (this.skillRuntime.active('wind',this.time)?1.6:1));
+      const ride = this.rideIndex >= 0 ? RIDES[this.rideIndex] : null, flying = !!ride?.flying, speed = PLAYER_MOVE_SPEED * (ride?.speed ?? 1) * Math.min(1.02, Math.max(1, this.titleMoveSpeed)) * (this.combatRuntime?.snapshot().speedMultiplier ?? (this.skillRuntime.active('wind',this.time)?1.6:1));
       const vx = (dx * .8 + dz * .6) * speed, vz = (-dx * .6 + dz * .8) * speed;
       const allowed = (x: number, z: number) => flying || (!(p.y <= .2 && this.water(x,z)) && !this.colliders.some(c => (!c.id || this.entities.find(e => e.id === c.id)?.mesh.visible) && Math.hypot(x - c.x, z - c.z) < c.r + .32) && !this.platforms.some(t => Math.abs(x - t.x) < t.w / 2 + .2 && Math.abs(z - t.z) < t.d / 2 + .2 && p.y < t.h - .13));
       if (allowed(p.x + vx * dt, p.z)) p.x += vx * dt; if (allowed(p.x, p.z + vz * dt)) p.z += vz * dt;

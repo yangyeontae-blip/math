@@ -57,7 +57,7 @@ test('saves round trip, old saves are untouched, and the schema version stays 28
 });
 
 test('plaza shows the donation titles to peers that know catalog 6 and hides them from older ones', () => {
-  assert.equal(PLAZA_TITLE_CATALOG, 6); assert.equal(titleCatalogOf(6), 6);
+  assert.equal(PLAZA_TITLE_CATALOG, 7); assert.equal(titleCatalogOf(6), 6); assert.equal(titleCatalogOf(7), 7);
   const s = given(100_000_000); selectTitle(s, 'donation-blessing');
   const p = plazaProfile(s)!; assert.equal(p.selectedTitleId, 'donation-blessing');
   assert.equal(compatibleTitleProfile(p, 6).selectedTitleId, 'donation-blessing');
