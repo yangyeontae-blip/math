@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,validateSave} from '../src/rules';
-import {BANK_DAY,startBank,paySavings,withdrawBank,bankPayout,validBank,emptyBank} from '../src/bank';
+import {isSchoolDay,weekSchoolDays,BANK_DAY,startBank,paySavings,withdrawBank,bankPayout,validBank,emptyBank} from '../src/bank';
 import {marketQuote,marketSlot,slotTime} from '../worker/market.js';
 import {newspaperHtml,mountNewspaper} from '../src/forest-newspaper';
 const start=Date.parse('2026-12-02T09:00:00+09:00');
@@ -46,4 +46,14 @@ test('an open newspaper refreshes at the next server issue and stops when its sc
   mountNewspaper(container as unknown as HTMLElement,schedule);await wait(()=>container.innerHTML.includes(date(start))&&calls===2);assert.equal(delay,BANK_DAY+100);
   now+=BANK_DAY;scheduled!();await wait(()=>container.innerHTML.includes(date(now))&&calls===4);const before=calls;open=false;scheduled!();await new Promise(r=>setTimeout(r,10));assert.equal(calls,before);
  }finally{globalThis.fetch=oldFetch;}
+});
+test('savings: holiday week has four payments, start week decides the count; old 7-day saves still open',()=>{
+ const xmas=Date.parse('2026-12-21T09:00:00+09:00'),s=newSave('공휴일',0);s.berries=20000;
+ assert.equal(isSchoolDay(Date.parse('2026-12-25T09:00:00+09:00')),false);assert.equal(weekSchoolDays(xmas),4);assert.equal(weekSchoolDays(start),5);
+ startBank(s,'savings',1000,xmas);assert.equal(s.bank.savings!.total,4);
+ for(const d of [1,2])paySavings(s,xmas+d*BANK_DAY);assert.throws(()=>paySavings(s,xmas+4*BANK_DAY));assert.equal(s.bank.savings!.endsAt,0);
+ paySavings(s,xmas+3*BANK_DAY);assert.equal(s.bank.savings!.paid,4);assert.equal(withdrawBank(s,'savings',xmas+3*BANK_DAY),4200);
+ const legacy:any=structuredClone(newSave('옛적금',0));legacy.berries=5000;legacy.bank.savings={payment:1000,paid:6,startedAt:start,lastPaidAt:start+8*BANK_DAY,endsAt:0};
+ const fixed=validateSave(legacy);assert.equal(fixed.bank.savings!.endsAt,start+8*BANK_DAY);
+ const mid:any=structuredClone(newSave('옛적금2',0));mid.bank.savings={payment:1000,paid:3,startedAt:start,lastPaidAt:start+3*BANK_DAY,endsAt:0};assert.equal(validateSave(mid).bank.savings!.paid,3);
 });

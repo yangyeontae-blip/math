@@ -1004,6 +1004,7 @@ export function validateSave(value: unknown): Save {
   if(migrated.version===26&&migrated.profileId===undefined){const hash=sha256Hex('berry-profile-v26:'+JSON.stringify(value));migrated.profileId=hash.slice(0,8)+'-'+hash.slice(8,12)+'-'+hash.slice(12,16)+'-'+hash.slice(16,20)+'-'+hash.slice(20,32);}
   if(migrated.version===26){migrated.version=27;migrated.market=emptyMarket();migrated.donationClaims=[];}
   if(migrated.version===27){migrated.version=28;migrated.bank=emptyBank();}
+  {const old=(migrated as any).bank?.savings;if(old&&old.total===undefined&&old.paid>=5&&old.endsAt===0)old.endsAt=old.lastPaidAt;} // 예전 7번 적금: 5번 넘게 넣었으면 받을 수 있게
   migrated.career=expandCareer(migrated.career);
   const s = migrated as unknown as Save;
   // Older v22 saves retain their six potion quantities; new recovery slots start empty.
