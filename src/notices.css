@@ -22,6 +22,8 @@
 .poster-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 12px 4px;padding:0;list-style:none}
 .poster-steps li{position:relative;display:grid;gap:4px;justify-items:center;padding:8px 6px 10px;border-radius:16px;background:#fff;border:2px solid #f0e2bd;text-align:center}
 .poster-steps img{width:100%;max-width:130px;height:auto;aspect-ratio:1/1;align-self:start;object-fit:cover;border-radius:12px}
+/* 합치기 12/16: 글 속 그림 아이콘(⚙→ui-icon)은 단계 그림 규칙을 받지 않고 글자 크기로 */
+.poster-steps img.ui-icon{width:1.15em;height:1.15em;max-width:none;aspect-ratio:auto;align-self:auto;object-fit:contain;border-radius:0;margin:0 1px;vertical-align:-0.2em}
 .poster-steps b{position:absolute;left:6px;top:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--poster-berry);color:#fff;font-size:.95rem;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .poster-steps span{font-size:.86rem;font-weight:700;line-height:1.35;color:#4a3b22;word-break:keep-all}
 .notice-poster .poster-cta{width:calc(100% - 24px);margin:14px 12px 16px;min-height:60px;font-size:1.2rem;font-weight:900;border-radius:18px}

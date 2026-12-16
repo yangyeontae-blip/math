@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {newSave} from '../src/rules.ts';
 import {marketQuote} from '../worker/market.js';
 test('finance: newspaper stories, illustrated visions and school-day bank work in the real game',async({page},info)=>{
- test.setTimeout(180000);const errors=[];page.on('pageerror',e=>errors.push(e.message));let now=Date.parse('2026-12-03T09:00:00+09:00');// 목요일: 적금은 학교 가는 평일에만, 예금은 학교 가는 날 5일(12/16 날짜 달력)const start=now,day=86400000;
+ test.setTimeout(180000);const errors=[];page.on('pageerror',e=>errors.push(e.message));let now=Date.parse('2026-12-03T09:00:00+09:00');/* 목요일: 적금은 학교 가는 평일에만, 예금은 학교 가는 날 5일(12/16 날짜 달력) */const start=now,day=86400000;
  await page.route('**/api/market',async r=>r.fulfill({json:await marketQuote(now,'browser-fixture')}));await page.route('**/api/donation',r=>r.fulfill({json:{total:25000000,gifts:300}}));
  const s=newSave('저축친구',0,3);s.berries=100000;s.settings.lowQuality=true;s.settings.music=s.settings.sound=false;s.tutorial={collected:true,battle:true,shop:true};
  await page.goto('/',{waitUntil:'domcontentloaded'});await page.evaluate(s=>{localStorage.clear();localStorage.setItem('berry-forest-save-v1',JSON.stringify(s));localStorage.setItem('berry-forest-ambience-v1','off');},s);await page.reload();await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:30000});

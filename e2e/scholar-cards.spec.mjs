@@ -24,6 +24,7 @@ test('card book shows perks, equips a card, and a legend catch plays the reveal'
   s.fishing = { day: '', casts: 0, cards: owned, pieces: 20, completed: false, pityLegend: 79, pityHero: 3, heroToday: 0, equipped: ['thales'] };
   await start(page, s);
   await page.evaluate(() => window.__berry.openFishing());
+  await page.locator('[data-fish-view="dock"]').click(); // 합치기 뒤 낚시터는 연못 탭부터 열려요
   await expect(page.locator('#fish-cast')).toBeVisible();
   await page.screenshot({ path: `${OUT}/${tag}-1-낚시터.png` });
   await page.locator('[data-fish-view="book"]').click();

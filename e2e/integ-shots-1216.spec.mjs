@@ -23,6 +23,7 @@ function saveFor() {
 test('합치기 화면 확인', async ({ page }, info) => {
   test.setTimeout(300000);
   const tag = info.project.name === 'mobile' ? 'phone' : 'pc';
+  if (tag === 'pc') await page.setViewportSize({ width: 1440, height: 900 }); // 선생님 PC 기준 크기
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const notes = [];
   await page.route('**/api/market', async r => r.fulfill({ json: await marketQuote(Date.now(), 'browser-fixture') }));

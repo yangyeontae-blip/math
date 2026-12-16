@@ -57,7 +57,8 @@ test('champion statue follows server ranking, caches failures, honours motion an
   await expect(page.locator('.champion-board')).toContainText('다음친구');
   // Empty successful response clears the statue AND its cache, then failure keeps an empty pedestal.
   fail = false; entries = [];
-  await page.locator('.champion-board button').click(); await expect(page.locator('.hall-empty')).toContainText('아직 모험 기록이 없어요'); await page.locator('#hall-close').click();
+  // 시장에서 돌아온 뒤 다음 그림 한 장이 그려져야 간판이 보여요. 느린 소프트웨어 그래픽에서는 몇 초 걸려 기다림을 늘려요(12/16 합치기).
+  await page.locator('.champion-board button').click({ timeout: 45000 }); await expect(page.locator('.hall-empty')).toContainText('아직 모험 기록이 없어요'); await page.locator('#hall-close').click();
   await expect(page.locator('.champion-board')).toContainText('이번 주 주인공을 기다려요');
   expect(await page.evaluate(() => window.__berry.getWorld().championStatue.avatar)).toBe(null);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('berry-forest-champion-v1')).entries)).toEqual([]);
