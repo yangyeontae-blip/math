@@ -933,3 +933,11 @@
     font-size: 16px !important;
   }
 }
+
+/* 폰 세로(390×844 등): 첫 화면 안에 '모험 시작'이 들어오게 친구 무대·안내 글 간격을 줄인다. 친구 고르기·학년·이름은 그대로. */
+@media (max-width: 480px) and (min-height: 761px) and (max-height: 900px) {
+  #start-screen .start-new-adventure .character-stage { min-height: 98px !important; height: 98px !important; }
+  #start-screen .start-new-adventure .character-stage .start-avatar { height: 98px !important; min-height: 98px !important; }
+  #start-screen .start-new-adventure .departure-kicker > span { display: none; }
+  #start-screen .start-berry { width: 52px !important; }
+}
