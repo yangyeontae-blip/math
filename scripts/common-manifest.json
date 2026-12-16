@@ -141,7 +141,7 @@
     "src/skyward-art.ts": "5250c064bd6e56d09e93949aa72ddbc262fff945a288ea35f459f803f8a654f6",
     "src/skyward-collection.css": "4db7182715af7c3ebb69a0e5e447fe98ea246f554649603ba2ed9986243daa54",
     "tests/skyward-collection.test.ts": "af378113d616eb4d093ab5e6e4b84e69121b2a11c73523b0544636e16827d335",
-    "e2e/skyward-collection.spec.mjs": "a63711d394ad45d0f771b526f651683ada8cfec364ab3b847a92a34744f49342",
+    "e2e/skyward-collection.spec.mjs": "f7fe58be3ba63c5bded03201128f0d23913fc2e478532850a6c9fe59285b0063",
     "public/art/skyward-outfit-29.svg": "96a56054cef0b0b3e013ba53d6d9f47f88dadb564784a4c1ca8d95f2f337498f",
     "public/art/skyward-outfit-30.svg": "85f975b6ec835bf2022221f5caec9fadc0c4c68256e887a598a3a1b36c02deda",
     "public/art/skyward-outfit-31.svg": "316c6ce846cbc6442355371b73caf17560d59bad6d29f3b8d8ab4dd6836bbfff",
@@ -162,7 +162,7 @@
     "src/display-controls.ts": "e9ad98305414809c60a8dc5d41de3380a367d6c7b77d30867bbc095b8655f8bb",
     "src/feedback-ui.css": "44efc3db48b0d28985967e4579375d0259fa5157e4466f1667694062e47f4868",
     "tests/feedback-upgrade.test.ts": "f88cfe0f74a405cb593e8c4ee82fe0bd5a0e4a0475f8a75d08d375628d8fb8c0",
-    "e2e/feedback-upgrade.spec.mjs": "545da6db7f7ec52789669e965bf785f7c5d43e50943355e7a1cb6c9304ef7029",
+    "e2e/feedback-upgrade.spec.mjs": "8126583af68c9e401ff314595d8de3b093be119cfd6c0387618db6c280f58cba",
     "src/character-stats.ts": "7a6725eae36a31761b0efb6f3e8e4ff550f8a8f97ba0e16004ce58b6f6fe9463",
     "src/operator-access.ts": "06bc1b039dc487cbb92e4205e78518d01a7441619dbc5c2629ce139438e3038d",
     "src/operator-checkpoint.ts": "fc6c0ff1b6b2f744716241093a13af89f640b7006852b9350b2f0162bb0712c4",
@@ -730,5 +730,5 @@
     "src/remaster/spell-shapes.ts": "9b04525ad3554ba210e09ebdb13347d42bffdbf1e067227bc2b9bf6e0b3a3bea",
     "tests/spell-shapes.test.ts": "017af948c7389494f545033296d1f67b08259f271879dcfacc9f8252ae0aaef2"
   },
-  "generation": "beb405af392a9bb1eeece6c4861ec852a134ab8080fd18165b82ecbadd319837"
+  "generation": "6d45b32bdf5034c092e637f3438611b088dfaf7b9af60fc0d0383b2512e9c280"
 }
