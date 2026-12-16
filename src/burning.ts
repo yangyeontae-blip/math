@@ -14,7 +14,7 @@ export function resetBurningClock() { serverOffset = 0; }
 export function burningNow() { return Date.now() + serverOffset; }
 function kstMs(now: number) { return ((now + KST_OFFSET) % DAY + DAY) % DAY; }
 /** 시험 전용: true/false로 고정하거나 undefined로 풀어요. 기존 시험이 실제 시각에 흔들리지 않게 하려는 장치예요. */
-let forced: boolean | undefined;
+let forced: boolean | undefined = import.meta.env?.VITE_E2E_NO_BURNING === '1' ? false : undefined; // 화면 시험 빌드만 켜는 값(배포 빌드엔 없음): 시험이 실제 시각(버닝 2배)에 흔들리지 않게
 export function forceBurningForTests(value: boolean | undefined) { forced = value; }
 function inWindow(kind: BurningKind, now: number) {
   if (forced !== undefined) return forced;

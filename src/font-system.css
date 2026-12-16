@@ -38,3 +38,5 @@
 @media (max-width:600px){.talk-bubble .talk-text{font-size:25px;line-height:1.45}}
 /* 칭호 띠 글자는 장식체 */
 .chosen-title,.title-preview>strong{font-family:var(--font-ribbon)}
+/* 지갑의 베리 숫자: 밋미체 숫자(숫자 칸 규칙). 한글 '베리'는 Jua로 이어져요. 폰 HUD의 font 단축 규칙보다 앞서도록 !important. */
+html #game #hud .topbar .wallet,html #game #hud .topbar .wallet :is(b,span){font-family:var(--font-num)!important}
