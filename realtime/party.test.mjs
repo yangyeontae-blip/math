@@ -74,3 +74,11 @@ test('concurrent last-seat joins admit only four friends and mixed-grade destina
  const y=await connect(mf,'GRADE001','Two',{extra:{lobbyV1:true,grade:4}});await y.next('joined');
  assert.equal((await y.next('party')).lobby.destination,null);x.socket.close();y.socket.close();
 });
+
+test('Hall champion board without a personal rank is served from the edge cache and purged when a child is excluded',{timeout:10000},async t=>{const mf=await setup(t),post=r=>mf.dispatchFetch('https://party.test/hall',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(r)}),get=async()=>{const r=await mf.dispatchFetch('https://party.test/hall?by=level&limit=3',{headers:{Origin:origin}});assert.equal(r.headers.get('access-control-allow-origin'),origin);return r.json();};
+ const a={id:crypto.randomUUID(),nickname:'첫별',level:10,berries:1,eligible:true},b={id:crypto.randomUUID(),nickname:'둘별',level:900,berries:1,eligible:true};
+ assert.equal((await post(a)).status,200);assert.equal((await get()).entries[0].nickname,a.nickname);
+ assert.equal((await post(b)).status,200);assert.equal((await get()).entries[0].nickname,a.nickname,'cached board must not wake the plaza object');
+ const personal=await(await mf.dispatchFetch('https://party.test/hall?by=level&limit=3&me='+hallId(b.id),{headers:{Origin:origin}})).json();assert.equal(personal.entries[0].nickname,b.nickname);
+ assert.equal((await post({...a,eligible:false})).status,200);const fresh=await get();assert.equal(fresh.entries[0].nickname,b.nickname);assert.equal(fresh.entries.length,1);
+});

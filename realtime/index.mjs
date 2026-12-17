@@ -12,11 +12,23 @@ const MARKET_ROOM='berry-forest-market-street';
 import {handleTrade,closeTradesFor} from './trade.mjs';
 const ORIGINS=new Set(['https://yangyeontae-blip.github.io','https://yeontae.com','https://berry-forest-school.vercel.app','https://berry-forest.yangyeontae.workers.dev','https://berry-forest-school.yangyeontae.chatgpt.site','capacitor://localhost','ionic://localhost','https://localhost','http://localhost']);
 export function allowedPlazaOrigin(origin){return ORIGINS.has(origin)||/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(origin??'');}
+const HALL_EDGE_CACHE_S=60,HALL_CACHE_ORIGIN='https://hall-cache.berry-forest.internal/hall';
+// 개인 순위(me)가 붙은 요청은 캐시하지 않아요. by·limit만 남긴 주소를 캐시 열쇠로 써요.
+export function hallCacheKey(url){if(url.searchParams.has('me'))return null;const by=url.searchParams.get('by')==='berries'?'berries':'level',limit=url.searchParams.get('limit')??'';if(!/^[0-9]{0,4}$/.test(limit))return null;return HALL_CACHE_ORIGIN+'?by='+by+'&limit='+limit;}
+async function purgeHallCache(cache){const keys=[];for(const by of ['level','berries'])for(const limit of ['','3','50','100','200'])keys.push(HALL_CACHE_ORIGIN+'?by='+by+'&limit='+limit);await Promise.all(keys.map(k=>cache.delete(k).catch(()=>false)));}
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
-  if(url.pathname==='/hall'){const origin=request.headers.get('origin');if(!allowedPlazaOrigin(origin))return json({error:'origin'},403);const cors={'access-control-allow-origin':origin,'vary':'Origin','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'Authorization, Content-Type'};if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});const r=await env.PLAZA.get(env.PLAZA.idFromName(PLAZA_ROOM)).fetch(request);const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});}
+  if(url.pathname==='/hall'){const origin=request.headers.get('origin');if(!allowedPlazaOrigin(origin))return json({error:'origin'},403);const cors={'access-control-allow-origin':origin,'vary':'Origin','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'Authorization, Content-Type'};if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+   // 비용(2026-12-18): 첫 화면 챔피언 판(?by=level&limit=3)은 아이마다 2분 반마다 불러요. 개인 순위(me)가 없는 판은
+   // 이 데이터센터 캐시에 1분 동안 두고 광장 Durable Object를 깨우지 않아요. 제외(선생님·운영자) 보고가 오면 바로 지워요.
+   const cacheKey=request.method==='GET'?hallCacheKey(url):null,cache=globalThis.caches?.default;
+   if(cacheKey&&cache){const hit=await cache.match(cacheKey);if(hit){const headers=new Headers(hit.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(hit.body,{status:hit.status,headers});}}
+   const r=await env.PLAZA.get(env.PLAZA.idFromName(PLAZA_ROOM)).fetch(request);
+   if(cacheKey&&cache&&r.ok){const body=await r.text(),stored=new Headers(r.headers);stored.set('cache-control','public, max-age='+HALL_EDGE_CACHE_S);await cache.put(cacheKey,new Response(body,{status:r.status,headers:stored}));const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(body,{status:r.status,headers});}
+   if(request.method==='POST'&&cache&&r.ok){const body=await r.text();if(/"excluded":true/.test(body))await purgeHallCache(cache);const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(body,{status:r.status,headers});}
+   const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});}
   if(url.pathname==='/forest/connect'){if(!allowedPlazaOrigin(request.headers.get('origin')))return json({error:'origin'},403);if(request.method!=='GET'||request.headers.get('upgrade')?.toLowerCase()!=='websocket')return json({error:'websocket_required'},426);if(url.searchParams.get('v')!==String(PLAZA_VERSION))return json({error:'update_required'},409);const scene=parseForestRoom(url);if(!scene)return json({error:'forest'},400);return env.PLAZA.get(env.PLAZA.idFromName(forestRoomKey(scene))).fetch(request);}
   // 상점거리: 광장과 같은 규칙의 고정된 방 하나예요.
   if(url.pathname==='/market/connect'){if(!allowedPlazaOrigin(request.headers.get('origin')))return json({error:'origin'},403);if(request.method!=='GET'||request.headers.get('upgrade')?.toLowerCase()!=='websocket')return json({error:'websocket_required'},426);if(url.searchParams.get('v')!==String(PLAZA_VERSION))return json({error:'update_required'},409);return env.PLAZA.get(env.PLAZA.idFromName(MARKET_ROOM)).fetch(request);}

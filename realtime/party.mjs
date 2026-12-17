@@ -4,6 +4,7 @@ import {presenceIdFromHash} from '../src/forest-room.ts';
 import {DurableObject} from 'cloudflare:workers';
 import {parsePlazaProfile,PLAZA_ROOM} from '../src/plaza-protocol.ts';
 import {PARTY_SIZE,PARTY_REWARD_TTL,validPartyLesson,createPartyRun,publicPartyQuestion,answerPartyQuestion,advancePartyQuestion,partyRewards} from '../src/forest-party.ts';
+import {partyCleanupPlan} from './party-cleanup.mjs';
 import {normalizeChat} from '../src/plaza-social.ts';
 export class ForestParty extends DurableObject {
  constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.data=null;ctx.blockConcurrencyWhile(async()=>{this.data=await ctx.storage.get('party')??null;});ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));}
@@ -12,7 +13,11 @@ export class ForestParty extends DurableObject {
  error(ws,message){this.send(ws,{type:'error',message});}
  member(id){return this.data?.members.find(m=>m.id===id);}
  prune(){const now=Date.now();for(const [ws,a] of this.sockets()){const auto=this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime()??0;if(!a.memberId&&now-a.seen>5000||now-Math.max(a.seen,auto)>40000)try{ws.close(1001,'inactive');}catch{}}const live=new Set(this.sockets().map(([,a])=>a.memberId));if(this.data){this.data.members=this.data.members.filter(m=>live.has(m.id)||now-(m.offlineAt??now)<5*60000);const ids=new Set(this.data.members.map(m=>m.id));this.data.rewards=this.data.rewards.filter(r=>ids.has(r.memberId)&&r.expiresAt>now);if(!ids.has(this.data.leader))this.data.leader=this.data.members[0]?.id??null;}}
- async persist(){this.data.updated=Date.now();await this.ctx.storage.put('party',this.data);await this.ctx.storage.setAlarm(Date.now()+60000);}
+ // 비용(2026-12-18): 예전에는 저장할 때마다 1분 뒤 알람을 걸고, 알람이 또 1분 뒤 알람을 걸어서
+ // 파티 방 하나가 하루 1,440번씩(사람이 없어도 24시간 동안) 깨어났어요. 12월 청구 요청의 대부분이 이 알람이었어요.
+ // 이제는 '마지막 변화 + 24시간' 정리 알람 하나만 걸어요. 보상·초대 만료는 읽을 때 걸러서 알람이 필요 없어요.
+ async persist(){this.data.updated=Date.now();await this.ctx.storage.put('party',this.data);await this.scheduleCleanup(this.data.updated+PARTY_REWARD_TTL);}
+ async scheduleCleanup(at){if(this.alarmAt===undefined)this.alarmAt=await this.ctx.storage.getAlarm();if(this.alarmAt!==null&&this.alarmAt>Date.now())return;await this.ctx.storage.setAlarm(at);this.alarmAt=at;}
  snapshot(id){const d=this.data,online=new Set(this.sockets().map(([,s])=>s.memberId));return {type:'party',code:d.code,leader:d.leader,self:id,members:d.members.map(m=>({id:m.id,presenceId:m.presenceId,profile:m.profile,grade:m.grade,pose:m.pose,here:m.here,role:m.role,online:online.has(m.id)})),lobby:this.lobbySnapshot(),run:d.run?{id:d.run.id,config:d.run.config,completed:d.run.completed,done:d.run.done,question:d.run.done?null:publicPartyQuestion(d.run)}:null,rewards:d.rewards.filter(r=>r.memberId===id&&r.expiresAt>Date.now())};}
  broadcast(){for(const [ws,a] of this.sockets())if(a.memberId)this.send(ws,this.snapshot(a.memberId));}
 
@@ -114,5 +119,8 @@ export class ForestParty extends DurableObject {
  }
  async webSocketClose(ws){const a=ws.deserializeAttachment(),member=this.member(a?.memberId);if(member&&!this.sockets().some(([other,b])=>other!==ws&&b.memberId===member.id)){member.here=false;member.offlineAt=Date.now();if(member.id===this.data.leader){const next=this.data.members.find(x=>x.id!==member.id&&this.sockets().some(([other,b])=>other!==ws&&b.memberId===x.id));if(next)this.data.leader=next.id;}this.refreshLobby();await this.persist();this.broadcast();}}
  async webSocketError(ws){await this.webSocketClose(ws);}
- async alarm(){if(!this.data)return;this.prune();const now=Date.now();this.data.rewards=this.data.rewards.filter(r=>r.expiresAt>now);if(!this.sockets().length&&now-this.data.updated>PARTY_REWARD_TTL){await this.ctx.storage.deleteAll();this.data=null;return;}await this.ctx.storage.put('party',this.data);await this.ctx.storage.setAlarm(now+60000);}
+ async alarm(){this.alarmAt=null;if(!this.data)return;this.prune();const plan=partyCleanupPlan(Date.now(),this.data.updated,this.sockets().length);
+  if(plan.remove){await this.ctx.storage.deleteAll();this.data=null;return;}
+  // 아직 24시간이 안 됐거나 누가 접속해 있으면 다음 정리 시각에 한 번만 다시 봐요. 저장(행 쓰기)은 하지 않아요.
+  await this.scheduleCleanup(plan.at);}
 }
