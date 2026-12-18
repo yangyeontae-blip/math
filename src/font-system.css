@@ -2,7 +2,7 @@
    역할별로 섞어 쓰되 한 화면에는 3종(제목·본문·버튼 또는 대사)을 넘기지 않아요.
    모두 SIL OFL 또는 웹 삽입이 허용된 글꼴이고 자체 호스팅(/fonts/forest, /fonts/fairy)해요. 외부 요청 없음. */
 @font-face{font-family:'Berry Body';src:url('/fonts/forest/gowun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Berry Pen';src:url('/fonts/fairy/Ownglyph_ParkDaHyun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Berry Pen';src:url('/fonts/fairy/Ownglyph_ParkDaHyun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap;size-adjust:122%}
 @font-face{font-family:'Berry Ribbon';src:url('/fonts/fairy/HakgyoansimNadeuri-B.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 :root,html,html[data-phone-hud],html[data-phone-hud] #game{
   /* 로고·큰 제목·포스터 제목: 굵고 장난스러운 디스플레이 */
@@ -61,3 +61,7 @@ body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px)
 body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 100px);font-size:15px;padding:6px 14px 6px 10px}
 @media(max-width:900px){#game #hud .brand-mini{font-size:18px!important;padding:7px 18px!important}body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 84px);font-size:14px}}
 @media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}
+
+/* 12/18 선생님: 명예의 전당·운영자 소식 글자가 작음 → 본문 최소 크기를 올림 */
+.hall-sheet,.hall-sheet p,.hall-sheet li,.hall-sheet td,.hall-sheet span,#modal.notice-modal .notice-list,#modal.notice-modal .notice-list p,#modal.notice-modal .notice-list li,#modal.notice-modal .notice-list span{font-size:max(1em,16px)}
+#game .entity-label:not(.monster-label){font-size:16px}

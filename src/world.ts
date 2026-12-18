@@ -781,7 +781,7 @@ export class World {
     };
     paint();
     const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
-    const material=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,toneMapped:false,fog:false,depthTest:!foreground,depthWrite:!foreground});const geometry=new T.PlaneGeometry(width,width*288/1024);
+    const material=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,toneMapped:false,fog:false,depthTest:!foreground,depthWrite:!foreground});const SIGN_BOOST=1.3; /* 12/18 선생님: 표지판 글씨가 작음 */ const geometry=new T.PlaneGeometry(width*SIGN_BOOST,width*SIGN_BOOST*288/1024);
     const plaque=new T.Mesh(geometry,material);plaque.position.set(x,y,z);plaque.renderOrder=foreground?20:0;plaque.userData.sign=true;plaque.name=`표지판: ${text}`;parent.add(plaque);this.signResources.push({texture,material,geometry});
     // Orthographic camera-facing boards stay legible when the portal gently turns.
     const parentRotation=new T.Quaternion();
@@ -829,7 +829,7 @@ export class World {
     const exit=(id:string,name:string,x:number,z:number,color:number,crown?:'hunting'|'market')=>{const g=this.gate(color);if(crown)gateCrown(g,crown);this.addEntity(id,name,x,z,g);this.sign(g,name.split(' · ')[0],0,crown==='hunting'?6.35:crown==='market'?5.95:4.8,0,6);};
     const gateway=this.astralGateway=worldTwoGateway();this.addEntity('world2Gate','별너머 군도 · 세계 2',WORLD_TWO_GATE.x,WORLD_TWO_GATE.z,gateway);this.sign(gateway,'별너머 군도',0,4.15,0,5.4,'#585282',true);const approachStart={x:15,z:-2},dx=WORLD_TWO_GATE.x-approachStart.x,dz=WORLD_TWO_GATE.z-approachStart.z;const skyPath=box(this.scene,theme.path,(approachStart.x+WORLD_TWO_GATE.x)/2,.035,(approachStart.z+WORLD_TWO_GATE.z)/2,2.8,.07,Math.hypot(dx,dz));skyPath.rotation.y=Math.atan2(dx,dz);skyPath.name='world2-fitted-approach';
     exit('huntingGate','가시덩굴숲 · 왼쪽 위 사냥터',PLAZA_COMBAT_GATES.hunting.x,PLAZA_COMBAT_GATES.hunting.z,0x6d9563,'hunting');
-    exit('shopStreet','상점거리 · 왼쪽 아래 길',PLAZA_COMBAT_GATES.market.x,PLAZA_COMBAT_GATES.market.z,0xd69aa9,'market');const mathGate=mathForestGateway();this.addEntity('journey','수학숲으로 모험하기 · 아래쪽 메인 입구',0,16,mathGate);this.sign(mathGate,'수학숲으로 모험하기',0,6.3,0,7.8,'#235c3d',true);this.sign(mathGate,'정답마다 베리·경험치 듬뿍!',0,4.35,0,5.4,'#6c552c',true);
+    exit('shopStreet','상점거리 · 왼쪽 아래 길',PLAZA_COMBAT_GATES.market.x,PLAZA_COMBAT_GATES.market.z,0xd69aa9,'market');const mathGate=mathForestGateway();this.addEntity('journey','수학숲으로 모험하기 · 아래쪽 메인 입구',0,16,mathGate);this.sign(mathGate,'수학숲으로 모험하기',0,6.5,0,7.8,'#235c3d',true);this.sign(mathGate,'정답마다 베리·경험치 듬뿍!',0,3.55,0,5.4,'#6c552c',true);
     for(const [x,z]of [[-17,-13],[-12,-15],[11,-15],[17,-13],[-19,14],[18,16],[-23,-5],[23,-6]])this.tree(x,z,1.05,false,theme.foliage);
     stageTrees(0).forEach(({x,z},id)=>{const at=villageTreeSpot(id,x,z);this.addChoppableTree(id,at.x,at.z,1,false,theme.foliage);});
     // Keep the earned story pond and bridge exactly where earlier saves expect them.

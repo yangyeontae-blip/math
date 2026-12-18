@@ -722,7 +722,7 @@
     "src/finance-woodland.css": "4dd9d995969c9c8eb4a96979fca5ba3f2bca9a4e98dc68a8cf40d9d2f85c3c7b",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
-    "src/world.ts": "8528d82e632af732fc4a6a7496cf30218c20d374497123964ed33f6dbe247a5b",
+    "src/world.ts": "03275ccd452b564e68bccbf6fc096345219600032772580238f6efc79e9af278",
     "src/vfx/pixel-burst.ts": "8e9e864578284554aa0ca96c23f191f2229412d97c7604b77814eb37b9fcf640",
     "src/vfx/pixelfx/sheets.ts": "15300db991d34bd08091d79a56031089aef3187b536fbed18035adfb3da185f1",
     "public/art/vfx/hit-pop.png": "c06c299cdf9fba3c410fc1e47a6905b6dc92f6d2554246fd4c826fd20a5f2f00",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "12bff22cdbb80bf3c5932903595dc7aa7e3995cead89d0b08d5cd2de8a2c2b98"
+  "generation": "1021ed36c8ff7e38cbeb44b85e8472cbfce7bb8d57061d0c857db51c786ba3f3"
 }
