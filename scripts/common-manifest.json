@@ -81,7 +81,7 @@
     "tests/home-exit.test.ts": "55615d3f051ce152b5d39ebd346777997051e6fa71344602999a10962db4efc3",
     "src/hunting.ts": "e8ae89cc6bd487444890a2ced1596a19e2821a751a753115505674479d571062",
     "src/hunting-world.ts": "af75c4d97d15ed6bca275f63c67b4cbf83d697b5d80308e12d8e13e7d3ba1a52",
-    "src/career-controller.ts": "c03a9205741c8e647f735b84276d2b1c7611ef61d7e3ec5867bab05ce906dc52",
+    "src/career-controller.ts": "7743c382d4a5ba5ee5369d801cb081313a00cb9c4222b971d966f073b976010c",
     "src/career-ui.ts": "6d6bd3041a7e2f3148b5f5266873acac588d3fc4078eaf9283c1f8df75903d0d",
     "src/career.css": "ef52078691b3e959a40c212fe9548f507c225da727b7dceb13bd8c1447642873",
     "src/village-layout.ts": "cafece125c4859adc7781189e59133ebc825725ddcb1831410a089c8594b25dd",
@@ -119,7 +119,7 @@
     "e2e/plaza.spec.mjs": "2154a412d75497b17c37f4b719e301229de1cbf17ce05128dc1af33148c05bf2",
     "e2e/plaza-server.mjs": "cd016309ab2ef4b00c50c706f47a120efd73e6ad09e25646404a2aeb90f5d16b",
     "scripts/build-plaza.mjs": "cd9262c9c77bdb2ed4bb6589c14f3d211405f5b8f9a37b815832200d7c15538d",
-    "realtime/index.mjs": "e21c98453befd82c4e8c4cdea9e546c26afae8f24fa188736b2e90eb5a09ca45",
+    "realtime/index.mjs": "7805d98d059ac9c45585386ba12a3b556644122313ad7195211cdd2fed0ca01b",
     "realtime/wrangler.jsonc": "0adbae14e1e83fa46a0235c034910f28a9b42bca7dcd377d62a852a2a860e78f",
     "realtime/plaza.test.mjs": "bb01ba7448ed03587ceb4881b35dd273dd720318b541bcc3c43a7b72154b5c53",
     "src/world-two-planet.ts": "2f44ac834f4b218ad9a7b053ce6944f2e42ba85d88f05e67bc73223acc609685",
@@ -176,13 +176,13 @@
     "tests/forest-party.test.ts": "7ba4b0075564ff725e865fc9ba8c10e87dbd9363cedce4b1bd618b8b17fea8ae",
     "e2e/forest-party.spec.mjs": "5b597f24c0c930eb369832d1adb411358d62e7466486504c897d8d1a1259b89c",
     "src/forest-room.ts": "cf039d8ec262ef5a25c56f1dab49272803af9fc70b3b8d1e0505971b295d8e66",
-    "src/hall.ts": "2810b0a89f2cab9046691eaba9f4c8bb8514194c499a0cbe1a50a57eba0dfa51",
+    "src/hall.ts": "c8fd3220ac2fffc8125f8339eb62cb3c6526200b597116a73b8a165a950ab0a7",
     "src/hall.css": "0ab566323258b867e12a63fccb02140ddfc45218818aaed01f795ed023b36c20",
-    "src/hall-controller.ts": "08653868c38355a95091e637fd00bd8a16b2f073e38e02c05dfbff77f4ffbdb0",
+    "src/hall-controller.ts": "19ea5e92d98335ca77e828fb48f9f258f4ae976369e751bc28bf51b23f61ec71",
     "tests/hall.test.mjs": "cebc0f46cff72405af061d63eacd8771f2d669cf9c07eff71f0812fb60fec8a7",
     "tests/hall-anticheat.test.mjs": "124ebd92e08c93e60c6354c5462a83316244fafd3a4ceca26ae35a9ccbb58fbe",
     "e2e/hall.spec.mjs": "55b7efa6fd234fc419a8d9bf1d8f244c135ffa0c4aa9e9cc59c378e277f53a48",
-    "realtime/hall.mjs": "b0af4c5af15e02ea19a4521235d276869f04a9ac2f79111bbb02d05b24961ffa",
+    "realtime/hall.mjs": "38117b63f613dd75326384e148f4da60f5f6fc8134e317cc6ffbec8235e5e0c2",
     "realtime/party.mjs": "63fa5069fd4a56dc3a80ba0fea3b5359e7e85f8789f3a8ba40a3d4ae7d3d3469",
     "realtime/party.test.mjs": "bd8db87b885c4598bb7cdcf3d17996e829ada3f9db582d5397c045c74ee35caf",
     "tests/mail-feedback.test.ts": "beba37eb1192dbee56f56362aa14d87b1f2eb5b065b87d35c8249504bdb0e179",
@@ -732,7 +732,10 @@
     "src/remaster/spell-shapes.ts": "9b04525ad3554ba210e09ebdb13347d42bffdbf1e067227bc2b9bf6e0b3a3bea",
     "tests/spell-shapes.test.ts": "017af948c7389494f545033296d1f67b08259f271879dcfacc9f8252ae0aaef2",
     "realtime/party-cleanup.mjs": "579a5fc6446b33a4ca580fa7ec7c21a62bf171d371bfdb2a77b0c2656afaf915",
-    "tests/party-cleanup-cost.test.ts": "2de593da50cac41dd8164353e8b8f9bbfbec36ff60e47401418f37575518c4f7"
+    "tests/party-cleanup-cost.test.ts": "2de593da50cac41dd8164353e8b8f9bbfbec36ff60e47401418f37575518c4f7",
+    "src/answer-receipts.ts": "6338b49c3d8d7a00a445a1561fd18a2e89915c2eb0dc35c104205c67f2219147",
+    "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
+    "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "862fb9e3d88c68c37d9ebef613d2e45c532c08b36f86a12d1058b09c49c3dd8b"
+  "generation": "37d0b6349cd47c372ac4dc021a8ffd658c48d24bcd758e00bba648f74a7c6d9c"
 }

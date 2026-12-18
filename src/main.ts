@@ -153,7 +153,8 @@ import { mountPhoneHud } from './phone-hud';
 import { checkForestGraphics, readChoices, rememberChoices } from './start-session';
 import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
-import { burningBerryMultiplier } from './burning';
+import { burningBerryMultiplier, burningNow } from './burning';
+import { recordReceipt, receiptBatch, settleReceipts, battleReceipt, type ReceiptItem } from './answer-receipts';
 import { mountBurningBanner, burningX2Html, burningX2Text, burningStartLine, burningHelpHtml } from './burning-banner';
 
 const CLIENT_BUILD = '2026-12-03.feedback-fixes.1';
@@ -444,7 +445,9 @@ const storyPanel = document.createElement('section'); storyPanel.id = 'story-act
 storyPanel.setAttribute('aria-label', '숲속 수학 놀이'); root.append(storyPanel);
 let world: World, AvatarPreviewRuntime: typeof AvatarPreview;
 const champion=mountChampion({active:()=>!!world?.active,update:(entries,cached)=>world?.setChampionRanks(entries,cached)});
-const hall=mountHall({seal:profileId=>sealReport(localStorage,STORAGE,profileId),state:()=>state,active:()=>!!world?.active,operator:()=>plaza.operatorActive(),token:()=>plaza.operatorToken(),open:openModal,close:closeModal,onLevelBoard:value=>{champion.accept(value);}});
+// 정답 영수증(2026-12-18): 보상을 준 정답·처치만 따로 된 키에 적어 명예의 전당 보고에 실어요. 저장 파일·보상은 그대로예요.
+function receipt(item:ReceiptItem){if(state)recordReceipt(localStorage,state.profileId,item);}
+const hall=mountHall({seal:profileId=>sealReport(localStorage,STORAGE,profileId),receipts:profileId=>receiptBatch(localStorage,profileId),settleReceipts:(profileId,reply)=>settleReceipts(localStorage,profileId,reply),state:()=>state,active:()=>!!world?.active,operator:()=>plaza.operatorActive(),token:()=>plaza.operatorToken(),open:openModal,close:closeModal,onLevelBoard:value=>{champion.accept(value);}});
 const display=mountDisplayControls($('#hud'),()=>world);
 // 광장·상점거리 거래 창. 보내기는 광장 연결을 통해요.
 const tradeDialog=mountTradeDialog({paused:()=>world?.paused??true,setPaused:paused=>{world?.setPaused(paused);world?.clearInput();},keepPaused:()=>!state||sessionExpired||!!document.querySelector('dialog[open]')||bubbleOpen(),cancel:()=>tradeDesk.dismiss()});
@@ -1567,7 +1570,7 @@ async function submitCurriculumAnswer(value: string) {
   const input = document.querySelector<HTMLInputElement>('#curriculum-answer'); if (input) input.disabled = true;
   const numberEntry = document.querySelector<HTMLElement>('.curriculum-number');
   if (numberEntry) numberEntry.hidden = true;
-  const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state,12,Date.now(),q.unit):{xp:0,levels:0,berries:0};refresh();
+  const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state,12,Date.now(),q.unit):{xp:0,levels:0,berries:0};if(mathReward.xp)receipt({k:'u',u:q.unit,t:Math.floor(burningNow())});refresh();
   $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry'):'');
   const result = $('#curriculum-result'); result.hidden = false;
   result.innerHTML = `<div class="curriculum-explanation"><strong>🌟 이렇게 생각해요</strong><p>${mathTextHtml(q.explanation)}</p></div><button id="curriculum-next" class="primary wide">${run.story ? '이야기 의뢰로 돌아가기 ✉️' : run.index + 1 < run.total ? '다음 문제 →' : run.review ? '복습 마치기' : run.graduation ? '졸업 모험 마치기 🎓' : '임무 완료하기 ✨'}</button>`;
@@ -1840,7 +1843,7 @@ function submitAnswer() {
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   if(b.encounter.arena)career.recordMathAnswer('arena');else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
-  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
+  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);if(growth.xp)receipt(battleReceipt(b.encounter.question,submitted,Math.floor(burningNow())));toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
   if (!b.encounter.arena && !['multiplicationGate', 'expGate'].includes(b.kind) && b.round < (b.goalRounds ?? 1)) {
     audio.play('correct'); world.celebrate(); persist();
@@ -1864,6 +1867,7 @@ function submitAnswer() {
   } else {
     const rewardEligible = !battleRewardReason(state, b.encounter.question, !!b.hintUsed, b.practice?.operation === b.encounter.question.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined);
     b.result = b.encounter.arena ? grantReward(state, b.encounter.monster, true, Date.now(), rewardEligible) : (finishHunt(state, Number(b.id.slice(7)), rewardEligible) ?? rematchHunt(state, Number(b.id.slice(7)), rewardEligible));
+    if (b.result && (b.result.xp > 0 || b.result.berries > 0)) receipt({ k: 'm', m: b.encounter.monster, s: b.encounter.arena ? 0 : journeyFor(state).stage, a: b.encounter.arena ? 1 : 0, t: Math.floor(burningNow()) });
   }
   if (!b.result) return;
   b.score += b.result.score;

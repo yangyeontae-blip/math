@@ -1,9 +1,9 @@
 import {isBlockedNickname} from './nickname';import {sha256Hex} from './sha256';
-import type {ChampionAppearance} from './champion';
+import type {ChampionAppearance} from './champion';import type {ReceiptBatch} from './answer-receipts';
 export type HallMetric='level'|'berries';
 /** seal: 이 기기 저장의 무결성 표시 결과('edited'는 게임 밖에서 크게 바뀐 흔적). 옛 서버는 무시해요. */
 export type HallSeal='ok'|'edited'|'unsealed';
-export type HallReport={id:string;nickname:string;level:number;berries:number;eligible:boolean;appearance?:ChampionAppearance;seal?:HallSeal};
+export type HallReport={id:string;nickname:string;level:number;berries:number;eligible:boolean;appearance?:ChampionAppearance;seal?:HallSeal;receipts?:ReceiptBatch};
 export type HallEntry={nickname:string;level:number;berries:number;rank:number;updatedAt:number;appearance?:ChampionAppearance};
 export type HallBoard={metric:HallMetric;entries:HallEntry[];mine:HallEntry|null;updatedAt:number};
 export const hallId=(id:string)=>sha256Hex('berry-hall:'+id);
@@ -13,6 +13,8 @@ export const HALL_BOARD_SIZE=200;
 export function hallResponseLimit(raw:string|null):number|null{if(raw===null)return 50;if(!/^[1-9][0-9]*$/.test(raw))return null;const n=Number(raw);return Number.isSafeInteger(n)&&n<=HALL_BOARD_SIZE?n:null;}
 /** 내 기록이 목록에 없을 때 아이가 이유를 알 수 있게 알려 줘요. */
 export type HallReportProblem=''|'network'|'invalid'|'full'|'held';
+/** 게임 속 레벨·베리가 서버 천장보다 높아 순위에는 천장만큼만 올라갔을 때 아이에게 보이는 말(꾸짖지 않아요, 선생님 승인 2026-12-18). */
+export const HALL_CEILING_NOTICE='순위에는 숲에서 실제로 푼 문제만큼 올라가요.';
 export function hallMissingReason(nickname:string,excluded:boolean,problem:HallReportProblem=''):string{
  if(excluded)return '선생님 모드(교사용 코드)를 쓴 캐릭터와 운영자는 순위에서 제외돼요.';
  if(problem==='invalid'||isBlockedNickname(nickname))return '지금 닉네임은 명예의 전당에 올릴 수 없어요. 상점거리의 비밀상인에게 닉네임을 바꾸면 올라가요.';
