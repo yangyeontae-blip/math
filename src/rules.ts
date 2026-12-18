@@ -851,8 +851,7 @@ export function applyTeacherCode(s: Save, code: string, teacherHash = TEACHER_CO
     s.level = 1000; s.xp = 0; s.berries = 10_000_000;
     return '하이퍼리얼 모드! 1,000레벨과 1,000만 베리, 모든 아이템과 스테이지가 열렸어요.';
   }
-  // 선생님 결정(2026-12-18): 누구나 쓰던 공개 코드(levelup·showmethemoney·greedisgood·star·level숫자·yeontae숫자)는 저장 파일 조작과 명예의 전당 도배의 길이 되어 모두 없앴어요. 남은 코드는 teacher·hyperreal·yeontae0115뿐이에요.
-  if (code === 'yeontae0115') return unlockTeacherMode(s);
+  // 선생님 결정(2026-12-18): 누구나 쓰던 공개 코드(levelup·showmethemoney·greedisgood·star·level숫자·yeontae숫자)는 저장 파일 조작과 명예의 전당 도배의 길이 되어 모두 없앴어요. 남은 암호코드는 teacher·hyperreal뿐이에요(운영자 기능 키 yeontae0115는 광장 서버가 따로 확인해요).
   if (sha256Hex(code) !== teacherHash) throw new Error('암호코드가 맞지 않아요.');
   return unlockTeacherMode(s);
 }

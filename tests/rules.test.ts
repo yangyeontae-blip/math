@@ -159,11 +159,11 @@ test('pet and beauty purchases stay safe', () => {
   const beforeHair = s.berries; buyLook(s, 'hairstyle', 1); assert.equal(s.berries, beforeHair - HAIRSTYLES[1].price); assert.equal(s.hairstyle, 1); buyLook(s, 'hairstyle', 0); assert.equal(s.hairstyle, 0);
   assert.throws(() => applyTeacherCode(s, 'SHOWMETHEMONEY')); assert.equal(RIDES.length, 30); assert.equal(PETS.length, 32);
 });
-test('removed public codes are rejected without changing the save; only teacher, hyperreal and yeontae0115 remain (teacher decision 2026-12-18)', () => {
+test('removed public codes are rejected without changing the save; only teacher and hyperreal remain (the operator key is checked by the plaza server) (teacher decision 2026-12-18)', () => {
   const s = newSave('코드', 0), before = structuredClone(s);
   for (const word of ['levelup', 'levelup37', 'showmethemoney', 'showmethemoney12345', 'greedisgood', 'star', 'level37', 'yeontae12345', 'yeontae']) assert.throws(() => applyTeacherCode(s, word), /암호코드/);
   assert.deepEqual(s, before);
-  const t = newSave('선생님', 0); applyTeacherCode(t, 'yeontae0115'); assert.equal(t.teacherMode, true);
+
   const h = newSave('하이퍼', 0); applyTeacherCode(h, 'hyperreal'); assert.equal(h.teacherMode, true); assert.equal(h.level, 1000);
 });
 test('Junwoo potions last for their exact time and never overspend', () => {
