@@ -1,4 +1,5 @@
 import {claimIntro, classic, readLook, quietBackground, type Look} from './look';
+import {maybePlayIntro, playIntro, mountIntroReplay, setIntroParticleScale} from './intro-cinematic';
 import './watercolor.css';
 import {showBank} from './bank-view';
 import {showCalendar} from './calendar-view';
@@ -2284,6 +2285,7 @@ function openSettings() {
   const background=$<HTMLSelectElement>('#berry-look');
   background.value=readLook();
   background.onchange=()=>world.setBackground(background.value as Look);
+  mountIntroReplay($('#modal-content'), () => { closeModal(); setIntroParticleScale(state?.settings.lowQuality ? .4 : 1); playIntro({ replay: true }); });
   for (const [id, key] of [['music', 'music'], ['sound', 'sound'], ['quality', 'lowQuality']] as const) {
     $<HTMLInputElement>(`#${id}-toggle`).onchange = e => {
       const checked = (e.target as HTMLInputElement).checked;
@@ -2409,6 +2411,8 @@ if (context?.registerTool) {
 }
 window.addEventListener('pagehide', () => lifecycle.abort(), { once: true });
 showStart();
+// 처음 접속(저장된 모험 없음 + 본 기록 없음)이면 시네마틱 오프닝을 시작 화면 위에 한 번 띄운다. 시험(webdriver)에서는 ?intro=1 일 때만.
+setIntroParticleScale(saved?.settings.lowQuality ? .4 : 1); maybePlayIntro(!!saved, storageError);
 
 function openTrailLamp(lamp: number) {
   if (!state || !trailHere(state) || !Number.isInteger(lamp) || lamp < 0 || lamp > 2) return;
