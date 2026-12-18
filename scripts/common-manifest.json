@@ -110,7 +110,7 @@
     "src/world-two-ui.ts": "27e6de9182eef4f8356a3584e6f12e7093fb035805e54ba94b68373da3014683",
     "src/world-two-models.ts": "1556cdc00a679e8e4565fb1f351db4037f00be9c0084544e1d7a69bea282e5cf",
     "tests/world-two.test.ts": "f0eacb73776649a840e04524836e0c36a636f396fd16a96b55e689e7b67adef1",
-    "e2e/world-two.spec.mjs": "e34929a8d716f2853d387ee0c732d739a18ac9b26047af45472673e474798183",
+    "e2e/world-two.spec.mjs": "a13a9562baad759c8d697e6d1d38ff5fba27d6099df58451f4d7f56dff683aef",
     "src/plaza-protocol.ts": "92e7af0b191239dda4303a2206625d700deeaa88a76694655f9ea691b8b616f8",
     "src/plaza-identity.ts": "15eed9eb320cb8c8e25f5e46160dbbb98da8b70a92cbb04b7e5b9e870f65f17f",
     "src/plaza-client.ts": "eabc7197528cd17b0fc5e3b438adee0636f567cabc93d093a5522de48c230ec8",
@@ -119,7 +119,7 @@
     "src/plaza-endpoint.ts": "8209e54c95cbd78b65a44eefd6bfd658759567b7d8af6af4a2e87a102249e790",
     "src/plaza.css": "23e4a2e29f14b78a883eca45cf23ee08a71ff6dacfefbd0e86a3ca3e9cf43b17",
     "tests/plaza.test.ts": "9eb1516f2d57b0ef0ce4e5ed7a873193b5bc80cd9f94781bda5b8b3888597995",
-    "e2e/plaza.spec.mjs": "2154a412d75497b17c37f4b719e301229de1cbf17ce05128dc1af33148c05bf2",
+    "e2e/plaza.spec.mjs": "c7e72073abcbb91b88de589189a86214edb2e79c39775cd5d5efa2e7b7d55b5e",
     "e2e/plaza-server.mjs": "cd016309ab2ef4b00c50c706f47a120efd73e6ad09e25646404a2aeb90f5d16b",
     "scripts/build-plaza.mjs": "cd9262c9c77bdb2ed4bb6589c14f3d211405f5b8f9a37b815832200d7c15538d",
     "realtime/index.mjs": "7805d98d059ac9c45585386ba12a3b556644122313ad7195211cdd2fed0ca01b",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "7e408b4fc7e2f614d017cc44f78f2a1b10b7b7f994f5dfbd4c19c635788e897a"
+  "generation": "3aae6ada385501c8f01c38db1ee7ee3914779a33aba1c7e44ea10d2d87d8669b"
 }
