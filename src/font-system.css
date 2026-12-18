@@ -65,3 +65,8 @@ body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px)
 /* 12/18 선생님: 명예의 전당·운영자 소식 글자가 작음 → 본문 최소 크기를 올림 */
 .hall-sheet,.hall-sheet p,.hall-sheet li,.hall-sheet td,.hall-sheet span,#modal.notice-modal .notice-list,#modal.notice-modal .notice-list p,#modal.notice-modal .notice-list li,#modal.notice-modal .notice-list span{font-size:max(1em,16px)}
 #game .entity-label:not(.monster-label){font-size:16px}
+
+/* 12/18 낚시 창 위쪽 탭: 글자가 옆 탭 아이콘에 가려지지 않게 아이콘 위·글자 아래로 쌓음 */
+.fishing-paper .fishing-tabs .sb-chip{flex-direction:column;gap:2px;white-space:normal;line-height:1.15;text-align:center;min-height:62px;justify-content:center;overflow:hidden}
+.fishing-paper .fishing-tabs .sb-chip img{width:22px;height:22px;flex:none}
+@media(min-width:700px){.fishing-paper .fishing-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.fishing-paper .fishing-tabs .sb-chip{padding:6px 10px}}
