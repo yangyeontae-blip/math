@@ -42,13 +42,14 @@ export function villageMonsterSpot(id: number, x: number, z: number): { x: numbe
   return { x, z };
 }
 
-/** 2026-11-21 물약 공방: 왼쪽 앞 빈터(가로등·꽃밭·벤치·무기점과 떨어진 곳). 문은 카메라 쪽(+z)을 봐요. */
-export const POTION_WORKSHOP_SPOT={x:-14.5,z:8.2,radius:2.8,keeper:{x:-14.5,z:12.4}} as const;
 /** Building centres. Merchants stand 3.1 units in front of their own door. */
 export const MARKET_SCALE=1.3, MARKET_RADIUS=2.8, MARKET_DOOR_OFFSET=4.2;
+/** 2026-12-18 선생님 지시로 수산물 가게와 자리를 바꿨어요: 물약 공방은 뒷줄 오른쪽 가게 자리, 문은 카메라 쪽(+z)을 봐요. */
+export const POTION_WORKSHOP_SPOT={x:12,z:-13,radius:MARKET_RADIUS,keeper:{x:12,z:-13+MARKET_DOOR_OFFSET}} as const;
+/** id 'potion'(kind 5)은 옛 이름 그대로 수산물 가게예요. 2026-12-18부터 물약 공방이 있던 왼쪽 앞 빈터에 서요. */
 export const MARKET_SHOPS = [
  {id:'weapon',x:-12,z:-2.8,kind:0}, {id:'outfit',x:0,z:-2.8,kind:1}, {id:'pet',x:12,z:-2.8,kind:2},
- {id:'ride',x:-12,z:-13,kind:3}, {id:'beauty',x:0,z:-13,kind:4}, {id:'potion',x:12,z:-13,kind:5},
+ {id:'ride',x:-12,z:-13,kind:3}, {id:'beauty',x:0,z:-13,kind:4}, {id:'potion',x:-14.5,z:8.2,kind:5},
 ] as const;
 
 /** Finance houses: enclosing wall colliders, with clerks and approaches in the entrance lane. */

@@ -3,7 +3,7 @@ import { classic, winterSky, tile } from './watercolor';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seasonalParticleAt } from './storybook-art';
-import { MARKET_SCALE, MARKET_SHOPS, POSTBOX_SPOT, VILLAGE_SPOTS } from './village-layout';
+import { MARKET_SCALE, MARKET_SHOPS, POSTBOX_SPOT, POTION_WORKSHOP_SPOT, VILLAGE_SPOTS } from './village-layout';
 
 /** 크리스마스 트리와 간판 자리: 모험학교 왼쪽(화단·가로등과 겹치지 않는 곳), 간판은 트리 앞 광장 쪽. */
 export const TREE_SPOT = { x: -8.5, z: -11 } as const;
@@ -195,7 +195,7 @@ export class ChristmasOverlay {
     }
     if (options.market) {
       for (const shop of MARKET_SHOPS) wreath3d(shop.x, 1.35, shop.z + 1.95 * MARKET_SCALE, .95);
-      wreath3d(-14.5, 1.8, 11.75, 1.15);
+      wreath3d(POTION_WORKSHOP_SPOT.x, 1.35, POTION_WORKSHOP_SPOT.z + 1.95 * MARKET_SCALE, .95);
     } else {
       // 2026-11-27 우체통·기부함·공지판이 모인 곳은 번잡해서, 선생님 제안대로 모험학교 왼쪽으로 옮겼어요.
       tree3d(TREE_SPOT.x, TREE_SPOT.z, 1.9);

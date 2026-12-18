@@ -290,46 +290,90 @@ export function mathForestGateway(){const g=new T.Group();g.name='math-forest-ma
  const glowMaterial=mathGatewayGlow;const veil=new T.Mesh(new T.CircleGeometry(2.15,40),glowMaterial);veil.position.set(0,2.35,-.08);g.add(veil);const halo=piece(g,0xffe6a5,new T.RingGeometry(2.12,2.18,48),0,2.35,.12);for(let i=0;i<8;i++){const angle=i*Math.PI/4,twinkle=piece(g,0xffe7a5,new T.OctahedronGeometry(.1),Math.cos(angle)*1.75,2.35+Math.sin(angle)*1.75,.2);twinkle.scale.y=1.6;}
  const trail=piece(g,0xa5c99a,new T.CircleGeometry(1.7,40),0,.2,0);trail.rotation.x=-Math.PI/2;trail.scale.y=.6;return g;}
 
-/** 2026-11-21 물약 공방: 돌 기초·반목조 벽·이끼 지붕·가마솥(Codex 시안 색). 문은 +z 쪽이에요. */
+/** 상점거리 건물 공통 뼈대(2026-12-18): 다른 가게와 같은 받침 4.6×4.2 · 벽 높이 2.8 · 지붕 3.1 · 앞문 z 1.77. 모두 +z 쪽이 정면이에요. */
+const SHOP_WOOD=0x886348,SHOP_CREAM=0xf7e7c8;
+function shopRoof(g:T.Object3D,color:number){for(const side of [-1,1]){const half=block(g,color,0,3.1,side*.95,4.7,.22,2.2);half.rotation.x=side*.35;}block(g,SHOP_WOOD,0,3.48,0,4.8,.14,.15);}
+function shopDoor(g:T.Object3D,x=0){block(g,SHOP_WOOD,x,1.02,1.77,.9,1.95,.13);orb(g,SHOP_WOOD,x,2,1.77,.45,1).scale.z=.29;orb(g,0xf2ce78,x+.28,1,1.88,.07);block(g,0xd9c7a1,x,.16,2.1,1.6,.24,.7);}
+/** 작은 유리병: 몸통·목·코르크. 공방 창가와 선반에 같이 써요. */
+function vial(g:T.Object3D,color:number,x:number,y:number,z:number,s=1){orb(g,color,x,y,z,.1*s,1.15);post(g,0xe8f3ef,x,y+.14*s,z,.035*s,.09*s);post(g,0xb08a62,x,y+.2*s,z,.04*s,.05*s);}
+
+/** 2026-12-18 물약 공방 다시 만들기: 돌 기초·반목조 벽·이끼 지붕, 유리병 진열창, 처마 밑 약초, 굴뚝의 민트빛 김, 바깥 가마솥. 문은 +z 쪽이에요. */
 export function potionWorkshopModel(){
- const g=new T.Group(),stone=0xa69f8c,beam=0x654b3e,plaster=0xf4ebdd,slate=0x71858e,moss=0x91a77a,copper=0xc98862,mint=0x8fd6be,gold=0xf3d58b;
- block(g,VILLAGE_ART.edge,0,.15,0,4.9,.3,4.3);
- block(g,stone,0,.62,0,4,.9,3.4);
- block(g,plaster,0,1.9,0,3.9,1.75,3.3);
- // 앞면 반목조: 세로 기둥, 가로 띠, 사선 버팀대.
- for(const x of [-1.9,-.45,1.9])block(g,beam,x,1.9,1.68,.16,1.8,.1);
- for(const y of [1.07,2.72])block(g,beam,0,y,1.68,3.95,.14,.1);
- for(const side of [-1,1]){const brace=block(g,beam,side*1.2,1.95,1.7,.12,1.45,.08);brace.rotation.z=side*.55;}
- // 옆면 반목조: 모서리 기둥과 가로 띠, 가운데 기둥.
- for(const x of [-1.96,1.96]){for(const z of [-1.62,0,1.62])block(g,beam,x,1.9,z,.1,1.8,.16);for(const y of [1.07,2.72])block(g,beam,x,y,0,.1,.14,3.32);}
- // 가파른 슬레이트 지붕과 이끼, 앞쪽 박공.
- for(const side of [-1,1]){const half=block(g,slate,0,3.55,side*1.05,4.5,.22,2.55);half.rotation.x=side*.72;}
- block(g,beam,0,4.36,0,4.6,.16,.18);
- // 앞뒤 박공: 세운 삼각기둥(밑변은 벽 위, 꼭짓점은 용마루 아래).
- const tri=new T.Shape();tri.moveTo(-1.66,0);tri.lineTo(1.66,0);tri.lineTo(0,1.55);tri.closePath();
- const gableGeo=new T.ExtrudeGeometry(tri,{depth:.12,bevelEnabled:false});gableGeo.translate(0,0,-.06);
- for(const side of [-1,1]){const gable=piece(g,plaster,gableGeo,side*1.9,2.77,0);gable.rotation.y=Math.PI/2;block(g,beam,side*1.97,3.25,0,.06,.95,.12);}
- for(const [x,z] of [[-1.4,.7],[.9,1.2],[1.6,-.5],[-.3,-1.1],[.2,.2]])orb(g,moss,x,3.75+Math.abs(z)*-.25,z,.32,.35);
- // 굴뚝과 민트빛 김.
- block(g,stone,-1.35,3.7,-.75,.72,2.4,.72);block(g,0x8f8878,-1.35,4.95,-.75,.86,.16,.86);
- for(const [i,y] of [4.0,5.5,5.95,6.4].entries())if(i)orb(g,mint,-1.35+i*.12,y,-.75,.26-i*.03,.8);
- // 둥근 나무문, 등불 두 개.
- block(g,stone,-.45,1.2,1.72,1.15,1.95,.12);block(g,beam,-.45,1.15,1.8,.82,1.7,.1);orb(g,beam,-.45,2,1.8,.41,1).scale.z=.25;
- orb(g,0x3a3330,-.2,1.15,1.88,.07);
- for(const x of [-1.2,.3]){post(g,0x3a3330,x,2.05,1.86,.03,.3);orb(g,gold,x,1.8,1.9,.13,1.3);}
- // 물약 병이 반짝이는 큰 창.
- block(g,beam,1.15,1.95,1.75,1.2,1.1,.1);block(g,0xffe6a6,1.15,1.95,1.79,1,.92,.04);
- for(const [i,x] of [.8,1.05,1.3,1.5].entries())orb(g,i%2?gold:mint,x,1.75+(i%2)*.4,1.84,.11,1.2);
- block(g,beam,1.15,1.95,1.82,.06,.92,.04);block(g,beam,1.15,1.95,1.82,1,.06,.04);
- // 처마 밑 약초 다발(세이지·라벤더).
- for(const [i,x] of [.4,.8,1.2,1.6].entries()){post(g,0x8a6a4c,x,2.98,1.95,.02,.25);orb(g,i%2?0x9b86c4:moss,x,2.72,1.95,.12,1.6);}
- // 걸린 간판: 물약병 그림.
- post(g,beam,-2.25,2.95,1.6,.06,.9).rotation.z=Math.PI/2;block(g,beam,-2.55,2.4,1.6,.7,.6,.08);orb(g,mint,-2.55,2.36,1.66,.16,1.1);block(g,0xd9e4dc,-2.55,2.58,1.66,.07,.14,.04);
- // 바깥 가마솥과 돌 화덕, 나무통.
- const hearth=post(g,stone,1.75,.3,2.75,.62,.6);hearth.scale.set(1,1,.9);orb(g,0xf29a4a,1.75,.34,3.32,.14,.8);
- const pot=orb(g,copper,1.75,.95,2.75,.55,.8);pot.scale.x=1.05;orb(g,mint,1.75,1.28,2.75,.42,.18);
- for(const [x,z] of [[1.6,2.7],[1.9,2.85]])orb(g,0xd9fbef,x,1.4,z,.07);
- const barrel=post(g,0x8a6343,-2.05,.55,2.35,.36,.85);barrel.rotation.y=.4;post(g,0x5c4a3e,-2.05,.55,2.35,.38,.08);
+ const g=new T.Group(),stone=0xaaa28f,beam=0x6f5443,plaster=0xf4ebdd,roof=0x6f8a80,moss=0x91a77a,copper=0xc98862,mint=0x8fd6be,gold=0xf3d58b,plum=0x8a6f9a;
+ const bottles=[mint,0xf1a7c0,gold,0x9cc3e6,0xb08cc6,mint];
+ block(g,VILLAGE_ART.edge,0,.1,0,4.6,.2,4.2);flowerBed(g,-2.3,-1.4,1.4,Math.PI/2);flowerBed(g,2.3,-1.4,1.4,Math.PI/2);
+ block(g,stone,0,.55,0,4,.7,3.5);block(g,plaster,0,1.85,0,3.9,1.9,3.4);
+ for(const [x,z] of [[-1.5,1.76],[-.65,1.76],[.85,1.76],[1.65,1.76]])orb(g,0x968d7b,x,.55,z,.16,.55);
+ // 앞면 반목조와 오른쪽 옆면 띠(카메라가 오른쪽 앞에서 봐요).
+ for(const x of [-1.9,1.9])block(g,beam,x,1.85,1.72,.16,1.9,.1);
+ for(const y of [.95,2.75])block(g,beam,0,y,1.72,3.95,.13,.1);
+ for(const side of [-1,1]){const brace=block(g,beam,side*1.55,1.85,1.74,.1,1.15,.06);brace.rotation.z=side*.5;}
+ for(const z of [-1.62,0,1.62])block(g,beam,1.96,1.85,z,.1,1.9,.14);block(g,beam,1.96,2.75,0,.1,.13,3.4);
+ shopRoof(g,roof);
+ for(const [x,z,r] of [[-1.5,1.25,.3],[1.4,.9,.26],[.5,1.5,.22],[-.6,.55,.2],[1.7,-.9,.28],[-1.2,-1.2,.25]])orb(g,moss,x,3.24-(z-.95*Math.sign(z))*.36*Math.sign(z),z,r,.4);
+ // 굴뚝과 김(위로 갈수록 작고 옅어져요).
+ block(g,stone,-1.25,3.6,-.65,.66,1.7,.66);block(g,0x8f8878,-1.25,4.48,-.65,.82,.16,.82);
+ for(const [i,[x,y,r]] of ([[-1.15,4.85,.3],[-.95,5.3,.25],[-.72,5.68,.19]] as const).entries())orb(g,[0xe3f4ec,0xedf8f3,0xf5fbf8][i],x,y,-.65,r,.85);
+ // 정면 장식: 박공 아래 큰 물약병 문장.
+ orb(g,SHOP_CREAM,0,3.42,1.3,.5,.85).scale.z=.18;vial(g,mint,0,3.32,1.42,2.2);
+ shopDoor(g);
+ // 오른쪽 진열창: 선반 두 칸에 반짝이는 유리병.
+ block(g,beam,1.2,1.75,1.78,1.05,1.15,.1);block(g,0xffe9b8,1.2,1.75,1.82,.88,.98,.04);
+ for(const y of [1.38,1.82])block(g,beam,1.2,y,1.88,.9,.05,.12);
+ bottles.forEach((c,i)=>vial(g,c,.92+(i%3)*.28,(i<3?1.5:1.94),1.9,.9));
+ // 왼쪽 작은 창과 약초 화분 상자.
+ block(g,beam,-1.2,1.85,1.78,.7,.8,.1);block(g,0xd6e6df,-1.2,1.85,1.82,.54,.64,.04);block(g,beam,-1.2,1.85,1.85,.05,.64,.03);
+ block(g,0xa47a55,-1.2,1.33,1.95,.86,.22,.3);for(const [i,x] of [-1.45,-1.2,-.95].entries())orb(g,[0x8fb36c,0x9b86c4,0x7fa866][i],x,1.52,1.95,.15,.9);
+ // 왼쪽 창 위 줄에 말리는 약초 다발(세이지·라벤더·민트).
+ block(g,0x8a6a4c,-1.2,2.62,1.86,.95,.04,.04);for(const [i,x] of [-1.55,-1.2,-.85].entries()){post(g,0x8a6a4c,x,2.52,1.86,.012,.2);orb(g,[moss,0x9b86c4,0x7fb59a][i],x,2.36,1.86,.075,1.7);}
+ // 왼쪽 모서리에 걸린 간판: 보랏빛 판에 물약병.
+ const arm=post(g,beam,-2.25,2.62,1.72,.04,.7);arm.rotation.z=Math.PI/2;for(const x of [-2.42,-2.08])post(g,0x3a3330,x,2.46,1.72,.012,.3);
+ block(g,plum,-2.25,2.1,1.72,.62,.52,.07);vial(g,mint,-2.25,2.04,1.78,1.4);
+ // 오른쪽 앞: 돌 화덕 위 구리 가마솥과 보글보글 거품.
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;orb(g,stone,2.75+Math.cos(a)*.55,.2,1.75+Math.sin(a)*.5,.17,.75);}
+ orb(g,0xf29a4a,2.75,.26,1.75,.18,.7);const pot=orb(g,copper,2.75,.72,1.75,.48,.82);pot.scale.x=1.08;orb(g,mint,2.75,1.04,1.75,.38,.16);
+ for(const [x,z,r] of [[2.62,1.7,.08],[2.9,1.82,.06],[2.78,1.6,.05]])orb(g,0xd9fbef,x,1.14,z,r);
+ // 왼쪽 앞: 나무통과 병이 놓인 작은 진열대.
+ const barrel=post(g,0x8a6343,-2.8,.45,1.3,.32,.8);barrel.rotation.y=.4;post(g,0x5c4a3e,-2.8,.55,1.3,.34,.06);
+ block(g,0xa47a55,-2.75,.55,2.2,.8,.12,.5);for(const x of [-2.55,-2.95])block(g,0x7b5a3e,x,.27,2.2,.08,.5,.08);
+ [0xf1a7c0,gold,0x9cc3e6].forEach((c,i)=>vial(g,c,-3+i*.25,.72,2.2,.9));
+ return g;
+}
+
+/** 2026-12-18 수산물 가게 다시 만들기: 바다빛 판자벽·줄무늬 차양·얼음 상자·물고기 간판과 풍향계·나무 부두 마루. 문은 +z 쪽이에요. */
+export function seafoodShopModel(){
+ const g=new T.Group(),sea=0x5f93a3,seaDeep=0x4c7d8c,plank=0x8fabb2,foam=0xf6efe0,deck=0xb08b66,rope=0xd8c49a,coral=0xd9826f;
+ const fishColors=[0x7fa7b8,0xe7a77f,0xb8c7cf,0xd88e86];
+ const fish=(p:T.Object3D,c:number,x:number,y:number,z:number,s:number,turn=0)=>{const f=new T.Group();f.position.set(x,y,z);f.rotation.y=turn;p.add(f);const body=orb(f,c,0,0,0,.2*s,.5);body.scale.x=2.6;const tail=block(f,c,-.55*s,0,0,.22*s,.22*s,.05*s);tail.rotation.z=Math.PI/4;tail.scale.z=.5;orb(f,0x2f3a40,.36*s,.03*s,.07*s,.03*s);return f;};
+ // 판자 아랫벽(바다빛) + 크림 윗벽, 판자 줄눈.
+ block(g,plank,0,.82,0,3.92,1.25,3.42);block(g,foam,0,2.12,0,3.9,1.35,3.4);
+ for(const y of [.52,.82,1.12])block(g,0x7795a0,0,y,1.72,3.93,.03,.02);for(const y of [.52,.82,1.12])block(g,0x7795a0,1.96,y,0,.02,.03,3.43);
+ for(const x of [-1.94,1.94])block(g,SHOP_WOOD,x,1.48,1.72,.16,2.95,.16);block(g,SHOP_WOOD,0,1.47,1.73,3.95,.1,.08);
+ shopRoof(g,sea);
+ // 용마루 위 물고기 풍향계.
+ post(g,0x6b5a4a,.9,3.95,0,.03,.8);fish(g,0xe7c58a,.9,4.35,0,.9,.3);
+ shopDoor(g);
+ // 왼쪽 둥근 배 창문(놋쇠 테).
+ const ring=piece(g,0xc9a35e,new T.TorusGeometry(.34,.07,8,20),-1.2,1.85,1.76);ring.rotation.y=0;const glass=post(g,0xc0dce0,-1.2,1.85,1.74,.32,.05);glass.rotation.x=Math.PI/2;
+ // 오른쪽 옆벽에 걸린 구명환(카메라 쪽 벽이에요).
+ const buoy=piece(g,foam,new T.TorusGeometry(.3,.09,8,18),1.99,1.75,-.6);buoy.rotation.y=Math.PI/2;for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;block(g,coral,2.02,1.75+Math.sin(a)*.3,-.6+Math.cos(a)*.3,.08,.17,.17).rotation.x=-a;}
+ // 바다빛·크림 줄무늬 차양과 둥근 물결 테.
+ for(let i=0;i<6;i++){const stripe=block(g,i%2?foam:sea,-1.5+i*.6,2.48,2.05,.6,.12,.9);stripe.rotation.x=.2;orb(g,i%2?foam:sea,-1.5+i*.6,2.32,2.5,.3,.45).scale.z=.35;}
+ // 나무 부두 마루: 앞쪽 판자, 말뚝 두 개와 밧줄 사리.
+ block(g,deck,0,.23,2.55,4.4,.12,1.05);for(let i=0;i<9;i++)block(g,0x8c6b4e,-2.0+i*.5,.3,2.55,.03,.02,1.05);
+ for(const x of [-2.15,2.15]){post(g,0x7a5c42,x,.55,3,.12,1.05);post(g,rope,x,.9,3,.14,.1);}
+ const coil=piece(g,rope,new T.TorusGeometry(.2,.06,6,14),-1.55,.33,3.05);coil.rotation.x=Math.PI/2;
+ // 오른쪽 앞: 얼음 상자 위 싱싱한 물고기와 가격 쪽지.
+ block(g,deck,1.3,.55,2.5,1.5,.5,.85);block(g,0xe7f2f5,1.3,.84,2.5,1.38,.1,.74);
+ for(const [i,c] of fishColors.entries())fish(g,c,.88+i*.29,.93,2.5,.55,Math.PI/2+(i%2?.2:-.2));
+ for(const [x,z] of [[.85,2.25],[1.75,2.78],[1.3,2.2]])block(g,0xffffff,x,.92,z,.09,.07,.09);
+ block(g,foam,1.95,1.05,2.92,.3,.2,.02).rotation.x=-.3;
+ // 왼쪽 모서리에 매달린 물고기 간판.
+ const arm=post(g,SHOP_WOOD,-2.25,2.75,1.72,.04,.7);arm.rotation.z=Math.PI/2;for(const x of [-2.45,-2.05])post(g,0x3a3330,x,2.62,1.72,.012,.26);
+ fish(g,seaDeep,-2.25,2.3,1.74,1.15);
+ // 왼쪽 앞: 쌓은 생선 상자와 그물 바구니.
+ block(g,0x9c7b58,-2.8,.3,1.5,.75,.45,.6);block(g,0xae8c66,-2.75,.72,1.5,.6,.38,.5);fish(g,fishColors[2],-2.75,.95,1.5,.45);
+ post(g,0x6d9d8b,-2.75,.3,2.5,.36,.55);for(const [i,c] of fishColors.slice(0,3).entries())orb(g,c,-2.9+i*.15,.62,2.5,.12,.45);
  return g;
 }
 
