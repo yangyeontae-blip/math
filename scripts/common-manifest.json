@@ -54,7 +54,7 @@
     "src/learning-tools.ts": "d8a2ad493162cb20f402aa23f05557c4d5cdd360e0f30027677615177fe817bd",
     "src/math-format.ts": "1cd347b406f4641a9fb7c9745e008878ca89c837ac5d779777f074818c609b7d",
     "src/notices.css": "62e58af2f339c3f6da89d7231eb2cb830e7424af80caff116ff46371eff0245a",
-    "src/notices.ts": "84f9b6d3934731ac2cdb7d2e30502cdf5f40b4af0c9c8573adfc91067c833c4e",
+    "src/notices.ts": "936adf7425558edbc77548535ed0710777333b35f2b4e98212af5b224815bc90",
     "src/pet-care.ts": "96f52db45ffc9af53676598b2772555f9b48a5c9675495cca499320070a35492",
     "src/ranking.ts": "9696fb7434f1c8a89ec564e82d25caafa0cb46a414fae71722e9a7b79f8f2f15",
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
@@ -734,5 +734,5 @@
     "realtime/party-cleanup.mjs": "579a5fc6446b33a4ca580fa7ec7c21a62bf171d371bfdb2a77b0c2656afaf915",
     "tests/party-cleanup-cost.test.ts": "2de593da50cac41dd8164353e8b8f9bbfbec36ff60e47401418f37575518c4f7"
   },
-  "generation": "8e155d3589a66414dca6e37a4985b5ae5242722e62a091ec8431bbbe184d9143"
+  "generation": "862fb9e3d88c68c37d9ebef613d2e45c532c08b36f86a12d1058b09c49c3dd8b"
 }
