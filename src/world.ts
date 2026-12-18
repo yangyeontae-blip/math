@@ -32,7 +32,7 @@ import {createPpojjakiPet,createPpojjakiAura,animatePpojjakiPet,animatePpojjakiA
 import {salonHairModel,salonFaceModel,disposeSalonMaterials} from './salon-models';
 import { AVATAR_ART, tailorAvatar, animatePreviewAvatar } from './remaster/avatar-art';
 import { HUNT_ZONES, HUNT_CAMP } from './hunting';
-import { financeStallModel, PLAZA_BENCHES, MARKET_BENCHES, donationBoxModel, postboxModel, potionWorkshopModel, mathForestGateway, academyBuilding, academyInterior, skillEffectModel, VILLAGE_ART, PLAZA_BERRY_TREES, berryTreeModel, plazaGarden, fountainModel, cottageModel, marketGarden, homesteadGarden, stoneLane, districtBorder, flowerBed } from './village-art';
+import { financeStallModel, PLAZA_BENCHES, MARKET_BENCHES, donationBoxModel, postboxModel, potionWorkshopModel, seafoodShopModel, mathForestGateway, academyBuilding, academyInterior, skillEffectModel, VILLAGE_ART, PLAZA_BERRY_TREES, berryTreeModel, plazaGarden, fountainModel, cottageModel, marketGarden, homesteadGarden, stoneLane, districtBorder, flowerBed } from './village-art';
 import { shopSignText, shopInteraction } from './shop-signs';
 import { showEntityLabel } from './navigation';
 import { FINANCE_STALLS, POTION_WORKSHOP_SPOT, MARKET_SCALE, MARKET_RADIUS, MARKET_DOOR_OFFSET, MARKET_SHOPS, VILLAGE_SPOTS, HALL_GUIDE_SPOT, POSTBOX_SPOT, DONATION_SPOT, villageWelcomeClear, villageTreeSpot, villageMonsterSpot } from './village-layout';
@@ -879,7 +879,8 @@ export class World {
     this.sign(stall, '비밀상인', 0, 3.15, .52, 3.3, '#55426e', true);
     const workshop=potionWorkshopModel();workshop.position.set(POTION_WORKSHOP_SPOT.x,0,POTION_WORKSHOP_SPOT.z);workshop.scale.setScalar(MARKET_SCALE);this.scene.add(workshop);
     this.colliders.push({x:POTION_WORKSHOP_SPOT.x,z:POTION_WORKSHOP_SPOT.z,r:POTION_WORKSHOP_SPOT.radius});
-    this.sign(workshop,'물약 공방',0,5.05,1.3,3.2,'#3f5e48',true);
+    // 다른 가게와 같은 높이·크기의 지붕 위 이름표(2026-12-18).
+    this.sign(this.scene,'🧪 물약 공방',POTION_WORKSHOP_SPOT.x,7.5,POTION_WORKSHOP_SPOT.z+3.2*MARKET_SCALE,6.5,'#173f30',true);
     this.addEntity('potionWorkshop','방울이 · 물약 공방',POTION_WORKSHOP_SPOT.keeper.x,POTION_WORKSHOP_SPOT.keeper.z,makeCharacter(1, 14, 3));
     for(const [kind,spot] of Object.entries(FINANCE_STALLS)){
       const bank=kind==='bank',model=financeStallModel(bank);model.position.set(spot.x,0,spot.z);this.scene.add(model);this.colliders.push({x:spot.x,z:spot.z,r:spot.r});
@@ -933,12 +934,8 @@ export class World {
         block(0xf0dfdf,0,1.4,0,3.8,2.8,3.4);const dome=cylinder(g,accent,0,3.12,0,1.25,2.4,1,12);dome.scale.z=.9;door();window(-1.15);
         ball(g,0xc5a477,1.2,1.63,1.8,.48,.7,.08);ball(g,0xc3e4e7,1.2,1.63,1.89,.36,.55,.04);ball(g,0xffffff,1.08,1.85,1.95,.04,.18,.01);
         for(let i=0;i<8;i++)cylinder(g,i%2?cream:accent,-1.83,.65+i*.18,2,.16,.16,.18,10);ball(g,0xe6c887,-1.83,2.12,2,.19);
-      }else{ // 수산물 상점: 줄무늬 차양 아래 얼음 상자와 물고기, 지붕에 매달린 물고기 간판.
-        block(0xe9efe9,0,1.4,0,3.9,2.8,3.4);roof(accent,3.1);door();window(-1.2);
-        const awn=block(accent,0,2.4,2.03,3.4,.16,.85);awn.rotation.x=.17;
-        block(wood,1.35,.42,2.2,1.5,.5,.85);block(0xdcecf0,1.35,.7,2.2,1.35,.08,.72);
-        for(let i=0;i<4;i++){ball(g,[0xb9d3dc,0xe7c58a,0xa9c9a2,0xd9a8a0][i],.95+i*.28,.82,2.2,.26,.08,.11);block([0xb9d3dc,0xe7c58a,0xa9c9a2,0xd9a8a0][i],1.12+i*.28,.82,2.2,.1,.1,.02);}
-        ball(g,0x5f9eb0,0,3.6,1.25,.55,.25,.1);block(0x5f9eb0,.52,3.6,1.25,.2,.28,.06);ball(g,0xffffff,-.3,3.65,1.34,.05,.05,.03);
+      }else{ // 수산물 가게(2026-12-18 다시 만듦): 바다빛 판자벽·줄무늬 차양·얼음 상자·물고기 간판·나무 부두 마루.
+        g.add(seafoodShopModel());
       }
       // 기능이 바로 보이는 이름을 지붕 위에 두고, 앞줄 차양에도 가리지 않게 해요.
       this.sign(this.scene,shopSignText(kind),x,7.5,z+3.2*MARKET_SCALE,6.5,'#173f30',true);
@@ -953,7 +950,6 @@ export class World {
       }else if(kind===2){ball(g,0xa8c883,-2.6,.4,1.7,.65,.25,.6);for(const px of [-2.9,-2.3])ball(g,0xf1d88a,px,.7,1.7,.16);}
       else if(kind===3){const pony=buildRide(0);pony.scale.setScalar(.6);pony.position.set(-2.8,0,1.4);g.add(pony);}
       else if(kind===0){for(let i=0;i<3;i++){const sword=block(0xc7d9da,-2.9+i*.35,1.4,1.7,.1,1.4,.12);sword.rotation.z=-.2;block(0xe1bb73,-2.9+i*.35,.95,1.7,.4,.09,.16);}}
-      else {cylinder(g,0x6d9d8b,2.7,.38,1.5,.5,.4,.65,12);for(let i=0;i<3;i++)ball(g,[0xb9d3dc,0xe7c58a,0xa9c9a2][i],2.5+i*.2,.9+i*.1,1.5,.2,.07,.1);}
       this.colliders.push({x,z,r:MARKET_RADIUS});
     }
   }
@@ -993,7 +989,7 @@ export class World {
     const light = new T.PointLight(0xe6c8ff, 6, 7); light.position.set(0, 1.7, .4); g.add(light);
     g.userData.magicGate = true; return g;
   }
-  private addBerries() { stageBerries(this.stage).forEach(({ x, z }, id) => { if(this.stage===0&&MARKET_SHOPS.some(shop=>Math.hypot(x-shop.x,z-shop.z)<2.5))z=2.2; const p = this.platforms.find(t => Math.abs(t.x - x) < 1 && Math.abs(t.z - z) < 1); const g = new T.Group(); ball(g, 0xf77591, -.09, 0, 0, .21, .24, .19); ball(g, 0xdd496f, .1, .015, 0, .2, .23, .19); const leaf = ball(g, 0x4a9853, 0, .26, 0, .18, .055, .09); leaf.rotation.z = .45; const y = (p?.h ?? 0) + .68; g.position.set(x, y, z); this.scene.add(g); this.coins.push({ mesh: g, id, y }); }); }
+  private addBerries() { stageBerries(this.stage).forEach(({ x, z }, id) => { if(this.stage===0&&[...MARKET_SHOPS,POTION_WORKSHOP_SPOT].some(shop=>Math.hypot(x-shop.x,z-shop.z)<2.5))z=2.2; const p = this.platforms.find(t => Math.abs(t.x - x) < 1 && Math.abs(t.z - z) < 1); const g = new T.Group(); ball(g, 0xf77591, -.09, 0, 0, .21, .24, .19); ball(g, 0xdd496f, .1, .015, 0, .2, .23, .19); const leaf = ball(g, 0x4a9853, 0, .26, 0, .18, .055, .09); leaf.rotation.z = .45; const y = (p?.h ?? 0) + .68; g.position.set(x, y, z); this.scene.add(g); this.coins.push({ mesh: g, id, y }); }); }
   private addExpeditionObjects(s: Save) {
     const active = s.expedition.active;
     if (!active) return;
