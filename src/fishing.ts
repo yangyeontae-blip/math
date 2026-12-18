@@ -24,6 +24,8 @@ export const LEGEND_PITY = 80;
 export const DAILY_HERO_CAP = 3;
 export const COMPLETE_BERRIES = 5000;
 export const COMPLETE_TITLE = '수학자의 벗';
+/** 선생님 12/18: 수학자의 벗을 가장 먼저 달성한 친구 안내(낚시터에 늘 보여 줘요) */
+export const FIRST_COMPLETER = '김윤성갑오징어';
 // berries: 낚을 때마다 돌려받는 베리(2026-11-26). 평균 약 30베리라 한 번 50베리보다 적어요.
 export const TIERS: Record<CardTier, { name: string; weight: number; piece: number; exchange: number; color: string; berries: number }> = {
   common: { name: '보통', weight: 80, piece: 1, exchange: 10, color: '#6d7a63', berries: 15 },

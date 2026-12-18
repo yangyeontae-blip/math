@@ -836,8 +836,7 @@ function showStart() {
     <div class="start-story"><div class="start-wordmark"><span class="logo-mark" aria-hidden="true">${uiIcon('leaf')}</span> BERRY FOREST · 모험 수첩</div>
       <span class="eyebrow">작은 모험, 자라는 생각</span>
       <div class="start-brand-lockup">
-        <img class="start-berry" src="${import.meta.env.BASE_URL}art/start-poster/emblem-berry.webp" alt="" aria-hidden="true" width="104" height="104" decoding="async" draggable="false">
-        <h1><b>베리</b>의 숲<span>모험학교</span></h1>
+        <h1 class="start-sign"><img src="${import.meta.env.BASE_URL}art/brand/sign-c.webp" alt="베리의 숲 모험학교" width="1100" height="723" decoding="async" draggable="false"></h1>
       </div>
       <p class="intro">수학 문제를 풀며 숲을 모험해요</p>
       <div class="start-trail" aria-hidden="true">${uiIcon('compass')}<span></span>${uiIcon('book')}<span></span>${uiIcon('home')}</div>

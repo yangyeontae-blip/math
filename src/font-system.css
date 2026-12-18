@@ -11,12 +11,12 @@
 
 :root,html,html[data-phone-hud],html[data-phone-hud] #game{
   /* 로고·큰 제목·포스터 제목: 굵고 장난스러운 디스플레이 */
-  --font-display:'Berry Ribbon','Malgun Gothic',sans-serif;
+  --font-display:'Berry Pen','Berry Ribbon','Malgun Gothic',sans-serif;
   --font-brand:var(--font-display);
   /* 버튼·메뉴 이름: 둥근 고딕 */
   --font-control:'Berry Ribbon','Berry Body','Malgun Gothic',sans-serif;
   /* 본문·설명: 읽기 편한 둥근 본문체 */
-  --font-body:'Berry Pen','Berry Ribbon','Malgun Gothic',sans-serif;
+  --font-body:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
   /* 수학 문제·숫자 칸: 또렷한 본문체(12/18 박다현체와 섞을 때도 문제 글자는 읽기 쉽게) */
   --font-read:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
   /* NPC 대사·말풍선: 손글씨(의연체). 대사에 없는 글자는 나눔손글씨로 이어져요 */
@@ -46,9 +46,17 @@ html #game #hud .topbar .wallet,html #game #hud .topbar .wallet :is(b,span){font
 
 /* 12/18 선생님: 나들이체(제목·버튼·이름표) + 온글잎 박다현체(설명·대사) 섞기. 문제 글자는 또렷한 본문체 */
 .question,.question *,.question input,.equipment-comparison,.stat-chips,.item-card>strong,.collection-card>strong{font-family:var(--font-read)}
-.brand-mini,.burning-chip{font-family:'Berry Ribbon','Malgun Gothic',sans-serif}
+.burning-chip{font-family:'Berry Ribbon','Malgun Gothic',sans-serif}
+/* 큰 제목은 박다현체(가는 손글씨 한 가지 굵기라 굵게 키우지 않음) */
+h1,h2,.modal-heading h2,.start-wordmark,.brand-mini,.sb-hero h2{font-weight:400!important;font-synthesis:none}
 /* 12/18 선생님: 칭호의 네모난 테두리 싫음, 버닝타임 칩이 간판과 겹침 */
 .chosen-title.chosen-title.chosen-title.chosen-title,.title-preview .chosen-title{outline:0!important;outline-offset:0!important}
 .operator-mark,.plaza-nameplate .operator-mark{border-radius:999px!important}
 body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 90px)}
 @media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}
+
+/* 12/18 선생님이 고른 간판(C 베리 리본) — 시작 화면 제목 */
+#start-screen .welcome-card h1.start-sign{margin:0 0 6px;padding:0;font-size:0;line-height:0;background:none;border:0;box-shadow:none}
+#start-screen .start-sign img{display:block;width:min(430px,82vw);height:auto;margin:0 auto;filter:drop-shadow(0 6px 10px #4a33181f)}
+#start-screen .start-brand-lockup{display:block;text-align:center}
+@media(max-width:600px){#start-screen .start-sign img{width:min(330px,86vw)}}

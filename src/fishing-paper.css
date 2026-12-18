@@ -37,3 +37,5 @@
 .fishing-treasure{margin:.35rem auto 0;padding:.35rem .7rem;width:fit-content;border-radius:999px;background:#fff3c4;border:1.5px solid #e8c66a;color:#6d4a0c;font-weight:700;text-align:center}
 .fishing-sets{display:grid;gap:.4rem;margin:.4rem 0}
 .fishing-set.is-done{display:inline-block;padding:.25rem .6rem;border-radius:999px;background:#eef6e4;color:#4b6a34;font-size:.85rem}
+
+.fishing-paper .fishing-first{margin:8px 0 0;padding:6px 12px;border-radius:999px;background:#fff3c8;border:1.5px solid #e0b040;color:#7a4d08;font-size:13px;font-weight:700;display:inline-block}

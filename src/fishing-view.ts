@@ -1,6 +1,6 @@
 // 연못 낚시터 화면: 낚싯대 던지기 → 카드 뒤집기 → 수학자 소개(초상 사진·업적) → 도감 24칸 · 조각 교환 · 완성 보상.
 import type { Save } from './rules';
-import { CARD_LIFE, CAST_COST, COMPLETE_BERRIES, COMPLETE_TITLE, DAILY_CASTS, DAILY_HERO_CAP, HERO_PITY, LEGEND_PITY, MATH_CARDS, TIERS, TIER_SETS, castLine, castsLeft, claimCompletion, claimTierSet, exchangeCard, fishingOf, ownedCount, tierClaimed, tierComplete, treasureLabel, type CardTier, type MathCard } from './fishing';
+import { CARD_LIFE, CAST_COST, COMPLETE_BERRIES, COMPLETE_TITLE, DAILY_CASTS, FIRST_COMPLETER, DAILY_HERO_CAP, HERO_PITY, LEGEND_PITY, MATH_CARDS, TIERS, TIER_SETS, castLine, castsLeft, claimCompletion, claimTierSet, exchangeCard, fishingOf, ownedCount, tierClaimed, tierComplete, treasureLabel, type CardTier, type MathCard } from './fishing';
 import { CARD_EFFECTS, MILESTONES, PERK_CAPS, PERK_NAMES, effectText, equippedIds, nextMilestone, scholarBonus, slotCount, toggleEquip, type PerkKind } from './scholar-perks';
 import { todayKey } from './daily';
 import { bindPond, fishBookHtml, pondBodyHtml } from './pond-view';
@@ -84,7 +84,7 @@ export function showFishing(s: Save, h: Hooks, view: 'pond' | 'fishbook' | 'dock
   const art = import.meta.env.BASE_URL + 'art/fishing-dock/';
   const chip = (id: string, icon: string, text: string) => `<button class="sb-chip" data-fish-view="${id}" aria-pressed="${view === id}"><img src="${art}${icon}" alt="">${text}</button>`;
   const tabs = `<nav class="sb-ribbon fishing-tabs"><img src="${art}ribbon.webp" alt="" aria-hidden="true">${chip('pond', 'icon-bobber.webp', '물고기 낚시')}${chip('fishbook', 'icon-book.webp', `물고기 도감 ${dexCount(s)}/${fishCount}`)}${chip('dock', 'icon-rod.webp', '수학자 카드')}${chip('book', 'icon-book.webp', `카드 도감 ${owned}/${MATH_CARDS.length}`)}</nav>`;
-  const head = `<header class="sb-hero fishing-head"><img src="${art}hero.webp" alt="" decoding="async"><div class="sb-hero-text"><small>광장 연못 낚시터</small>${view === 'pond' || view === 'fishbook' ? '<h2>연못 물고기 낚시</h2><p>진짜 물고기를 낚아 수산물 상점에 팔면 베리를 벌어요. 계절과 시간에 따라 달라져요.</p>' : `<h2>수학자 카드 낚시</h2><p>${CAST_COST}베리로 낚싯대를 던지면 수학자 카드 한 장과 베리를 낚아요. 가끔 보물도 올라와요. 하루 ${DAILY_CASTS}번 · 높은 등급일수록 아주 드물어요. 영웅 이상은 하루 ${DAILY_HERO_CAP}장까지예요.</p>`}</div></header>`;
+  const head = `<header class="sb-hero fishing-head"><img src="${art}hero.webp" alt="" decoding="async"><div class="sb-hero-text"><small>광장 연못 낚시터</small>${view === 'pond' || view === 'fishbook' ? '<h2>연못 물고기 낚시</h2><p>진짜 물고기를 낚아 수산물 상점에 팔면 베리를 벌어요. 계절과 시간에 따라 달라져요.</p>' : `<h2>수학자 카드 낚시</h2><p>${CAST_COST}베리로 낚싯대를 던지면 수학자 카드 한 장과 베리를 낚아요. 가끔 보물도 올라와요. 하루 ${DAILY_CASTS}번 · 높은 등급일수록 아주 드물어요. 영웅 이상은 하루 ${DAILY_HERO_CAP}장까지예요.</p>`}<p class="fishing-first">${esc(FIRST_COMPLETER)}님이 ${COMPLETE_TITLE}을 1등으로 달성하셨습니다.</p></div></header>`;
   const status = `<p class="sb-note fishing-status"><b>오늘 남은 낚시 ${left}/${DAILY_CASTS}</b> · 베리 ${n(s.berries)} · 조각 ${n(f.pieces)}개<br>${tierCounts}<br>천장: 영웅 이상 ${Math.max(1, HERO_PITY - (f.pityHero ?? 0))}번 안에 · 전설 ${Math.max(1, LEGEND_PITY - (f.pityLegend ?? 0))}번 안에 꼭 나와요</p>`;
   const done = owned >= MATH_CARDS.length;
   // 등급을 다 모으면 받는 보상(보통·희귀·영웅). 받을 수 있는 것만 버튼으로, 받은 것은 작은 표시로 보여 줘요.
