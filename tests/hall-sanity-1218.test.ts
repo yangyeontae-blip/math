@@ -5,3 +5,9 @@ test('hall display caps sit above honest top records and below the tampered one'
  assert.ok(HALL_LEVEL_SANE>2121*2&&HALL_LEVEL_SANE<9999);
  assert.ok(HALL_BERRIES_SANE>98_534_060*4&&HALL_BERRIES_SANE<999_999_999);
 });
+import {hallNameHidden} from '../src/hall';
+test('teacher-hidden nicknames are matched ignoring spaces and symbols, honest names are not',()=>{
+ assert.equal(hallNameHidden('이븐하게익은 꼬냥'),true);
+ assert.equal(hallNameHidden('파일뜯기 고쳐라!'),true);
+ assert.equal(hallNameHidden('융'),false);
+});

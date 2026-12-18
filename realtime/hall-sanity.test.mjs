@@ -8,3 +8,8 @@ test('tampered hall rows are hidden and ranks renumbered',()=>{
  const clean={metric:'level',entries:[{level:10,berries:1,rank:1}],mine:null};
  assert.equal(hideTamperedBoard(clean),clean);
 });
+test('hidden nicknames disappear from the board and ranks are renumbered',()=>{
+ const board={metric:'level',mine:null,entries:[{nickname:'융',level:2121,berries:1,rank:1},{nickname:'이븐하게익은 꼬냥',level:1006,berries:1,rank:2},{nickname:'a',level:900,berries:1,rank:3}]};
+ const out=hideTamperedBoard(board);
+ assert.deepEqual(out.entries.map(e=>[e.nickname,e.rank]),[['융',1],['a',2]]);
+});

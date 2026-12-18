@@ -23,6 +23,9 @@ export function hallMissingReason(nickname:string,excluded:boolean,problem:HallR
 }
 // 표 숨기기용 응급 상한(2026-12-18): 이미 들어간 조작 기록(9,999레벨 등)을 표에서 숨겨요. 새 신고는 격리 로직(hall.mjs)이 처리해요. 정상 기록(레벨 2천대·베리 1억 안팎)은 그대로 보여요.
 export const HALL_LEVEL_SANE=5000,HALL_BERRIES_SANE=5e8;
+// 선생님이 표에서 빼라고 한 닉네임(2026-12-18). 기록은 지우지 않고 보이지만 않게 해요. 이름은 공백·기호를 빼고 소문자로 비교해요.
+export const HALL_HIDDEN_NICKNAMES=['파일뜯기고쳐라','이븐하게익은꼬냥'];
+export const hallNameHidden=(n:string)=>HALL_HIDDEN_NICKNAMES.includes(String(n).toLowerCase().replace(/[^\p{L}\p{N}]/gu,''));
 export function validHallReport(v:unknown):v is HallReport{const r=v as HallReport;return !!r&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&typeof r.nickname==='string'&&r.nickname===r.nickname.trim()&&[...r.nickname].length>=1&&[...r.nickname].length<=10&&!/[<>\u0000-\u001f\u007f]/.test(r.nickname)&&!isBlockedNickname(r.nickname)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.level<=100000&&Number.isSafeInteger(r.berries)&&r.berries>=0&&r.berries<=1e9&&typeof r.eligible==='boolean'&&(r.seal===undefined||r.seal==='ok'||r.seal==='edited'||r.seal==='unsealed');}
 // 명예의 전당 기록은 2분 30초에 한 번까지만 보내요(Cloudflare 무료 요청 한도 절약).
 // 서버가 막혔을 때는 30초, 1분, 2분 … 최대 10분까지 기다렸다가 다시 보내요.

@@ -176,13 +176,13 @@
     "tests/forest-party.test.ts": "7ba4b0075564ff725e865fc9ba8c10e87dbd9363cedce4b1bd618b8b17fea8ae",
     "e2e/forest-party.spec.mjs": "5b597f24c0c930eb369832d1adb411358d62e7466486504c897d8d1a1259b89c",
     "src/forest-room.ts": "cf039d8ec262ef5a25c56f1dab49272803af9fc70b3b8d1e0505971b295d8e66",
-    "src/hall.ts": "2810b0a89f2cab9046691eaba9f4c8bb8514194c499a0cbe1a50a57eba0dfa51",
+    "src/hall.ts": "226777b25a39ce86ba6a2c32e711c16c733d8268e4ba7434ee7bca54ea82229b",
     "src/hall.css": "0ab566323258b867e12a63fccb02140ddfc45218818aaed01f795ed023b36c20",
     "src/hall-controller.ts": "08653868c38355a95091e637fd00bd8a16b2f073e38e02c05dfbff77f4ffbdb0",
     "tests/hall.test.mjs": "cebc0f46cff72405af061d63eacd8771f2d669cf9c07eff71f0812fb60fec8a7",
     "tests/hall-anticheat.test.mjs": "124ebd92e08c93e60c6354c5462a83316244fafd3a4ceca26ae35a9ccbb58fbe",
     "e2e/hall.spec.mjs": "55b7efa6fd234fc419a8d9bf1d8f244c135ffa0c4aa9e9cc59c378e277f53a48",
-    "realtime/hall.mjs": "b0af4c5af15e02ea19a4521235d276869f04a9ac2f79111bbb02d05b24961ffa",
+    "realtime/hall.mjs": "1ec7aff71ee359090ba45a9142b73f44d5ada4db693f141a4df4336e133df40c",
     "realtime/party.mjs": "63fa5069fd4a56dc3a80ba0fea3b5359e7e85f8789f3a8ba40a3d4ae7d3d3469",
     "realtime/party.test.mjs": "bd8db87b885c4598bb7cdcf3d17996e829ada3f9db582d5397c045c74ee35caf",
     "tests/mail-feedback.test.ts": "beba37eb1192dbee56f56362aa14d87b1f2eb5b065b87d35c8249504bdb0e179",
@@ -734,5 +734,5 @@
     "realtime/party-cleanup.mjs": "579a5fc6446b33a4ca580fa7ec7c21a62bf171d371bfdb2a77b0c2656afaf915",
     "tests/party-cleanup-cost.test.ts": "2de593da50cac41dd8164353e8b8f9bbfbec36ff60e47401418f37575518c4f7"
   },
-  "generation": "862fb9e3d88c68c37d9ebef613d2e45c532c08b36f86a12d1058b09c49c3dd8b"
+  "generation": "f0654155fe020f9694582f281ec294f0182bf2186886c3da28582827c6173c3d"
 }
