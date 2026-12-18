@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { newSave, validateSave } from '../src/rules.ts';
@@ -8,14 +9,21 @@ const D1 = '2026-12-16', D2 = '2026-12-17';
 const lcg = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 const fresh = () => newSave('베리', 0, 3);
 
-test('10 species with distinct ids; every season and time of day has at least 3 fish', () => {
-  assert.equal(FISH.length, 10);
-  assert.equal(new Set(FISH.map(f => f.id)).size, 10);
+test('24 species with distinct ids; every season and time of day has at least 3 fish', () => {
+  assert.equal(FISH.length, 24);
+  assert.equal(new Set(FISH.map(f => f.id)).size, 24);
+  assert.ok(FISH.every(f => /^[a-z]+$/.test(f.id)), 'ids are lowercase letters (matching art/fish/<id>.webp)');
+  const tiers = (t: string) => FISH.filter(f => f.tier === t).length;
+  assert.deepEqual([tiers('common'), tiers('uncommon'), tiers('rare'), tiers('legend')], [8, 7, 6, 3]);
   for (const season of ALL_SEASONS) for (const part of ALL_PARTS) {
     assert.ok(availableFish(season, part).length >= 3, `${season} ${part}`);
     assert.ok(Math.abs(fishOdds(season, part).reduce((a, o) => a + o.percent, 0) - 100) < 1, 'odds add up to ~100%');
   }
   assert.ok(FISH.every(f => f.minCm < f.maxCm && f.basePrice > 0));
+  const legendAvg = ALL_SEASONS.flatMap(se => ALL_PARTS.map(pa => fishOdds(se, pa).filter(o => o.fish.tier === 'legend').reduce((a, o) => a + o.percent, 0)));
+  assert.ok(legendAvg.reduce((a, b) => a + b, 0) / legendAvg.length < 0.8, 'legend chance stays about the same as before (~0.65%)');
+  assert.ok(Math.max(...legendAvg) <= 1.5, 'no time slot is a legend farm');
+  for (const f of FISH) assert.ok(existsSync(new URL(`../public/art/fish/${f.id}.webp`, import.meta.url)), `art for ${f.id}`);
 });
 
 test('season and time of day come from the calendar', () => {
@@ -146,6 +154,11 @@ test('old saves without a pond stay valid; broken pond data is rejected', () => 
   const reopened = validateSave(JSON.parse(JSON.stringify(s)));
   assert.ok(reopened); assert.equal(pondOf(reopened!).bag.length, 0);
   assert.equal(validPond({ day: '', casts: 0, sold: 0, earned: 0, quiz: false, bag: [{ id: 'ghost', cm: 3 }], book: {}, total: 0 }), false);
+  // 12/18 24종으로 늘기 전(10종) 도감도 그대로 열리고, 새 종은 미발견으로 남아요.
+  const old10 = { day: '2026-12-17', casts: 3, sold: 0, earned: 0, quiz: false, bag: [{ id: 'koi', cm: 60 }], book: Object.fromEntries(['minnow', 'crucian', 'loach', 'carp', 'goldfish', 'catfish', 'trout', 'snakehead', 'koi', 'goldencarp'].map(id => [id, { n: 1, maxCm: fishById(id)!.maxCm }])), total: 10 };
+  assert.equal(validPond(old10), true);
+  const o = fresh(); (o.fishing as { pond?: unknown }).pond = old10; const back = validateSave(JSON.parse(JSON.stringify(o)));
+  assert.ok(back); assert.equal(Object.keys(pondOf(back!).book).length, 10); assert.equal(pondOf(back!).book.mooncarp, undefined);
   assert.equal(validPond({ day: '', casts: 0, sold: 0, earned: 0, quiz: false, bag: [{ id: 'koi', cm: 500 }], book: {}, total: 0 }), false);
   assert.equal(validPond({ day: '', casts: 0, sold: 0, earned: 0, quiz: false, bag: [], book: { koi: { n: 0, maxCm: 50 } }, total: 0 }), false);
   landFish(s, fishById('koi')!, 50, D1); const again = validateSave(JSON.parse(JSON.stringify(s)));

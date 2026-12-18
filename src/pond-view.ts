@@ -47,13 +47,18 @@ export function pondBodyHtml(s: Save, message = '') {
 
 export function fishBookHtml(s: Save) {
   const p = pondOf(s);
-  const slots = FISH.map(f => {
+  const slot = (f: Fish) => {
     const e = p.book[f.id], tier = TIER_INFO[f.tier];
     return e
       ? `<li class="pond-slot tier-${f.tier}" style="--tier:${tier.color}">${fishImg(f.id)}<b>${esc(f.name)}</b><small>${tier.name} · 최대 ${e.maxCm}cm · ${e.n}마리</small><p>${esc(f.story)}</p></li>`
       : `<li class="pond-slot is-missing" style="--tier:${tier.color}">${fishImg(f.id, '', true)}<b>???</b><small>${tier.name} · ${f.minCm}~${f.maxCm}cm</small><p>${esc(f.hint)}</p></li>`;
+  };
+  // 24종(12/18)이라 등급별로 묶어 보여 줘요. 묶음 제목에 그 등급을 몇 종 모았는지 적어요.
+  const groups = (Object.keys(TIER_INFO) as Fish['tier'][]).map(t => {
+    const list = FISH.filter(f => f.tier === t), got = list.filter(f => p.book[f.id]).length, tier = TIER_INFO[t];
+    return `<section class="pond-book-group" style="--tier:${tier.color}"><h4>${'★'.repeat(Math.min(tier.star, 4))} ${tier.name} <small>${got}/${list.length}</small></h4><ul class="pond-book">${list.map(slot).join('')}</ul></section>`;
   }).join('');
-  return `<p class="sb-note">물고기 도감 <b>${dexCount(s)}/${fishCount}</b> · 지금까지 ${n(p.total)}마리를 낚았어요.</p><ul class="pond-book">${slots}</ul>`;
+  return `<p class="sb-note">물고기 도감 <b>${dexCount(s)}/${fishCount}</b> · 지금까지 ${n(p.total)}마리를 낚았어요.</p>${groups}`;
 }
 
 /** 낚시 놀이 연결. 연못 장면은 이 함수 안의 작은 상태기계(idle → wait → bite)로 움직여요. */

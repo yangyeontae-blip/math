@@ -37,7 +37,7 @@ test('pond fishing and fish merchant screens', async ({ page }, info) => {
   const st = await page.evaluate(() => window.__berry.getState().fishing.pond);
   expect(st.total).toBe(7); expect(st.bag.length).toBe(5); expect(st.casts).toBe(1);
   await page.locator('[data-fish-view="fishbook"]').click();
-  await expect(page.locator('.pond-slot')).toHaveCount(10);
+  await expect(page.locator('.pond-slot')).toHaveCount(24);
   await imagesReady(page); await page.screenshot({ path: OUT + tag + '-5-book.png', fullPage: false });
   expect(await noOverflow(page)).toBe(0);
   await page.locator('[data-fish-view="pond"]').click();
