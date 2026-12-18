@@ -36,6 +36,9 @@ import {WORKSHOP_ONLY_POTIONS,SHOP_LIMITED_POTIONS,SHOP_BOOST_DAILY_LIMIT,shopBo
 import {mountCommunity} from './community';
 import {mountAdventureAccount} from './account-view';
 import {mountHall} from './hall-controller';
+import { sealExport, openSealedFile, sealReport } from './save-seal';
+const SEAL_WARNING = '이 기기의 모험 기록이 게임 밖에서 크게 바뀐 흔적이 있어요. 명예의 전당 기록은 선생님이 확인할 수 있어요.';
+const SEAL_FILE_WARNING = '이 저장 파일은 내려받은 뒤 내용이 바뀌었어요. 불러올 수는 있지만, 명예의 전당 기록은 선생님이 확인할 수 있어요.';
 import {mountChampion} from './champion-controller';
 import {mountForestParty} from './forest-party-controller';
 import {operatorCheckpoint} from './operator-checkpoint';
@@ -441,7 +444,7 @@ const storyPanel = document.createElement('section'); storyPanel.id = 'story-act
 storyPanel.setAttribute('aria-label', '숲속 수학 놀이'); root.append(storyPanel);
 let world: World, AvatarPreviewRuntime: typeof AvatarPreview;
 const champion=mountChampion({active:()=>!!world?.active,update:(entries,cached)=>world?.setChampionRanks(entries,cached)});
-const hall=mountHall({state:()=>state,active:()=>!!world?.active,operator:()=>plaza.operatorActive(),token:()=>plaza.operatorToken(),open:openModal,close:closeModal,onLevelBoard:value=>{champion.accept(value);}});
+const hall=mountHall({seal:profileId=>sealReport(localStorage,STORAGE,profileId),state:()=>state,active:()=>!!world?.active,operator:()=>plaza.operatorActive(),token:()=>plaza.operatorToken(),open:openModal,close:closeModal,onLevelBoard:value=>{champion.accept(value);}});
 const display=mountDisplayControls($('#hud'),()=>world);
 // 광장·상점거리 거래 창. 보내기는 광장 연결을 통해요.
 const tradeDialog=mountTradeDialog({paused:()=>world?.paused??true,setPaused:paused=>{world?.setPaused(paused);world?.clearInput();},keepPaused:()=>!state||sessionExpired||!!document.querySelector('dialog[open]')||bubbleOpen(),cancel:()=>tradeDesk.dismiss()});
@@ -547,7 +550,7 @@ const loadCurriculum = () => curriculumModulePromise ??= import('./curriculum');
 const isStaleSaveProgress = (incoming: Save, existing: Save) =>
   incoming.profileId === existing.profileId &&
   (incoming.level < existing.level || (incoming.level === existing.level && incoming.xp < existing.xp));
-const saveStore = new SafeSaveStore<Save>(() => localStorage, STORAGE, validateSave, isStaleSaveProgress);
+const saveStore = new SafeSaveStore<Save>(() => localStorage, STORAGE, validateSave, isStaleSaveProgress, s => ({ level: s.level, berries: s.berries, profileId: s.profileId }));
 mountBurningBanner();
 saved = saveStore.load(); storageError = saveStore.status === 'error';
 function renderSaveStatus() {
@@ -559,6 +562,8 @@ function renderSaveStatus() {
 function recordLearningResolution(unit: CurriculumUnitId, missed: boolean, helped: boolean) { try { recordResolution(localStorage, unit, missed, helped); } catch { /* Supplemental record is optional. */ } }
 function currentLearningRecords() { try { return readLearningRecords(localStorage); } catch { return undefined; } }
 renderSaveStatus();
+// 2026-12-18 저장 무결성: 게임 밖에서 크게 바뀐 흔적이 있으면 처음엔 경고만 해요(게임·저장은 막지 않아요).
+if (saveStore.seal === 'edited') setTimeout(() => toast(SEAL_WARNING), 1200);
 selectedGrade = saved?.grade ?? 3;
 const account=mountAdventureAccount({current:()=>state??saved,open:openModal,close:closeModal,persist,export:exportSave,toast,
  replace:incoming=>{const previous=state??saved;if(!saveStore.write(incoming,Date.now(),{force:true})&&saveStore.status==='error')throw Error('기기에 저장하지 못했어요. 기존 기록은 그대로예요.');
@@ -2254,7 +2259,7 @@ function openSecretMerchant(proposed = "", error = "") {
 }
 
 function exportSave() {
-  if (state) persist(); const s = state ?? saved; if (!s) return; const url = URL.createObjectURL(new Blob([JSON.stringify(operatorCheckpoint(s), null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = '베리숲-모험저장.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); markBackup(localStorage); toast('모험 저장 파일을 내려받았어요.');
+  if (state) persist(); const s = state ?? saved; if (!s) return; const url = URL.createObjectURL(new Blob([JSON.stringify(sealExport(operatorCheckpoint(s)), null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = '베리숲-모험저장.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); markBackup(localStorage); toast('모험 저장 파일을 내려받았어요.');
 }
 function confirmAction(heading: string, description: string, action: () => void, backup = false) {
   openModal(title('모험 기록', heading) + `<p>${description}</p>${backup ? '<button class="secondary wide" id="backup">현재 모험 내려받기</button>' : ''}<div class="confirm-row"><button class="secondary" data-close>취소</button><button class="primary" id="confirm-action">확인</button></div>`);
@@ -2350,14 +2355,14 @@ $('#inventory').onclick = () => openInventory();
 $('#codex-open').onclick = openNotebook;
 $<HTMLInputElement>('#import-file').onchange = async e => {
   const input = e.target as HTMLInputElement, file = input.files?.[0]; input.value = ''; if (!file) return;
-  try { if (file.size > 100000) throw new Error('파일이 너무 커요. 베리숲 저장 파일을 골라 주세요.'); pendingImport = validateSave(JSON.parse(await file.text()));
+  try { if (file.size > 100000) throw new Error('파일이 너무 커요. 베리숲 저장 파일을 골라 주세요.'); const opened = openSealedFile(JSON.parse(await file.text())); pendingImport = validateSave(opened.value); const importEdited = opened.state === 'edited';
     if (!forestReady && !state) {
       openModal(title('저장 파일', '모험을 찾았어요') +
         `<p>${escape(pendingImport.nickname)} · ${pendingImport.level}레벨</p><p>이 기기에서는 숲을 열 수 없어요. 다른 기기에서 이 파일을 다시 골라 주세요. 여기 있던 모험은 그대로예요.</p><button class="primary wide" data-close>알겠어요</button>`);
       pendingImport = null;
       return;
     }
-    confirmAction('저장된 모험을 불러올까요?', `${escape(pendingImport.nickname)} · 레벨 ${pendingImport.level}의 모험으로 바뀌어요. 현재 모험은 덮어쓰게 됩니다.`, () => { const incoming = pendingImport!; pendingImport = null; begin(incoming, false, true); }, !!(state ?? saved));
+    confirmAction('저장된 모험을 불러올까요?', `${escape(pendingImport.nickname)} · 레벨 ${pendingImport.level}의 모험으로 바뀌어요. 현재 모험은 덮어쓰게 됩니다.${importEdited ? `</p><p class="seal-warning">${escape(SEAL_FILE_WARNING)}` : ''}`, () => { const incoming = pendingImport!; pendingImport = null; void Promise.resolve(begin(incoming, false, true)).then(() => { if (importEdited) saveStore.markEdited(state ?? incoming); }); }, !!(state ?? saved));
   } catch (error) { toast(error instanceof SyntaxError ? '베리숲 저장 파일이 아니에요. 다른 파일을 골라 주세요.' : (error as Error).message); }
 };
 let saveTick = 0;

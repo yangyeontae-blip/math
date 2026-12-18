@@ -1,7 +1,9 @@
 import {isBlockedNickname} from './nickname';import {sha256Hex} from './sha256';
 import type {ChampionAppearance} from './champion';
 export type HallMetric='level'|'berries';
-export type HallReport={id:string;nickname:string;level:number;berries:number;eligible:boolean;appearance?:ChampionAppearance};
+/** seal: 이 기기 저장의 무결성 표시 결과('edited'는 게임 밖에서 크게 바뀐 흔적). 옛 서버는 무시해요. */
+export type HallSeal='ok'|'edited'|'unsealed';
+export type HallReport={id:string;nickname:string;level:number;berries:number;eligible:boolean;appearance?:ChampionAppearance;seal?:HallSeal};
 export type HallEntry={nickname:string;level:number;berries:number;rank:number;updatedAt:number;appearance?:ChampionAppearance};
 export type HallBoard={metric:HallMetric;entries:HallEntry[];mine:HallEntry|null;updatedAt:number};
 export const hallId=(id:string)=>sha256Hex('berry-hall:'+id);
@@ -10,15 +12,16 @@ export const HALL_BOARD_SIZE=200;
 /** Old clients reject lists above fifty; enlarged boards are explicitly requested. */
 export function hallResponseLimit(raw:string|null):number|null{if(raw===null)return 50;if(!/^[1-9][0-9]*$/.test(raw))return null;const n=Number(raw);return Number.isSafeInteger(n)&&n<=HALL_BOARD_SIZE?n:null;}
 /** 내 기록이 목록에 없을 때 아이가 이유를 알 수 있게 알려 줘요. */
-export type HallReportProblem=''|'network'|'invalid'|'full';
+export type HallReportProblem=''|'network'|'invalid'|'full'|'held';
 export function hallMissingReason(nickname:string,excluded:boolean,problem:HallReportProblem=''):string{
  if(excluded)return '선생님 모드(교사용 코드)를 쓴 캐릭터와 운영자는 순위에서 제외돼요.';
  if(problem==='invalid'||isBlockedNickname(nickname))return '지금 닉네임은 명예의 전당에 올릴 수 없어요. 상점거리의 비밀상인에게 닉네임을 바꾸면 올라가요.';
  if(problem==='network')return '기록 서버에 연결하지 못해 내 기록을 올리지 못했어요. 인터넷이 막혀 있을 수 있어요. 잠시 뒤 새로고침해 주세요.';
  if(problem==='full')return '명예의 전당 자리가 가득 찼어요. 선생님께 알려 주세요.';
+ if(problem==='held')return '기록이 갑자기 많이 바뀌어서 선생님 확인을 기다리고 있어요. 모험과 내 기록은 그대로 안전해요.';
  return '아직 내 기록이 올라가지 않았어요. 숲이나 광장을 잠깐 돌아다닌 뒤 새로고침해 주세요.';
 }
-export function validHallReport(v:unknown):v is HallReport{const r=v as HallReport;return !!r&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&typeof r.nickname==='string'&&r.nickname===r.nickname.trim()&&[...r.nickname].length>=1&&[...r.nickname].length<=10&&!/[<>\u0000-\u001f\u007f]/.test(r.nickname)&&!isBlockedNickname(r.nickname)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.level<=100000&&Number.isSafeInteger(r.berries)&&r.berries>=0&&r.berries<=1e9&&typeof r.eligible==='boolean';}
+export function validHallReport(v:unknown):v is HallReport{const r=v as HallReport;return !!r&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&typeof r.nickname==='string'&&r.nickname===r.nickname.trim()&&[...r.nickname].length>=1&&[...r.nickname].length<=10&&!/[<>\u0000-\u001f\u007f]/.test(r.nickname)&&!isBlockedNickname(r.nickname)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.level<=100000&&Number.isSafeInteger(r.berries)&&r.berries>=0&&r.berries<=1e9&&typeof r.eligible==='boolean'&&(r.seal===undefined||r.seal==='ok'||r.seal==='edited'||r.seal==='unsealed');}
 // 명예의 전당 기록은 2분 30초에 한 번까지만 보내요(Cloudflare 무료 요청 한도 절약).
 // 서버가 막혔을 때는 30초, 1분, 2분 … 최대 10분까지 기다렸다가 다시 보내요.
 export const HALL_REPORT_MS=150000;
