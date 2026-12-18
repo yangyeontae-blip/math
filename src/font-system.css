@@ -55,6 +55,21 @@ body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px)
 #start-screen .start-sign img{display:block;width:min(430px,82vw);height:auto;margin:0 auto;filter:drop-shadow(0 6px 10px #4a33181f)}
 #start-screen .start-brand-lockup{display:block;text-align:center}
 @media(max-width:600px){#start-screen .start-sign img{width:min(330px,86vw)}}
+/* 12/18 e2e: 폰 세로 화면에서 간판이 '모험 시작' 버튼을 첫 화면 밖으로 밀어냄 → 간판은 화면 높이에 맞춰 줄이고,
+   소식 버튼은 간판 오른쪽 위 빈 자리에 띄우고, 위쪽 버닝 칩과 같은 말을 하는 줄은 칩이 있을 때만 숨긴다.
+   버닝 시간이 아닐 때(CI 시험 빌드도 이 상태) 안내 줄이 두 줄이 되므로 그 경우까지 390×844 첫 화면에 '모험 시작'이 들어오게 맞춘다 */
+@media(max-width:600px) and (orientation:portrait){
+  #start-screen .welcome-card{position:relative}
+  #start-screen .start-topbar:not(:has(#forest-warning:not([hidden]))){position:absolute;top:0;right:0;z-index:2;margin:0!important}
+  #start-screen .welcome-card h1.start-sign{margin:0}
+  #start-screen .start-sign img{width:min(220px,58vw)}
+  #start-screen .start-story{gap:5px!important}
+  #start-screen #start-burning{display:block;margin-top:0;text-align:center;word-break:keep-all;text-wrap:balance}
+  #start-screen #start-burning .burning-flame{display:inline-block;margin-right:4px}
+  body:has(.burning-chip:not([hidden])) #start-screen .start-story{padding-top:30px!important}
+  body:has(.burning-chip:not([hidden])) #start-screen #start-burning{display:none}
+}
+@media(max-width:600px) and (orientation:portrait) and (min-height:900px){#start-screen .start-sign img{width:min(300px,72vw)}}
 /* 12/18 선생님: 상단 간판 글씨가 작고 버닝타임 칩과 겹침 → 간판을 키우고 칩은 간판 아래로 */
 #game #hud .brand-mini{transform:none!important;font-size:22px!important;line-height:1.2!important;padding:9px 24px!important}
 #game #hud .brand-mini span{font-size:.78em!important;margin-left:.25em}

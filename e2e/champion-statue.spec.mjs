@@ -16,7 +16,7 @@ test('champion statue follows server ranking, caches failures, honours motion an
   });
   const save = newSave('숲친구', 0, 3); save.settings.lowQuality = false; save.settings.music = save.settings.sound = false; save.tutorial = { collected: true, battle: true, shop: true };
   await page.goto('/');
-  await page.evaluate(s => { localStorage.clear(); localStorage.setItem('berry-forest-save-v1', JSON.stringify(s)); localStorage.setItem('berry-forest-ambience-v1', 'off'); localStorage.setItem('berry-display-v1', JSON.stringify({ clean: true, view: 'normal' })); }, save);
+  await page.evaluate(s => { localStorage.clear(); localStorage.setItem('berry-forest-save-v1', JSON.stringify(s)); localStorage.setItem('berry-forest-ambience-v1', 'off'); /* 12/18 그래픽 5단계: 화질은 저장의 옛 lowQuality가 아니라 기기 설정(berry-graphics-v1)이 정한다. 설정이 없으면 터치·4코어 기기(CI)는 '낮음'으로 추천돼 조명이 꺼지므로 '높음'을 직접 고른다 */ localStorage.setItem('berry-graphics-v1', '3'); localStorage.setItem('berry-display-v1', JSON.stringify({ clean: true, view: 'normal' })); }, save);
   await page.reload(); await page.locator('#continue').click(); await expect(page.locator('#hud')).toBeVisible({ timeout: 45000 });
   await expect.poll(() => page.evaluate(() => window.__berry.getWorld().championEntries[0]?.nickname), { timeout: 40000 }).toBe('융');
   await page.evaluate(() => { const w = window.__berry.getWorld(); w.placeAt(1, -3.9); });

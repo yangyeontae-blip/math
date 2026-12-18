@@ -3,7 +3,8 @@ import { newSave } from '../src/rules.ts';
 import { ACADEMY_SKILLS } from '../src/academy.ts';
 
 test('combat presentation compiles every skill, preserves pause and responds live to reduced motion', async ({page},info) => {
-  test.setTimeout(240000);
+  // 12/18 CI 소프트웨어 렌더링에서 이 시험은 2.3~2.6분인데, 러너 상태에 따라 4분을 넘겨(6직업 중 5직업 끝낸 뒤) 240초 한도에 걸린 적이 있음. 검사 내용은 그대로, 시간 한도만 1등 동상 시험과 같은 420초로
+  test.setTimeout(420000);
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error'&&/Shader|WebGLProgram/.test(e.text()))errors.push(e.text());});
   const s=newSave('숲모험가',0,3);s.level=200;s.tutorial={collected:true,battle:true,shop:true};s.settings.music=s.settings.sound=false;s.settings.lowQuality=false;
   await page.goto('/',{waitUntil:'domcontentloaded'});await page.evaluate(s=>{localStorage.clear();localStorage.setItem('berry-forest-save-v1',JSON.stringify(s));localStorage.setItem('berry-forest-ambience-v1','off');localStorage.setItem('berry-display-v1',JSON.stringify({clean:false,view:'near'}));},s);

@@ -1087,7 +1087,8 @@ async function loadWorld(lowQuality:boolean) {
   const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality,graphicsLevel);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
   const dialog = $<HTMLDialogElement>('#modal');
   world.onFrameSeconds = frameHint(
-    () => !!state && graphicsLevel > 0 && !battle && !dialog.open && !world.paused && !document.hidden,
+    // 광장 대화창이 열려 있으면 띄우지 않는다(가로 폰·좁은 화면에서 아래 가운데 안내가 '보내기'를 덮음, 12/18 e2e). 닫으면 다시 잰다
+    () => !!state && graphicsLevel > 0 && !battle && !dialog.open && !world.paused && !document.hidden && (document.getElementById('plaza-chat')?.hidden ?? true),
     () => setGraphics(graphicsLevel-1),
   );
   mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{setGraphics(Math.min(graphicsLevel,1));},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
