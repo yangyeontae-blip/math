@@ -24,18 +24,16 @@ export function mountAdventureAccount(h:Hooks){
  if(api.token){void compare();return;}
  if(mode==='intro'){
   frame(`<article class="account-save-card">
-    <h3>저장 파일로 모험 옮기기</h3>
-    <p>① 모험하던 기기에서 설정 → 저장 파일 내려받기를 눌러요.</p>
-    <p>② 새 기기로 파일을 옮겨요. 시작 화면 아래 저장 파일 불러오기를 눌러 그 파일을 골라요.</p>
+    <h3>저장 파일로 모험 지켜 두기</h3>
+    <p>설정 → 저장 파일 내려받기를 눌러요.</p>
+    <p>파일은 내 기록을 지켜 두는 용도예요. 다른 기기로 옮길 때는 아래 아이디 보관을 써요.</p>
     ${h.current()?'<button class="primary wide" id="account-download">저장 파일 내려받기</button>':''}
-    <button class="secondary wide" id="account-import">저장 파일 불러오기</button>
   </article>
   <button class="text-button wide" id="account-backups">이 기기의 이전 기록</button>
   <h3>아이디로 모험 보관하기</h3><p>원할 때만 써요. 아이디 없이도 모험할 수 있어요.</p>
   <button class="secondary wide" id="account-login">보관한 모험 찾기 · 로그인</button>
   <button class="text-button wide" id="account-register">처음 보관하기 · 아이디 만들기</button>`);
   document.querySelector('#account-download')?.addEventListener('click',h.export);
-  document.querySelector<HTMLButtonElement>('#account-import')!.onclick=()=>{h.close();document.querySelector<HTMLInputElement>('#import-file')!.click();};
   document.querySelector<HTMLButtonElement>('#account-register')!.onclick=()=>show('register');document.querySelector<HTMLButtonElement>('#account-login')!.onclick=()=>show('login');document.querySelector<HTMLButtonElement>('#account-backups')!.onclick=backups;return;}
  frame('<h3>'+({register:'내 모험의 아이디 만들기',login:'보관한 모험 찾기',recover:'비밀번호 되찾기'}[mode])+'</h3><form id="account-form"><label>아이디<input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="4" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{3,23}" required></label><small>영문자로 시작 · 영문·숫자·밑줄 4~24자</small>'+(mode==='recover'?'<label>복구코드<input name="recoveryCode" autocomplete="off" required></label>':'')+'<label>'+(mode==='recover'?'새 비밀번호':'비밀번호')+'<input name="password" type="password" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" minlength="10" maxlength="128" required></label>'+(mode!=='login'?'<label>비밀번호 한 번 더<input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>':'')+'<small>10~128자 · 다른 곳에서 쓰는 비밀번호는 피해주세요.</small>'+(mode==='register'?'<label class="account-consent"><input name="consent" type="checkbox" required>아이디와 게임 기록(별명·레벨·아이템·진도·게임 안 학습 진행)을 서버에 보관하는 데 동의해요. 상세 학습 리포트는 보내지 않아요. 보호자와 함께 확인해 주세요.</label>':'')+'<p id="account-message" class="error" role="alert"></p><button type="submit" class="primary wide">'+(mode==='register'?'아이디 만들기':mode==='login'?'로그인':'비밀번호 바꾸기')+'</button></form><button class="text-button wide" id="account-mode-back">돌아가기</button>'+(mode==='login'?'<button class="text-button wide" id="account-forgot">비밀번호를 잊었어요</button>':''));
  document.querySelector<HTMLButtonElement>('#account-mode-back')!.onclick=()=>show();document.querySelector<HTMLButtonElement>('#account-forgot')?.addEventListener('click',()=>show('recover'));

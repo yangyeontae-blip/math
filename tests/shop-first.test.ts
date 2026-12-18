@@ -40,8 +40,8 @@ test('새 소식과 이사 공지는 쉬운 말로 안내하고 세 단계를 �
   assert.match(dawnShopBanner('pet'), /새 친구 구경하기/);
   assert.match(dawnShopBanner('ride'), /새 탈것 구경하기/);
   const {body} = sortedNotices().find(n => n.id === 'move-2027-01-01')!;
-  assert.match(body, /저장 파일이 뭐예요\? 내 모험 기록을 담은 파일/);
+  assert.match(body, /아이디 보관이 뭐예요\? 내 모험 기록을 아이디로 맡겨 두는 거예요/);
   assert.match(body, /부모님·선생님과 같이 해요/);
   assert.deepEqual(body.match(/^\d\./gm), ['1.', '2.', '3.']);
-  assert.match(body, /1\. 게임 오른쪽 위 설정\(⚙\)을 눌러요\.\n2\. .*저장 파일 내려받기.*\n3\. .*저장 파일 불러오기/);
+  assert.match(body, /1\. 지금 주소의 시작 화면에서 “다른 기기에서 이어하기”를 눌러요\.\n2\. .*아이디 만들기.*\n3\. .*보관한 모험 찾기/);
 });

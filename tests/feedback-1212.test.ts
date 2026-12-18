@@ -85,5 +85,5 @@ test('새 저장 안내는 맨 위에 고정되고 공지 ID가 겹치지 않는
   const top = sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18)$/.test(n.id))[1];
   assert.equal(top.id, 'save-help-2026-12-12'); assert.equal(top.publishedAt, '2026-12-12'); assert.equal(top.pinned, true);
   assert.equal(new Set(VILLAGE_NOTICES.map(n => n.id)).size, VILLAGE_NOTICES.length);
-  for (const label of ['설정과 저장', '저장 파일 내려받기', '저장 파일 불러오기', '의견 보내기', '사이트 데이터', '시크릿']) assert.ok(top.body.includes(label));
+  for (const label of ['설정과 저장', '저장 파일 내려받기', '의견 보내기', '사이트 데이터', '시크릿']) assert.ok(top.body.includes(label));
 });
