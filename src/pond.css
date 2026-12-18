@@ -58,7 +58,8 @@ img.pond-fish.is-unknown{filter:brightness(0) opacity(.28)}
 .pond-bag ul{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
 .pond-bag li{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:6px;padding:3px 8px;border-radius:12px;background:#f6ecd0;border-left:5px solid var(--tier,#c9b98a);font-size:.85rem;font-weight:700;color:#4a3320}
 .pond-bag li img{grid-row:1/3}.pond-bag li small{color:#7a6850;font-weight:600}.pond-bag li.is-empty{display:block;border:0;background:none;color:#7a6850;font-weight:600}
-.pond-book{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pond-book-group{margin:0 0 14px}.pond-book-group h4{display:flex;align-items:baseline;gap:6px;margin:0 0 8px;padding:0 4px 4px;border-bottom:2px dashed color-mix(in srgb,var(--tier) 45%,#0000);font:700 1.05rem var(--sb-title);color:var(--tier)}.pond-book-group h4 small{margin-left:auto;font-weight:700;color:#6b5a44}
+.pond-book{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,calc(50% - 5px)),1fr));gap:10px}
 .pond-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px;text-align:center;border-radius:18px;background:#fffaf0;border:2.5px solid var(--tier);box-shadow:0 3px 0 color-mix(in srgb,var(--tier) 40%,#0000)}
 .pond-slot img{width:min(150px,90%);height:84px}.pond-slot b{font:700 1.05rem var(--sb-title);color:#3b2a18}.pond-slot small{color:var(--tier);font-weight:700}.pond-slot p{margin:2px 0 0;font-size:.8rem;line-height:1.45;color:#5a4330}
 .pond-slot.is-missing{background:#f2ecd9;border-style:dashed}
