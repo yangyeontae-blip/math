@@ -153,43 +153,18 @@ test('teacher code unlocks all demonstration content without clearing hunts', ()
   delete s.rides[RIDES.length - 1]; delete s.pets[PETS.length - 1]; delete s.outfits[OUTFITS.length - 1];
   const refreshed = validateSave(s); assert.equal(Object.keys(refreshed.rides).length, RIDES.length); assert.equal(Object.keys(refreshed.pets).length, PETS.length); assert.equal(Object.keys(refreshed.outfits).length, OUTFITS.length);
 });
-test('money codes add the exact berries and pet and beauty purchases stay safe', () => {
-  const s = newSave('꾸미기', 0); applyTeacherCode(s, 'showmethemoney'); assert.equal(s.berries, 1000); applyTeacherCode(s, 'greedisgood'); assert.equal(s.berries, 11000);
+test('pet and beauty purchases stay safe', () => {
+  const s = newSave('꾸미기', 0); s.berries = 11000;
   const beforePet = s.berries; buyPet(s, 0); assert.equal(s.berries, beforePet - PETS[0].price); assert.equal(s.pet, 0); buyPet(s, 0); assert.equal(s.berries, beforePet - PETS[0].price);
   const beforeHair = s.berries; buyLook(s, 'hairstyle', 1); assert.equal(s.berries, beforeHair - HAIRSTYLES[1].price); assert.equal(s.hairstyle, 1); buyLook(s, 'hairstyle', 0); assert.equal(s.hairstyle, 0);
   assert.throws(() => applyTeacherCode(s, 'SHOWMETHEMONEY')); assert.equal(RIDES.length, 30); assert.equal(PETS.length, 32);
-  assert.equal(applyTeacherCode(s, 'star'), '신비의 별을 얻고 바로 함께하기로 했어요!'); assert.equal(s.pets[SHINBI_STAR_PET_ID], true); assert.equal(s.pet, SHINBI_STAR_PET_ID); assert.ok(s.discoveries.pets.includes(SHINBI_STAR_PET_ID));
 });
-test('teacher level codes raise only the requested number of levels', () => {
-  const s = newSave('레벨수업', 0); s.xp = 25; s.berries = 321;
-  assert.equal(applyTeacherCode(s, 'levelup1'), '레벨이 1 올라서 2레벨이 되었어요!');
-  assert.equal(s.level, 2); assert.equal(s.xp, 25); assert.equal(s.berries, 321);
-  assert.equal(applyTeacherCode(s, 'levelup'), '레벨이 1 올라서 3레벨이 되었어요!'); s.level = 2;
-  assert.equal(applyTeacherCode(s, 'levelup10'), '레벨이 10 올라서 12레벨이 되었어요!');
-  assert.equal(s.level, 12); assert.equal(s.xp, 25); assert.equal(s.berries, 321);
-  assert.deepEqual(validateSave(JSON.parse(JSON.stringify(s))), s);
-  s.level = 99_995; const before = structuredClone(s); assert.throws(() => applyTeacherCode(s, 'levelup10')); assert.deepEqual(s, before);
-});
-test('numbered levelup and showmethemoney codes add exactly that many levels and berries', () => {
-  const s = newSave('숫자코드', 0); s.xp = 25; s.berries = 500;
-  assert.equal(applyTeacherCode(s, 'levelup37'), '레벨이 37 올라서 38레벨이 되었어요!'); assert.equal(s.xp, 25);
-  assert.equal(applyTeacherCode(s, 'showmethemoney12345'), '베리 12,345개를 추가했어요!'); assert.equal(s.berries, 12_845);
-  assert.equal(applyTeacherCode(s, 'showmethemoney'), '수업용 베리 1,000개를 추가했어요!'); assert.equal(s.berries, 13_845);
-  assert.deepEqual(validateSave(JSON.parse(JSON.stringify(s))), s);
-  const before = structuredClone(s);
-  for (const word of ['levelup0', 'levelup007', 'levelup-5', 'levelup1e3', 'levelup1000000', 'levelup100000', 'showmethemoney0', 'showmethemoney007', 'showmethemoney1e3', 'ShowMeTheMoney100', ' levelup5', 'showmethemoney5 ', 'showmethemoney999999999']) assert.throws(() => applyTeacherCode(s, word), word);
+test('removed public codes are rejected without changing the save; only teacher, hyperreal and yeontae0115 remain (teacher decision 2026-12-18)', () => {
+  const s = newSave('코드', 0), before = structuredClone(s);
+  for (const word of ['levelup', 'levelup37', 'showmethemoney', 'showmethemoney12345', 'greedisgood', 'star', 'level37', 'yeontae12345', 'yeontae']) assert.throws(() => applyTeacherCode(s, word), /암호코드/);
   assert.deepEqual(s, before);
-});
-test('restore codes set an exact level and add an exact number of berries', () => {
-  const s = newSave('복구', 0); s.xp = 30; s.berries = 500;
-  assert.equal(applyTeacherCode(s, 'level37'), '37레벨로 바꿨어요!'); assert.equal(s.level, 37); assert.equal(s.xp, 30); assert.equal(s.teacherMode, false);
-  s.xp = 1000; applyTeacherCode(s, 'level1'); assert.equal(s.level, 1); assert.equal(s.xp, 39);
-  applyTeacherCode(s, 'level100000'); assert.equal(s.level, 100_000);
-  assert.equal(applyTeacherCode(s, 'yeontae12345'), '베리 12,345개를 추가했어요!'); assert.equal(s.berries, 12_845);
-  assert.deepEqual(validateSave(JSON.parse(JSON.stringify(s))), s);
-  const before = structuredClone(s);
-  for (const word of ['level0', 'level007', 'level100001', 'level', 'level-5', 'yeontae', 'yeontae0', 'yeontae1e3', 'Yeontae100', 'yeontae1000000000']) assert.throws(() => applyTeacherCode(s, word));
-  assert.deepEqual(s, before);
+  const t = newSave('선생님', 0); applyTeacherCode(t, 'yeontae0115'); assert.equal(t.teacherMode, true);
+  const h = newSave('하이퍼', 0); applyTeacherCode(h, 'hyperreal'); assert.equal(h.teacherMode, true); assert.equal(h.level, 1000);
 });
 test('Junwoo potions last for their exact time and never overspend', () => {
   const s = newSave('물약', 0); s.berries = 1_000; const now = 1_800_000_000_000;

@@ -851,44 +851,8 @@ export function applyTeacherCode(s: Save, code: string, teacherHash = TEACHER_CO
     s.level = 1000; s.xp = 0; s.berries = 10_000_000;
     return '하이퍼리얼 모드! 1,000레벨과 1,000만 베리, 모든 아이템과 스테이지가 열렸어요.';
   }
-  // showmethemoney는 1,000베리, showmethemoney숫자는 그 숫자만큼 베리를 더해요.
-  const money = /^showmethemoney([1-9]\d{0,9})?$/.exec(code);
-  if (money) {
-    if (!money[1]) { s.berries += 1000; return '수업용 베리 1,000개를 추가했어요!'; }
-    const amount = Number(money[1]);
-    if (s.berries + amount > 1_000_000_000) throw new Error('베리는 10억 개까지 가질 수 있어요.');
-    s.berries += amount;
-    return `베리 ${amount.toLocaleString()}개를 추가했어요!`;
-  }
-  if (code === 'greedisgood') { s.berries += 10000; return '수업용 베리 10,000개를 추가했어요!'; }
-  if (code === 'star') {
-    s.pets[SHINBI_STAR_PET_ID] = true; s.pet = SHINBI_STAR_PET_ID;
-    if (!s.discoveries.pets.includes(SHINBI_STAR_PET_ID)) s.discoveries.pets.push(SHINBI_STAR_PET_ID);
-    return '신비의 별을 얻고 바로 함께하기로 했어요!';
-  }
-  // 브라우저 데이터가 지워진 학생 복구용: level숫자는 그 레벨로 바꾸고, yeontae숫자는 그만큼 베리를 더해요.
-  const levelTo = /^level([1-9]\d{0,5})$/.exec(code);
-  if (levelTo) {
-    const level = Number(levelTo[1]);
-    if (level > 100_000) throw new Error('레벨은 100,000까지 정할 수 있어요.');
-    s.level = level; s.xp = Math.min(s.xp, level * 40 - 1);
-    return `${level.toLocaleString()}레벨로 바꿨어요!`;
-  }
-  const berryGift = /^yeontae([1-9]\d{0,9})$/.exec(code);
-  if (berryGift) {
-    const amount = Number(berryGift[1]);
-    if (s.berries + amount > 1_000_000_000) throw new Error('베리는 10억 개까지 가질 수 있어요.');
-    s.berries += amount;
-    return `베리 ${amount.toLocaleString()}개를 추가했어요!`;
-  }
-  // levelup은 1레벨, levelup숫자는 그 숫자만큼 레벨을 올려요.
-  const levelUp = /^levelup([1-9]\d{0,5})?$/.exec(code);
-  if (levelUp) {
-    const levelGain = levelUp[1] ? Number(levelUp[1]) : 1;
-    if (s.level + levelGain > 100_000) throw new Error('레벨은 100,000까지 올릴 수 있어요.');
-    s.level += levelGain;
-    return `레벨이 ${levelGain} 올라서 ${s.level}레벨이 되었어요!`;
-  }
+  // 선생님 결정(2026-12-18): 누구나 쓰던 공개 코드(levelup·showmethemoney·greedisgood·star·level숫자·yeontae숫자)는 저장 파일 조작과 명예의 전당 도배의 길이 되어 모두 없앴어요. 남은 코드는 teacher·hyperreal·yeontae0115뿐이에요.
+  if (code === 'yeontae0115') return unlockTeacherMode(s);
   if (sha256Hex(code) !== teacherHash) throw new Error('암호코드가 맞지 않아요.');
   return unlockTeacherMode(s);
 }
