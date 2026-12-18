@@ -21,9 +21,9 @@
 
 /* 2026-11-22 휴대폰 정원 꾸미기 다시 배치: 3D 정원을 크게, 버튼은 꼭 필요한 것만, 물건은 아래 가로 서랍 */
 .home-editor-modal{background:url('/art/math-forest/parchment.webp') center top/100% auto repeat-y,#f6e8c6!important}
-.editor-header h2,.editor-item b,.editor-preset b,.editor-catalog h3{font-family:var(--font-brand,'Maplestory',sans-serif)}
+.editor-header h2,.editor-item b,.editor-preset b,.editor-catalog h3{font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 .editor-stage{border:3px solid #e2c18a;box-shadow:0 3px 0 #c9a46a66}
-.editor-tools #editor-place{background:linear-gradient(180deg,#9cb556,#7f9a3e 55%,#5f7a2a)!important;color:#fff8e2!important;border:2px solid #d9e6b2!important;border-radius:999px!important;font-family:var(--font-brand,'Maplestory',sans-serif)}
+.editor-tools #editor-place{background:linear-gradient(180deg,#9cb556,#7f9a3e 55%,#5f7a2a)!important;color:#fff8e2!important;border:2px solid #d9e6b2!important;border-radius:999px!important;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 .editor-tools button,.editor-camera button{border-radius:999px!important}
 @media(max-width:700px){
  .editor-body{flex-direction:column!important}

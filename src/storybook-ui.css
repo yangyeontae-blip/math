@@ -1,6 +1,4 @@
-@font-face{font-family:Maplestory;src:url('/fonts/Maplestory-Light.ttf') format('truetype');font-style:normal;font-weight:100 600;font-display:swap}
-@font-face{font-family:Maplestory;src:url('/fonts/Maplestory-Bold.ttf') format('truetype');font-style:normal;font-weight:700 900;font-display:swap}
-:root{--storybook-font:Maplestory,'Berry Ribbon','Malgun Gothic',sans-serif}
+:root{--storybook-font:'Berry Ribbon','Berry Ribbon','Malgun Gothic',sans-serif}
 #hud .topbar,#hud .display-controls,#hud .plaza-tools,.character-stats{font-family:var(--storybook-font);font-weight:400;letter-spacing:.01em}
 #hud .top-actions button,#hud .top-actions b,#hud .top-actions span,.character-stats p,.character-stats small,.character-stats dt,.character-stats dd{font-family:var(--storybook-font)}
 #hud .display-controls button,#hud .plaza-tools button{font-family:var(--storybook-font);font-size:.875rem;font-weight:400}

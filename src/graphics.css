@@ -1,5 +1,5 @@
 /* Use the bundled Light and Bold faces. Keep the phone medal's digit sizing. */
-:root { --forest-reading: 'Maplestory', var(--font-body); }
+:root { --forest-reading: 'Berry Ribbon', var(--font-body); }
 #modal :is(.calendar-paper,.bank-calendar,.bank-stamps),
 #modal :is(.calendar-paper,.bank-calendar,.bank-stamps) :is(button,b,strong,h2,h3,small,span,th,p,li),
 #game #hud #date-chip, #game #hud #date-chip *,

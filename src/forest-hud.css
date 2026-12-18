@@ -1,7 +1,6 @@
 /* Paper, moss and small botanical marks. Live text stays separate from the frame.
    The old 1024 × 340 raster border was stretched around a tall status card. */
-@font-face{font-family:'Cafe24 Dongdong';src:url('/fonts/location/Cafe24DongdongRegular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-:root{--font-place:'Cafe24 Dongdong','Berry Ribbon',sans-serif;--hud-paper:#fffbee;--hud-ink:#365c47;--hud-edge:#bac9a5}
+:root{--font-place:'Berry Pen','Berry Ribbon',sans-serif;--hud-paper:#fffbee;--hud-ink:#365c47;--hud-edge:#bac9a5}
 #game #hud .player-card{
  width:268px;max-width:268px;min-width:0;padding:14px 16px 11px!important;
  border:1px solid #c1cba9!important;border-image:none!important;border-radius:22px 22px 22px 8px!important;

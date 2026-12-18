@@ -6,7 +6,7 @@ html[data-phone-hud]{
  --ph-sl:env(safe-area-inset-left,0px);--ph-sr:env(safe-area-inset-right,0px);
  --ph-dock-h:60px;--ph-dock-gap:8px;--ph-lift:calc(var(--ph-dock-h) + var(--ph-dock-gap) + 8px);
  --ph-paper:#fffaf0;--ph-edge:#e2cd9c;--ph-ink:#4a3a20;--ph-green:#1f5543;--ph-gold:#f0bf4c;
- --ph-font:var(--font-brand,'Maplestory','Berry Ribbon',sans-serif);
+ --ph-font:var(--font-brand,'Berry Ribbon','Berry Ribbon',sans-serif);
 }
 
 /* ───── 위 한 줄: 레벨 링 · 이름 · 베리 ───── */

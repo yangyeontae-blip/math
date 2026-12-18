@@ -13,7 +13,6 @@ import './christmas-event.css';
 import './calendar.css';
 import './design-tokens.css';
 // 버튼·탭용 주아체(OFL). 제목·본문·손글씨는 cozy-ui.css에서 역할별로 적용해요.
-import '@fontsource/jua/400.css';
 import {uiIcon, uiLabel, decorateUiIcons} from './ui-icons';
 import {dawnItem,dawnShopBanner,dawnShopOrder,DAWN_START} from './dawn-collection';
 import './dawn-collection.css';
@@ -710,7 +709,7 @@ function openCopyrightNotice() {
     <section><span aria-hidden="true">${uiIcon('school')}</span><div><strong>이렇게 이용해도 돼요</strong><p>공식 게임 링크를 학생·보호자·다른 선생님에게 공유하고, 비영리 수업과 가정에서 직접 플레이할 수 있어요.</p></div></section>
     <section><span aria-hidden="true">${uiIcon('cloud')}</span><div><strong>온라인 모험 보관은 선택이에요</strong><p>아이디와 게임 기록을 서버에 보관해 다른 기기에서 이어할 수 있어요. 별도 상세 학습 리포트는 기기에만 남아요. 비밀번호나 복구코드를 친구에게 알려주지 마세요. 계정은 보관함에서 언제든 지울 수 있고, 1년 동안 쓰지 않으면 자동으로 지워져요.</p></div></section><section><span aria-hidden="true">${uiIcon('lock')}</span><div><strong>개인정보 처리방침</strong><p>베리숲은 실명·학교·연락처를 받지 않아요. 무엇을 얼마나 보관하는지는 <a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>에 모두 적어 두었어요.</p></div></section><section><span aria-hidden="true">${uiIcon('shield')}</span><div><strong>무단 복제는 안 돼요</strong><p>소스 코드, 문제와 글, 그래픽과 음악을 허락 없이 복사·수정·재배포·재호스팅하거나 상업적으로 이용할 수 없어요. 저작권 표시를 삭제해서도 안 돼요.</p></div></section>
     <section><span aria-hidden="true">${uiIcon('map')}</span><div><strong>외부 기술은 각각의 조건을 따라요</strong><p>Three.js 등 외부 오픈소스 구성 요소는 각 제작자의 라이선스가 적용됩니다. 이 안내는 법률이 보장하는 정당한 이용을 제한하지 않습니다.</p></div></section>
-    <section><span aria-hidden="true">${uiIcon('book')}</span><div><strong>베리숲의 글꼴</strong><p>큰 제목과 간판에는 블랙한산스, 버튼에는 주아체, 본문에는 고운돋움, NPC 대사에는 온글잎 의연체, 숫자에는 온글잎 밑미체, 칭호 띠에는 학교안심 나들이, 사냥터 피해 숫자에는 갈무리11, 짧은 메모에는 나눔손글씨 펜체, 현재 위치에는 카페24 동동체를 사용합니다. 각 글꼴의 권리는 원저작자에게 있으며, <a href="./fonts/cozy/LICENSES.txt" target="_blank" rel="noopener">글꼴 저작권과 이용 조건</a>, <a href="./fonts/forest/LICENSE-BlackHanSans.txt" target="_blank" rel="noopener">블랙한산스</a>, <a href="./fonts/forest/LICENSE-GowunDodum.txt" target="_blank" rel="noopener">고운돋움</a>, <a href="./fonts/forest/LICENSE-Uiyeun.txt" target="_blank" rel="noopener">의연체</a>, <a href="./fonts/forest/LICENSE-Meetme.txt" target="_blank" rel="noopener">밑미체</a>, <a href="./fonts/fairy/HakgyoansimNadeuri-LICENSE.txt" target="_blank" rel="noopener">나들이체</a>, <a href="./fonts/fairy/Galmuri-OFL.txt" target="_blank" rel="noopener">갈무리11</a>, <a href="./fonts/location/License-Dongdong.pdf" target="_blank" rel="noopener">카페24 동동체</a> 이용 조건을 함께 제공합니다.</p></div></section>
+    <section><span aria-hidden="true">${uiIcon('book')}</span><div><strong>베리숲의 글꼴</strong><p>큰 제목과 대사에는 온글잎 박다현체, 버튼과 칭호 띠에는 학교안심 나들이, 본문에는 고운돋움을 사용합니다. 각 글꼴의 권리는 원저작자에게 있으며, <a href="./fonts/fairy/OwnglyphParkDaHyun-LICENSE.txt" target="_blank" rel="noopener">박다현체</a>, <a href="./fonts/fairy/HakgyoansimNadeuri-LICENSE.txt" target="_blank" rel="noopener">나들이</a>, <a href="./fonts/forest/LICENSE-GowunDodum.txt" target="_blank" rel="noopener">고운돋움</a>의 이용 조건을 확인할 수 있어요.</p></div></section>
     <p class="note">다른 사이트에 게임을 복사해 올리거나 자료를 활용하고 싶다면 제작자의 서면 허락을 먼저 받아 주세요.</p>
     <button class="primary wide" data-close>확인했어요</button>
   </div>`, 'legal-modal');

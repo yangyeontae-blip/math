@@ -11,7 +11,7 @@ import { PixelBursts } from './vfx/pixel-burst';
 import { monsterModel, animateMonster } from './combat-monsters';
 import { SpellShapes, isSpellShape } from './remaster/spell-shapes';
 // 피해 숫자는 도트 글꼴(Galmuri)로 그려요. 첫 숫자가 나오기 전에 미리 받아 둬요.
-if (typeof document !== 'undefined') void document.fonts?.load('400 66px "Berry Dot"', '0123456789치명타').catch(() => null);
+if (typeof document !== 'undefined') void document.fonts?.load('400 66px "Berry Ribbon"', '0123456789치명타').catch(() => null);
 
 /** A touched target wins while it is alive and in range; otherwise aim at the nearest living enemy. */
 export function autoHuntTarget(enemies: readonly HuntEnemy[], player: { x: number; z: number }, range: number, selectedId: string | null): HuntEnemy | null {
@@ -629,10 +629,10 @@ export class HuntingWorld {
       value = { sprite: new T.Sprite(material), texture, material, life: 1.1, y: 2.3, critical }; value.sprite.renderOrder = 20;
     }
     const canvas = value.texture.image as HTMLCanvasElement, ctx = canvas.getContext('2d'); if (!ctx) { this.numberPool.push(value); return; }
-    ctx.clearRect(0, 0, 256, 128); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '400 66px "Berry Dot", sans-serif';
+    ctx.clearRect(0, 0, 256, 128); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '400 66px "Berry Ribbon", sans-serif';
     const label = String(Math.max(1, Math.round(damage))), gradient = ctx.createLinearGradient(0, 45, 0, 110); gradient.addColorStop(0, '#ffffff'); gradient.addColorStop(.45, critical ? '#ffe7a0' : '#fff8bf'); gradient.addColorStop(1, critical ? '#ff9354' : '#ffc968');
     ctx.lineWidth = 10; ctx.strokeStyle = critical ? '#9c3d56' : '#4b3b55'; ctx.strokeText(label, 128, 107, 240); ctx.fillStyle = gradient; ctx.fillText(label, 128, 107, 240);
-    if (critical) { ctx.font = '400 26px "Berry Dot", sans-serif'; ctx.lineWidth = 5; ctx.strokeText('치명타', 128, 35); ctx.fillStyle = '#fff2c0'; ctx.fillText('치명타', 128, 35); }
+    if (critical) { ctx.font = '400 26px "Berry Ribbon", sans-serif'; ctx.lineWidth = 5; ctx.strokeText('치명타', 128, 35); ctx.fillStyle = '#fff2c0'; ctx.fillText('치명타', 128, 35); }
     value.texture.needsUpdate = true; value.life = 1.1; value.critical = critical; value.material.opacity = 1; value.sprite.scale.set(1.8, .9, 1); value.sprite.position.set(x, value.y, z); this.root.add(value.sprite); this.numbers.push(value);
   }
   pick(ndc: T.Vector2, camera: T.Camera): string | null {

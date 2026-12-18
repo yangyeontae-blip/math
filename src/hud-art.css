@@ -20,7 +20,7 @@
   --art-plate-shadow: 0 3px 0 var(--art-rim-dark), 0 8px 18px #3d210944, inset 0 1.5px 0 #fffef9, inset 0 -1.5px 0 #e0b872;
   --art-medallion-shadow: drop-shadow(0 2px 3px #4b280a44);
   --art-bounce: cubic-bezier(.34, 1.56, .64, 1);
-  --art-font-ui: var(--font-control, 'Berry Ribbon', 'Maplestory', sans-serif);
+  --art-font-ui: var(--font-control, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1096,7 +1096,7 @@ html[data-phone-hud] #game #hud .ph-growth-row > b {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 700 18px/1.3 var(--font-brand, 'Maplestory', sans-serif);
+  font: 700 18px/1.3 var(--font-brand, 'Berry Ribbon', sans-serif);
   color: var(--art-ink);
 }
 #modal[data-skin='settings'] .teacher-code strong .ui-icon {
@@ -1129,7 +1129,7 @@ html[data-phone-hud] #game #hud .phone-dock .plaza-panel:not([hidden]),
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 19px/1.3 var(--font-brand, 'Maplestory', sans-serif) !important;
+  font: 700 19px/1.3 var(--font-brand, 'Berry Ribbon', sans-serif) !important;
   color: var(--art-ink) !important;
 }
 #game #hud .plaza-panel > strong::before {

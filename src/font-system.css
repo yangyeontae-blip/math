@@ -1,14 +1,9 @@
 /* 베리숲 글꼴 체계 (2026-12-16). 글꼴 변수는 이 파일 한 곳에서만 정해요.
    역할별로 섞어 쓰되 한 화면에는 3종(제목·본문·버튼 또는 대사)을 넘기지 않아요.
    모두 SIL OFL 또는 웹 삽입이 허용된 글꼴이고 자체 호스팅(/fonts/forest, /fonts/fairy)해요. 외부 요청 없음. */
-@font-face{font-family:'Berry Display';src:url('/fonts/forest/blackhan.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Berry Body';src:url('/fonts/forest/gowun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Berry Hand';src:url('/fonts/forest/uiyeun-npc.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Berry Num';src:url('/fonts/forest/meetme-num.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0020-007E,U+00D7,U+00F7,U+2212}
 @font-face{font-family:'Berry Pen';src:url('/fonts/fairy/Ownglyph_ParkDaHyun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Berry Ribbon';src:url('/fonts/fairy/HakgyoansimNadeuri-B.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Berry Dot';src:url('/fonts/fairy/Galmuri11.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
-
 :root,html,html[data-phone-hud],html[data-phone-hud] #game{
   /* 로고·큰 제목·포스터 제목: 굵고 장난스러운 디스플레이 */
   --font-display:'Berry Pen','Berry Ribbon','Malgun Gothic',sans-serif;
@@ -16,21 +11,21 @@
   /* 버튼·메뉴 이름: 둥근 고딕 */
   --font-control:'Berry Ribbon','Berry Body','Malgun Gothic',sans-serif;
   /* 본문·설명: 읽기 편한 둥근 본문체 */
-  --font-body:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
+  --font-body:'Berry Body','Berry Body','Berry Body','Malgun Gothic',sans-serif;
   /* 수학 문제·숫자 칸: 또렷한 본문체(12/18 박다현체와 섞을 때도 문제 글자는 읽기 쉽게) */
-  --font-read:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
+  --font-read:'Berry Body','Berry Body','Berry Body','Malgun Gothic',sans-serif;
   /* NPC 대사·말풍선: 손글씨(의연체). 대사에 없는 글자는 나눔손글씨로 이어져요 */
-  --font-npc:'Berry Pen','Berry Hand','Berry Ribbon',sans-serif;
+  --font-npc:'Berry Pen','Berry Pen','Berry Ribbon',sans-serif;
   /* 편지·일기 종이: 기존 나눔손글씨 유지 */
-  --font-note:'Nanum Pen Script','Berry Ribbon',sans-serif;
+  --font-note:'Berry Pen','Berry Ribbon',sans-serif;
   /* 숫자(레벨·베리·타이머): 밋미체 숫자. 글자는 아래 글꼴로 이어져요 */
-  --font-num:'Berry Num','Berry Ribbon',sans-serif;
-  --ph-num-font:'Berry Num',ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',system-ui,sans-serif;
+  --font-num:'Berry Ribbon','Berry Ribbon',sans-serif;
+  --ph-num-font:'Berry Ribbon',ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',system-ui,sans-serif;
   /* 이름표·칭호 띠: 장식체 */
   --font-ribbon:'Berry Ribbon','Berry Ribbon','Malgun Gothic',sans-serif;
   --font-name:'Berry Ribbon','Berry Pen','Malgun Gothic',sans-serif;
   /* 도트 장면 */
-  --font-dot:'Berry Dot','Galmuri11','Malgun Gothic',monospace;
+  --font-dot:'Berry Ribbon','Malgun Gothic',monospace;
   --storybook-font:var(--font-control);
   --ph-font:var(--font-control);
 }
@@ -60,3 +55,9 @@ body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px)
 #start-screen .start-sign img{display:block;width:min(430px,82vw);height:auto;margin:0 auto;filter:drop-shadow(0 6px 10px #4a33181f)}
 #start-screen .start-brand-lockup{display:block;text-align:center}
 @media(max-width:600px){#start-screen .start-sign img{width:min(330px,86vw)}}
+/* 12/18 선생님: 상단 간판 글씨가 작고 버닝타임 칩과 겹침 → 간판을 키우고 칩은 간판 아래로 */
+#game #hud .brand-mini{transform:none!important;font-size:22px!important;line-height:1.2!important;padding:9px 24px!important}
+#game #hud .brand-mini span{font-size:.78em!important;margin-left:.25em}
+body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 100px);font-size:15px;padding:6px 14px 6px 10px}
+@media(max-width:900px){#game #hud .brand-mini{font-size:18px!important;padding:7px 18px!important}body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 84px);font-size:14px}}
+@media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}

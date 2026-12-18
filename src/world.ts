@@ -775,7 +775,7 @@ export class World {
         const cx=512+side*445;ctx.fillStyle='#8daa75';ctx.beginPath();ctx.ellipse(cx-7,134,10,21,-.55,0,Math.PI*2);ctx.ellipse(cx+10,145,9,18,.65,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#e7bd6d';ctx.beginPath();ctx.arc(cx,101,6,0,Math.PI*2);ctx.fill();
       }
-      let size=116;const font=()=>`400 ${size}px "Berry Display", "Malgun Gothic", sans-serif`;ctx.font=font();
+      let size=116;const font=()=>`400 ${size}px "Berry Pen", "Malgun Gothic", sans-serif`;ctx.font=font();
       while(size>52&&ctx.measureText(text).width>834){size-=2;ctx.font=font();}
       ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,512,143);
     };
@@ -790,7 +790,7 @@ export class World {
     plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);if(this.combatWorld?.monsterNear(signAt.x,signAt.z,width/2))material.opacity=Math.min(material.opacity,.3);};
     if(document.fonts){
       // 간판 글꼴은 글자 묶음별로 나눠 받아요. 이 간판에 쓰인 글자 묶음을 모두 받은 뒤 다시 그려야 글꼴이 섞이지 않아요.
-      void document.fonts.load('400 116px "Berry Display"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});
+      void document.fonts.load('400 116px "Berry Pen"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});
     }
     // Seasonal signs can be removed repeatedly without retaining canvas/GPU resources.
     return () => {

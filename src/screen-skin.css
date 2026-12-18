@@ -3,7 +3,7 @@
 #modal[data-skin] #modal-content{background:url('/art/math-forest/parchment.webp') center top/100% auto repeat-y,#f6e9c8!important;box-shadow:inset 0 0 0 2px #e6d3a6,inset 0 0 40px #d9bf8a55}
 #modal[data-skin] .modal-heading{position:relative;min-height:156px;align-items:flex-end;padding:16px 18px;margin-bottom:14px;border-radius:22px;overflow:hidden;border:3px solid #c9a46a;box-shadow:0 3px 0 #8a5f3655;
  background:linear-gradient(90deg,#fbf3dcf2 0,#fbf3dcc0 38%,#fbf3dc00 66%),var(--skin-art) center right/cover no-repeat,#f7ecd2}
-#modal[data-skin] .modal-heading h2{font-family:var(--font-brand,'Maplestory',sans-serif);color:#5a3d22;text-shadow:0 2px 0 #fffaf0,0 0 10px #fffaf0}
+#modal[data-skin] .modal-heading h2{font-family:var(--font-brand,'Berry Ribbon',sans-serif);color:#5a3d22;text-shadow:0 2px 0 #fffaf0,0 0 10px #fffaf0}
 #modal[data-skin] .modal-heading .eyebrow{background:#fff6df;border:2px solid #e3c48d;color:#8a5a2b}
 #modal[data-skin] .modal-heading .close{position:absolute;top:12px;right:12px;background:#fff7ea;border:3px solid #f0d2ad;box-shadow:0 3px 0 #dcb88d;color:#b4533f}
 #modal[data-skin='settings']{--skin-art:url('/art/ui-skin/banner-settings.webp')}
@@ -15,14 +15,14 @@
 #modal[data-skin='arena']{--skin-art:url('/art/ui-skin/banner-arena.webp')}
 /* 안의 카드·목록은 크림빛 종이 카드로 */
 #modal[data-skin] :is(.setting-row,.daily-card,.mission,.nav-intro,.nav-section,.learning-insight,.report-summary,.codex-list>section,.room-panel,.arena-panel){background:#fffaf0e6;border:2px solid #ead7b0;border-radius:18px;box-shadow:0 2px 0 #d9bf8a55}
-#modal[data-skin] :is(button.primary,.primary.wide){background:linear-gradient(180deg,#7fb36b,#5f9450)!important;border:0!important;box-shadow:0 4px 0 #3f6e35!important;color:#fffdf2!important;border-radius:999px!important;font-family:var(--font-brand,'Maplestory',sans-serif)}
+#modal[data-skin] :is(button.primary,.primary.wide){background:linear-gradient(180deg,#7fb36b,#5f9450)!important;border:0!important;box-shadow:0 4px 0 #3f6e35!important;color:#fffdf2!important;border-radius:999px!important;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 #modal[data-skin] :is(button.secondary,.secondary.wide){background:linear-gradient(180deg,#fffaf0,#f1e6c9)!important;border:2px solid #d9bd8a!important;box-shadow:0 3px 0 #c9a46a88!important;color:#5a3d22!important;border-radius:999px!important}
 @media (max-width:620px){#modal[data-skin] .modal-heading{min-height:120px;background:linear-gradient(180deg,#fbf3dc00 0,#fbf3dcd8 62%),var(--skin-art) center/cover no-repeat,#f7ecd2}}
 /* 첫 화면: 숲 마을 골짜기 그림을 배경으로, 카드는 양피지 */
 #start-screen.start-layer{background:linear-gradient(135deg,#f7f1dfd0,#eef3e2b8 55%,#e9eef4a8),url('/art/ui-skin/banner-start.webp') center/cover no-repeat,#e8efdf}
 #start-screen .welcome-card{background:url('/art/math-forest/parchment.webp') center top/100% auto repeat-y,#f8eed6;border:3px solid #d9bd8a;box-shadow:0 18px 40px #6b4a2333,inset 0 0 30px #d9bf8a44}
-#start-screen .welcome-card h1{font-family:var(--font-brand,'Maplestory',sans-serif);color:#3f5a2c;text-shadow:0 2px 0 #fffaf0}
-#start-screen .primary.start-button{background:linear-gradient(180deg,#7fb36b,#5f9450)!important;box-shadow:0 4px 0 #3f6e35!important;border-radius:999px!important;font-family:var(--font-brand,'Maplestory',sans-serif)}
+#start-screen .welcome-card h1{font-family:var(--font-brand,'Berry Ribbon',sans-serif);color:#3f5a2c;text-shadow:0 2px 0 #fffaf0}
+#start-screen .primary.start-button{background:linear-gradient(180deg,#7fb36b,#5f9450)!important;box-shadow:0 4px 0 #3f6e35!important;border-radius:999px!important;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 /* 정원 꾸미기 편집 화면 머리 */
 [data-home-editor] .editor-header{border-radius:20px;border:3px solid #c9a46a;background:linear-gradient(90deg,#fbf3dcf2 0,#fbf3dcc8 40%,#fbf3dc10 70%),url('/art/ui-skin/banner-garden.webp') center right/cover no-repeat,#f7ecd2;box-shadow:0 3px 0 #8a5f3655}
 /* 화면 위 버튼(HUD): 크림 종이 + 나무 테두리 */
@@ -39,7 +39,7 @@
 /* 안쪽 카드: 얇은 꿀빛 나무 테두리 */
 #modal[data-skin] :is(.settings-list>label,.daily-list>li,.nav-intro,.nav-section,.learning-insight,.codex-list>section,.report-summary,.arena-intro){border:12px solid transparent!important;border-image:url('/art/ui-skin/kit2/card.webp') 60 fill / 30px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:8px 10px!important}
 /* 버튼: 꿀빛 나무 알약(보통) · 잎사귀 초록 알약(주요). 둥근 끝만 고정되고 가운데만 늘어난다 */
-#modal[data-skin] button:not(.close):not([class*=postbox]):not([role=tab]){border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-honey.webp') 70 120 fill / 22px 38px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#5b3315!important;font-weight:800;min-height:48px;padding:2px 14px!important;white-space:normal;line-height:1.25;font-family:var(--font-brand,'Maplestory',sans-serif)}
+#modal[data-skin] button:not(.close):not([class*=postbox]):not([role=tab]){border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-honey.webp') 70 120 fill / 22px 38px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#5b3315!important;font-weight:800;min-height:48px;padding:2px 14px!important;white-space:normal;line-height:1.25;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 #modal[data-skin] :is(button.primary,.primary.wide):not(.close){border-image-source:url('/art/ui-skin/kit2/btn-leaf.webp')!important;color:#fffbea!important;text-shadow:0 1px 0 #3d6b1e,0 0 6px #3d6b1e88}
 #modal[data-skin] button:not(.close):disabled{filter:saturate(.55);opacity:.8}
 #modal[data-skin] button:not(.close):not(:disabled):hover{filter:brightness(1.06)}
@@ -62,13 +62,13 @@
 #modal[data-skin='daily'] .daily-row[data-kind=correct] .daily-icon{background-image:url('/art/ui-skin/med/daily-correct.webp')}
 #modal[data-skin='daily'] .daily-row[data-kind=monster] .daily-icon{background-image:url('/art/ui-skin/med/daily-monster.webp')}
 #modal[data-skin='daily'] .daily-row[data-kind=berry] .daily-icon{background-image:url('/art/ui-skin/med/daily-berry.webp')}
-#modal[data-skin='daily'] .daily-row b{font:800 clamp(16px,2vw,19px) var(--font-brand,'Maplestory',sans-serif);color:#4a2c12}
+#modal[data-skin='daily'] .daily-row b{font:800 clamp(16px,2vw,19px) var(--font-brand,'Berry Ribbon',sans-serif);color:#4a2c12}
 #modal[data-skin='daily'] .daily-bar{height:14px;margin:6px 0 2px;border-radius:0;border:0;background:url('/art/ui-skin/kit2/vine-track.webp') center/100% 100% no-repeat!important;box-shadow:none!important;overflow:hidden}
 #modal[data-skin='daily'] .daily-bar>i{display:block;height:100%;background:url('/art/ui-skin/kit2/vine-fill.webp') left center/auto 100% repeat-x!important;border-radius:0}
 #modal[data-skin='daily'] .daily-row small{color:#7a5025;font-weight:700}
 #modal[data-skin='daily'] .daily-row button{min-width:104px;min-height:50px;font-size:18px!important}
 #modal[data-skin='daily'] .daily-row button:disabled{border-image-source:url('/art/ui-skin/kit2/badge.webp')!important;border-image-slice:60 90 fill!important;border-image-width:22px 34px!important;color:#5b3315!important;text-shadow:none!important;filter:none;opacity:1}
-#modal[data-skin='daily'] .expedition-note{border:8px solid transparent;border-image:url('/art/ui-skin/kit2/ribbon.webp') 60 260 fill / 20px 86px stretch;background:none!important;box-shadow:none!important;border-radius:0!important;padding:4px 70px!important;text-align:center;font:800 17px var(--font-brand,'Maplestory',sans-serif);color:#5b3315}
+#modal[data-skin='daily'] .expedition-note{border:8px solid transparent;border-image:url('/art/ui-skin/kit2/ribbon.webp') 60 260 fill / 20px 86px stretch;background:none!important;box-shadow:none!important;border-radius:0!important;padding:4px 70px!important;text-align:center;font:800 17px var(--font-brand,'Berry Ribbon',sans-serif);color:#5b3315}
 #modal[data-skin='daily'] .daily-stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;background:none!important;border:0!important;border-image:none!important;padding:4px 0!important;box-shadow:none!important}
 #modal[data-skin='daily'] .daily-stamp{width:52px;height:52px;display:grid;place-items:center;border:0!important;border-radius:0!important;background:url('/art/ui-skin/kit2/seal-off.webp') center/contain no-repeat!important;box-shadow:none!important;font-size:0!important;color:transparent}
 #modal[data-skin='daily'] .daily-stamp>*{display:none}
@@ -76,11 +76,11 @@
 #modal[data-skin='daily'] .daily-stamp:last-child>*{display:inline-block;width:24px;height:24px}
 /* 설정: 글씨 크기·색만 시안에 맞춘다 */
 #modal[data-skin='settings'] .settings-list>label{display:flex;align-items:center;gap:10px}
-#modal[data-skin='settings'] .settings-list>label>span{flex:1;min-width:0;font:800 17px var(--font-brand,'Maplestory',sans-serif);color:#4a2c12}
-#modal[data-skin='settings'] .settings-list>label>span small{font-family:'Berry Forest Sans','Noto Sans KR',sans-serif;font-weight:500;color:#7a5025}
+#modal[data-skin='settings'] .settings-list>label>span{flex:1;min-width:0;font:800 17px var(--font-brand,'Berry Ribbon',sans-serif);color:#4a2c12}
+#modal[data-skin='settings'] .settings-list>label>span small{font-family:'Berry Body','Noto Sans KR',sans-serif;font-weight:500;color:#7a5025}
 #modal[data-skin='settings'] .settings-list>label:has(#music-toggle)::before{content:'';flex:none;width:52px;height:52px;background:url('/art/ui-skin/med/set-sound.webp') center/contain no-repeat}
 /* 첫 화면·정원 편집기 버튼도 같은 알약 */
-#start-screen :is(#continue,.primary.wide,.primary.start-button){border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-leaf.webp') 70 120 fill / 24px 40px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fffbea!important;text-shadow:0 1px 0 #3d6b1e,0 0 6px #3d6b1e88;font-family:var(--font-brand,'Maplestory',sans-serif)}
+#start-screen :is(#continue,.primary.wide,.primary.start-button){border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-leaf.webp') 70 120 fill / 24px 40px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fffbea!important;text-shadow:0 1px 0 #3d6b1e,0 0 6px #3d6b1e88;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 [data-home-editor] :is(.editor-header,.editor-tools,.editor-controls,.editor-camera,.editor-nudge) button:not(.editor-item):not(.editor-preset){border:8px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-honey.webp') 70 120 fill / 18px 30px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#5b3315!important}
 [data-home-editor] :is(.editor-item,.editor-preset){border:6px solid transparent!important;border-image:url('/art/ui-skin/kit2/card.webp') 60 fill / 16px stretch!important;color:#4a2c12!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 [data-home-editor] .editor-item[aria-pressed=true],[data-home-editor] .editor-item.selected{filter:drop-shadow(0 0 5px #8cc152)}
@@ -88,11 +88,11 @@
 @media (min-width:701px){
  #hud .player-card{border:14px solid transparent!important;border-image:url('/art/ui-skin/kit2/plaque.webp') 100 140 fill / 34px 48px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 4px 6px #4a321844)}
  #hud .player-card .level-badge{border-radius:50% 50% 50% 10px!important;background:linear-gradient(160deg,#8fcf5b,#4f8f2c)!important;color:#fffbea!important;text-shadow:0 1px 0 #2f5a17;box-shadow:0 2px 0 #3d6b1e!important;border:0!important}
- #hud .player-card strong{font-family:var(--font-brand,'Maplestory',sans-serif);color:#4a2c12}
+ #hud .player-card strong{font-family:var(--font-brand,'Berry Ribbon',sans-serif);color:#4a2c12}
  #hud .xp-track{background:url('/art/ui-skin/kit2/vine-track.webp') center/100% 100% no-repeat!important;border:0!important;height:10px;box-shadow:none!important}
  #hud #xp-fill{background:url('/art/ui-skin/kit2/vine-fill.webp') left center/auto 100% repeat-x!important}
- #hud .brand-mini{border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/sign.webp') 90 110 40 fill / 30px 36px 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:10px 14px 2px!important;color:#5b3315!important;font-family:var(--font-brand,'Maplestory',sans-serif)}
- #hud .top-actions .wallet{border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/badge.webp') 60 90 fill / 22px 34px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#4a2c12!important;font-family:var(--font-brand,'Maplestory',sans-serif)}
+ #hud .brand-mini{border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/sign.webp') 90 110 40 fill / 30px 36px 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:10px 14px 2px!important;color:#5b3315!important;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
+ #hud .top-actions .wallet{border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/badge.webp') 60 90 fill / 22px 34px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#4a2c12!important;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
  #hud .top-actions .icon-button{width:62px!important;height:62px!important;min-width:62px;min-height:62px;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;background:center/contain no-repeat!important;filter:drop-shadow(0 3px 3px #4a321855)}
  #hud .top-actions .icon-button>.ui-icon{display:none}
  #hud #inventory{background-image:url('/art/ui-skin/med/hud-bag.webp')!important}
@@ -143,7 +143,7 @@
 #start-screen .start-berry{width:clamp(72px,8vw,112px);height:auto;margin:0 0 6px -4px;filter:drop-shadow(0 6px 8px #8a3a2a33);transform:rotate(-8deg)}
 #start-screen .welcome-card h1{font-size:clamp(48px,6.6vw,96px);line-height:1.08;color:#6b3d16!important;text-shadow:0 3px 0 #fff8e4!important;letter-spacing:-.01em;margin:0}
 #start-screen .welcome-card h1 span{color:#3f6a2a!important}
-#start-screen .start-story .intro{font:800 clamp(18px,1.9vw,26px) var(--font-brand,'Maplestory',sans-serif);color:#7a4f22;margin:18px 0 0}
+#start-screen .start-story .intro{font:800 clamp(18px,1.9vw,26px) var(--font-brand,'Berry Ribbon',sans-serif);color:#7a4f22;margin:18px 0 0}
 #start-screen .start-world-caption{margin-top:22px;max-width:380px;background:#fffaf0b3!important;border:0!important;box-shadow:none!important;font-size:14px;color:#7a5a36;border-radius:14px}
 #start-screen .returning-adventure{border:22px solid transparent!important;border-image:url('/art/ui-skin/kit2/window.webp') 150 fill / 64px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 16px 24px #6b4a2333)}
 #start-screen .returning-heading{color:#7a4f22!important;font-weight:800}
@@ -164,7 +164,7 @@
 :is(#modal,body) [data-home-editor] .editor-item b{font-size:13px!important;word-break:keep-all}
 :is(#modal,body) [data-home-editor] .editor-item small{font-size:12px!important}
 :is(#modal,body) [data-home-editor] button.editor-item[aria-pressed=true]{border-image-source:url('/art/ui-skin/kit2/btn-leaf.webp')!important;color:#fffbea!important}
-button.editor-item.editor-item>b{font:800 13px/1.25 var(--font-brand,'Maplestory',sans-serif)!important;word-break:keep-all}
+button.editor-item.editor-item>b{font:800 13px/1.25 var(--font-brand,'Berry Ribbon',sans-serif)!important;word-break:keep-all}
 button.editor-item.editor-item>small{font-size:12px!important}
 button.editor-item.editor-item>span{font-size:22px!important}
 button.editor-item.editor-item>b>span{font-size:13px!important}
@@ -174,12 +174,12 @@ button.editor-item.editor-item>b>span{font-size:13px!important}
 #modal[data-skin] :is(.settings-list>label,.daily-list>li,.nav-intro,.nav-section,.learning-insight,.codex-list>section,.report-summary,.arena-intro,.unit-learning-list>*){border-width:9px!important;border-image-width:22px!important}
 @media (max-width:620px){#modal[data-skin],#modal:is(.shop-modal,.pet-shop,.potion-shop,.salon-modal,.inventory-modal,.notice-modal):not(.postbox-modal){border-width:12px!important;border-image-width:38px!important}}
 /* 글씨: 제목·항목 이름은 둥근 글씨(메이플체), 설명은 본문 글씨로 통일 */
-#modal[data-skin] :is(h3,h4,.daily-row b,.settings-list>label>span,.unit-learning-list strong,.nav-section h3,.learning-insight b){font-family:var(--font-brand,'Maplestory',sans-serif)!important;color:#4a2c12}
-#modal[data-skin] :is(p,small,li,td,.note){font-family:'Berry Forest Sans','Noto Sans KR',sans-serif}
-#modal[data-skin] .settings-list>label>span small{font-family:'Berry Forest Sans','Noto Sans KR',sans-serif!important;font-weight:500;color:#7a5025}
+#modal[data-skin] :is(h3,h4,.daily-row b,.settings-list>label>span,.unit-learning-list strong,.nav-section h3,.learning-insight b){font-family:var(--font-brand,'Berry Ribbon',sans-serif)!important;color:#4a2c12}
+#modal[data-skin] :is(p,small,li,td,.note){font-family:'Berry Body','Noto Sans KR',sans-serif}
+#modal[data-skin] .settings-list>label>span small{font-family:'Berry Body','Noto Sans KR',sans-serif!important;font-weight:500;color:#7a5025}
 /* HUD: 매달린 간판 5개 대신 수채화 동그란 버튼 + 작은 이름표 (휴대폰과 같은 그림) */
 @media (min-width:701px){
- #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle){position:relative;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:flex-end;width:62px;min-width:62px;height:66px;min-height:66px;padding:0 0 1px!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;font:800 11px/1.1 var(--font-brand,'Maplestory',sans-serif)!important;color:#5b3315!important;text-shadow:0 1px 0 #fff8e4,0 0 4px #fff8e4;white-space:nowrap;overflow:visible}
+ #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle){position:relative;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:flex-end;width:62px;min-width:62px;height:66px;min-height:66px;padding:0 0 1px!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;font:800 11px/1.1 var(--font-brand,'Berry Ribbon',sans-serif)!important;color:#5b3315!important;text-shadow:0 1px 0 #fff8e4,0 0 4px #fff8e4;white-space:nowrap;overflow:visible}
  #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)>.ui-icon{display:none}
  #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)::before{content:'';position:absolute;top:0;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:center/cover no-repeat;box-shadow:0 0 0 3px #f3d79a,0 3px 6px #4a321844}
  #hud #hud-toggle::before{background-image:url('/art/hud/icon-collapse.webp')}
@@ -207,7 +207,7 @@ button.editor-item.editor-item>b>span{font-size:13px!important}
  #hud .plaza-tools>#plaza-chat-toggle{margin:0!important}
  #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle){width:70px!important;min-width:70px!important;height:70px!important;min-height:70px!important;justify-content:flex-start!important;font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:visible}
  #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)>*{display:none!important}
- #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)::after{position:absolute;left:50%;top:53px;transform:translateX(-50%);font:800 12px/1 var(--font-brand,'Maplestory',sans-serif);color:#5b3315;white-space:nowrap;text-shadow:0 1px 0 #fff8e4,0 0 4px #fff8e4,0 0 2px #fff8e4}
+ #hud :is(#hud-toggle,#view-toggle,#party-open,#plaza-status,#plaza-chat-toggle)::after{position:absolute;left:50%;top:53px;transform:translateX(-50%);font:800 12px/1 var(--font-brand,'Berry Ribbon',sans-serif);color:#5b3315;white-space:nowrap;text-shadow:0 1px 0 #fff8e4,0 0 4px #fff8e4,0 0 2px #fff8e4}
  #hud #hud-toggle::after{content:'화면 접기'}
  #hud #hud-toggle[aria-expanded="false"]::after{content:'화면 펴기'}
  #hud #view-toggle::after{content:'시야'}

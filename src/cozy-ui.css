@@ -1,14 +1,10 @@
 /* Role-based, local original fonts. No glyph outlines are modified. */
-@font-face{font-family:'Lotte Mart Dream';src:url('/fonts/cozy/LotteMartDream-Medium.ttf') format('truetype');font-style:normal;font-weight:400 600;font-display:swap}
-@font-face{font-family:'Lotte Mart Dream';src:url('/fonts/cozy/LotteMartDream-Bold.ttf') format('truetype');font-style:normal;font-weight:700 900;font-display:swap}
-@font-face{font-family:'Nanum Pen Script';src:url('/fonts/cozy/NanumPenScript-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 /* MapleStory headings were selected from the actual side-by-side preview. */
-@font-face{font-family:'Maplestory';src:url('/fonts/cozy/Maplestory-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 :root{
- --font-brand:'Maplestory','Berry Ribbon',sans-serif;
- --font-control:'Berry Ribbon','Maplestory',sans-serif;
- --font-body:'Lotte Mart Dream','Berry Forest Sans',sans-serif;
- --font-note:'Nanum Pen Script','Berry Ribbon',sans-serif;
+ --font-brand:'Berry Ribbon','Berry Ribbon',sans-serif;
+ --font-control:'Berry Ribbon','Berry Ribbon',sans-serif;
+ --font-body:'Berry Body','Berry Body',sans-serif;
+ --font-note:'Berry Pen','Berry Ribbon',sans-serif;
  --font-display:var(--font-brand);
  --color-bg:#dcece2;--color-surface:#fffdf5;--color-surface-muted:#f6f3e5;
  --color-text:#38574c;--color-text-muted:#697b6b;--color-border:#c7d6c0;

@@ -1,5 +1,5 @@
 /* 2026-11-21 지브리풍 양피지 화면 공통 틀: 사냥터·낚시터·연태쌤 안내(Codex 시안 기반, 그림은 public/art). */
-.sb-paper{--sb-ink:#3b5a2a;--sb-soft:#6b6248;--sb-title:var(--font-brand,'Maplestory','Berry Ribbon',sans-serif);--sb-olive:#7f9a3e;--sb-olive-deep:#5f7a2a;
+.sb-paper{--sb-ink:#3b5a2a;--sb-soft:#6b6248;--sb-title:var(--font-brand,'Berry Ribbon','Berry Ribbon',sans-serif);--sb-olive:#7f9a3e;--sb-olive-deep:#5f7a2a;
  position:relative;color:var(--sb-ink);padding:0 0 18px;border-radius:26px;overflow:hidden;max-width:880px;margin:auto;
  background:url('/art/math-forest/parchment.webp') center top/100% auto repeat-y,#f6e8c6;box-shadow:inset 0 0 0 2px #e6d3a6,inset 0 0 40px #d9bf8a66}
 .sb-hero{position:relative;height:230px;overflow:hidden}

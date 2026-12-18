@@ -1,6 +1,4 @@
 /* Local OFL font subsets keep the notebook typography available offline. */
-@font-face{font-family:'Berry Forest Sans';src:url('/fonts/berry-forest-sans.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Berry Notebook Serif';src:url('/fonts/berry-notebook-serif.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 /* Tone A: cream paper, wood edges and leaf ink. Shared by existing component rules. */
 :root {
   --paper: #FFF7E3;

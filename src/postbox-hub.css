@@ -3,13 +3,13 @@
 .postbox-hub header{flex:none}
 .hub-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin-top:10px;padding:2px 4px 4px;scrollbar-gutter:stable}
 .hub-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;min-height:40px}
-.hub-back{border:0;background:rgba(255,249,237,.9);border-radius:999px;padding:8px 14px;font:800 14px var(--font-brand,'Maplestory',sans-serif);color:#7a4d2b;box-shadow:inset 0 0 0 2px #e5cfa8;cursor:pointer;min-height:40px}
+.hub-back{border:0;background:rgba(255,249,237,.9);border-radius:999px;padding:8px 14px;font:800 14px var(--font-brand,'Berry Ribbon',sans-serif);color:#7a4d2b;box-shadow:inset 0 0 0 2px #e5cfa8;cursor:pointer;min-height:40px}
 .hub-purse{margin-left:auto;padding:7px 14px;border-radius:999px;background:#fff7ea;box-shadow:inset 0 0 0 2px #e5cfa8;font-weight:800;color:#8a3d2e;font-size:15px}
 .hub-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .hub-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px 12px;border:3px solid transparent;border-radius:26px;cursor:pointer;color:#5a3d22;font-family:inherit;box-shadow:inset 0 -5px 0 rgba(0,0,0,.07),0 3px 8px rgba(90,60,30,.12);transition:transform .15s,border-color .15s}
 .hub-tile:hover{transform:translateY(-2px)}.hub-tile:active{transform:translateY(1px)}
 .hub-tile img{width:84px;height:84px;object-fit:contain}
-.hub-tile b{font:800 19px var(--font-brand,'Maplestory',sans-serif)}
+.hub-tile b{font:800 19px var(--font-brand,'Berry Ribbon',sans-serif)}
 .hub-tile small{font-size:13px;color:#7b5a3a;text-align:center;line-height:1.35}
 .hub-tile-letter{background:#fbecb8}.hub-tile-gift{background:#f8d8d6}.hub-tile-inbox{background:#e3ecd0}.hub-tile-sale{background:#dcebf2}
 .hub-badge{position:absolute;top:8px;right:12px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:#c8513f;color:#fff8ec;font:800 15px/28px system-ui;text-align:center;font-style:normal;box-shadow:0 2px 0 #96352b}
@@ -22,12 +22,12 @@
 .hub-links button,.hub-link{border:0;background:none;color:#7a4d2b;font:700 14px system-ui;text-decoration:underline;cursor:pointer;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .hub-links img{width:22px;height:22px}
 .hub-step{margin:0 0 14px;padding:12px 14px 14px;border-radius:20px;background:rgba(255,250,240,.86);box-shadow:inset 0 0 0 2px #ecd9b6}
-.hub-step h3,.hub-sub{margin:0 0 10px;font:800 17px var(--font-brand,'Maplestory',sans-serif);color:#5a3d22;display:flex;align-items:center;gap:8px}
+.hub-step h3,.hub-sub{margin:0 0 10px;font:800 17px var(--font-brand,'Berry Ribbon',sans-serif);color:#5a3d22;display:flex;align-items:center;gap:8px}
 .hub-sub{margin-top:16px}
 .hub-step h3 i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#c8513f;color:#fff8ec;font:800 14px system-ui;font-style:normal}
 .hub-search{display:flex;gap:8px}
 .hub-search input{flex:1;min-width:0;min-height:48px;padding:0 16px;border:2px solid #e2cfa8;border-radius:16px;font:600 17px system-ui;background:#fffdf7;color:#4b3420}
-.hub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(180deg,#e2685a,#c4483b);color:#fff8ec;font:800 18px var(--font-brand,'Maplestory',sans-serif);box-shadow:0 5px 0 #96352b;cursor:pointer}
+.hub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(180deg,#e2685a,#c4483b);color:#fff8ec;font:800 18px var(--font-brand,'Berry Ribbon',sans-serif);box-shadow:0 5px 0 #96352b;cursor:pointer}
 .hub-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #96352b}
 .hub-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:0 5px 0 #96352b}
 .hub-btn img{width:32px;height:32px}
@@ -40,7 +40,7 @@
 .hub-picked{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 14px;border-radius:14px;background:#e3ecd0;color:#3d5a2e;font-size:16px}
 .hub-picked button{border:0;background:none;text-decoration:underline;color:#3d5a2e;cursor:pointer;min-height:40px;font:700 14px system-ui}
 .hub-tabs{display:flex;gap:6px;margin-bottom:10px;padding:4px;border-radius:999px;background:#f3e6c8}
-.hub-tabs button{flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;font:800 15px var(--font-brand,'Maplestory',sans-serif);color:#7a4d2b;cursor:pointer}
+.hub-tabs button{flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;font:800 15px var(--font-brand,'Berry Ribbon',sans-serif);color:#7a4d2b;cursor:pointer}
 .hub-tabs button[aria-selected=true]{background:#fff;box-shadow:0 2px 5px rgba(90,60,30,.2);color:#b0432f}
 .hub-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .hub-chip,.hub-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border:3px solid transparent;border-radius:18px;background:#fffdf7;box-shadow:inset 0 0 0 2px #ecd9b6;font:800 17px system-ui;color:#5a3d22;cursor:pointer}
@@ -63,10 +63,10 @@
 .hub-confirm>img,.hub-sell-art{width:96px;height:96px;display:grid;place-items:center}
 .hub-confirm>img{object-fit:contain}
 .hub-sell-art img{width:84px;height:84px}
-.hub-confirm h3{margin:4px 0 0;font:800 21px var(--font-brand,'Maplestory',sans-serif)}
+.hub-confirm h3{margin:4px 0 0;font:800 21px var(--font-brand,'Berry Ribbon',sans-serif)}
 .hub-confirm p{margin:0;font-size:14.5px;line-height:1.5}
 .hub-confirm blockquote{margin:4px 0;padding:10px 16px;border-radius:16px;background:#fffdf7;box-shadow:inset 0 0 0 2px #ecd9b6;font:600 16px/1.4 system-ui;max-width:420px}
-.hub-big{font:800 22px var(--font-brand,'Maplestory',sans-serif)!important;color:#b0432f}
+.hub-big{font:800 22px var(--font-brand,'Berry Ribbon',sans-serif)!important;color:#b0432f}
 .hub-actions{display:flex;gap:12px;margin-top:10px;justify-content:center;flex-wrap:wrap}
 .hub-stepper{display:flex;align-items:center;gap:12px;margin:4px 0}
 .hub-stepper button:not(.hub-link){width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:inset 0 0 0 2px #e5cfa8;font:800 24px system-ui;color:#7a4d2b;cursor:pointer}

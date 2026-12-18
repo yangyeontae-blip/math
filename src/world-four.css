@@ -22,7 +22,7 @@
   background: var(--w4-paper) !important;
   box-shadow: var(--w4-shadow) !important;
   color: var(--w4-ink);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-family: var(--font-body, 'Berry Body', 'Berry Body', sans-serif);
   font-size: 16px;
   line-height: 1.5;
   text-align: left;
@@ -61,7 +61,7 @@
   border-radius: 999px;
   background: var(--w4-apricot);
   color: var(--w4-ink);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-family: var(--font-body, 'Berry Body', 'Berry Body', sans-serif);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
@@ -71,7 +71,7 @@
 
 :is(#modal.academy-modal .career-sheet.cloud-sheet, .cloud-sheet) .career-heading h2 {
   margin: 0;
-  font-family: var(--font-brand, 'Maplestory', 'Berry Ribbon', sans-serif);
+  font-family: var(--font-brand, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 24px;
   line-height: 1.3;
   color: var(--w4-ink);
@@ -95,7 +95,7 @@
   background: var(--w4-apricot);
   box-shadow: 0 2px 0 #352D2624;
   color: var(--w4-ink);
-  font-family: var(--font-brand, 'Maplestory', 'Berry Ribbon', sans-serif);
+  font-family: var(--font-brand, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 18px;
   line-height: 1.4;
   text-align: center;
@@ -122,7 +122,7 @@
   background: #FFFDF6;
   box-shadow: 0 2px 0 #352D2624;
   color: var(--w4-ink);
-  font-family: var(--font-control, 'Berry Ribbon', 'Maplestory', sans-serif);
+  font-family: var(--font-control, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 15px;
   line-height: 1.35;
   white-space: normal;
@@ -222,7 +222,7 @@
   align-self: flex-start;
   padding: 3px 10px;
   border-radius: 999px;
-  font-family: var(--font-control, 'Berry Ribbon', 'Maplestory', sans-serif);
+  font-family: var(--font-control, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.35;
@@ -266,7 +266,7 @@
   border-radius: 999px;
   background: #E2F2E7;
   color: var(--w4-pine);
-  font-family: var(--font-control, 'Berry Ribbon', 'Maplestory', sans-serif);
+  font-family: var(--font-control, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 14px;
   line-height: 1.35;
 }
@@ -323,7 +323,7 @@
   align-items: center;
   gap: 10px;
   margin: 2px 0 0;
-  font-family: var(--font-brand, 'Maplestory', 'Berry Ribbon', sans-serif);
+  font-family: var(--font-brand, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 20px;
   line-height: 1.3;
   color: var(--w4-ink);
@@ -353,7 +353,7 @@
   border-radius: 10px;
   background: var(--w4-pill-bg);
   color: var(--w4-ink);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-family: var(--font-body, 'Berry Body', 'Berry Body', sans-serif);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
@@ -397,7 +397,7 @@
   background: var(--w4-paper);
   box-shadow: 0 2px 0 #352D2626;
   color: var(--w4-ink);
-  font-family: var(--font-body, 'Lotte Mart Dream', 'Berry Forest Sans', sans-serif);
+  font-family: var(--font-body, 'Berry Body', 'Berry Body', sans-serif);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
@@ -416,7 +416,7 @@
   border: 2px solid var(--w4-line);
   border-radius: 14px;
   box-shadow: 0 2px 0 #352D2624;
-  font-family: var(--font-control, 'Berry Ribbon', 'Maplestory', sans-serif);
+  font-family: var(--font-control, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 16px;
   font-weight: 400;
   line-height: 1.35;
@@ -498,7 +498,7 @@
   border-radius: 14px;
   background: var(--w4-pill-bg);
   color: var(--w4-ink);
-  font-family: var(--font-brand, 'Maplestory', 'Berry Ribbon', sans-serif);
+  font-family: var(--font-brand, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 18px;
   line-height: 1.35;
 }
@@ -523,7 +523,7 @@
   background: transparent;
   box-shadow: none;
   color: var(--w4-ink);
-  font-family: var(--font-brand, 'Maplestory', 'Berry Ribbon', sans-serif);
+  font-family: var(--font-brand, 'Berry Ribbon', 'Berry Ribbon', sans-serif);
   font-size: 21px;
   line-height: 1.45;
   text-align: left;
