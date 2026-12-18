@@ -25,7 +25,11 @@
 
 #hud #boss-open{display:none!important}
 
-.modal-navigation{position:sticky;top:0;z-index:8;padding:0 0 12px;background:#fff9eaeF}.modal-navigation button{min-height:48px;min-width:120px}.home-editor-modal .modal-navigation{display:none}
+.modal-navigation{position:sticky;top:0;z-index:8;padding:0 0 12px;background:#fff9eaeF}.modal-navigation button{min-height:48px;min-width:120px}
+/* 이전 메뉴 버튼이 없는 창(칭호 가방 등)은 빈 띠가 내용을 가리지 않게 접고, 가방·명예의 전당 같은 양피지 창에서는 흰 띠 대신 버튼만 떠 있게 해요. */
+.modal-navigation:has(#modal-back[hidden]){display:none}
+#modal.inventory-modal .modal-navigation{background:transparent;padding-bottom:8px;pointer-events:none}
+#modal.inventory-modal .modal-navigation button{pointer-events:auto}.home-editor-modal .modal-navigation{display:none}
 
 /* One direct adventure action remains available when the objective card is folded. */
 #hud #today-adventure{display:block!important;min-height:48px;width:100%;margin:0 0 8px;padding:12px 8px;background:var(--color-primary);color:var(--color-on-primary);font-size:14px;line-height:1.4;border-radius:var(--radius-button)}
