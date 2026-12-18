@@ -1,3 +1,4 @@
+import { graphics, readGraphics, recommendGraphics, writeGraphics } from './graphics';
 import {claimIntro, classic, readLook, quietBackground, type Look} from './look';
 import './watercolor.css';
 import {showBank} from './bank-view';
@@ -148,6 +149,7 @@ import './phone-hud.css';
 import './phone-skin.css';
 import './phone-growth.css';
 import './hud-art.css';
+import './graphics.css';
 import './font-system.css';
 import { mountPhoneHud } from './phone-hud';
 import { checkForestGraphics, readChoices, rememberChoices } from './start-session';
@@ -619,7 +621,7 @@ function refresh() {
   petCareButton.hidden = s.pet < 0;plazaReturn.hidden=!world?.inMarket&&!world?.inAcademy&&!world?.inHomestead&&!world?.inHunting&&!world?.trainingStatus;plazaReturn.textContent='← 중앙 광장';
   if(!titleSeenReady){titleSeenReady=true;initSeenTitles(s);}const selected=selectedNameplate(s);if(world)world.titleMoveSpeed=titleBonus(s).moveSpeed;if(s.selectedTitleId&&!selected){s.selectedTitleId=null;toast('칭호 착용 조건이 바뀌어 표시를 해제했어요. 가방에서 다른 칭호를 골라요.');}
   const plate=$('#level-milestone');if(plate.dataset.selectedTitle!==(selected?.id??'')){plate.innerHTML=selected?renderTitle(selected):'';plate.dataset.selectedTitle=selected?.id??'';}plate.hidden=!selected;plate.classList.toggle('has-title-effects',!s.settings.lowQuality&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  $('#level').textContent=String(s.level);$('#nickname').textContent=s.nickname;$('#berries').textContent=s.berries.toLocaleString();const careerBadge=$('#career-title');const careerRank=s.career.job?s.career.ranks[s.career.job]:0;careerBadge.textContent=career.jobName()+(careerRank?' · '+careerRank+'차':'');careerBadge.dataset.job=s.career.job??'novice';$('#guardian-title').hidden=true;
+  $('#level').textContent=String(s.level);$('#nickname').textContent=s.nickname;$('#nickname').classList.toggle('long-name',[...s.nickname].length>8);$('#berries').textContent=s.berries.toLocaleString();const careerBadge=$('#career-title');const careerRank=s.career.job?s.career.ranks[s.career.job]:0;careerBadge.textContent=career.jobName()+(careerRank?' · '+careerRank+'차':'');careerBadge.dataset.job=s.career.job??'novice';$('#guardian-title').hidden=true;
   $('#xp-fill').style.width = `${s.xp / (s.level * 40) * 100}%`; $('#xp-text').textContent = `경험치 ${s.xp} / ${s.level * 40}${burningX2Text('xp')}`;
   $('#weapon-name').textContent = `${WEAPONS[s.weapon].icon} ${WEAPONS[s.weapon].name} +${s.weapons[s.weapon]} · ${OUTFITS[s.outfit].name}`;decorateCatalogUI($('#weapon-name'));
   $('#weapon-effect').textContent = equipmentEffectText(s);
@@ -902,6 +904,9 @@ async function begin(s: Save, fresh: boolean, imported = false) {
   const launch = document.querySelector<HTMLButtonElement>(fresh?'#new-game':'#continue')??document.querySelector<HTMLButtonElement>('#new-game, #continue');
   const launchLabel = launch?.textContent ?? '';
   if (launch) { launch.disabled = true; launch.textContent = '숲을 준비하고 있어요…'; }
+  graphicsLevel = readGraphics(s.settings.lowQuality, recommended);
+  document.documentElement.dataset.graphics = String(graphicsLevel);
+  s.settings.lowQuality = graphicsLevel < 2;
   try { await loadWorld(s.settings.lowQuality); }
   catch {
     if (launch) { launch.disabled = false; launch.textContent = launchLabel; }
@@ -1062,25 +1067,32 @@ function openGuide() {
   rememberMenu('help', openGuide);
   navPage('도움말', '<div class="nav-intro"><h3>수학숲에서 시작하는 모험</h3><p>아래쪽 메인 입구에서 내 학년의 수학숲을 탐험해요. 광장에서는 학년과 관계없이, 수학숲에서는 같은 학년·숲·단계의 친구들을 만나요. 모험학교에서 직업과 스킬을 배우고, 상점과 나의 집도 둘러보세요.</p></div><div class="nav-section"><h3>어디에 있나요?</h3><p>이야기 의뢰 → <b>수학숲으로 모험하기</b><br>방·정원·주민 → <b>나의 집</b><br>오늘의 미션 → <b>오늘의 모험</b><br>발견·친구·학습 기록 → <b>모험 수첩</b><br>운영자 소식 → <b>광장 입구 공지판</b></p><p>PC: 방향키 또는 WASD로 이동, E로 대화, Space로 점프해요.<br>휴대폰: 왼쪽 조이스틱으로 이동하고 가까이 가서 대화 버튼을 눌러요.</p></div>'+burningHelpHtml()+'<div class="nav-section"><h3>세 걸음이면 시작해요</h3><p>① 조이스틱·방향키로 이동 → ② 가까이서 E·대화 → ③ 지도에서 목적지를 골라요.<br>직업은 레벨 10에 선택하고 30·60·100·200에 전직해요. 학교에서 무료 실습을 마치면 돼요.<br>친구와 대화하려면 중앙 광장의 💬 광장 대화를 눌러요.<br>화면 접기는 큰 정보를 숨기고, 시야의 넓게는 게임 속 풍경을 더 보여줘요.</p></div><button class="secondary wide" data-nav="school">모험학교로 · 전직과 수련</button><button class="secondary wide" data-nav="chat">중앙 광장에서 대화 열기</button><button class="secondary wide" data-nav="hall">🏆 명예의 전당 · 레벨·베리 부자</button><button class="primary wide" data-nav="map">지도 펼치기</button>',{map:openNavigation,hall:()=>hall.show(),school:enterAcademy,chat:()=>{closeModal();switchStage(0);plaza.sync();document.querySelector<HTMLButtonElement>('#plaza-chat-toggle')?.click();}});
 }
-function setLightGraphics(low: boolean) {
+const recommended = recommendGraphics(matchMedia('(pointer: coarse)').matches, navigator.hardwareConcurrency, (navigator as Navigator & {deviceMemory?:number}).deviceMemory);
+let graphicsLevel:number = recommended;
+function setGraphics(level:number) {
+  if (!graphics[level]) return;
+  graphicsLevel = level;
+  document.documentElement.dataset.graphics = String(level);
+  if (!writeGraphics(level)) { toast('이 기기에서는 그래픽 단계를 기억할 수 없어요.'); }
+  const low = level < 2;
   if (!state) return;
   state.settings.lowQuality = low;
   refresh();
-  world.quality(low);
+  world.quality(low,level);
   world.setWeather(null);
   refreshAmbience();
   persist();
 }
 
 async function loadWorld(lowQuality:boolean) {
-  if (world!) return;
-  const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
+  if (world!) { world.quality(lowQuality,graphicsLevel); return; }
+  const module = await import('./world'); AvatarPreviewRuntime = module.AvatarPreview; world = new module.World($('#world'),lowQuality,graphicsLevel);const currentChampion=champion.current();world.setChampionRanks(currentChampion.entries,currentChampion.cached);
   const dialog = $<HTMLDialogElement>('#modal');
   world.onFrameSeconds = frameHint(
-    () => !!state && !state.settings.lowQuality && !battle && !dialog.open && !world.paused && !document.hidden,
-    () => setLightGraphics(true),
+    () => !!state && graphicsLevel > 0 && !battle && !dialog.open && !world.paused && !document.hidden,
+    () => setGraphics(graphicsLevel-1),
   );
-  mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{if(state)state.settings.lowQuality=true;world.quality(true);refresh();},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
+  mountGraphicsRecovery($('#world canvas') as HTMLCanvasElement,{active:()=>!!state,paused:()=>world.paused,freeze:()=>world.setPaused(true),persist:()=>{persist();return saveStore.status!=='error';},light:()=>{setGraphics(Math.min(graphicsLevel,1));},resume:previous=>{world.setTextInputFocus(false);world.clearInput();world.setPaused(previous||!state||sessionExpired||($('#modal') as HTMLDialogElement).open||bubbleOpen());},download:exportSave});
   world.onCollect = id => { if (!state) return; const value = collectBerry(state, id); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🍓 베리 +${value}`); };
   world.onStar = id => { if (!state || !collectExpeditionStar(state, id)) return; audio.play('berry'); refresh(); persist(); toast(`✦ 별빛 표식 ${state.expedition.active!.stars.length} / 3`); };
   world.onPetWalk = distance => { if (state && walkWithPet(state, distance)) { persist(); const friend = petFriend(state); if ([3, 8, 12].includes(friend.bond)) toast(`🐾 펫과 더 친해졌어요! 인벤토리에서 새 재주와 목걸이를 확인해요.`); } };
@@ -2280,14 +2292,15 @@ function openSettings() {
     ${operationsForGrade(state.grade).includes('multiplication') ? `<label><span>곱셈 문제 범위<small>구구단만을 고르면 어느 단계에서도 한 자리 수끼리 곱해요</small></span><select id="multiplication-range"><option value="stage" ${state.settings.multiplicationRange === 'stage' ? 'selected' : ''}>단계에 맞추기</option><option value="tables" ${state.settings.multiplicationRange === 'tables' ? 'selected' : ''}>구구단만</option></select></label>` : ''}
     <label><span>한 번의 수업 시간<small>시간이 끝나면 진행 중인 문제 뒤에 요약해요</small></span><select id="session-limit">${[0, 10, 15, 20, 30, 45, 60].map(n => `<option value="${n}" ${state!.settings.sessionMinutes === n ? 'selected' : ''}>${n ? `${n}분` : '시간 제한 없음'}</option>`).join('')}</select></label>
     <button id="notebook" class="secondary">📖 학습 요약과 틀린 문제 복습</button></div>` : '';
-  openModal(title('설정', '내게 맞게 바꿔요') + `<div class="settings-scroll-tip">↓ 아래로 내려 더 보기</div><section class="settings-group" aria-labelledby="settings-screen"><h3 id="settings-screen">화면</h3><div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>계절과 날씨 보기<small>낙엽과 눈비가 내려요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>동네 날씨와 맞춰요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>그래픽 가볍게<small>움직임이 느리면 켜 보세요</small></span><input id="quality-toggle" type="checkbox" ${state.settings.lowQuality ? 'checked' : ''}></label></div></section><section class="settings-group" aria-labelledby="settings-sound"><h3 id="settings-sound">소리</h3><div class="settings-list"><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label>` : ''}</div></section><section class="settings-group" aria-labelledby="settings-save"><h3 id="settings-save">내 모험 저장</h3><p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>모험은 지금 주소와 브라우저에 자동으로 저장돼요. 다른 기기에서 놀려면 내 모험 보관하기를 연결하거나 저장 파일을 내려받아요. 다른 주소에서 기록이 안 보이면 보관함이나 저장 파일을 열어요. 선생님 설정은 이 기기에만 남아요. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">이전의 안전한 기록 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div></section><section class="settings-group" aria-labelledby="settings-friends"><h3 id="settings-friends">친구와 거래</h3><div class="settings-list">${speechSupported() ? `<label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div></section><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>${uiIcon('school')} 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}`, 'settings-modal');
+  openModal(title('설정', '내게 맞게 바꿔요') + `<div class="settings-scroll-tip">↓ 아래로 내려 더 보기</div><section class="settings-group" aria-labelledby="settings-screen"><h3 id="settings-screen">화면</h3><div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>계절과 날씨 보기<small>낙엽과 눈비가 내려요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>동네 날씨와 맞춰요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>그래픽<small>이 기기 추천 · ${graphics[recommended].name}<br>느리면 한 단계 내려 보세요<br>윤곽 다듬기는 재시작 후 적용</small></span><select id="quality-toggle">${graphics.map(({name},i)=>`<option value="${i}" ${graphicsLevel===i?'selected':''}>${name}</option>`).reverse().join('')}</select></label></div></section><section class="settings-group" aria-labelledby="settings-sound"><h3 id="settings-sound">소리</h3><div class="settings-list"><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label>` : ''}</div></section><section class="settings-group" aria-labelledby="settings-save"><h3 id="settings-save">내 모험 저장</h3><p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>모험은 지금 주소와 브라우저에 자동으로 저장돼요. 다른 기기에서 놀려면 내 모험 보관하기를 연결하거나 저장 파일을 내려받아요. 다른 주소에서 기록이 안 보이면 보관함이나 저장 파일을 열어요. 선생님 설정은 이 기기에만 남아요. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">이전의 안전한 기록 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div></section><section class="settings-group" aria-labelledby="settings-friends"><h3 id="settings-friends">친구와 거래</h3><div class="settings-list">${speechSupported() ? `<label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div></section><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>${uiIcon('school')} 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}`, 'settings-modal');
   const background=$<HTMLSelectElement>('#berry-look');
   background.value=readLook();
   background.onchange=()=>world.setBackground(background.value as Look);
-  for (const [id, key] of [['music', 'music'], ['sound', 'sound'], ['quality', 'lowQuality']] as const) {
+  const quality = $<HTMLSelectElement>('#quality-toggle');
+  quality.onchange = () => setGraphics(Number(quality.value));
+  for (const [id, key] of [['music', 'music'], ['sound', 'sound']] as const) {
     $<HTMLInputElement>(`#${id}-toggle`).onchange = e => {
       const checked = (e.target as HTMLInputElement).checked;
-      if (key === 'lowQuality') return setLightGraphics(checked);
       state!.settings[key] = checked;
       refresh();
       persist();

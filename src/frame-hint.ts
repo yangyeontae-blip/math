@@ -37,7 +37,7 @@ export function frameHint(canShow: () => boolean, lighten: () => void) {
     card = document.createElement('aside');
     card.className = 'frame-hint';
     card.setAttribute('aria-live', 'polite');
-    card.innerHTML = `<div>화면이 느려졌어요.<br><button type="button">그래픽 가볍게</button>를 누르면 부드러워져요.</div>
+    card.innerHTML = `<div>화면이 느려졌어요.<br><button type="button">그래픽 한 단계 낮추기</button></div>
       <button type="button" aria-label="안내 닫기">×</button>`;
     const [apply, dismiss] = card.querySelectorAll('button');
     apply.onclick = () => { close(); if (canShow()) lighten(); };

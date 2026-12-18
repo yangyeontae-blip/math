@@ -1,3 +1,4 @@
+import { graphics } from './graphics';
 import * as T from 'three';
 import { skillInfo, type SkillId } from './academy';
 import { COMBAT_ART, type CombatArt, type CombatMotif } from './combat-art';
@@ -5,7 +6,7 @@ import { COMBAT_ART, type CombatArt, type CombatMotif } from './combat-art';
 type Point = { x: number; z: number };
 type Cue = { root: T.Group; age: number; duration: number; art: CombatArt; rank: number; origin: Point; target: Point; kind: 'cast' | 'hit' | 'defeat' | 'basic'; angle: number };
 type Spark = { active: boolean; age: number; duration: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; size: number; release?: () => void; color: T.Color };
-export type CombatQuality = { lowQuality?: boolean; reducedMotion?: boolean };
+export type CombatQuality = { tier?:number; lowQuality?: boolean; reducedMotion?: boolean };
 /** Share this budget with hunting debris; release a lease when a fragment expires.
  * Reclamation is oldest-first within decorative priority, preserving gameplay cues. */
 export class CombatParticleBudget {
@@ -33,7 +34,7 @@ const budgets = new WeakMap<CombatQuality, CombatParticleBudget>();
 export function combatParticleBudget(quality: CombatQuality) {
   let budget = budgets.get(quality);
   if (!budget) { budget = new CombatParticleBudget(); budgets.set(quality, budget); }
-  budget.setLimit(quality.reducedMotion ? 0 : quality.lowQuality ? 24 : 64);
+  budget.setLimit(quality.reducedMotion ? 0 : quality.tier == null ? (quality.lowQuality ? 24 : 64) : graphics[quality.tier].particles);
   return budget;
 }
 const motifs: CombatMotif[] = ['blade', 'moon', 'leaf', 'flower', 'tree', 'flask', 'crystal', 'seal', 'star', 'crown', 'galaxy', 'arrow', 'planet', 'note', 'wave', 'shield', 'wind'];
@@ -113,7 +114,8 @@ export class CombatVfx {
   private disposed = false;
   readonly particleBudget: CombatParticleBudget;
   constructor(readonly quality: CombatQuality = {}) { this.particleBudget = combatParticleBudget(quality); this.root.userData.particleBudget = this.particleBudget; this.root.name = 'combat-vfx'; this.root.userData.combatVfx = true; this.sparks.frustumCulled = false; this.sparks.instanceMatrix.setUsage(T.DynamicDrawUsage); this.sparks.count = 0; this.root.add(this.sparks); }
-  setQuality(quality: CombatQuality) { Object.assign(this.quality, quality); combatParticleBudget(this.quality); if (this.quality.reducedMotion) { for (const slot of this.slots) { slot.active = false; slot.release?.(); } this.sparks.count = 0; } else this.sparks.count = Math.min(this.sparks.count, this.particleBudget.limit); for (const cue of this.cues) this.pose(cue); if (this.quality.lowQuality) while (this.cues.length > 8) this.recycle(this.cues.shift()!); }
+  private get cueLimit() { return graphics[this.quality.tier ?? (this.quality.lowQuality ? 1 : 4)].cues; }
+  setQuality(quality: CombatQuality) { Object.assign(this.quality, quality); combatParticleBudget(this.quality); if (this.quality.reducedMotion) { for (const slot of this.slots) { slot.active = false; slot.release?.(); } this.sparks.count = 0; } else this.sparks.count = Math.min(this.sparks.count, this.particleBudget.limit); for (const cue of this.cues) this.pose(cue); while (this.cues.length > this.cueLimit) this.recycle(this.cues.shift()!); }
   private makeCue() {
     const root = new T.Group();
     for (let i = 0; i < 5; i++) {
@@ -124,7 +126,7 @@ export class CombatVfx {
   }
   cue(kind: Cue['kind'], art: CombatArt, origin: Point, target = origin, rank = 1, angle = 0) {
     if (this.disposed || ![origin.x, origin.z, target.x, target.z].every(Number.isFinite)) return;
-    const limit = this.quality.lowQuality ? 8 : 18;
+    const limit = this.cueLimit;
     if (this.cues.length >= limit) this.recycle(this.cues.shift()!);
     const root = this.pool.pop() ?? this.makeCue(); this.root.add(root);
     const cue: Cue = { root, age: 0, duration: kind === 'cast' ? .85 + rank * .12 : kind === 'defeat' ? .8 : .46, art, rank, origin: { ...origin }, target: { ...target }, kind, angle };

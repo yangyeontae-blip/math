@@ -1,3 +1,4 @@
+import { graphics } from './graphics';
 import { painted, paintFloor } from './watercolor';
 import * as T from 'three';
 import { makeContactShadow, storybookMaterial } from './storybook-art';
@@ -75,9 +76,9 @@ export class StorybookScene {
       const geo = new T.BufferGeometry();
       geo.setAttribute('position', new T.Float32BufferAttribute([-.1,0,0,.06,0,0,.02,.42,.03, 0,0,-.08,0,0,.08,-.05,.3,0],3)); geo.computeVertexNormals();
       const material = leafMaterial(forestColor);
-      const plants = this.plants = new T.InstancedMesh(geo, material, 180); plants.castShadow = false;
+      const plants = this.plants = new T.InstancedMesh(geo, material, 270); plants.castShadow = false;
       const tint = new T.Color();
-      for(let i=0;i<180;i++) {
+      for(let i=0;i<270;i++) {
         const side=i%2?-1:1, lane=forest?4.5:market?20:22;
         const noise=(Math.sin(i*127.1)*43758.5453)%1;
         const x=side*(lane+Math.abs(noise)*(forest?12:2)), z=-17+((i*1.618)%34);
@@ -85,6 +86,7 @@ export class StorybookScene {
         this.dummy.rotation.set(0,i*2.399,0);this.dummy.scale.setScalar(.65+(i%5)*.16);this.dummy.updateMatrix();plants.setMatrixAt(i,this.dummy.matrix);
         tint.setHex(i%5===0?0xb6c87a:0xffffff);plants.setColorAt(i,tint);
       }
+      plants.count = graphics[this.tier].plants;
       root.add(plants);
     }
     if(this.waterSpots.length) {
@@ -94,8 +96,13 @@ export class StorybookScene {
       this.water = new T.InstancedMesh(geo,material,Math.min(12,this.waterSpots.length*3));this.water.frustumCulled=false;root.add(this.water);
     }
   }
-  quality(low: boolean) {
-    if(this.plants)this.plants.count=low?60:180;if(this.water)this.water.visible=!low&&!this.reduced;
+  private tier = 3;
+  quality(low: boolean, tier=low?1:3) {
+    this.tier = tier;
+    if(this.plants)this.plants.count=graphics[tier].plants;if(this.water) {
+      this.water.visible=!low&&!this.reduced;
+      (this.water.material as T.MeshBasicMaterial).opacity = tier===4 ? .42 : tier===3 ? .32 : .2;
+    }
     // Large tablet screens spend most of their software-rendering budget on textured ground.
     // Retain the palette and model detail, using a shared untextured variant in light mode.
     this.scene?.traverse(o=>{if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial))return;
@@ -105,13 +112,15 @@ export class StorybookScene {
     });
   }
   update(time: number, player: T.Vector3, pet: T.Vector3 | null, floor: number) {
-    windTime.value=time;windStrength.value=this.reduced?0:1;
+    windTime.value=time;windStrength.value=this.reduced?0:[0,.5,.8,1,1.25][this.tier];
     const top=(p:T.Vector3)=>{let y=floor;for(const b of this.floors)if(p.x>=b.min.x&&p.x<=b.max.x&&p.z>=b.min.z&&p.z<=b.max.z&&b.max.y<=floor+.3)y=Math.max(y,b.max.y);return y+.025;};
     this.contact.position.set(player.x,top(player),player.z);
     const factor=Math.max(.55,1-(player.y-floor)*.1);this.contact.scale.set(.72*factor,.6*factor,1);
     this.petContact.visible=!!pet;if(pet)this.petContact.position.set(pet.x,top(pet),pet.z);
     if(!this.water||!this.water.visible)return;
-    for(let i=0;i<this.water.count;i++) {const p=this.waterSpots[Math.floor(i/3)],phase=(time*.17+i/3)%1,r=p.radius*(.18+phase*.8);this.dummy.position.set(p.x,p.y,p.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.set(r,1,r);this.dummy.updateMatrix();this.water.setMatrixAt(i,this.dummy.matrix);}
+    for(let i=0;i<this.water.count;i++) {const p=this.waterSpots[Math.floor(i/3)],phase=(time*.17+i/3)%1,r=p.radius*(.18+phase*.8);this.dummy.position.set(p.x,p.y,p.z);this.dummy.rotation.set(0,0,0);const drift = this.tier >= 3 ? Math.sin(time*1.3+i)*.08 : 0;
+      this.dummy.position.x += drift;
+      this.dummy.scale.set(r*(1+drift),1,r*(1-drift));this.dummy.updateMatrix();this.water.setMatrixAt(i,this.dummy.matrix);}
     this.water.instanceMatrix.needsUpdate=true;
   }
   dispose(scene:T.Scene) { this.clear(scene); }

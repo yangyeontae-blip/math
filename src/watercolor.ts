@@ -324,6 +324,8 @@ export function bindCrayonLight(scene:T.Scene,host:HTMLElement,sun:T.Directional
   };
 }
 
+// Shared materials can be rendered at different scales after a live switch.
+const outlinePixels = {value:1.5};
 type Compile = T.Material['onBeforeCompile'];
 const originals = new WeakMap<T.Material, {compile:Compile; key:T.Material['customProgramCacheKey']}>();
 // Chain existing leaf wind and planetary shaders, including materials created after scene entry.
@@ -349,7 +351,7 @@ function pigment(m:T.Material, enabled:boolean) {
         wcAt = mvPosition.xyz * mat3(viewMatrix);
         wcAt += cameraPosition;`);
       shader.uniforms.wcStrength=strength;
-      shader.uniforms.wcOutlinePixels={value:1.5 * (renderer.getPixelRatio?.() ?? 1)};
+      shader.uniforms.wcOutlinePixels=outlinePixels;
       shader.fragmentShader = `
         varying vec3 wcAt;
         uniform float wcStrength;
@@ -408,11 +410,12 @@ export function paperLayer(scene:T.Scene, host:HTMLElement, low:boolean) {
     const proto = T.MeshStandardMaterial.prototype, before = proto.onBeforeRender;
     proto.onBeforeRender = function(renderer,scene,camera,geometry,object,group) {
       before.call(this,renderer,scene,camera,geometry,object,group);
+      outlinePixels.value = 1.5 * (renderer.getPixelRatio?.() ?? 1);
       pigment(this, look!=='classic' && scenes.get(scene)?.low === false);
     };
   }
   const old = host.querySelector(':scope > .wc-paper');
-  if (low || mobile()) { old?.remove(); return; }
+  if (low || (mobile() && Number(document.documentElement.dataset.graphics ?? 2)<3)) { old?.remove(); return; }
   if (old) return;
   const layer = document.createElement('div');
   layer.className = 'wc-paper';
