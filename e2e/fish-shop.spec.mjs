@@ -11,7 +11,8 @@ async function start(page, s) {
   await page.locator('#continue').click();
   await expect(page.locator('#hud')).toBeVisible({ timeout: 30000 });
 }
-const imagesReady = page => page.waitForFunction(() => [...document.querySelectorAll('#modal img')].every(i => i.complete));
+// 도감이 24칸이라 화면 밖 아래 칸은 lazy 로딩이다: 화면에 보이는 그림만 기다린다(12/18)
+const imagesReady = page => page.waitForFunction(() => [...document.querySelectorAll('#modal img')].filter(i => i.getBoundingClientRect().top < innerHeight + 40).every(i => i.complete));
 const noOverflow = page => page.evaluate(() => { const m = document.querySelector('#modal'); return Math.max(0, m.scrollWidth - m.clientWidth); });
 const settle = page => page.evaluate(() => document.getAnimations().forEach(a => { try { if (a.effect?.getTiming().iterations !== Infinity) a.finish(); } catch {} }));
 
