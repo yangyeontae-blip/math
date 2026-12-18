@@ -18,7 +18,9 @@ export function hallMissingReason(nickname:string,excluded:boolean,problem:HallR
  if(problem==='full')return '명예의 전당 자리가 가득 찼어요. 선생님께 알려 주세요.';
  return '아직 내 기록이 올라가지 않았어요. 숲이나 광장을 잠깐 돌아다닌 뒤 새로고침해 주세요.';
 }
-export function validHallReport(v:unknown):v is HallReport{const r=v as HallReport;return !!r&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&typeof r.nickname==='string'&&r.nickname===r.nickname.trim()&&[...r.nickname].length>=1&&[...r.nickname].length<=10&&!/[<>\u0000-\u001f\u007f]/.test(r.nickname)&&!isBlockedNickname(r.nickname)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.level<=100000&&Number.isSafeInteger(r.berries)&&r.berries>=0&&r.berries<=1e9&&typeof r.eligible==='boolean';}
+// 저장 파일을 뜯어고쳐 올린 말도 안 되는 값(9,999레벨·베리 9억 9천만 등)을 막는 응급 상한(2026-12-18). 정식 검증은 따로 개발 중. 정상 기록(레벨 2천대·베리 1억 안팎)은 그대로 올라가요.
+export const HALL_LEVEL_SANE=5000,HALL_BERRIES_SANE=5e8;
+export function validHallReport(v:unknown):v is HallReport{const r=v as HallReport;return !!r&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&typeof r.nickname==='string'&&r.nickname===r.nickname.trim()&&[...r.nickname].length>=1&&[...r.nickname].length<=10&&!/[<>\u0000-\u001f\u007f]/.test(r.nickname)&&!isBlockedNickname(r.nickname)&&Number.isSafeInteger(r.level)&&r.level>=1&&r.level<=HALL_LEVEL_SANE&&Number.isSafeInteger(r.berries)&&r.berries>=0&&r.berries<=HALL_BERRIES_SANE&&typeof r.eligible==='boolean';}
 // 명예의 전당 기록은 2분 30초에 한 번까지만 보내요(Cloudflare 무료 요청 한도 절약).
 // 서버가 막혔을 때는 30초, 1분, 2분 … 최대 10분까지 기다렸다가 다시 보내요.
 export const HALL_REPORT_MS=150000;
