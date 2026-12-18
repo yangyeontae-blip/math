@@ -110,6 +110,64 @@ function cylinder(p: T.Object3D, color: number, x: number, y: number, z: number,
 
 const skywardKit:SkywardKit={ball,box,cylinder,mesh};
 
+const teacherOrbMaterial = mat(0x85ebd1);
+teacherOrbMaterial.emissive.setHex(0x368f78);
+
+// 광장 카메라를 바라보고 챙을 들어 올려 멀리서도 눈이 보이게 한다.
+function makeTeacherWizard() {
+  const model = new T.Group(), body = new T.Group(), hat = new T.Group();
+  model.add(body);
+  model.userData.body = body;
+  model.rotation.y = Math.atan2(CAMERA_OFFSET.x, CAMERA_OFFSET.z);
+  const robe = 0x546b87, slate = 0x68788c, pine = 0x236454, gold = 0xefca80;
+  const skin = 0xffceab, silver = 0xd4dfeb, snow = 0xfffaf0, wood = 0x855334;
+  cylinder(body, robe, 0, .67, 0, .31, .56, .94);
+  cylinder(body, pine, 0, .23, 0, .55, .58, .13);
+  cylinder(body, gold, 0, .3, 0, .55, .56, .035);
+  ball(body, silver, 0, 1.52, -.14, .57, .58, .46);
+  ball(body, skin, 0, 1.51, .04, .53, .52, .46);
+  ball(body, silver, 0, 1.09, .33, .46, .39, .28);
+  ball(body, snow, 0, .94, .48, .25, .48, .18);
+  for (const side of [-1, 1]) {
+    ball(body, 0x594538, side*.2, .15, .17, .19, .15, .29);
+    cylinder(body, slate, side*.47, .87, .04, .16, .22, .59, 12).rotation.z = side*.5;
+    ball(body, skin, side*.62, .62, .16, .15);
+    ball(body, silver, side*.46, 1.43, .1, .14, .4, .21);
+    ball(body, 0xe8eef5, side*.23, 1.02, .41, .17, .37, .16).rotation.z = -side*.36;
+    ball(body, 0x403644, side*.2, 1.55, .46, .054, .079, .035);
+    ball(body, snow, side*.2-.012, 1.58, .491, .017);
+    ball(body, 0x666376, side*.21, 1.69, .44, .128, .041, .044).rotation.z = -side*.2;
+    ball(body, 0xf49b83, side*.33, 1.43, .39, .077, .04, .026);
+    ball(body, snow, side*.14, 1.29, .59, .176, .078, .079).rotation.z = -side*.32;
+  }
+  ball(body, 0x914e47, 0, 1.21, .643, .068, .042, .024);
+  ball(body, 0xffb38c, 0, 1.39, .53, .092, .075, .09);
+
+  body.add(hat);
+  hat.name = 'teacher-wizard-hat';
+  hat.position.y = 1.96;
+  hat.rotation.x = -.38;
+  cylinder(hat, slate, 0, 0, 0, .78, .84, .078, 24);
+  cylinder(hat, slate, 0, .25, 0, .26, .54, .49);
+  cylinder(hat, pine, 0, .104, 0, .461, .536, .13);
+  mesh(new T.ConeGeometry(.27, .59, 16), slate, -.105, .72, 0, hat).rotation.z = .4;
+  ball(hat, gold, -.24, .12, .45, .12, .12, .065);
+  ball(hat, 0xc63850, -.24, .12, .5, .085);
+
+  const staff = new T.Group();
+  body.add(staff);
+  staff.position.set(.65, .63, .24);
+  staff.rotation.z = -.16;
+  cylinder(staff, wood, 0, .19, 0, .062, .041, 1.63, 8);
+  cylinder(staff, gold, 0, .96, 0, .09, .07, .09, 8);
+  for (const side of [-1, 1])
+    cylinder(staff, wood, side*.1, 1.1, 0, .032, .066, .32, 7).rotation.z = -side*.61;
+  const orb = ball(staff, 0x85ebd1, 0, 1.26, 0, .165);
+  orb.material = teacherOrbMaterial;
+  ball(staff, snow, -.05, 1.33, .13, .037);
+  return model;
+}
+
 export function makeCharacter(character: number, outfit: number, weapon: number, outfitLevel = 0, weaponLevel = 0, hairstyle = 0, face = 0) {
   const g = new T.Group(), c = CHARACTERS[character], o = OUTFITS[outfit];
   const body = new T.Group(); g.add(body); g.userData.body = body;
@@ -813,7 +871,7 @@ export class World {
     PLAZA_BENCHES.forEach(([x,z,r],i)=>this.addBenchSeat('benchPlaza'+i,x,z,r));
     addGrandFountain(this.scene,-3,0);this.colliders.push({x:-3,z:0,r:1.95});
     for(const [index,at] of PLAZA_BERRY_TREES.entries()){const tree=berryTreeModel(index%3);tree.position.set(at.x,0,at.z);tree.scale.setScalar(at.scale);this.scene.add(tree);this.colliders.push({x:at.x,z:at.z,r:.48});}
-    this.addEntity('guide','연태쌤 · 마을 안내',0,3,makeCharacter(0,6,0));
+    this.addEntity('guide','연태쌤 · 마을 안내',0,3,makeTeacherWizard());
     const arena=VILLAGE_SPOTS.arena;
     cylinder(this.scene,0xf1deb4,arena.x,.08,arena.z,2.4,2.4,.1,32);
     this.addEntity('arena','호두 · 수학 시합',arena.x,arena.z,makeCharacter(3,8,4));
@@ -1728,6 +1786,9 @@ export class World {
     if (on === !!this.christmas) return;
     this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure * (on ? (matchMedia('(pointer: coarse)').matches ? .88 : .94) : 1);
     this.christmas?.dispose(); this.christmas = null;
+    // ChristmasOverlay attaches its own Santa hat to the guide's body.
+    const wizardHat = this.entities.find(e => e.id === 'guide')?.mesh.getObjectByName('teacher-wizard-hat');
+    if (wizardHat) wizardHat.visible = !on;
     if (on) this.christmas = new ChristmasOverlay(this.scene, this.lowQuality,
       new Set<T.Object3D>([this.player, ...this.entities.filter(e => !e.id.startsWith('tree')).map(e => e.mesh), ...this.coins.map(c => c.mesh), ...(this.petModel ? [this.petModel] : []), ...(this.weatherMesh ? [this.weatherMesh] : []), ...(this.astralGateway ? [this.astralGateway] : [])]),
       { lights: this.winterLights, market: this.isPublicMarket, dog: this.isPublicPlaza ? this.hallGuideDog : null, camera: this.camera,
