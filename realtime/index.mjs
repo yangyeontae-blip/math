@@ -1,5 +1,5 @@
 import {handlePartyInvite} from './party-invites.mjs';
-import {HallOfFame} from './hall.mjs';
+import {HallOfFame,hideTamperedBoard} from './hall.mjs';
 import {hallResponseLimit} from '../src/hall.ts';
 import {parseForestRoom,forestRoomKey,presenceIdFromHash} from '../src/forest-room.ts';
 import {normalizeClassRoomCode,classRoomKey} from '../src/class-room.ts';
@@ -25,7 +25,8 @@ export default {
    // 이 데이터센터 캐시에 1분 동안 두고 광장 Durable Object를 깨우지 않아요. 제외(선생님·운영자) 보고가 오면 바로 지워요.
    const cacheKey=request.method==='GET'?hallCacheKey(url):null,cache=globalThis.caches?.default;
    if(cacheKey&&cache){const hit=await cache.match(cacheKey);if(hit){const headers=new Headers(hit.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(hit.body,{status:hit.status,headers});}}
-   const r=await env.PLAZA.get(env.PLAZA.idFromName(PLAZA_ROOM)).fetch(request);
+   let r=await env.PLAZA.get(env.PLAZA.idFromName(PLAZA_ROOM)).fetch(request);
+   if(request.method==='GET'&&r.ok){const text=await r.text();let out=text;try{out=JSON.stringify(hideTamperedBoard(JSON.parse(text)));}catch{}r=new Response(out,{status:r.status,headers:r.headers});}
    if(cacheKey&&cache&&r.ok){const body=await r.text(),stored=new Headers(r.headers);stored.set('cache-control','public, max-age='+HALL_EDGE_CACHE_S);await cache.put(cacheKey,new Response(body,{status:r.status,headers:stored}));const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(body,{status:r.status,headers});}
    if(request.method==='POST'&&cache&&r.ok){const body=await r.text();if(/"excluded":true/.test(body))await purgeHallCache(cache);const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(body,{status:r.status,headers});}
    const headers=new Headers(r.headers);for(const [k,v]of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});}
