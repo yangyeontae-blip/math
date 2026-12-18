@@ -151,6 +151,7 @@ import './phone-growth.css';
 import './hud-art.css';
 import './graphics.css';
 import './font-system.css';
+import './phone-fit.css';
 import { mountPhoneHud } from './phone-hud';
 import { checkForestGraphics, readChoices, rememberChoices } from './start-session';
 import { frameHint } from './frame-hint';
@@ -903,7 +904,9 @@ async function begin(s: Save, fresh: boolean, imported = false) {
   const launch = document.querySelector<HTMLButtonElement>(fresh?'#new-game':'#continue')??document.querySelector<HTMLButtonElement>('#new-game, #continue');
   const launchLabel = launch?.textContent ?? '';
   if (launch) { launch.disabled = true; launch.textContent = '숲을 준비하고 있어요…'; }
-  graphicsLevel = readGraphics(s.settings.lowQuality, recommended);
+  // 12/18: 예전 폰 추천('낮음')이 저장의 lowQuality로 남아 새 추천을 막지 않게, 터치 기기는 옛 표시를 보지 않아요.
+  // 직접 고른 그래픽 단계(berry-graphics-v1)는 그대로 지켜요.
+  graphicsLevel = readGraphics(s.settings.lowQuality && !matchMedia('(pointer: coarse)').matches, recommended);
   document.documentElement.dataset.graphics = String(graphicsLevel);
   s.settings.lowQuality = graphicsLevel < 2;
   try { await loadWorld(s.settings.lowQuality); }

@@ -1,4 +1,4 @@
-import { graphics } from './graphics';
+import { graphics, renderPixelRatio } from './graphics';
 import { bindCharacterShoulders, applyCharacterMotion, characterAttack, EMOTE_DURATION, type CharacterEmote, type CharacterEmoteKind } from './character-motion';
 import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
 import {toonCompanion,createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
@@ -764,6 +764,25 @@ export class World {
   private tempProjection = new T.Vector3(); private tempTarget = new T.Vector3(); private tempWorld = new T.Vector3(); private cameraTarget = new T.Vector3();
   inMarket=false; /** 금융의 숲은 2026-12-14에 닫혔어요. 옛 검사식과 맞추려고 늘 false로 남겨요. */ readonly inFinanceForest=false; private signResources:{texture:T.Texture;material:T.Material;geometry:T.BufferGeometry}[]=[];
   private signFontReady: Promise<unknown> | null = null;
+  /** 폰(짧은 변 600px 이하) 화면인지. resize()가 정해요. */
+  private compactView = false;
+  /** 작은 표지판(운영자 소식·명예의 전당·우체통·기부함처럼 폭 4 이하). 폰에서는 가장 가까운 하나만 또렷하게 보여요. */
+  private smallSigns: T.Object3D[] = [];
+  private focusSign: T.Object3D | null = null;
+  private focusSignFrame = -1;
+  private nearestSmallSign() {
+    const frame = this.renderer.info.render.frame;
+    if (this.focusSignFrame === frame) return this.focusSign;
+    this.focusSignFrame = frame; this.focusSign = null;
+    let best = 7; const at = new T.Vector3();
+    for (const sign of this.smallSigns) {
+      if (!sign.parent) continue;
+      let shown = true; sign.traverseAncestors(a => { if (!a.visible) shown = false; }); if (!shown) continue;
+      sign.getWorldPosition(at); const d = Math.hypot(at.x - this.player.position.x, at.z - this.player.position.z);
+      if (d < best) { best = d; this.focusSign = sign; }
+    }
+    return this.focusSign;
+  }
   inAcademy=false; readonly skillRuntime=new SkillRuntime(); private skillModels=new Map<SkillId,T.Group>(); private skillGuide=false; private trial:{id:SkillId;started:number;distance:number;last:T.Vector3}|null=null; onAcademyTrial=(_id:SkillId)=>{};
   inAstralStudy:AstralLocation|null=null;private astralSave:Save|null=null;
   inHunting=false; inTraining=false; inWorldTwo:WorldTwoLocation|null=null;
@@ -839,13 +858,19 @@ export class World {
     };
     paint();
     const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    // 비스듬히 보는 표지판도 작은 화면에서 또렷하게(밉맵 + 비등방성 필터).
+    texture.generateMipmaps=true;texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter;texture.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());
+    const small=!mounted&&width<=4;
     const material=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,toneMapped:false,fog:false,depthTest:!foreground,depthWrite:!foreground});const SIGN_BOOST=1.3; /* 12/18 선생님: 표지판 글씨가 작음 */ const geometry=new T.PlaneGeometry(width*SIGN_BOOST,width*SIGN_BOOST*288/1024);
-    const plaque=new T.Mesh(geometry,material);plaque.position.set(x,y,z);plaque.renderOrder=foreground?20:0;plaque.userData.sign=true;plaque.name=`표지판: ${text}`;parent.add(plaque);this.signResources.push({texture,material,geometry});
+    const plaque=new T.Mesh(geometry,material);plaque.position.set(x,y,z);plaque.renderOrder=foreground?20:0;plaque.userData.sign=true;plaque.name=`표지판: ${text}`;parent.add(plaque);this.signResources.push({texture,material,geometry});if(small)this.smallSigns.push(plaque);
     // Orthographic camera-facing boards stay legible when the portal gently turns.
     const parentRotation=new T.Quaternion();
     // 멀리 있는 간판은 흐리게 해서 첫 화면이 이름표로 가득 차지 않게 해요. 가까이 가면(13칸 안) 또렷해져요.
     const signAt=new T.Vector3();
-    plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);if(this.combatWorld?.monsterNear(signAt.x,signAt.z,width/2))material.opacity=Math.min(material.opacity,.3);};
+    plaque.onBeforeRender=()=>{if(mounted)return;parent.getWorldQuaternion(parentRotation);plaque.quaternion.copy(parentRotation.invert().multiply(this.camera.quaternion));plaque.updateMatrixWorld(true);plaque.getWorldPosition(signAt);const far=Math.hypot(signAt.x-this.player.position.x,signAt.z-this.player.position.z);material.opacity=far<13?1:Math.max(.16,1-(far-13)/7);
+      // 12/18 선생님 폰 캡처: 작은 표지판 넷이 겹쳐 어지러웠어요. 폰에서는 가장 가까운 작은 표지판만 또렷하게, 나머지는 옅게, 멀면 거의 숨겨요.
+      // 그 물건 앞에 서서 이름표(말 걸기 대상)가 뜨면 같은 글자의 표지판은 옅게 해 겹치지 않게 해요.
+      if(this.compactView){if(small){const focus=this.nearestSmallSign()===plaque;material.opacity=focus?(far<7?1:far<14?Math.max(.35,1-(far-7)/5):.1):(far<7?.3:Math.max(.1,.3-(far-7)*.04));}if(this.selectedId&&this.entities.find(e=>e.id===this.selectedId)?.mesh===parent)material.opacity=Math.min(material.opacity,.22);}if(this.combatWorld?.monsterNear(signAt.x,signAt.z,width/2))material.opacity=Math.min(material.opacity,.3);};
     if(document.fonts){
       // 간판 글꼴은 글자 묶음별로 나눠 받아요. 이 간판에 쓰인 글자 묶음을 모두 받은 뒤 다시 그려야 글꼴이 섞이지 않아요.
       void document.fonts.load('400 116px "Berry Pen"',text).catch(()=>null).then(()=>{if(!this.signResources.some(r=>r.texture===texture))return;paint();texture.needsUpdate=true;this.renderOnce();});
@@ -854,6 +879,7 @@ export class World {
     return () => {
       plaque.removeFromParent();
       this.signResources = this.signResources.filter(r => r.texture !== texture);
+      this.smallSigns = this.smallSigns.filter(sign => sign !== plaque);
       texture.dispose(); material.dispose(); geometry.dispose();
     };
   }
@@ -1110,7 +1136,7 @@ export class World {
     this.shadowFloor=0;
     this.storybook.clear(this.scene);
     this.inAcademy=false;this.trial=null;this.skillRuntime.clear();this.skillGuide=false;for(const id of [...this.skillModels.keys()])this.removeSkillModel(id);
-    this.inMarket=false;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];
+    this.inMarket=false;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];this.smallSigns=[];this.focusSign=null;
     this.endStoryActivity();
     if(this.discoveryRoot)this.disposeModel(this.discoveryRoot);this.discoveryRoot=null;this.homeTargets=[];this.homeVisitors.forEach(v=>this.disposeModel(v.entity.mesh));
     if(this.homeRoot)this.disposeModel(this.homeRoot);this.homeRoot=null;this.homeVisitors=[];this.homeSave=null;this.inHomestead=false;
@@ -1996,7 +2022,8 @@ export class World {
     const w = this.container.clientWidth, h = this.container.clientHeight, span = (w < 700 ? 13 : 14.5)*this.viewScale;
     if (!w || !h) return;
     // Supersample even on 1x displays, with a ceiling for large screens.
-    const ratio = Math.min(graphics[this.tier].ratio, Math.sqrt(5000000 / (w*h)));
+    const ratio = renderPixelRatio(this.tier, devicePixelRatio, w, h);
+    this.compactView = Math.min(w, h) <= 600;
     if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
     if (this.storyActivityFocus) {
       const landscape = w / h > 1.6 && h < 600, width = landscape ? 19 : 11.8, height = width * h / w;
