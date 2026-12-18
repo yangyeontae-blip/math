@@ -157,7 +157,7 @@
     "public/art/skyward-weapon-36.svg": "f5a25d53ad070cf4a44a8697450ee5ef91193ba5bd8f728770c24b29b7b7bf07",
     "public/art/skyward-weapon-37.svg": "0b79582b7349629dfba6c34f03f729c971a4659f043f880fb27a8d098e660de6",
     "public/art/skyward-weapon-38.svg": "46ae0f4ff502186fbd37fed4613fe3d0f3d9cb4d28ffd810389d1374e97aec34",
-    "src/titles.ts": "6db66ca7626e69b2ef42f108df9940d9d5d33c7c08119c1e5d44e2aa83a5551f",
+    "src/titles.ts": "b1b3cc2b7da6bd267c4db6044b0665f877b5524c03d41299773648666539d8d8",
     "src/title-view.ts": "0c66a1ac38167cf2654acded652d056729a472cdfc9f815b7cd4c79f290d7bd1",
     "src/safe-landing.ts": "c3bb10a850a4946528cf1dfc9086a40af18c84e6743175526dd990a13cf83991",
     "src/display-controls.ts": "e9ad98305414809c60a8dc5d41de3380a367d6c7b77d30867bbc095b8655f8bb",
@@ -737,5 +737,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "588a4f1f4b83e8d6a968c0e8aedb7fa00497bb8228b4a26d45cf58296df68572"
+  "generation": "606dccc6df4d21ff5c765937fac7c2421739b7c0ac81620e7485efa8343d12b3"
 }

@@ -707,7 +707,13 @@ export function titleMedalPath(medal: TitleMedalKey): string {
 }
 
 export function titleFramePath(grade: TitleGrade): string {
-  return `${assetBase()}art/titles/frame-${grade}.webp`;
+  const path = `${assetBase()}art/titles/frame-${grade}.webp`;
+  // CSS 변수 안의 상대 주소는 스타일 파일(/assets/…) 기준으로 풀려 404가 나요(2026-12-18 갈색 네모 사고).
+  // 그래서 문서 기준 절대 주소로 바꿔 써요. 문서가 없는 시험 환경은 그대로 둬요.
+  if (typeof document !== 'undefined' && document.baseURI) {
+    try { return new URL(path, document.baseURI).href; } catch { return path; }
+  }
+  return path;
 }
 
 const svg = (box: string, body: string) => '<svg viewBox="' + box + '" focusable="false" aria-hidden="true">' + body + '</svg>';
