@@ -2,7 +2,7 @@
 #modal:is(.stock-modal,.bank-modal){width:min(1120px,calc(100vw - 32px));max-width:1120px;padding:0!important;border:6px solid #fffdf1;border-radius:34px;background:#f6f6e6;box-shadow:0 20px 70px #244d4555,0 0 0 2px #b4cbb6}
 #modal.bank-modal{width:min(980px,calc(100vw - 32px))}
 #modal:is(.stock-modal,.bank-modal) #modal-content{padding:0!important;background:transparent!important;border:0;box-shadow:none}
-#modal :is(.stock-paper,.bank-paper).finance-paper{--fin-ink:#345b50;--fin-muted:#657b6b;--fin-edge:#dce4ce;--fin-green:#4c907c;--fin-cream:#fffdf1;--fin-title:'Jua',sans-serif;padding:0;border:0;border-radius:27px;background:radial-gradient(#dbdfc655 .8px,transparent .8px) 0 0/12px 12px,#f7f7e9;color:var(--fin-ink);font-family:var(--font-body,sans-serif);font-size:18px;line-height:1.65;overflow:hidden}
+#modal :is(.stock-paper,.bank-paper).finance-paper{--fin-ink:#345b50;--fin-muted:#657b6b;--fin-edge:#dce4ce;--fin-green:#4c907c;--fin-cream:#fffdf1;--fin-title:'Berry Ribbon',sans-serif;padding:0;border:0;border-radius:27px;background:radial-gradient(#dbdfc655 .8px,transparent .8px) 0 0/12px 12px,#f7f7e9;color:var(--fin-ink);font-family:var(--font-body,sans-serif);font-size:18px;line-height:1.65;overflow:hidden}
 .finance-paper *{box-sizing:border-box}
 #modal .finance-paper :is(h2,h3,h4){font-family:var(--fin-title);font-weight:400;letter-spacing:0}
 .finance-paper p{margin:0}

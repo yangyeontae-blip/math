@@ -20,7 +20,7 @@
   --art-plate-shadow: 0 3px 0 var(--art-rim-dark), 0 8px 18px #3d210944, inset 0 1.5px 0 #fffef9, inset 0 -1.5px 0 #e0b872;
   --art-medallion-shadow: drop-shadow(0 2px 3px #4b280a44);
   --art-bounce: cubic-bezier(.34, 1.56, .64, 1);
-  --art-font-ui: var(--font-control, 'Jua', 'Maplestory', sans-serif);
+  --art-font-ui: var(--font-control, 'Berry Ribbon', 'Maplestory', sans-serif);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -319,7 +319,7 @@ html[data-phone-hud] #game #hud .phone-dock #view-toggle { --art-medal: url('/ar
 html[data-phone-hud] #game #hud .phone-dock #hud-toggle { --art-medal: url('/art/hud/icon-collapse.webp'); }
 html[data-phone-hud] #game #hud .phone-dock #hud-toggle[aria-expanded=false] { --art-medal: url('/art/hud/icon-expand.webp'); }
 
-/* 독 각 버튼: 누르는 영역 ≥ 48×68px, 44px 메달 그림 + 진한 갈색 Jua 라벨 */
+/* 독 각 버튼: 누르는 영역 ≥ 48×68px, 44px 메달 그림 + 진한 갈색 'Berry Ribbon' 라벨 */
 html[data-phone-hud] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #hud-toggle, #view-toggle, #phone-more) {
   min-width: 48px !important;
   max-width: 72px !important;

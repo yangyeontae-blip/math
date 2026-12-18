@@ -1,4 +1,4 @@
-.champion-board{position:absolute;z-index:5;width:260px;max-width:calc(100vw - 24px);padding:12px 15px;border:2px solid #d8bb7c;border-radius:20px 20px 14px 14px;background:linear-gradient(150deg,#fffcef,#f4ebd2);color:#4d654e;box-shadow:0 5px 0 #b9a37a55,0 9px 25px #65573425;text-align:center;pointer-events:auto;font-family:var(--font-body,"Jua",sans-serif)}
+.champion-board{position:absolute;z-index:5;width:260px;max-width:calc(100vw - 24px);padding:12px 15px;border:2px solid #d8bb7c;border-radius:20px 20px 14px 14px;background:linear-gradient(150deg,#fffcef,#f4ebd2);color:#4d654e;box-shadow:0 5px 0 #b9a37a55,0 9px 25px #65573425;text-align:center;pointer-events:auto;font-family:var(--font-body,"Berry Ribbon",sans-serif)}
 .champion-board[hidden]{display:none}
 .champion-board .champion-kicker{display:block;font-size:12px;letter-spacing:.06em;color:#806333}
 .champion-board strong{display:block;margin:3px 0 6px;font-size:20px;color:#71542f}

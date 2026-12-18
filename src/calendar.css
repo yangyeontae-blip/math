@@ -5,7 +5,7 @@ html[data-phone-hud] #game #hud .phone-dock #date-chip b{display:none}
 #modal.calendar-modal{--cal-ink:#345b50;--cal-muted:#657b6b;--cal-line:#dce4ce;--cal-green:#4c907c;--cal-red:#c0524a;--cal-gold:#e8a93c;--cal-cream:#fffdf1}
 .calendar-paper{box-sizing:border-box;max-width:640px;margin:0 auto;padding:18px 18px 24px;border-radius:24px;background:radial-gradient(circle at 12% 0,#f4f8e6 0,#fffdf1 46%);color:var(--cal-ink,#345b50);font-size:18px;line-height:1.5}
 .calendar-paper *{box-sizing:border-box}
-.calendar-paper :is(h2,h3){font-family:'Jua',sans-serif;font-weight:400;letter-spacing:0;margin:0}
+.calendar-paper :is(h2,h3){font-family:'Berry Ribbon',sans-serif;font-weight:400;letter-spacing:0;margin:0}
 .calendar-paper p{margin:0}
 .calendar-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:2px dashed var(--cal-line,#dce4ce)}
 .calendar-eyebrow{display:block;font-size:16px;color:var(--cal-muted,#657b6b)}
@@ -19,7 +19,7 @@ html[data-phone-hud] #game #hud .phone-dock #date-chip b{display:none}
 .calendar-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .calendar-days li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:96px;padding:8px 2px;border-radius:16px;border:2px solid var(--cal-line,#dce4ce);background:#fff;text-align:center}
 .calendar-days .cal-wd{font-size:18px;color:var(--cal-muted,#657b6b)}
-.calendar-days .cal-no{font-family:'Jua',sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+.calendar-days .cal-no{font-family:'Berry Ribbon',sans-serif;font-weight:400;font-size:28px;line-height:1.1}
 .calendar-days small{font-size:14px;line-height:1.25;color:var(--cal-muted,#657b6b);overflow-wrap:anywhere}
 .calendar-days li.is-school small{color:#2f6b45}
 .calendar-days li.is-rest{background:repeating-linear-gradient(135deg,#fdf0e8 0 8px,#fbe6d9 8px 16px);border-style:dashed;border-color:#e7b79b}
@@ -37,7 +37,7 @@ html[data-phone-hud] #game #hud .phone-dock #date-chip b{display:none}
 .calendar-grid th.is-sun,.calendar-grid th.is-sat{color:var(--cal-red,#c0524a)}
 .calendar-grid td{padding:0;height:50px}
 .calendar-paper button.cal-cell{min-height:0!important;min-width:0!important;margin:0;box-shadow:none!important;border-radius:12px!important;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:50px;padding:3px 0 0;border:1px solid var(--cal-line,#dce4ce);background:#fff;color:var(--cal-ink,#345b50);font:inherit;cursor:pointer}
-.cal-cell b{font-family:'Jua',sans-serif;font-weight:400;font-size:19px;line-height:1.1}
+.cal-cell b{font-family:'Berry Ribbon',sans-serif;font-weight:400;font-size:19px;line-height:1.1}
 .calendar-paper .cal-cell.is-weekend b{color:#a35b58}
 .calendar-paper .cal-cell.is-holiday b{color:var(--cal-red,#c0524a)}
 #modal .calendar-paper button.cal-cell{background:#fff!important;border:1px solid var(--cal-line,#dce4ce)!important;border-radius:10px!important;color:var(--cal-ink,#345b50)!important}
@@ -57,7 +57,7 @@ html[data-phone-hud] #game #hud .phone-dock #date-chip b{display:none}
 .calendar-legend .lg-holiday{color:var(--cal-red,#c0524a)}
 .calendar-holidays ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .calendar-holidays li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid var(--cal-line,#dce4ce)}
-.calendar-holidays li b{font-family:'Jua',sans-serif;font-weight:400;font-size:20px;color:var(--cal-red,#c0524a)}
+.calendar-holidays li b{font-family:'Berry Ribbon',sans-serif;font-weight:400;font-size:20px;color:var(--cal-red,#c0524a)}
 .calendar-holidays li span{grid-column:1;font-size:16px;color:var(--cal-muted,#657b6b)}
 .calendar-holidays li em{grid-column:2;grid-row:1/3;font-style:normal;font-size:18px;color:#2f6b45;text-align:right}
 .calendar-quiz{padding:14px;border-radius:18px;background:#fff7dc;border:2px solid #f0dc9a}

@@ -5,27 +5,30 @@
 @font-face{font-family:'Berry Body';src:url('/fonts/forest/gowun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Berry Hand';src:url('/fonts/forest/uiyeun-npc.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Berry Num';src:url('/fonts/forest/meetme-num.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0020-007E,U+00D7,U+00F7,U+2212}
+@font-face{font-family:'Berry Pen';src:url('/fonts/fairy/Ownglyph_ParkDaHyun.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Berry Ribbon';src:url('/fonts/fairy/HakgyoansimNadeuri-B.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Berry Dot';src:url('/fonts/fairy/Galmuri11.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
 
 :root,html,html[data-phone-hud],html[data-phone-hud] #game{
   /* 로고·큰 제목·포스터 제목: 굵고 장난스러운 디스플레이 */
-  --font-display:'Berry Display','Jua','Malgun Gothic',sans-serif;
+  --font-display:'Berry Ribbon','Malgun Gothic',sans-serif;
   --font-brand:var(--font-display);
   /* 버튼·메뉴 이름: 둥근 고딕 */
-  --font-control:'Jua','Berry Body','Malgun Gothic',sans-serif;
+  --font-control:'Berry Ribbon','Berry Body','Malgun Gothic',sans-serif;
   /* 본문·설명: 읽기 편한 둥근 본문체 */
-  --font-body:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
+  --font-body:'Berry Pen','Berry Ribbon','Malgun Gothic',sans-serif;
+  /* 수학 문제·숫자 칸: 또렷한 본문체(12/18 박다현체와 섞을 때도 문제 글자는 읽기 쉽게) */
+  --font-read:'Berry Body','Lotte Mart Dream','Berry Forest Sans','Malgun Gothic',sans-serif;
   /* NPC 대사·말풍선: 손글씨(의연체). 대사에 없는 글자는 나눔손글씨로 이어져요 */
-  --font-npc:'Berry Hand','Nanum Pen Script','Jua',sans-serif;
+  --font-npc:'Berry Pen','Berry Hand','Berry Ribbon',sans-serif;
   /* 편지·일기 종이: 기존 나눔손글씨 유지 */
-  --font-note:'Nanum Pen Script','Jua',sans-serif;
+  --font-note:'Nanum Pen Script','Berry Ribbon',sans-serif;
   /* 숫자(레벨·베리·타이머): 밋미체 숫자. 글자는 아래 글꼴로 이어져요 */
-  --font-num:'Berry Num','Jua',sans-serif;
+  --font-num:'Berry Num','Berry Ribbon',sans-serif;
   --ph-num-font:'Berry Num',ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',system-ui,sans-serif;
   /* 이름표·칭호 띠: 장식체 */
-  --font-ribbon:'Berry Ribbon','Jua','Malgun Gothic',sans-serif;
-  --font-name:'Jua','Berry Body','Malgun Gothic',sans-serif;
+  --font-ribbon:'Berry Ribbon','Berry Ribbon','Malgun Gothic',sans-serif;
+  --font-name:'Berry Ribbon','Berry Pen','Malgun Gothic',sans-serif;
   /* 도트 장면 */
   --font-dot:'Berry Dot','Galmuri11','Malgun Gothic',monospace;
   --storybook-font:var(--font-control);
@@ -38,5 +41,14 @@
 @media (max-width:600px){.talk-bubble .talk-text{font-size:25px;line-height:1.45}}
 /* 칭호 띠 글자는 장식체 */
 .chosen-title,.title-preview>strong{font-family:var(--font-ribbon)}
-/* 지갑의 베리 숫자: 밋미체 숫자(숫자 칸 규칙). 한글 '베리'는 Jua로 이어져요. 폰 HUD의 font 단축 규칙보다 앞서도록 !important. */
+/* 지갑의 베리 숫자: 밋미체 숫자(숫자 칸 규칙). 한글 '베리'는 'Berry Ribbon'로 이어져요. 폰 HUD의 font 단축 규칙보다 앞서도록 !important. */
 html #game #hud .topbar .wallet,html #game #hud .topbar .wallet :is(b,span){font-family:var(--font-num)!important}
+
+/* 12/18 선생님: 나들이체(제목·버튼·이름표) + 온글잎 박다현체(설명·대사) 섞기. 문제 글자는 또렷한 본문체 */
+.question,.question *,.question input,.equipment-comparison,.stat-chips,.item-card>strong,.collection-card>strong{font-family:var(--font-read)}
+.brand-mini,.burning-chip{font-family:'Berry Ribbon','Malgun Gothic',sans-serif}
+/* 12/18 선생님: 칭호의 네모난 테두리 싫음, 버닝타임 칩이 간판과 겹침 */
+.chosen-title.chosen-title.chosen-title.chosen-title,.title-preview .chosen-title{outline:0!important;outline-offset:0!important}
+.operator-mark,.plaza-nameplate .operator-mark{border-radius:999px!important}
+body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 90px)}
+@media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}

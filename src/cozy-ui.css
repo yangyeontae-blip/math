@@ -5,10 +5,10 @@
 /* MapleStory headings were selected from the actual side-by-side preview. */
 @font-face{font-family:'Maplestory';src:url('/fonts/cozy/Maplestory-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 :root{
- --font-brand:'Maplestory','Jua',sans-serif;
- --font-control:'Jua','Maplestory',sans-serif;
+ --font-brand:'Maplestory','Berry Ribbon',sans-serif;
+ --font-control:'Berry Ribbon','Maplestory',sans-serif;
  --font-body:'Lotte Mart Dream','Berry Forest Sans',sans-serif;
- --font-note:'Nanum Pen Script','Jua',sans-serif;
+ --font-note:'Nanum Pen Script','Berry Ribbon',sans-serif;
  --font-display:var(--font-brand);
  --color-bg:#dcece2;--color-surface:#fffdf5;--color-surface-muted:#f6f3e5;
  --color-text:#38574c;--color-text-muted:#697b6b;--color-border:#c7d6c0;
