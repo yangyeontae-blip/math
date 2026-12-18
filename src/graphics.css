@@ -1,0 +1,52 @@
+/* Use the bundled Light and Bold faces. Keep the phone medal's digit sizing. */
+:root { --forest-reading: 'Maplestory', var(--font-body); }
+#modal :is(.calendar-paper,.bank-calendar,.bank-stamps),
+#modal :is(.calendar-paper,.bank-calendar,.bank-stamps) :is(button,b,strong,h2,h3,small,span,th,p,li),
+#game #hud #date-chip, #game #hud #date-chip *,
+html #game #hud .topbar .player-card :is(#level,#nickname,#career-title,#xp-text,#save-status),
+html #game #hud .topbar .wallet :is(#berries,.ph-roll) {
+  font-family:var(--forest-reading)!important;
+  font-variant-numeric:tabular-nums;
+  font-synthesis:none;
+}
+#modal .calendar-paper :is(h2,h3,.cal-no,.cal-cell b), #modal .bank-calendar>b {
+  font-weight:700!important;
+  letter-spacing:-.02em;
+}
+#modal .calendar-paper .calendar-head h2 {font-size:clamp(20px,4vw,28px);word-break:keep-all}
+#modal .calendar-paper .cal-cell b {font-size:clamp(16px,3vw,20px)}
+#modal .calendar-paper .calendar-days .cal-no {font-size:clamp(19px,4vw,26px)}
+#modal .calendar-paper :is(.calendar-legend,.calendar-eyebrow,.calendar-clock,small) {
+  font-weight:400;
+  line-height:1.4;
+}
+html #game #hud .topbar .player-card #nickname {
+  font:700 18px/1.35 var(--forest-reading)!important;
+  letter-spacing:-.025em;
+  text-shadow:none!important;
+}
+html #game #hud .topbar .player-card #xp-text {
+  font-size:13px;line-height:1.45;color:#345541;
+}
+html #game #hud .topbar .player-card #career-title {font-weight:400!important}
+html #game #hud .topbar .wallet :is(#berries,.ph-roll) {font-weight:700;white-space:nowrap}
+html[data-phone-hud] #game #hud .topbar .player-card>div {max-width:144px}
+html[data-phone-hud] #game #hud .topbar .player-card #nickname {
+  font-size:16px!important;line-height:20px!important;max-width:100%;
+}
+html[data-phone-hud] #game #hud .topbar .player-card #nickname.long-name {
+  font-size:13px!important;letter-spacing:-.04em;
+}
+html[data-phone-hud] #game #hud .topbar>.wallet .ph-roll {font:700 15px/1.2 var(--forest-reading)!important}
+html[data-graphics="2"] #world .wc-paper {opacity:.08!important}
+html[data-graphics="4"] #world .wc-paper {opacity:.17!important}
+html[data-graphics="3"] #world canvas {filter:saturate(1.06) contrast(1.035)}
+html[data-graphics="4"] #world canvas {filter:saturate(1.11) contrast(1.06)}
+html[data-phone-hud] #game #hud .ph-growth :is(h2,p,b,span) {
+  font-family:var(--forest-reading)!important;
+  font-variant-numeric:tabular-nums;
+}
+html[data-phone-hud] #game #hud .ph-growth-nums {flex-wrap:wrap;row-gap:4px}
+html:not([data-phone-hud]) #game #hud .topbar .player-card #nickname.long-name {
+  font-size:clamp(13px,1.25vw,16px)!important;
+}

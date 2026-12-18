@@ -1,3 +1,4 @@
+import { graphics } from './graphics';
 import { bindCharacterShoulders, applyCharacterMotion, characterAttack, EMOTE_DURATION, type CharacterEmote, type CharacterEmoteKind } from './character-motion';
 import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
 import {toonCompanion,createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
@@ -726,17 +727,17 @@ export class World {
   active = false; paused = true; inRoom = false; onCollect = (_id: number) => {}; onStar = (_id: number) => {}; onInteract = (_id: string) => {}; onAttack = (_id: string | null) => {}; onNear = (_name: string | null, _id: string | null) => {}; onJump = () => {}; onRescue = () => {}; onStageLoaded = (_stage: number) => {};
   private roomActivity:{id:number;kind:RoomActionKind;stand:T.Vector3;book:T.Group|null;page:number;bench?:string}|null=null;
   private roomActivityPanel!:HTMLDivElement;
-  constructor(private container: HTMLElement, initialLow=false) {
+  constructor(private container: HTMLElement, initialLow=false, private tier=initialLow?1:3) {
     this.lowQuality=initialLow;
     mountSky(this.scene,container);
     applyWatercolorScene(this.scene, 0xd0eade, 58, 112);
     const touchDevice = matchMedia('(pointer: coarse)').matches;
-    this.renderer = new T.WebGLRenderer({ antialias: !touchDevice, alpha: true, powerPreference: 'high-performance' }); // 12/16: 셰이더 오류 검사(getProgramInfoLog 등)는 컴파일을 동기로 기다리게 해 느린 그래픽(소프트웨어 렌더)에서 첫 화면이 수십 초 멈췄어요. 개발 판에서만 켜요.
+    this.renderer = new T.WebGLRenderer({ antialias: this.tier >= 3, alpha: true, powerPreference: 'high-performance' }); // 12/16: 셰이더 오류 검사(getProgramInfoLog 등)는 컴파일을 동기로 기다리게 해 느린 그래픽(소프트웨어 렌더)에서 첫 화면이 수십 초 멈췄어요. 개발 판에서만 켜요.
     this.renderer.debug.checkShaderErrors = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
     paperLayer(this.scene,container,initialLow);
     this.camera = new T.OrthographicCamera(-18, 18, 14, -14, .1, 140);
     this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure;
-    this.scene.add(new T.HemisphereLight(STORYBOOK_LIGHTING.sky, STORYBOOK_LIGHTING.ground, STORYBOOK_LIGHTING.hemisphereIntensity)); this.sun = new T.DirectionalLight(STORYBOOK_LIGHTING.sun, STORYBOOK_LIGHTING.sunIntensity); this.sun.position.set(-15, 30, 15); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -34, right: 34, top: 32, bottom: -30, far: 85 }); this.sun.shadow.normalBias = .035; this.sun.shadow.bias = -.00015; this.scene.add(this.sun);
+    this.scene.add(new T.HemisphereLight(STORYBOOK_LIGHTING.sky, STORYBOOK_LIGHTING.ground, STORYBOOK_LIGHTING.hemisphereIntensity)); this.sun = new T.DirectionalLight(STORYBOOK_LIGHTING.sun, STORYBOOK_LIGHTING.sunIntensity); this.sun.position.set(-15, 30, 15); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -34, right: 34, top: 32, bottom: -30, far: 85 }); this.sun.shadow.normalBias = .035; this.sun.shadow.bias = -.00015; this.scene.add(this.sun); this.rim.position.set(9, 8, -14); this.scene.add(this.rim);
     bindCrayonLight(this.scene,this.container,this.sun);
     const fill = new T.DirectionalLight(0xd8f3ff, .7); fill.position.set(18, 12, -14); this.scene.add(fill);
     this.labelLayer = document.createElement('div'); this.labelLayer.className = 'world-labels'; container.append(this.labelLayer);
@@ -1073,7 +1074,7 @@ export class World {
    */
   private mergeStaticScenery() {
     this.storybook.prepare(this.scene,this.inRoom||this.inAcademy,this.inMarket||this.inFinanceForest,this.stage>0,VILLAGE_THEMES[this.forest].foliage??0x75a669);
-    this.storybook.quality(this.lowQuality);
+    this.storybook.quality(this.lowQuality,this.tier);
     const mist = this.scene.getObjectByName('wc-edge-mist');
     if (mist) mist.visible = !this.lowQuality;
     this.trimSmallShadows();
@@ -1194,7 +1195,7 @@ export class World {
     else for (const area of HUNT_ZONES) { const x = -12 + area.id * 8; this.addEntity(`huntingZone${area.id}`, `${area.name} · 레벨 ${area.level}`, x, 5.5, new T.Group()); this.sign(this.scene, `${area.name} Lv.${area.level}`, x, 2.4, 5.5, 4.5, s.level >= area.level ? '#365842' : '#8b7866', true); }
     this.sign(this.scene, world2?(world2.boss?worldTwoBoss(world2.region)!.name:WORLD_TWO_REGIONS[world2.region].name):HUNT_ZONES[zone].name, 0,world2?5:3.2,world2?-23:-17,6, '#365842', true);
     this.combatRuntime = new HuntingRuntime({ ...(world2?{encounter:{id:'world2-'+world2.region+(world2.boss?'-boss':''),hp:world2.boss?worldTwoBoss(world2.region)!.hp:WORLD_TWO_REGIONS[world2.region].hp,damage:world2.boss?worldTwoBoss(world2.region)!.damage:WORLD_TWO_REGIONS[world2.region].damage,boss:world2.boss}}:{}),zone, level: s.level, power: huntingPower(s), ...huntingCompanionStats(s), ...this.combatProfile, initialCooldowns: this.activePersistentHuntCooldowns() });
-    this.combatWorld = new HuntingWorld(false, visualZone, {lowQuality:s.settings.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,boss:!!world2?.boss}); this.scene.add(this.combatWorld.root); this.mergeStaticScenery();
+    this.combatWorld = new HuntingWorld(false, visualZone, {tier:this.tier,lowQuality:s.settings.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,boss:!!world2?.boss}); this.scene.add(this.combatWorld.root); this.mergeStaticScenery();
     this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], -1, s.pet, s.hairstyle, s.face); this.placeAt(HUNT_CAMP.x, HUNT_CAMP.z); this.refreshWorldTwoBeacons(s);this.onStageLoaded(0); return true;
   }
   enterAstralStudy(s:Save,location:AstralLocation){
@@ -1217,7 +1218,7 @@ export class World {
     this.sign(this.scene, options.mode === 'single' ? '하나씩 맞혀 보는 연습' : options.mode === 'multi' ? '여러 허수아비 함께 맞히기' : '예고 공격 피하고 막기', 0, 4, -5, 7, '#345641', true);
     this.addEntity('trainingExit', '배움의 홀 · 수련 마치기', 0, 6, new T.Group()); this.sign(this.scene, '배움의 홀로 돌아가기', 0, 2.5, 6, 5, '#345641', true);
     const skills = [...new Set(options.skills)]; this.combatRuntime = new HuntingRuntime({ zone: 0, level: s.level, power: Math.min(huntingPower({...s,pet:-1}), 15), job: options.job ?? this.combatProfile.job, learned: skills, loadout: skills, practice: true, practiceMode: options.mode });
-    this.combatWorld = new HuntingWorld(true, 0, {lowQuality:s.settings.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}); this.scene.add(this.combatWorld.root); this.mergeStaticScenery(); this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], -1, s.pet, s.hairstyle, s.face); this.placeAt(practiceSpawn.x, practiceSpawn.z); this.onStageLoaded(0);
+    this.combatWorld = new HuntingWorld(true, 0, {tier:this.tier,lowQuality:s.settings.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}); this.scene.add(this.combatWorld.root); this.mergeStaticScenery(); this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], -1, s.pet, s.hairstyle, s.face); this.placeAt(practiceSpawn.x, practiceSpawn.z); this.onStageLoaded(0);
   }
   selectHuntTarget(id: string | null) { if (id !== null && !this.combatRuntime?.snapshot().enemies.some(enemy => enemy.id === id && enemy.hp > 0)) return; this.huntTarget = id; }
   private combatFacing(range = 12) { const target = autoHuntTarget(this.combatRuntime?.snapshot().enemies ?? [], this.player.position, range, this.huntTarget); this.huntTarget = target?.id ?? null; if (!target) return { x: Math.sin(this.player.rotation.y), z: Math.cos(this.player.rotation.y) }; const facing = { x: target.x - this.player.position.x, z: target.z - this.player.position.z }; if (Math.hypot(facing.x, facing.z) < .001) { facing.x = Math.sin(this.player.rotation.y); facing.z = Math.cos(this.player.rotation.y); } this.combatAimUntil = this.time + .35; this.combatAimAngle = Math.atan2(facing.x, facing.z); return facing; }
@@ -1279,7 +1280,7 @@ export class World {
   useSkill(id:SkillId,learned:readonly SkillId[]){
     if (this.combatRuntime) return this.useHuntSkill(id);
     if(!this.active||this.paused||this.storyActivityFocus||!this.skillRuntime.use(id,this.time,learned))return false;
-    this.combatVfx ??= new CombatVfx({lowQuality:this.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}); if(!this.combatVfx.root.parent)this.scene.add(this.combatVfx.root);this.combatVfx.cast(id,this.player.position,this.player.position);this.beginAttack(id);
+    this.combatVfx ??= new CombatVfx({tier:this.tier,lowQuality:this.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}); if(!this.combatVfx.root.parent)this.scene.add(this.combatVfx.root);this.combatVfx.cast(id,this.player.position,this.player.position);this.beginAttack(id);
     this.removeSkillModel(id);const effect=skillEffectModel(id==='wind'||id==='lantern'?id:'shield');effect.userData.academyEffect=true;this.scene.add(effect);this.skillModels.set(id,effect);
     if(this.inAcademy)this.trial={id,started:this.time,distance:0,last:this.player.position.clone()};
     if(id==='lantern'){
@@ -1838,7 +1839,35 @@ export class World {
   private renderOnce() { if (!document.hidden) { this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
   setBackground(value:Parameters<typeof setLook>[1]) { setLook(this.scene,value); }
-  quality(low: boolean) { const christmasOn = !!this.christmas; if (christmasOn) this.setChristmas(false); this.lowQuality = low; this.championStatue?.quality(low); paperLayer(this.scene,this.container,low); this.combatVfx?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.combatWorld?.setQuality({lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});this.storybook.quality(low); this.resize(); this.renderer.shadowMap.enabled = !low; this.sun.castShadow = !low;this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3)); if (christmasOn) this.setChristmas(true); }
+  private rim = new T.DirectionalLight(0xffdfaa, 0);
+  private nextPaint = 0;
+  quality(low: boolean, tier=this.tier) {
+    this.tier = tier;
+    this.nextPaint = 0;
+    const size = graphics[tier].shadow || 512;
+    const shadow = this.sun.shadow;
+    if (shadow.mapSize.x !== size || (low && shadow.map)) {
+      shadow.map?.dispose();
+      shadow.map = null;
+      shadow.mapSize.set(size,size);
+    }
+    this.rim.visible = tier >= 3;
+    this.rim.intensity = tier === 4 ? .68 : .36;
+    this.renderer.toneMappingExposure = tier >= 3 ? 1.04 : 1.08;
+    const christmasOn = !!this.christmas;
+    if (christmasOn) this.setChristmas(false);
+    this.lowQuality = low;
+    this.championStatue?.quality(low);
+    paperLayer(this.scene,this.container,low);
+    const combat = {tier,lowQuality:low,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
+    this.combatVfx?.setQuality(combat);
+    this.combatWorld?.setQuality(combat);
+    this.storybook.quality(low,tier);
+    this.resize();
+    this.renderer.shadowMap.enabled = this.sun.castShadow = !low;
+    this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3));
+    if (christmasOn) this.setChristmas(true);
+  }
   textInputFocus=false;
   setTextInputFocus(focused:boolean){this.textInputFocus=focused;if(focused)this.clearInput();}
   clearInput() { this.keys.clear(); this.stick = { x: 0, z: 0 }; }
@@ -1864,7 +1893,7 @@ export class World {
     const job = this.trainingOptions?.job ?? this.combatProfile.job;
     this.attackMotion = { style: attackStyle(job, Number(this.player.userData.weaponId ?? 0)), elapsed: 0, from: ((this.player.userData.shoulders ?? []) as T.Group[]).map(p => p.rotation.x) };
     if (!skill) {
-      this.combatVfx ??= new CombatVfx({ lowQuality: this.lowQuality, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      this.combatVfx ??= new CombatVfx({ tier:this.tier, lowQuality: this.lowQuality, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
       if (!this.combatVfx.root.parent) this.scene.add(this.combatVfx.root);
       const a = this.combatRuntime ? this.combatAimAngle : this.player.rotation.y, p = this.player.position;
       const art = job === 'ranger' ? COMBAT_ART.arrow : job === 'bard' ? COMBAT_ART.noteBolt : job === 'mage' ? COMBAT_ART.starbolt : job === 'druid' ? COMBAT_ART.earthsong : job === 'alchemist' ? COMBAT_ART.sparkFlask : COMBAT_ART.crescent;
@@ -1888,7 +1917,7 @@ export class World {
     if (e.mesh.userData.hp === 0) { e.mesh.visible = false; e.label.hidden = true; cylinder(this.scene, 0xa77b50, e.x, .2, e.z, .32, .43, .4, 9); this.burst(e.mesh.position, 0xffa1b8, 12); this.selectedId = null; this.onNear(null, null); }
     return { fell: e.mesh.userData.hp === 0, remaining: e.mesh.userData.hp as number };
   }
-  defeat(id: string) { const e = this.entities.find(e => e.id === id); if (e) { const type = id.startsWith('expMonster') ? Number(e.mesh.userData.monsterType) : stageMonsters(this.stage)[Number(id.slice(7))].type; this.burst(e.mesh.position, MONSTERS[type].color); this.combatVfx ??= new CombatVfx({lowQuality:this.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});if(!this.combatVfx.root.parent)this.scene.add(this.combatVfx.root);this.combatVfx.defeat(e.mesh.position,MONSTERS[type].color); e.mesh.visible = false; } }
+  defeat(id: string) { const e = this.entities.find(e => e.id === id); if (e) { const type = id.startsWith('expMonster') ? Number(e.mesh.userData.monsterType) : stageMonsters(this.stage)[Number(id.slice(7))].type; this.burst(e.mesh.position, MONSTERS[type].color); this.combatVfx ??= new CombatVfx({tier:this.tier,lowQuality:this.lowQuality,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});if(!this.combatVfx.root.parent)this.scene.add(this.combatVfx.root);this.combatVfx.defeat(e.mesh.position,MONSTERS[type].color); e.mesh.visible = false; } }
   private emoteMotion: CharacterEmote | null = null;
   /** 인사·춤·기쁨·슬픔·반가움 전신 모션. 움직임 줄이기에서는 모션 코드가 알아서 가만히 있어요. */
   playEmote(kind: CharacterEmoteKind) { if (!this.attackMotion && this.rideIndex < 0) this.emoteMotion = { kind, elapsed: 0 }; }
@@ -1909,10 +1938,8 @@ export class World {
     this.plazaView = this.isPublicPlaza;
     const w = this.container.clientWidth, h = this.container.clientHeight, span = (w < 700 ? 13 : 14.5)*this.viewScale;
     if (!w || !h) return;
-    // Spend spare pixels on small phone displays only. Keep tablets at 1x.
-    const touch = matchMedia('(pointer: coarse)').matches;
-    const phoneRatio = T.MathUtils.clamp(Math.sqrt(420000 / (w * h)), 1, 1.125);
-    const ratio = Math.min(devicePixelRatio, this.lowQuality ? (w >= 1000 ? .75 : 1) : touch ? phoneRatio : 1.25);
+    // Supersample even on 1x displays, with a ceiling for large screens.
+    const ratio = Math.min(graphics[this.tier].ratio, Math.sqrt(5000000 / (w*h)));
     if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
     if (this.storyActivityFocus) {
       const landscape = w / h > 1.6 && h < 600, width = landscape ? 19 : 11.8, height = width * h / w;
@@ -1948,8 +1975,8 @@ export class World {
     const frame = this.clock.getDelta(), dt = Math.min(frame, .04); this.time += dt;
     this.onFrameSeconds?.(frame);
     const combatReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.combatWorld?.setQuality({ lowQuality: this.lowQuality, reducedMotion: combatReduced });
-    this.combatVfx?.setQuality({ lowQuality: this.lowQuality, reducedMotion: combatReduced });
+    this.combatWorld?.setQuality({ tier:this.tier, lowQuality: this.lowQuality, reducedMotion: combatReduced });
+    this.combatVfx?.setQuality({ tier:this.tier, lowQuality: this.lowQuality, reducedMotion: combatReduced });
     if (this.hallGuideDog?.parent) animatePpojjakiPet(this.hallGuideDog, this.time, false, this.lowQuality, matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(this.inHomestead)this.animateHomeVisitors(dt);
     this.updateSkills(dt);
@@ -2115,7 +2142,13 @@ export class World {
       const y = this.phoneGuideY(viewW,viewH);
       reserved.push({x:viewW/2, top:y-25, bottom:y+25, width:166});
     }
-    this.championStatue?.update(this.time,p,this.camera,this.container.clientWidth,this.container.clientHeight,this.isPublicPlaza,combatReduced);this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches,reserved);this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt); this.renderer.render(this.scene, this.camera);
+    this.championStatue?.update(this.time,p,this.camera,this.container.clientWidth,this.container.clientHeight,this.isPublicPlaza,combatReduced);this.plazaVisual.update(dt,this.camera,this.player,this.isPublicPlaza||this.isPublicMarket||this.isPublicForest||this.partyScene,this.active&&!this.storyActivityFocus,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches,reserved,this.tier);this.storybook.update(this.time,p,this.petModel?.position??null,this.shadowFloor);this.christmas?.update(this.time,p);updatePlanetaryScenery(this.planetVisual,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches);updatePlanetaryScenery(this.astralGateway,this.time,this.lowQuality,matchMedia('(prefers-reduced-motion: reduce)').matches); this.shakeLife = Math.max(0, this.shakeLife - dt); if (this.shakeLife > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const strength = (this.lowQuality ? .025 : .065) * this.shakeLife / .12; this.camera.position.x += Math.sin(this.time*137)*strength; this.camera.position.y += Math.cos(this.time*109)*strength*.6; } this.combatVfx?.update(dt);
+    // Keep simulation and input on every animation tick.
+    const now = performance.now(), period = 1000 / graphics[this.tier].fps;
+    if (now + .7 >= this.nextPaint) {
+      this.nextPaint = (now - this.nextPaint > period ? now : this.nextPaint) + period;
+      this.renderer.render(this.scene, this.camera);
+    }
   }
   private phoneGuideY(width:number,height:number) {
     return width > height ? 68 : Math.min(height - 155, height * .65);

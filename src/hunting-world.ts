@@ -1,3 +1,4 @@
+import { graphics } from './graphics';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {worldTwoScenery} from './world-two-models';
@@ -164,8 +165,8 @@ export class HuntingWorld {
   private cameraQuaternion = new T.Quaternion();
   private outlineMaterial: T.MeshBasicMaterial;
   private bossTextures: T.Texture[] = [];
-  constructor(readonly training = false, readonly zone = 0, readonly options: { lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.spells = new SpellShapes(options); this.outlineMaterial = new T.MeshBasicMaterial({ color: 0x3a2638, side: T.BackSide }); this.materials.add(this.outlineMaterial); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
-  setQuality(options: { lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); Object.assign(this.spells.quality, options); this.bursts.setQuality(options); }
+  constructor(readonly training = false, readonly zone = 0, readonly options: { tier?:number; lowQuality?: boolean; reducedMotion?: boolean; boss?: boolean } = {}) { this.root.userData.huntingRuntime = true; this.vfx = new CombatVfx(options); this.spells = new SpellShapes(options); this.outlineMaterial = new T.MeshBasicMaterial({ color: 0x3a2638, side: T.BackSide }); this.materials.add(this.outlineMaterial); this.root.add(this.vfx.root); this.bursts = new PixelBursts(options); this.root.add(this.bursts.root); }
+  setQuality(options: { tier?:number; lowQuality: boolean; reducedMotion: boolean }) { Object.assign(this.options, options); this.vfx.setQuality(options); Object.assign(this.spells.quality, options); this.bursts.setQuality(options); }
   private glowing = new Map<number, T.MeshBasicMaterial>();
   private glow(color: number) { let m = this.glowing.get(color); if (!m) { m = new T.MeshBasicMaterial({ color }); this.glowing.set(color, m); this.materials.add(m); } return m; }
   private geometry<G extends T.BufferGeometry>(geometry: G): G { this.geometries.add(geometry); return geometry; }
@@ -353,10 +354,11 @@ export class HuntingWorld {
       if (hitAt !== undefined && root.userData.lastHit !== hitAt) { root.userData.lastHit = hitAt; root.userData.hitLife = .225; const studio = root.userData.studioModel as T.Group | undefined; if (studio) { studio.userData.hitLife = .225; studio.userData.kickX = root.userData.kickX; studio.userData.kickZ = root.userData.kickZ; } }
       const studio = root.userData.studioModel as T.Group | undefined;
       // 거리·마릿수별 디테일: 멀거나(카메라 24칸 밖) 7번째 이후 몬스터는 눈동자 반짝임 같은 작은 장식을 감추고, 저사양이면 윤곽선도 먼 몬스터에서 감춰요.
-      const far = index >= 6 || camera.position.distanceTo(root.position) > 24;
+      const tier = this.options.tier ?? (this.options.lowQuality ? 1 : 3);
+      const far = index >= 3+tier || camera.position.distanceTo(root.position) > graphics[tier].distance;
       if (studio) { for (const detail of studio.userData.monsterDetails as T.Object3D[]) detail.visible = !this.options.lowQuality && !far;
         studio.userData.monsterInks ??= (() => { const inks: T.Object3D[] = []; studio.traverse(o => { if (o.userData.monsterInk) inks.push(o); }); return inks; })();
-        const inkOn = !(this.options.lowQuality && far) && (inkRank.get(enemy.id) ?? 0) < 4; for (const inkPart of studio.userData.monsterInks as T.Object3D[]) inkPart.visible = inkOn; }
+        const inkOn = !(this.options.lowQuality && far) && (inkRank.get(enemy.id) ?? 0) < [0,2,3,4,6][tier]; for (const inkPart of studio.userData.monsterInks as T.Object3D[]) inkPart.visible = inkOn; }
       visual.body.traverse(part => { if (part.userData.huntRest) part.visible = true; const rest = part.userData.huntRest; if (rest && part instanceof T.Mesh) {
         part.geometry = rest.geometry; part.position.copy(rest.position); part.scale.copy(rest.scale); part.rotation.copy(rest.rotation);
       } });

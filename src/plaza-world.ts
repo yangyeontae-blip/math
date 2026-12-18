@@ -1,3 +1,4 @@
+import { graphics } from './graphics';
 import {renderTitle,titleDefinition,titleTier,type TitleDefinition} from './titles';
 import {createTitleAura} from './title-aura';
 import {nameFontState} from './name-font';
@@ -158,7 +159,7 @@ export class PlazaWorld {
   if(label.hidden!==hidden)label.hidden=hidden;if(placed){const transform='translate(-50%,-100%) translate('+Math.round(placed.x)+'px,'+Math.round(placed.y)+'px)';if(label.style.transform!==transform)label.style.transform=transform;occupied.push({x:placed.x,top:placed.y-actualHeight,bottom:placed.y,width:actualWidth});}
  }
 
- update(dt:number,camera:T.Camera,player:T.Group,showPeers:boolean,active:boolean,low:boolean,reduced:boolean,reserved:readonly LabelRect[]=[]){
+ update(dt:number,camera:T.Camera,player:T.Group,showPeers:boolean,active:boolean,low:boolean,reduced:boolean,reserved:readonly LabelRect[]=[],tier=low?1:3){
   this.clock+=dt;const now=performance.now();for(const [label,speech] of this.speeches)if(speech.expires<=now)this.removeSpeech(label);const width=this.layer.clientWidth,height=this.layer.clientHeight;const occupied:LabelRect[]=[...this.hudObstacles(width,height),...reserved];
   const forced=this.debugOwnTitle!==undefined;
   const ownEffect=forced?!reduced:active&&!low&&!reduced;
@@ -174,7 +175,7 @@ export class PlazaWorld {
    const target=actor.state.pose,p=actor.state.profile,beforeX=actor.position.x,beforeZ=actor.position.z;
    actor.position.lerp(this.targetPosition.set(target.x,target.y,target.z),1-Math.exp(-dt*8));actor.angle+=Math.atan2(Math.sin(target.angle-actor.angle),Math.cos(target.angle-actor.angle))*(1-Math.exp(-dt*8));
    const moving=Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)>.002;actor.phase+=dt*(moving?12:2);
-   const detail=nearCount<(low?6:10)&&actor.position.distanceToSquared(player.position)<625;if(detail)nearCount++;
+   const detail=nearCount<graphics[tier].peers&&actor.position.distanceToSquared(player.position)<625;if(detail)nearCount++;
    if(detail&&!actor.model){actor.model=this.factory(p);this.scene.add(actor.model.root);}
    if(actor.model){actor.model.root.visible=detail;actor.model.root.position.copy(actor.position);actor.model.avatar.rotation.y=actor.angle;
     actor.speed=actor.speed+((moving?1:0)-actor.speed)*(1-Math.exp(-dt*10));
@@ -186,7 +187,7 @@ export class PlazaWorld {
    }
    if(!detail){for(const part of this.far){const offset=this.partPosition.copy(part.offset);if(p.ride>=0)offset.y+=.7;offset.applyAxisAngle(T.Object3D.DEFAULT_UP,actor.angle).add(actor.position);this.quaternion.setFromAxisAngle(T.Object3D.DEFAULT_UP,actor.angle);this.matrix.compose(offset,this.quaternion,part.scale);part.mesh.setMatrixAt(farCount,this.matrix);part.mesh.setColorAt(farCount,this.partColor.setHex(part.color(p)));}farCount++;}
    actor.bubble.hidden=this.clock>actor.emoteUntil;
-   const effect=active&&!low&&!reduced&&effectCount<3&&actor.position.distanceToSquared(player.position)<225&&!!profileTitles(p).definition;if(effect)effectCount++;this.updateTitleAura('peer:'+actor.state.id,profileTitles(p).definition,actor.position,effect,moving,p.ride>=0);if(actor.label.classList.contains('has-title-effects')!==effect)actor.label.classList.toggle('has-title-effects',effect);
+   const effect=active&&!low&&!reduced&&effectCount<graphics[tier].effects&&actor.position.distanceToSquared(player.position)<225&&!!profileTitles(p).definition;if(effect)effectCount++;this.updateTitleAura('peer:'+actor.state.id,profileTitles(p).definition,actor.position,effect,moving,p.ride>=0);if(actor.label.classList.contains('has-title-effects')!==effect)actor.label.classList.toggle('has-title-effects',effect);
   }
   // Place speaking or emoting peers first, then nearest peers, so crowded plazas keep active labels anchored above their owners.
   const labelOrder=[...sorted].sort((a,b)=>{
