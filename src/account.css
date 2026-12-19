@@ -10,5 +10,5 @@
 @media(max-width:600px){.account-status{max-width:150px}}
 @media print{.account-status{display:none}}
 .account-status{pointer-events:auto}
-html[data-phone-hud] #hud>.account-status{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:46;box-sizing:border-box;max-width:calc(100vw - 16px);padding:4px 12px;border:1px solid #d3dcc0;border-radius:999px;background:rgba(255,252,240,.92);box-shadow:0 1px 4px rgba(60,80,50,.14);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+html[data-phone-hud] #hud>.account-status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:46;box-sizing:border-box;max-width:min(210px,calc(100vw - 150px));padding:4px 12px;border:1px solid #d3dcc0;border-radius:999px;background:rgba(255,252,240,.92);box-shadow:0 1px 4px rgba(60,80,50,.14);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
 html[data-phone-hud] #hud>.account-status::after{inset:-10px -4px}
