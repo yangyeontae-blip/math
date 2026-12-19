@@ -696,6 +696,13 @@ export function mathLevelBerries(level:number,rounds=1){const safe=Math.max(1,Ma
 /** A correct math answer keeps at least 20% of the next-level XP at high levels. */
 export function mathQuestionXp(level:number,base:number,questions=1){return 2*Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
 export function grantMathQuestionXp(s:Save,base=12,now=Date.now(),unit?:CurriculumUnitId){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now,unit),tb=titleBonus(s),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*burningBerryMultiplier(now)*berryMachineMultiplier(s)*tb.berries);s.berries=Math.min(1e9,s.berries+berries);const xp=Math.floor(mathQuestionXp(s.level,base)*effects.xpMultiplier*burningXpMultiplier(now)*tb.xp);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
+/** 2026-12-19: 시합장도 사냥처럼 하루(한국 날짜) 첫 100판만 온전한 보상, 그 뒤에는 25%예요. 서버 천장(realtime/hall-ceiling.mjs)도 같은 grantReward를 써서 이 규칙이 그대로 따라와요. */
+export const ARENA_DAILY_FULL_REWARDS=100;
+export const ARENA_DAILY_OVER_MULTIPLIER=.25;
+export function kstDateKey(now:number){return new Date(now+9*3_600_000).toISOString().slice(0,10);}
+export function arenaDailyCount(s:Save,now=Date.now()){const d=s.career.daily;return Number.isFinite(now)&&d.arenaDate===kstDateKey(now)?d.arena??0:0;}
+export function arenaRewardMultiplier(s:Save,now=Date.now()){return arenaDailyCount(s,now)>=ARENA_DAILY_FULL_REWARDS?ARENA_DAILY_OVER_MULTIPLIER:1;}
+function recordArenaReward(s:Save,now:number){if(!Number.isFinite(now))return;const date=kstDateKey(now),d=s.career.daily;d.arena=(d.arenaDate===date?d.arena??0:0)+1;d.arenaDate=date;}
 export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const m = MONSTERS[monster], w = WEAPONS[s.weapon];
   const { berryMultiplier, xpMultiplier } = potionEffects(s, now);
@@ -705,16 +712,17 @@ export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.n
   const berries = stage > 0 ? Math.round(baseBerries * 1.1) : baseBerries;
   const xp = stage > 0 ? Math.round(m.xp * 1.1) : m.xp;
   const levelBerries = mathLevelBerries(s.level, arena ? 1 : monsterBattleRounds(monster, false));
+  const arenaMul = arena ? arenaRewardMultiplier(s, now) : 1;
   return {
-    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * burningBerryMultiplier(now) * berryMachineMultiplier(s) * tb.berries) : 0,
-    xp: eligible ? Math.floor((mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier * burningXpMultiplier(now) * tb.xp) : 0,
+    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * burningBerryMultiplier(now) * berryMachineMultiplier(s) * tb.berries * arenaMul) : 0,
+    xp: eligible ? Math.floor((mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier * burningXpMultiplier(now) * tb.xp * arenaMul) : 0,
     score: eligible && arena ? Math.round(m.score * (w.multiplier + s.weapons[s.weapon] * 0.1)) : 0,
   };
 }
 export function grantReward(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const reward = rewardFor(s, monster, arena, now, eligible); let levels = 0;
   const milestones: { level: number; berries: number }[] = [];
-  s.berries = Math.min(1e9,s.berries + reward.berries); s.xp += reward.xp; s.tutorial.battle = true; let ingredients: IngredientDrop[] = []; if (eligible) { recordDaily(s, 'monster'); chargePotionWorkshop(s, arena ? 1 : monsterBattleRounds(monster, false)); ingredients = arena || monster >= 5 ? dropMathBattleIngredient(s, monster, arena) : dropHuntingIngredient(s, monster >= 3 ? 1 : 0, nextDropSeq(s)); }
+  s.berries = Math.min(1e9,s.berries + reward.berries); s.xp += reward.xp; s.tutorial.battle = true; let ingredients: IngredientDrop[] = []; if (eligible) { if (arena) recordArenaReward(s, now); recordDaily(s, 'monster'); chargePotionWorkshop(s, arena ? 1 : monsterBattleRounds(monster, false)); ingredients = arena || monster >= 5 ? dropMathBattleIngredient(s, monster, arena) : dropHuntingIngredient(s, monster >= 3 ? 1 : 0, nextDropSeq(s)); }
   while (s.level < 100000 && s.xp >= s.level * 40) {
     s.xp -= s.level * 40; s.level++; s.berries = Math.min(1e9,s.berries + 20); levels++;
     const gift = s.level === 30 ? 30_000 : s.level === 50 ? 50_000 : s.level === 100 ? 100_000 : 0;
@@ -743,7 +751,7 @@ export function grantHuntingReward(s:Save,zoneOrEvent:number|HuntDefeatEvent,ene
   if(event?.practice||event?.encounter)return zero;if(typeof enemyTypeOrNow==='number')now=enemyTypeOrNow;
   if(event){const claims=huntingClaims.get(s)??new Set<string>();if(claims.has(event.id))return zero;claims.add(event.id);huntingClaims.set(s,claims);}
   const reward=huntingRewardFor(s,zone,now);if(!reward.eligible)return zero;
-  const date=todayKey(new Date(now));if(s.career.daily.date!==date)s.career.daily={date,counts:[0,0,0,0]};
+  const date=todayKey(new Date(now));if(s.career.daily.date!==date)s.career.daily={...s.career.daily,date,counts:[0,0,0,0]};
   chargeBerryMachine(s);s.career.daily.counts[zone]++;s.career.stats.defeats++;s.career.stats.byZone[zone]++;s.career.stats.totalBerries+=reward.berries;s.career.stats.totalXp+=reward.xp;
   const enemyType=event?.enemyType??(typeof enemyTypeOrNow==='string'?enemyTypeOrNow:'melee');if(['melee','charge','ranged'].includes(enemyType)&&!s.career.stats.seen.includes(enemyType))s.career.stats.seen.push(enemyType);
   s.berries=Math.min(1e9,s.berries+reward.berries);s.xp+=reward.xp;let levels=0;const milestones:{level:number;berries:number}[]=[];

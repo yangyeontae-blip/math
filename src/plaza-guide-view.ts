@@ -12,6 +12,12 @@ export const PLAZA_GUIDE_PLACES=[
  {id:'notice',icon:'notice',name:'운영자 소식',where:'공지판',detail:'새 소식과 업데이트 안내'},
 ] as const;
 
+/** 2026-12-19 아이 의견 "어떻게 베리를 교환하나요?" 답: 안내 게시판 한 장(거래와 우체통 선물이 있다는 것만 쉬운 말로). */
+export const PLAZA_GUIDE_TRADE_TIP={
+ title:'친구와 베리 주고받기',
+ lines:['가까이 있는 친구는 <b>거래하기</b>: 광장이나 상점거리에서 친구 이름을 눌러 “거래하기”를 눌러요. 둘 다 <b>이대로 확정</b>을 누르면 바뀌어요.','멀리 있는 친구는 <b>우체통 선물</b>: 5레벨부터 보낼 수 있고, 하루 5번까지예요.','보내는 쪽이 작은 수수료를 내요. 모르는 사람이 베리를 달라고 해도 꼭 줄 필요는 없어요.'],
+} as const;
+
 export function plazaGuideHtml(o:{base:string;level:number;grade:number;teacher:string;foot:string}){
  const art=o.base+'art/plaza-guide/',level=Math.max(1,Math.min(100000,Math.floor(o.level||1)));
  const places=PLAZA_GUIDE_PLACES.map(p=>'<button class="pg-place" data-nav="'+p.id+'"><img src="'+art+'place-'+p.icon+'.webp" alt="" aria-hidden="true" decoding="async"><span><strong>'+p.name+'</strong><small>'+p.where+'</small><em>'+p.detail+'</em></span></button>').join('');
@@ -20,6 +26,7 @@ export function plazaGuideHtml(o:{base:string;level:number;grade:number;teacher:
   +'<div class="nav-list pg-list">'
   +'<button class="pg-main" data-nav="explore"><img class="pg-main-art" src="'+art+'place-forest.webp" alt="" aria-hidden="true"><span class="pg-main-body"><small>⭐ 우리의 메인 모험</small><strong>수학숲으로 모험하기</strong><em>아래쪽 책과 별이 빛나는 숲 아치로 가 보세요. '+o.grade+'학년 수학을 풀고 숲을 탐험하며 베리와 추억을 모아요.</em><span class="pg-main-chips"><b>🍓 한 판 +'+mathLevelBerries(level).toLocaleString()+'</b><b>✨ 1문제 '+mathQuestionXp(level,12).toLocaleString()+' XP</b></span></span><span class="sb-play" aria-hidden="true"><i></i></span></button>'
   +places+'</div>'
-  +'<p class="sb-note pg-foot"><img src="'+art+'pin-note.webp" alt="" aria-hidden="true">'+o.foot+'</p>'
+  +'<section class="sb-note pg-tip" aria-label="'+PLAZA_GUIDE_TRADE_TIP.title+'"><h4>🍓 '+PLAZA_GUIDE_TRADE_TIP.title+'</h4><ul>'+PLAZA_GUIDE_TRADE_TIP.lines.map(l=>'<li>'+l+'</li>').join('')+'</ul></section>'
+  +'<p class="sb-note pg-foot"><img src="'+art+'pin-note.webp" alt="" aria-hidden="true"><span>'+o.foot+'</span></p>'
   +'</section>';
 }
