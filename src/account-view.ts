@@ -31,7 +31,7 @@ export function mountAdventureAccount(h:Hooks){
   </article>
   <button class="text-button wide" id="account-backups">이 기기의 이전 기록</button>
   <h3>아이디로 모험 보관하기</h3><p>원할 때만 써요. 아이디 없이도 모험할 수 있어요.</p>
-  <aside class="account-guide" id="account-guide"><strong>아이디는 학교에서 나눠 주지 않아요</strong><ul><li>여기서 내가 직접 만들어요.</li><li>아이디와 비밀번호는 종이에 적어서 선생님이나 부모님께 맡겨요.</li><li>잊어버렸으면 복구코드로 찾고, 복구코드도 없으면 선생님께 말해요.</li></ul></aside>
+  <aside class="account-guide" id="account-guide"><strong>아이디는 선생님이 나눠 준 종이로 쓰거나, 내가 직접 만들어요</strong><ul><li>선생님 종이가 없으면 여기서 직접 만들어도 돼요.</li><li>아이디와 비밀번호는 종이에 적어서 선생님이나 부모님께 맡겨요.</li><li>잊어버렸으면 복구코드로 찾고, 복구코드도 없으면 선생님께 말해요.</li></ul></aside>
   <button class="secondary wide" id="account-login">보관한 모험 찾기 · 로그인</button>
   <button class="text-button wide" id="account-register">처음 보관하기 · 아이디 만들기</button>`);
   document.querySelector('#account-download')?.addEventListener('click',h.export);
