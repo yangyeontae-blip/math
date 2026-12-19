@@ -45,10 +45,11 @@ export function introSeen() { const s = storage(); try { return !!s?.getItem(INT
 function markSeen() { try { storage()?.setItem(INTRO_SEEN_KEY, '1'); } catch { /* 저장이 막히면 자동 재생을 하지 않는다(shouldAutoPlayIntro) */ } }
 function canRemember() { try { const s = storage(); if (!s) return false; const k = INTRO_SEEN_KEY + '-probe'; s.setItem(k, '1'); s.removeItem(k); return true; } catch { return false; } }
 
-/** 처음 접속인가: 시험 환경(webdriver)은 ?intro=1 일 때만, 저장된 모험 없음 + 본 기록 없음 + 기억할 수 있는 저장소. */
+/** 처음 접속인가: 시험 환경(webdriver)은 ?intro=1 일 때만, 본 기록 없음 + 기억할 수 있는 저장소(저장된 모험이 있어도 처음이면 한 번). */
 export function shouldAutoPlayIntro(hasSave: boolean, storageError: boolean, search = location.search) {
   if (navigator.webdriver && !/[?&]intro=1(&|$)/.test(search)) return false;
-  if (hasSave || storageError) return false;
+  if (storageError) return false; // 저장된 모험이 있어도 한 번도 못 본 기기는 한 번 보여 줘요(2026-12-19)
+  void hasSave;
   if (!canRemember()) return false;
   return !introSeen();
 }

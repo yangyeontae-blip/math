@@ -864,7 +864,7 @@ function showStart() {
       </div>
       <p class="intro">수학 문제를 풀며 숲을 모험해요</p>
       <div class="start-trail" aria-hidden="true">${uiIcon('compass')}<span></span>${uiIcon('book')}<span></span>${uiIcon('home')}</div>
-      <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p><p class="burning-rule" id="start-burning">${burningStartLine()}</p>
+      <p class="start-story-note">발견하고 · 생각하고 · 함께 자라는 숲<br>1~6학년, 나의 속도로 걸어요.</p><button type="button" class="start-intro-link" id="start-intro-replay">오프닝 보기</button><p class="burning-rule" id="start-burning">${burningStartLine()}</p>
       <div class="start-world-caption" id="start-weather" aria-live="polite"><span class="weather-line">${uiIcon('cloud')} 기상청 날씨를 확인하고 있어요…</span></div>
     </div>
     <div class="start-actions">
@@ -921,6 +921,7 @@ function showStart() {
   $('#nickname-input').onfocus = () => { for (const delay of [350, 700]) setTimeout(() => $('#new-game').scrollIntoView({ block: 'center', behavior: 'smooth' }), delay); };
   if (saved) $('#continue').onclick = () => begin(structuredClone(saved!), false);
   $('#start-account').onclick=account.show;
+  const introLink=document.getElementById('start-intro-replay');if(introLink)introLink.onclick=()=>{setIntroParticleScale(saved?.settings.lowQuality?.4:1);playIntro({replay:true});};
   const moveKeep=document.getElementById('start-move-keep');if(moveKeep)moveKeep.onclick=account.show;
   $('#start-legal').onclick = openCopyrightNotice; $('#start-feedback').onclick = openFeedback;
   if (saveStore.status === 'recovered') startScreenError(`이전 저장이 손상되어 직전 정상 기록을 찾았어요. 이어하기로 복구할 수 있어요.${saveStore.preservedUnreadable ? ' 읽지 못한 기록도 따로 지켜 두었어요.' : ''}`,true);
