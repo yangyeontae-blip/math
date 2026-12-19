@@ -1,20 +1,26 @@
 import {validateSave,type Save} from './rules';
 export const ACCOUNT_URL=(import.meta.env?.VITE_ACCOUNT_URL as string|undefined)||'https://berry-forest-school.yangyeontae.chatgpt.site/api/account/';
+export const ACCOUNT_SESSION_KEY='berry-forest-account-session-v1';
+type SessionStorage=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 export class AccountError extends Error {constructor(message:string,readonly status:number){super(message);}}
 export class AdventureAccount {
- token='';username='';revision=0;
- constructor(private fetcher:typeof fetch=(...args)=>fetch(...args)){}
- async request(action:string,data:unknown={}){
-  let response:Response;try{response=await this.fetcher(new URL(action,ACCOUNT_URL),{method:'POST',credentials:'omit',headers:{'content-type':'application/json',...(this.token?{authorization:'Bearer '+this.token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});}catch{throw new AccountError('연결이 불안정해요. 이 기기 기록은 그대로 남아 있어요. 잠시 후 다시 시도해 주세요.',503);}
+ token='';username='';revision=0;remember=true;expiresAt=0;
+ /** storage를 주면 로그인 토큰(비밀번호는 절대 아님)만 이 기기에 기억해요. 주지 않으면 지금처럼 메모리에만 있어요. */
+ constructor(private fetcher:typeof fetch=(...args)=>fetch(...args),private storage?:SessionStorage){}
+ private keep(){try{if(this.storage&&this.remember&&this.token)this.storage.setItem(ACCOUNT_SESSION_KEY,JSON.stringify({token:this.token,username:this.username,expiresAt:this.expiresAt}));else this.storage?.removeItem(ACCOUNT_SESSION_KEY);}catch{/* 기억하지 못해도 이번 접속은 계속돼요. */}}
+ /** 기기에 기억된 로그인을 되살려요. 만료됐거나 모양이 이상하면 지우고 false. */
+ restore(now=Date.now()){if(!this.storage)return false;try{const v=JSON.parse(this.storage.getItem(ACCOUNT_SESSION_KEY)||'null');if(v&&/^[a-f0-9]{64}$/.test(v.token)&&typeof v.username==='string'&&v.username&&Number.isFinite(v.expiresAt)&&v.expiresAt>now){this.token=v.token;this.username=v.username;this.expiresAt=v.expiresAt;this.remember=true;return true;}this.storage.removeItem(ACCOUNT_SESSION_KEY);}catch{try{this.storage.removeItem(ACCOUNT_SESSION_KEY);}catch{/* 무시 */}}return false;}
+ async request(action:string,data:unknown={},keepalive=false){
+  let response:Response;try{response=await this.fetcher(new URL(action,ACCOUNT_URL),{method:'POST',credentials:'omit',headers:{'content-type':'application/json',...(this.token?{authorization:'Bearer '+this.token}:{})},body:JSON.stringify(data),keepalive,signal:AbortSignal.timeout(15000)});}catch{throw new AccountError('연결이 불안정해요. 이 기기 기록은 그대로 남아 있어요. 잠시 후 다시 시도해 주세요.',503);}
   const result=await response.json().catch(()=>null);
   if(!response.ok)throw new AccountError(result?.error||'보관함에 연결하지 못했어요. 기기 기록은 그대로예요.',response.status);
   if(!result?.ok)throw new AccountError('보관 결과를 확인하지 못했어요.',503);return result;
  }
- async enter(action:'register'|'login',username:string,password:string,consent=false){const r=await this.request(action,{username,password,consent});this.token=r.token;this.username=r.username;return r;}
+ async enter(action:'register'|'login',username:string,password:string,consent=false,remember=true){const r=await this.request(action,{username,password,consent,remember});this.token=r.token;this.username=r.username;this.remember=remember;this.expiresAt=Number.isFinite(r.expiresAt)?r.expiresAt:Date.now()+8*60*60*1000;/* 서버가 만료 시각을 안 주면 가장 짧은 8시간으로 봐요. */this.keep();return r;}
  async load():Promise<{snapshot:Save|null;revision:number;updatedAt:number}>{const token=this.token,r=await this.request('load');if(this.token!==token)throw new AccountError('다시 로그인해 주세요.',401);const snapshot=r.snapshot?validateSave(r.snapshot):null;if(!Number.isSafeInteger(r.revision)||r.revision<0)throw Error('보관 버전을 확인하지 못했어요.');this.revision=r.revision;return {...r,snapshot};}
- async save(snapshot:Save){const token=this.token,r=await this.request('save',{snapshot,revision:this.revision});if(this.token!==token)throw new AccountError('다시 로그인해 주세요.',401);this.revision=r.revision;return r;}
- async remove(password:string){const r=await this.request('delete',{password});this.token='';this.username='';this.revision=0;return r;}
- async logout(){const token=this.token;this.token='';this.username='';this.revision=0;if(token)try{await this.fetcher(new URL('logout',ACCOUNT_URL),{method:'POST',credentials:'omit',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:'{}',signal:AbortSignal.timeout(5000)});}catch{}}
+ async save(snapshot:Save,keepalive=false){const token=this.token,body=JSON.stringify(snapshot).length<60000,r=await this.request('save',{snapshot,revision:this.revision},keepalive&&body);if(this.token!==token)throw new AccountError('다시 로그인해 주세요.',401);this.revision=r.revision;return r;}
+ async remove(password:string){const r=await this.request('delete',{password});this.token='';this.username='';this.revision=0;this.keep();return r;}
+ async logout(){const token=this.token;this.token='';this.username='';this.revision=0;this.keep();if(token)try{await this.fetcher(new URL('logout',ACCOUNT_URL),{method:'POST',credentials:'omit',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:'{}',signal:AbortSignal.timeout(5000)});}catch{}}
 }
 export const LOCAL_ACCOUNT_BACKUPS='berry-forest-account-local-backups-v1';
 /** Never remove a local adventure when replacement cannot first be archived. */

@@ -54,3 +54,29 @@ test('account deletion needs the password again and erases the account, record a
  await call('login',{username:'SomeoneElse',password});
  assert.equal(DB.db.prepare('SELECT COUNT(*) n FROM adventure_accounts').get().n,0);
 });
+test('한 IP(학교 와이파이)에서 30개 아이디가 저장해도 막히지 않고, 한 아이디의 비밀번호 추측만 막힌다',async t=>{
+ const DB=database();t.after(()=>DB.db.close());const env={DB,ACCOUNT_PEPPER:'test-only-server-pepper-with-32-characters'};
+ const school=(action,body={},token='')=>new Request('https://game.test/api/account/'+action,{method:'POST',headers:{origin,'content-type':'application/json','cf-connecting-ip':'203.0.113.7',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+ const call=async(a,b={},token='')=>{const r=await handleAccounts(school(a,b,token),env);return {status:r.status,...await r.json()};};
+ const kids=[];
+ for(let i=0;i<30;i++){const name='b32_'+String(i).padStart(2,'0'),r=await call('register',{username:name,password,consent:true});assert.equal(r.status,200);kids.push(r.token);}
+ const s=newSave('학교친구',0);
+ for(let round=0;round<4;round++)for(let i=0;i<30;i++){const loaded=await call('load',{},kids[i]);assert.equal(loaded.status,200,'load '+i);const saved=await call('save',{snapshot:s,revision:round},kids[i]);assert.equal(saved.status,200,'save '+i+' round '+round);}
+ // 아이디 하나가 비밀번호를 8번 틀리면 그 아이디만 막힌다(같은 IP의 다른 아이는 계속 로그인).
+ let last;for(let i=0;i<9;i++)last=(await call('login',{username:'b32_05',password:'Wrong!Password123'})).status;assert.equal(last,429);
+ assert.equal((await call('login',{username:'b32_06',password})).status,200);
+});
+test('한 아이디의 저장 횟수는 아이디 기준으로 제한되고 다른 아이디에는 영향이 없다',async t=>{
+ const DB=database();t.after(()=>DB.db.close());const env={DB,ACCOUNT_PEPPER:'test-only-server-pepper-with-32-characters'};
+ const call=async(a,b={},token='')=>{const r=await handleAccounts(req(a,b,token),env);return {status:r.status,...await r.json()};};
+ const a=await call('register',{username:'spamone',password,consent:true}),b=await call('register',{username:'quiettwo',password,consent:true});
+ let status=200;for(let i=0;i<130&&status===200;i++)status=(await call('load',{},a.token)).status;assert.equal(status,429);
+ assert.equal((await call('load',{},b.token)).status,200);
+});
+test('로그인 기억: 기본은 30일, 끄면 8시간',async t=>{
+ const DB=database();t.after(()=>DB.db.close());const env={DB,ACCOUNT_PEPPER:'test-only-server-pepper-with-32-characters'};
+ const call=async(a,b={})=>{const r=await handleAccounts(req(a,b),env);return {status:r.status,...await r.json()};};
+ await call('register',{username:'rememberme',password,consent:true});
+ const day=24*60*60*1000,keep=await call('login',{username:'rememberme',password}),short=await call('login',{username:'rememberme',password,remember:false});
+ assert.ok(Math.abs(keep.expiresAt-Date.now()-30*day)<60000);assert.ok(Math.abs(short.expiresAt-Date.now()-8*60*60*1000)<60000);
+});

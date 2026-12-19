@@ -1,7 +1,7 @@
 // Passwords, tokens and recovery codes are never logged or stored in plaintext.
 import {validateSave, newSave} from '../src/rules.ts';
 const ORIGINS=new Set(['https://yangyeontae-blip.github.io','https://yeontae.com','https://berry-forest-school.vercel.app','https://berry-forest.yangyeontae.workers.dev','https://berry-forest-school.yangyeontae.chatgpt.site']);
-const enc=new TextEncoder(),MAX_BYTES=524288,SESSION_MS=8*60*60*1000,INACTIVE_MS=365*24*60*60*1000;
+const enc=new TextEncoder(),MAX_BYTES=524288,SESSION_MS=8*60*60*1000,REMEMBER_MS=30*24*60*60*1000,IP_AUTH_CAP=600,IP_SAVE_CAP=6000,USER_SAVE_CAP=120,GUESS_CAP=8,NAME_GUESS_CAP=40,INACTIVE_MS=365*24*60*60*1000;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const digest=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
@@ -32,7 +32,8 @@ export async function handleAccounts(request,env){
   const now=Date.now(),bucket=Math.floor(now/600000),ip=request.headers.get('cf-connecting-ip')||'unknown';
   // Shared atomic D1 limits survive isolate restarts. Store a rotating keyed digest, never raw IP.
   const rateKey=await digest(env.ACCOUNT_PEPPER+':'+bucket+':'+ip);
-  const auth=['register','login','recover'].includes(action),cap=auth?60:600;
+  // IP 한도는 학교·학원처럼 한 IP에서 반 전체가 나가도 막히지 않을 만큼만 느슨한 바깥 울타리예요. 실제 방어는 아이디 기준이에요.
+  const auth=['register','login','recover'].includes(action),cap=auth?IP_AUTH_CAP:IP_SAVE_CAP;
   const hit=await env.DB.prepare('INSERT INTO account_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 WHERE hits < ? RETURNING hits').bind((auth?'auth:':'save:')+rateKey,bucket,cap).first();
   if(!hit)return reply({error:'잠시 쉬었다 다시 시도해 주세요.'},429);
   await env.DB.prepare('DELETE FROM account_limits WHERE bucket < ?').bind(bucket-1).run();
@@ -42,9 +43,10 @@ export async function handleAccounts(request,env){
   if(auth){
    const name=accountName(body.username);
    if(!name||!accountPassword(body.password))return reply({error:'아이디는 영문자로 시작하는 영문·숫자·밑줄 4~24자, 비밀번호는 10~128자로 적어 주세요.'},400);
-   // Account-target limit also prevents attacks across multiple source addresses.
-   const target=await digest(env.ACCOUNT_PEPPER+':'+bucket+':'+name);
-   if(!await env.DB.prepare('INSERT INTO account_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 WHERE hits < 8 RETURNING hits').bind('target:'+target,bucket).first())return reply({error:'입력 시도가 많아요. 10분 뒤 다시 시도해 주세요.'},429);
+   // 비밀번호 추측 방어: 아이디+IP 조합은 10분에 8번, 여러 IP로 나눠 두드리는 공격은 아이디만으로 40번까지.
+   const target=await digest(env.ACCOUNT_PEPPER+':'+bucket+':'+name+':'+ip),spread=await digest(env.ACCOUNT_PEPPER+':'+bucket+':'+name);
+   const limit=(key,max)=>env.DB.prepare('INSERT INTO account_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 WHERE hits < ? RETURNING hits').bind(key,bucket,max).first();
+   if(!await limit('target:'+target,GUESS_CAP)||!await limit('name:'+spread,NAME_GUESS_CAP))return reply({error:'입력 시도가 많아요. 10분 뒤 다시 시도해 주세요.'},429);
    const row=await env.DB.prepare('SELECT * FROM adventure_accounts WHERE username=?').bind(name).first();
    if(action==='register'){
     if(body.consent!==true)return reply({error:'게임 기록을 온라인에 보관하는 데 동의해 주세요.'},400);
@@ -52,8 +54,8 @@ export async function handleAccounts(request,env){
     const salt=random(),recovery=random(),hash=await passwordHash(body.password,salt,env.ACCOUNT_PEPPER);
     const result=await env.DB.prepare('INSERT OR IGNORE INTO adventure_accounts (username,password_hash,salt,recovery_hash,revision,updated_at) VALUES (?, ?, ?, ?, 0, ?)').bind(name,hash,salt,await digest(recovery),now).run();
     if(!result.meta?.changes)return reply({error:'이 아이디는 사용할 수 없어요.'},409);
-    const token=random();await env.DB.prepare('INSERT INTO adventure_sessions (token_hash,username,expires_at,credential_version) VALUES (?, ?, ?, ?)').bind(await digest(token),name,now+SESSION_MS,salt).run();
-    return reply({ok:true,username:name,token,recoveryCode:recovery,expiresAt:now+SESSION_MS});
+    const token=random(),life=body.remember===false?SESSION_MS:REMEMBER_MS;await env.DB.prepare('INSERT INTO adventure_sessions (token_hash,username,expires_at,credential_version) VALUES (?, ?, ?, ?)').bind(await digest(token),name,now+life,salt).run();
+    return reply({ok:true,username:name,token,recoveryCode:recovery,expiresAt:now+life});
    }
    if(action==='recover'){
     const code=typeof body.recoveryCode==='string'?body.recoveryCode.replace(/[\s-]/g,'').toLowerCase():'';
@@ -67,12 +69,14 @@ export async function handleAccounts(request,env){
    }
    const hash=await passwordHash(body.password,row?.salt||'missing-account-padding',env.ACCOUNT_PEPPER);
    if(!row||!same(hash,row.password_hash))return reply({error:'아이디 또는 비밀번호를 확인해 주세요.'},401);
-   const token=random();await env.DB.prepare('INSERT INTO adventure_sessions (token_hash,username,expires_at,credential_version) VALUES (?, ?, ?, ?)').bind(await digest(token),name,now+SESSION_MS,row.salt).run();return reply({ok:true,username:name,token,expiresAt:now+SESSION_MS});
+   const token=random(),life=body.remember===false?SESSION_MS:REMEMBER_MS;await env.DB.prepare('INSERT INTO adventure_sessions (token_hash,username,expires_at,credential_version) VALUES (?, ?, ?, ?)').bind(await digest(token),name,now+life,row.salt).run();return reply({ok:true,username:name,token,expiresAt:now+life});
   }
   const token=request.headers.get('authorization')?.replace(/^Bearer /,'')||'';
   if(!/^[a-f0-9]{64}$/.test(token))return reply({error:'다시 로그인해 주세요.'},401);
   const hash=await digest(token),session=await env.DB.prepare('SELECT s.username FROM adventure_sessions s JOIN adventure_accounts a ON a.username=s.username AND a.salt=s.credential_version WHERE s.token_hash=? AND s.expires_at>?').bind(hash,now).first();
   if(!session)return reply({error:'로그인 시간이 끝났어요. 이 기기 기록은 남아 있어요.'},401);
+  // 저장·불러오기 한도는 IP가 아니라 아이디 기준이에요(같은 학교 와이파이의 다른 아이에게 영향 없음).
+  if(action==='save'||action==='load'){const mine=await digest(env.ACCOUNT_PEPPER+':'+bucket+':'+session.username);if(!await env.DB.prepare('INSERT INTO account_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 WHERE hits < ? RETURNING hits').bind('user:'+mine,bucket,USER_SAVE_CAP).first())return reply({error:'잠시 쉬었다 다시 시도해 주세요. 이 기기 기록은 그대로예요.'},429);}
   if(action==='logout'){await env.DB.prepare('DELETE FROM adventure_sessions WHERE token_hash=?').bind(hash).run();return reply({ok:true});}
   if(action==='delete'){
    // 정보주체의 삭제 요구: 비밀번호를 한 번 더 확인한 뒤 계정·기록·로그인을 모두 지운다
