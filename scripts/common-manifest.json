@@ -57,13 +57,13 @@
     "src/learning-tools.ts": "d8a2ad493162cb20f402aa23f05557c4d5cdd360e0f30027677615177fe817bd",
     "src/math-format.ts": "1cd347b406f4641a9fb7c9745e008878ca89c837ac5d779777f074818c609b7d",
     "src/notices.css": "62e58af2f339c3f6da89d7231eb2cb830e7424af80caff116ff46371eff0245a",
-    "src/notices.ts": "81f2d8141e384aced4d5f89a741943ffb41bdbbf6ef884665fb16473c37e78a2",
+    "src/notices.ts": "2ea9e89a706ef217f990d8b01a18a51cc0c324578f16929b1000a679b06f4390",
     "src/pet-care.ts": "96f52db45ffc9af53676598b2772555f9b48a5c9675495cca499320070a35492",
     "src/ranking.ts": "9696fb7434f1c8a89ec564e82d25caafa0cb46a414fae71722e9a7b79f8f2f15",
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
     "src/salon.css": "295f3db6077d31fe6c60e4bcc98d20641a4d54c1cd06003da8d15eeb1f959124",
     "src/save-status.css": "fc1b79a480aa4e4f1eb0ceb0a6d76d1d38716a86ffc0e234d7195b4ea9ca5f58",
-    "src/save-storage.ts": "5adf8de47a68e9a159a99f46b28827d9ad3c610217c9220a2b4583c71a18854d",
+    "src/save-storage.ts": "ee94954c45cad973c41b1120f245b0310d5f2002496e3bf8a2c7c19c448d5e28",
     "src/save-seal.ts": "8efe2e9586abb58b16710f18baa38c7cd718e3875acbd5bc2b87ca0cb9225282",
     "src/sha256.ts": "79f565d7ae6cf8dfaf121a9e354e54a3dc1ab4d017b747739a7b9b705ff1032d",
     "src/shop-signs.ts": "2a47ebbd29a287a55bb457c4fefb55403ace151e0d2f1306a261996aac2cc35a",
@@ -191,7 +191,7 @@
     "tests/mail-feedback.test.ts": "beba37eb1192dbee56f56362aa14d87b1f2eb5b065b87d35c8249504bdb0e179",
     "tests/career-expansion.test.ts": "d27a3dbf461ff1a68e9be5d2e529452b84ae6dd1ce67c624a2249014dd1fb52b",
     "e2e/mail-feedback.spec.mjs": "a2ea2a422ef9334877a0a478cebb926e27298cebc7934dc79701128b2a9ae2bb",
-    "server/community.js": "54198e14a78dd95e17aed04eb8763f9eb54c2178f966787fe0921b5304963234",
+    "server/community.js": "84df060c163890742818c17232e5088e16452d92eabedeaec997fdcd0feca63f",
     "server/community-migration.sql": "a3837add61612288f1c31cd02a4f84091911c7a39f7a8bcf19770d4d3b8e9823",
     "src/community.ts": "9a133ddd7886537c938777d1d5fcde32b05e728709dfa9077828d4fe9db042f7",
     "src/community.css": "42e41ca3e464cf3d2249249d1d6e18c7802172aa52f2841a1d6aad9088ddd670",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "7b952fb975eeed1700d891b2aa375096ed1229f1072f70b2cc11b8e11600c33f"
+  "generation": "6c1bfd497ebee6e6154ffeecd988d156dabb0beeebb67e8f1a0e5ca52a6ff475"
 }

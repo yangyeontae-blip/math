@@ -615,9 +615,22 @@ function persistState(force: boolean) {
     if (!state.teacherMode) { try { const raw = JSON.stringify(updateLocalRanks(parseLocalRanks(localStorage.getItem(RANKING_STORAGE)), state.nickname, state.expedition.completed)); if (localStorage.getItem(RANKING_STORAGE) !== raw) localStorage.setItem(RANKING_STORAGE, raw); } catch { /* Rank storage cannot invalidate the game save. */ } }
   }
   if (saveStore.status === 'error' && !storageError) toast('자동 저장에 실패했어요. 설정에서 저장 파일을 내려받아 주세요.');
-  if (saveStore.status === 'stale' && !staleSaveError) toast('다른 창에서 기록이 바뀌어 덮어쓰기를 멈췄어요. 현재 기록을 파일로 보관하고 한 창만 열어 주세요.');
+  if (saveStore.status === 'stale' && !staleSaveError) showStaleLock();
   storageError = saveStore.status === 'error'; staleSaveError = saveStore.status === 'stale'; renderSaveStatus();
   if(!storageError && !staleSaveError)account.changed(operatorCheckpoint(state));
+}
+// 2026-12-19: 다른 창이 더 새 기록을 저장하면 이 창은 저장을 멈춰요. 그 뒤에 놀던 것이 사라지지 않게
+// 토스트 대신 화면을 덮어 놀이를 멈추고, 새로고침으로 가장 최신 기록에서 이어 가게 해요.
+function showStaleLock() {
+  if (document.getElementById('stale-lock')) return;
+  if (($('#modal') as HTMLDialogElement).open) closeModal();
+  world?.setActive(false);
+  const lock = document.createElement('dialog');
+  lock.id = 'stale-lock'; lock.className = 'stale-lock'; lock.setAttribute('aria-labelledby', 'stale-lock-title');
+  lock.innerHTML = `<div class="stale-lock-card"><h2 id="stale-lock-title">이 창은 저장이 멈췄어요</h2><p>다른 창(탭)에서 모험 기록이 더 새로 저장됐어요. 이 창에서 계속 놀면 저장되지 않아요.</p><p>아래 버튼을 누르면 가장 최신 기록으로 이어서 놀 수 있어요. 다른 창은 닫아 주세요.</p><button class="primary wide" id="stale-reload">이 창 새로고침</button></div>`;
+  lock.addEventListener('cancel', e => e.preventDefault());
+  document.body.append(lock); lock.showModal();
+  ($('#stale-reload') as HTMLButtonElement).onclick = () => location.reload();
 }
 function refresh() {
   if (!state) return; syncDiscoveries(state); const s = state, journey = journeyFor(s), forestName = FOREST_INFO[s.forest].name;
@@ -689,6 +702,8 @@ function openModal(html: string, cls = '') {
   menuPending = false;
   dialog.className = cls; $('#modal-content').innerHTML = `<div class="modal-navigation"><button id="modal-back" type="button" class="secondary" ${!battle && !parent ? 'hidden' : ''}>${battle ? '게임으로 돌아가기' : '← 이전 메뉴'}</button></div>`+html; if (!dialog.open) dialog.showModal();
   decorateUiIcons($('#modal-content'));
+  // 저장이 멈춘 창(2026-12-19)에서는 새로 연 메뉴가 잠금 화면 위로 올라오지 않게 잠금을 맨 위로 다시 올려요.
+  { const lock = document.getElementById('stale-lock') as HTMLDialogElement | null; if (lock?.open) { lock.close(); lock.showModal(); } }
   { const skin = screenSkin($('#modal-content').querySelector('.modal-heading h2')?.textContent); if (skin) dialog.dataset.skin = skin; else delete dialog.dataset.skin; }
   if(/shop|inventory|salon|room|home/.test(cls)||/data-room|home-editor|data-home/.test(html))decorateCatalogUI($('#modal-content'));
   quietBackground(document.body,!!dialog.querySelector('.battle-paper,.curriculum-question-card,.question,.trail-answer,.reward-banner,.party-question,.community-question,.finsoc-question,[data-astral-answer],#astral-answer'));
@@ -897,7 +912,9 @@ function showStart() {
     remember();
     const nickname = $('#nickname-input') as HTMLInputElement; let next: Save;
     try { next = newSave(nickname.value, selected, selectedGrade); } catch (e) { startScreenError((e as Error).message); nickname.focus(); return; }
-    if (saved) confirmAction('새 모험을 시작할까요?', '현재 저장된 모험이 새 모험으로 바뀌어요. 먼저 저장 파일을 내려받을 수도 있어요.', () => begin(next, true), true); else begin(next, true);
+    if (saved) confirmAction('새 모험을 시작할까요?', `현재 저장된 모험이 새 모험으로 바뀌어요. 먼저 저장 파일을 내려받을 수도 있어요.${saveStore.preservedUnreadable ? ' 읽지 못한 예전 기록은 따로 지켜 둔 그대로 남아요.' : ''}`, () => begin(next, true), true);
+    else if (saveStore.preservedUnreadable) confirmAction('정말 새 모험을 시작할까요?', '이 기기에 읽지 못한 예전 모험 기록이 있어요. 그 기록은 따로 지켜 두었고, 새 모험을 시작해도 지워지지 않아요. 예전 모험을 되찾고 싶다면 먼저 선생님께 알려 주세요.', () => begin(next, true));
+    else begin(next, true);
   };
   $('#nickname-input').onkeydown = e => { if (e.key === 'Enter') $('#new-game').click(); };
   // 태블릿·휴대폰 화면 키보드가 올라오면 '숲으로 출발하기' 버튼이 가려지지 않게 화면을 끌어올려요.
@@ -906,8 +923,9 @@ function showStart() {
   $('#start-account').onclick=account.show;
   const moveKeep=document.getElementById('start-move-keep');if(moveKeep)moveKeep.onclick=account.show;
   $('#start-legal').onclick = openCopyrightNotice; $('#start-feedback').onclick = openFeedback;
-  if (saveStore.status === 'recovered') startScreenError('이전 저장이 손상되어 직전 정상 기록을 찾았어요. 이어하기로 복구할 수 있어요.',true);
-  if (storageError) startScreenError('이전 저장을 읽지 못했어요. 저장 파일을 불러오거나 새 모험을 시작할 수 있어요.',true);
+  if (saveStore.status === 'recovered') startScreenError(`이전 저장이 손상되어 직전 정상 기록을 찾았어요. 이어하기로 복구할 수 있어요.${saveStore.preservedUnreadable ? ' 읽지 못한 기록도 따로 지켜 두었어요.' : ''}`,true);
+  if (storageError) startScreenError(saveStore.preservedUnreadable ? '이전 기록을 읽지 못해서 따로 지켜 두고 있어요. 선생님께 알려 주세요. 새 모험은 한 번 더 확인한 뒤에 시작돼요.' : '이전 저장을 읽지 못했어요. 선생님께 알려 주거나 새 모험을 시작할 수 있어요.',true);
+  if (saveStore.preservedUnreadable) { const keep = document.createElement('button'); keep.type = 'button'; keep.id = 'start-unreadable'; keep.innerHTML = `${uiIcon('book')} 지켜 둔 기록 파일로 받기`; keep.onclick = exportUnreadable; $('.start-tools').append(keep); }
 }
 function showMoveScreen(address: AddressInfo) {
   $('#start-screen').innerHTML = moveScreenHtml(address, saved ? { nickname: saved.nickname, grade: saved.grade, level: saved.level } : null, storageError);
@@ -2294,6 +2312,10 @@ function openSecretMerchant(proposed = "", error = "") {
   };
 }
 
+function exportUnreadable() {
+  const copy = saveStore.preservedUnreadable, raw = copy && saveStore.unreadableRaw(copy); if (!raw) { toast('지켜 둔 기록을 찾지 못했어요.'); return; }
+  const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = '베리숲-지켜둔기록.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toast('지켜 둔 기록을 파일로 받았어요. 선생님께 보여 주세요.');
+}
 function exportSave() {
   if (state) persist(); const s = state ?? saved; if (!s) return; const url = URL.createObjectURL(new Blob([JSON.stringify(sealExport(operatorCheckpoint(s)), null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = '베리숲-모험저장.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); markBackup(localStorage); toast('모험 저장 파일을 내려받았어요.');
 }
@@ -2313,7 +2335,7 @@ function openSettings() {
     ${operationsForGrade(state.grade).includes('multiplication') ? `<label><span>곱셈 문제 범위<small>구구단만을 고르면 어느 단계에서도 한 자리 수끼리 곱해요</small></span><select id="multiplication-range"><option value="stage" ${state.settings.multiplicationRange === 'stage' ? 'selected' : ''}>단계에 맞추기</option><option value="tables" ${state.settings.multiplicationRange === 'tables' ? 'selected' : ''}>구구단만</option></select></label>` : ''}
     <label><span>한 번의 수업 시간<small>시간이 끝나면 진행 중인 문제 뒤에 요약해요</small></span><select id="session-limit">${[0, 10, 15, 20, 30, 45, 60].map(n => `<option value="${n}" ${state!.settings.sessionMinutes === n ? 'selected' : ''}>${n ? `${n}분` : '시간 제한 없음'}</option>`).join('')}</select></label>
     <button id="notebook" class="secondary">📖 학습 요약과 틀린 문제 복습</button></div>` : '';
-  openModal(title('설정', '내게 맞게 바꿔요') + `<div class="settings-scroll-tip">↓ 아래로 내려 더 보기</div><section class="settings-group" aria-labelledby="settings-screen"><h3 id="settings-screen">화면</h3><div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>계절과 날씨 보기<small>낙엽과 눈비가 내려요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>동네 날씨와 맞춰요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>그래픽<small>이 기기 추천 · ${graphics[recommended].name}<br>느리면 한 단계 내려 보세요<br>윤곽 다듬기는 재시작 후 적용</small></span><select id="quality-toggle">${graphics.map(({name},i)=>`<option value="${i}" ${graphicsLevel===i?'selected':''}>${name}</option>`).reverse().join('')}</select></label></div></section><section class="settings-group" aria-labelledby="settings-sound"><h3 id="settings-sound">소리</h3><div class="settings-list"><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label>` : ''}</div></section><section class="settings-group" aria-labelledby="settings-save"><h3 id="settings-save">내 모험 저장</h3><p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>모험은 지금 주소와 브라우저에 자동으로 저장돼요. 다른 기기에서 놀려면 내 모험 보관하기를 연결하거나 저장 파일을 내려받아요. 다른 주소에서 기록이 안 보이면 보관함이나 저장 파일을 열어요. 선생님 설정은 이 기기에만 남아요. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">이전의 안전한 기록 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div></section><section class="settings-group" aria-labelledby="settings-friends"><h3 id="settings-friends">친구와 거래</h3><div class="settings-list">${speechSupported() ? `<label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div></section><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>${uiIcon('school')} 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}`, 'settings-modal');
+  openModal(title('설정', '내게 맞게 바꿔요') + `<div class="settings-scroll-tip">↓ 아래로 내려 더 보기</div><section class="settings-group" aria-labelledby="settings-screen"><h3 id="settings-screen">화면</h3><div class="settings-list"><label><span>그림책 배경</span><select id="berry-look" ${classic?'disabled':''}><option value="normal">보통</option><option value="weak">약하게</option><option value="classic">끄기</option></select></label><label><span>계절과 날씨 보기<small>낙엽과 눈비가 내려요</small></span><input id="ambience-toggle" type="checkbox" ${ambienceEnabled() ? 'checked' : ''}></label><label><span>실제 날씨 따라가기<small>동네 날씨와 맞춰요</small></span><select id="weather-region"><option value="">끄기</option>${Object.entries(WEATHER_REGION_NAMES).map(([id, name]) => `<option value="${id}" ${weatherRegion() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label><label><span>그래픽<small>이 기기 추천 · ${graphics[recommended].name}<br>느리면 한 단계 내려 보세요<br>윤곽 다듬기는 재시작 후 적용</small></span><select id="quality-toggle">${graphics.map(({name},i)=>`<option value="${i}" ${graphicsLevel===i?'selected':''}>${name}</option>`).reverse().join('')}</select></label></div></section><section class="settings-group" aria-labelledby="settings-sound"><h3 id="settings-sound">소리</h3><div class="settings-list"><label><span>배경음악<small>잔잔한 숲속 멜로디</small></span><input id="music-toggle" type="checkbox" ${state.settings.music ? 'checked' : ''}></label><label><span>효과음<small>베리와 정답 알림</small></span><input id="sound-toggle" type="checkbox" ${state.settings.sound ? 'checked' : ''}></label>${speechSupported() ? `<label><span>문제 읽어주기<small>새 문제가 나오면 소리 내어 읽어 줘요</small></span><input id="speech-toggle" type="checkbox" ${autoReadEnabled() ? 'checked' : ''}></label>` : ''}</div></section><section class="settings-group" aria-labelledby="settings-save"><h3 id="settings-save">내 모험 저장</h3><p class="note">저장 위치: <b>${escape(storageLocation())}</b><br>모험은 지금 주소와 브라우저에 자동으로 저장돼요. 다른 기기나 새 주소에서 이어 놀려면 아이디로 보관해요(내 모험 보관하기). 저장 파일은 내 기록을 지켜 두는 용도예요. 선생님 설정은 이 기기에만 남아요. ${storageError ? '<br>자동 저장을 사용할 수 없어요. 꼭 저장 파일을 내려받아 주세요.' : ''}</p><div class="settings-buttons"><button id="account-open" class="secondary">내 모험 보관하기 · 다른 기기에서 이어하기</button><button id="export" class="secondary">저장 파일 내려받기</button><button id="restore-checkpoint" class="secondary">이전의 안전한 기록 불러오기</button><button id="help" class="secondary">조작 방법 보기</button><button id="copyright-notice" class="secondary">© 저작권·이용 안내</button><button id="return-title" class="secondary">처음 화면으로</button></div></section><section class="settings-group" aria-labelledby="settings-friends"><h3 id="settings-friends">친구와 거래</h3><div class="settings-list">${speechSupported() ? `<label><span>거래 신청 받지 않기<small>켜 두면 광장에서 오는 거래 신청을 묻지 않고 바로 거절해요</small></span><input id="trade-refuse-toggle" type="checkbox" ${tradeRefused() ? 'checked' : ''}></label>` : ''}</div></section><div class="teacher-code ${state.teacherMode ? 'enabled' : ''}"><div><strong>${uiIcon('school')} 교사용 코드</strong><small>${state.teacherMode ? '선생님 모드 활성화됨 · 아래에서 수업 단원과 범위를 정할 수 있어요' : '수업 시연용 코드를 입력하세요'}</small></div><div class="teacher-input"><input id="teacher-code" type="password" autocomplete="off" placeholder="교사용 코드"><button id="teacher-unlock" class="secondary">입력</button></div><p class="error" id="teacher-error" role="alert"></p></div>${teacherOptions}`, 'settings-modal');
   const background=$<HTMLSelectElement>('#berry-look');
   background.value=readLook();
   background.onchange=()=>world.setBackground(background.value as Look);
@@ -2342,12 +2364,13 @@ function openSettings() {
   const notebook = document.querySelector<HTMLButtonElement>('#notebook'); if (notebook) notebook.onclick = openNotebook;
   $('#restore-checkpoint').onclick = () => {
     const checkpoint = saveStore.checkpoint();
-    if (!checkpoint) { toast('복구할 정상 기록이 아직 없어요. 저장 파일을 불러올 수 있어요.'); return; }
+    if (!checkpoint) { toast('복구할 정상 기록이 아직 없어요. 기록이 이상하면 선생님께 알려 주세요.'); return; }
     confirmAction('직전 정상 기록으로 돌아갈까요?', `${escape(checkpoint.nickname)} · 레벨 ${checkpoint.level}. 최근 진행 일부가 되돌아갈 수 있어요. 현재 모험을 먼저 내려받을 수 있어요.`, () => begin(checkpoint, false, true), true);
   };
   $('#account-open').onclick=account.show;
   $('#export').onclick = exportSave; $('#help').onclick = openGuide; $('#copyright-notice').onclick = openCopyrightNotice;
-  if(plaza.operatorActive()){const logout=document.createElement('button');logout.className='secondary wide';logout.textContent='운영자 로그아웃';logout.onclick=async()=>{try{await plaza.logout();refresh();persist();openSettings();toast('운영자 인증을 해제했어요.');}catch{toast('서버에 연결하지 못했어요. 다시 시도해 주세요.');}};$('#modal-content').append(logout);const classIds=document.createElement('button');classIds.id='class-accounts-open';classIds.className='secondary wide';classIds.textContent='반 아이디 한꺼번에 만들기';classIds.onclick=()=>openClassAccounts({open:openModal,close:closeModal,toast});$('#modal-content').append(classIds);}
+  if(plaza.operatorActive()){const load=document.createElement('button');load.className='secondary wide';load.id='operator-import';load.textContent='저장 파일 불러오기 (운영자 전용)';load.onclick=()=>$<HTMLInputElement>('#import-file').click();$('#modal-content').append(load);}
+  if(plaza.operatorActive()){const logout=document.createElement('button');logout.className='secondary wide';logout.textContent='운영자 로그아웃';logout.onclick=async()=>{try{await plaza.logout();refresh();persist();openSettings();toast('운영자 인증을 해제했어요.');}catch{toast('서버에 연결하지 못했어요. 다시 시도해 주세요.');}};$('#modal-content').append(logout);}
   const unlock = async () => { const input=$<HTMLInputElement>('#teacher-code'),code=input.value.trim();input.value='';try { const msg=applyTeacherCode(state!,code);audio.play('level');syncAvatar();refresh();persist();openSettings();toast(msg); }catch{const button=$<HTMLButtonElement>('#teacher-unlock');button.disabled=true;try{await plaza.authenticate(code);refresh();persist();openSettings();toast('운영자 인증이 완료되었어요. 현재 브라우저에서 7일간 유지돼요.');}catch(e){$('#teacher-error').textContent=(e as Error).message;}finally{button.disabled=false;}} }; $('#teacher-unlock').onclick = unlock; $<HTMLInputElement>('#teacher-code').onkeydown = e => { if (e.key === 'Enter') unlock(); };
   $('#return-title').onclick = () => { persist(); closeModal(); state = null; audio.music = false; showStart(); };
 }
@@ -2392,8 +2415,15 @@ $('#stage-map').onclick = openNavigation;
 $('#inventory').onclick = () => openInventory();
 $('#codex-open').onclick = openNotebook;
 // 선생님 결정(2026-12-18): 저장 파일 불러오기는 막았어요(저장 파일을 고쳐서 불러오는 조작 방지). 내려받기는 그대로예요. 다른 기기로 옮길 때는 아이디 보관을 써요.
-$<HTMLInputElement>('#import-file').onchange = e => { (e.target as HTMLInputElement).value = ''; toast('저장 파일 불러오기는 막았어요. 다른 기기로 옮길 때는 「다른 기기에서 이어하기」의 아이디 보관을 써 주세요.'); };
 const potionChip = mountPotionChip();
+// 2026-12-19: 광장 서버가 확인한 운영자 로그인일 때만 다시 열어요. 아이가 파일을 가져오면 선생님 기기에서 불러와 아이디로 보관해 줄 수 있어요.
+$<HTMLInputElement>('#import-file').onchange = async e => {
+  const input = e.target as HTMLInputElement, file = input.files?.[0]; input.value = ''; if (!file) return;
+  if (!plaza.operatorActive()) { toast('저장 파일 불러오기는 막았어요. 다른 기기로 옮길 때는 「다른 기기에서 이어하기」의 아이디 보관을 써 주세요.'); return; }
+  try { if (file.size > 100000) throw new Error('파일이 너무 커요. 베리숲 저장 파일을 골라 주세요.'); const opened = openSealedFile(JSON.parse(await file.text())); const incoming = validateSave(opened.value), importEdited = opened.state === 'edited';
+    confirmAction('저장된 모험을 불러올까요? (운영자)', `${escape(incoming.nickname)} · 레벨 ${incoming.level}의 모험으로 바뀌어요. 이 기기의 현재 모험은 덮어쓰게 됩니다.${importEdited ? `</p><p class="seal-warning">${escape(SEAL_FILE_WARNING)}` : ''}`, () => { if (!plaza.operatorActive()) { closeModal(); toast('운영자 로그인이 끝났어요. 다시 로그인해 주세요.'); return; } void Promise.resolve(begin(incoming, false, true)).then(() => { if (importEdited) saveStore.markEdited(state ?? incoming); }); }, !!(state ?? saved));
+  } catch (error) { toast(error instanceof SyntaxError ? '베리숲 저장 파일이 아니에요. 다른 파일을 골라 주세요.' : (error as Error).message); }
+};
 let saveTick = 0;
 setInterval(() => {
   refreshChristmas();
