@@ -280,6 +280,13 @@ export function chooseDreamGoal(s: Save, goalId: string): void {
   });
 }
 
+/** '목표까지 한 번에 넣기' 버튼이 넣을 양: 목표까지 남은 베리와 지갑 중 작은 쪽이에요. 목표가 없거나 이미 다 모았으면 0. */
+export function dreamGoalAllAmount(s: Save): number {
+  const g = ensureFinanceSociology(s).dreamGoal;
+  if (!g) return 0;
+  return Math.max(0, Math.min(g.targetBerries - g.savedBerries, s.berries));
+}
+
 export function saveIntoDreamGoal(s: Save, amount: number, note?: string): { reached: boolean; saved: number; target: number } {
   const fin = ensureFinanceSociology(s);
   const g = fin.dreamGoal;

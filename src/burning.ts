@@ -1,5 +1,7 @@
 // 버닝타임: 한국 시간 매일 10~14시는 열매(베리) 2배, 18~20시는 경험치 2배예요 (시작 포함·끝 제외).
 // 시간 기준은 숲 서버 시각(시세 응답의 serverTime)과 기기 시계의 차이를 기억해 쓰고, 아직 못 받았으면 기기 시계를 써요.
+/** 선생님 결정(2026-12-19): 이벤트 배수는 최대 3배예요. 서버 천장(물약 4배×버닝)과 순위 검사가 이 값을 넘는 행사를 가정하지 않아요. */
+export const EVENT_MULTIPLIER_MAX = 3;
 export type BurningKind = 'berry' | 'xp';
 export const BURNING_WINDOWS: readonly {kind: BurningKind; from: number; to: number}[] = [{kind: 'berry', from: 10, to: 14}, {kind: 'xp', from: 18, to: 20}];
 export const BURNING_RULE_TEXT = '버닝타임 · 10~14시 열매 2배 · 18~20시 경험치 2배';
@@ -24,9 +26,9 @@ function inWindow(kind: BurningKind, now: number) {
 }
 export function isBurningTime(now = burningNow()): boolean { return inWindow('berry', now) || inWindow('xp', now); }
 /** 열매(베리) 보상에 곱하는 수: 10~14시면 2, 아니면 1. 경험치에는 쓰지 않아요. */
-export function burningBerryMultiplier(now = burningNow()): 1 | 2 { return inWindow('berry', now) ? 2 : 1; }
+export function burningBerryMultiplier(now = burningNow()): 1 | 2 | 3 { return Math.min(EVENT_MULTIPLIER_MAX, inWindow('berry', now) ? 2 : 1) as 1 | 2 | 3; }
 /** 경험치 보상에 곱하는 수: 18~20시면 2, 아니면 1. 열매에는 쓰지 않아요. */
-export function burningXpMultiplier(now = burningNow()): 1 | 2 { return inWindow('xp', now) ? 2 : 1; }
+export function burningXpMultiplier(now = burningNow()): 1 | 2 | 3 { return Math.min(EVENT_MULTIPLIER_MAX, inWindow('xp', now) ? 2 : 1) as 1 | 2 | 3; }
 export function burningMultiplierFor(kind: BurningKind, now = burningNow()) { return kind === 'berry' ? burningBerryMultiplier(now) : burningXpMultiplier(now); }
 /** 진행 중이면 그 종류와 끝나는 시각(KST 시), 아니면 다음 시작 종류와 시각. */
 export function burningStatus(now = burningNow()): { active: boolean; kind: BurningKind; hour: number } {
