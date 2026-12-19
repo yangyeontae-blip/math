@@ -1,0 +1,295 @@
+/* 2026-12-19 베리숲 화면 B안(그림책) — 선생님이 시안 B를 골랐어요(12/19 22:06).
+   크림 종이(#FFF1CE) · 갈색 글자(#60391E) · 보조 면(#F3DBAB) · 벽돌색 강조(#A64128), 모서리 15px, 갈색 이중선.
+   범위: 시작 화면 · 중앙 광장 HUD · 가방 창. 기능·저장·서버 코드는 그대로이고 CSS만 겹쳐 입혀요. 맨 마지막에 불러와요. */
+:root {
+  --b-paper: #fff1ce;
+  --b-ink: #60391e;
+  --b-ink-soft: #7a4d2a;
+  --b-muted: #f3dbab;
+  --b-accent: #a64128;
+  --b-accent-dark: #7e2f1b;
+  --b-line: #8a5a33;
+  --b-radius: 15px;
+  --b-grain: url('/art/crayon/paper_grain.webp');
+  --b-paper-bg: var(--b-grain) center/280px repeat, var(--b-paper);
+  /* HUD 현판이 쓰는 기존 색 변수도 B 팔레트로 */
+  --art-paper-top: #fff7e0;
+  --art-paper-mid: #fff1ce;
+  --art-paper-bot: #f3dbab;
+  --art-rim: #8a5a33;
+  --art-rim-dark: #60391e;
+  --art-rim-soft: #c9a068;
+  --art-ink: #60391e;
+  --art-sub: #7a4d2a;
+  --art-berry: #a64128;
+}
+
+/* ═══ 1. 시작 화면 ═══ */
+#start-screen .start-departure {
+  position: relative;
+  background: var(--b-paper-bg) !important;
+  border: 2px solid var(--b-line) !important;
+  border-radius: var(--b-radius) !important;
+  box-shadow: inset 0 0 0 4px var(--b-paper), inset 0 0 0 5.5px #b98a56, 0 5px 0 #60391e55, 0 14px 28px #3b200933 !important;
+  color: var(--b-ink);
+  padding: 34px 18px 18px !important;
+  margin-top: 22px;
+}
+#start-screen .start-departure::before {
+  content: '첫 번째 장 · 모험 친구';
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  transform: translateX(-50%);
+  padding: 9px 22px;
+  border-radius: 10px;
+  background: var(--b-accent);
+  color: #fff7e6;
+  font: 400 18px/1.25 var(--font-pen, 'Berry Pen', 'Berry Ribbon', sans-serif);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--b-accent-dark);
+}
+#start-screen .start-departure::after {
+  content: '';
+  position: absolute;
+  left: 14px; right: 14px; top: 9px;
+  border-top: 1.5px dashed #b98a56;
+  pointer-events: none;
+}
+#start-screen .departure-kicker { border-bottom: 0 !important; padding: 4px 0 8px !important; margin: 0 !important; justify-content: center; text-align: center; }
+#start-screen .departure-kicker h2 { font-family: var(--font-pen, 'Berry Pen', sans-serif); font-size: 22px; color: var(--b-ink) !important; }
+#start-screen .departure-kicker span { color: var(--b-ink-soft) !important; font-size: 14px !important; }
+#start-screen .character-stage,
+#start-screen .start-avatar {
+  background: var(--b-muted) !important;
+  border: 0 !important;
+  border-radius: var(--b-radius) !important;
+  box-shadow: none !important;
+}
+#start-screen .character-stage { border-radius: var(--b-radius) !important; }
+#start-screen .selected-character-info strong { color: var(--b-ink) !important; font-family: var(--font-pen, 'Berry Pen', sans-serif); font-size: 26px; }
+#start-screen .selected-character-info p,
+#start-screen .selected-character-info small,
+#start-screen .character-stage-label { color: var(--b-ink-soft) !important; background: transparent !important; border-color: transparent !important; }
+#start-screen .character-choice {
+  background: var(--b-muted) !important;
+  border: 2px solid transparent !important;
+  border-radius: var(--b-radius) !important;
+  color: var(--b-ink) !important;
+  box-shadow: none !important;
+}
+#start-screen .character-choice.selected {
+  border-color: var(--b-accent) !important;
+  background: #ffe8b8 !important;
+  box-shadow: 0 0 0 2px #fff1ce, 0 0 0 3.5px var(--b-accent) !important;
+}
+#start-screen .character-choice-check { background: var(--b-accent) !important; color: #fff7e6 !important; }
+#start-screen .name-label { color: var(--b-ink) !important; font-family: var(--font-pen, 'Berry Pen', sans-serif); font-size: 18px !important; text-align: center; display: block; }
+#start-screen .grade-picker { gap: 8px !important; }
+#start-screen .start-personalize .grade-picker button {
+  min-height: 48px;
+  background: var(--b-muted) !important;
+  border: 2px solid transparent !important;
+  border-radius: 12px !important;
+  color: var(--b-ink) !important;
+  box-shadow: none !important;
+}
+#start-screen .start-personalize .grade-picker button.selected {
+  background: var(--b-accent) !important;
+  border-color: var(--b-accent) !important;
+  color: #fff7e6 !important;
+  box-shadow: 0 3px 0 var(--b-accent-dark) !important;
+}
+#start-screen .start-personalize #nickname-input {
+  min-height: 52px;
+  background: #ffe9bd !important;
+  border: 2px solid var(--b-line) !important;
+  border-radius: var(--b-radius) !important;
+  color: var(--b-ink) !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+#start-screen #nickname-input::placeholder { color: #70502f; opacity: 1; }
+#start-screen :is(#continue, #new-game, .primary.wide, .primary.start-button).primary {
+  border-width: 2px !important;
+  border-style: solid !important;
+  border-image: none !important;
+  min-height: 56px;
+  background: var(--b-accent) !important;
+  border: 2px solid var(--b-accent-dark) !important;
+  border-radius: var(--b-radius) !important;
+  color: #fff7e6 !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 0 0 2.5px var(--b-accent), inset 0 0 0 3.5px #e9a58f, 0 4px 0 var(--b-accent-dark), 0 8px 14px #3b200933 !important;
+  font-family: var(--font-pen, 'Berry Pen', 'Berry Ribbon', sans-serif) !important;
+  font-weight: 400 !important;
+}
+#start-screen .save-note { color: var(--b-ink-soft) !important; font-size: 14px; }
+#start-screen .returning-adventure {
+  background: var(--b-paper-bg) !important;
+  border: 2px solid var(--b-line) !important;
+  border-radius: var(--b-radius) !important;
+  box-shadow: inset 0 0 0 4px var(--b-paper), inset 0 0 0 5.5px #b98a56 !important;
+  color: var(--b-ink) !important;
+}
+#start-screen .returning-heading { color: var(--b-ink) !important; }
+#start-screen .returning-adventure .primary { border-image: none !important; background: var(--b-accent) !important; border: 2px solid var(--b-accent-dark) !important; border-radius: var(--b-radius) !important; color: #fff7e6 !important; box-shadow: 0 4px 0 var(--b-accent-dark) !important; text-shadow: none !important; }
+#start-screen .start-new-adventure > summary { color: var(--b-ink) !important; background: var(--b-muted) !important; border-radius: var(--b-radius) !important; border: 2px solid var(--b-line) !important; }
+@media (min-width: 801px) {
+  #start-screen .start-departure { margin-top: 26px; }
+}
+
+/* ═══ 3. 가방 창(나의 가방 · 펫 탭 포함) ═══ */
+#modal.inventory-modal:has(.inventory-tabs) {
+  background: var(--b-paper-bg) !important;
+  border: 2px solid var(--b-line) !important;
+  border-image: none !important;
+  border-radius: var(--b-radius) !important;
+  box-shadow: inset 0 0 0 4px var(--b-paper), inset 0 0 0 5.5px #b98a56, 0 8px 0 #60391e44, 0 22px 44px #3b200955 !important;
+  color: var(--b-ink) !important;
+  padding: 10px !important;
+}
+#modal:has(.inventory-tabs) #modal-content { background: transparent !important; color: var(--b-ink); }
+#modal:has(.inventory-tabs) .modal-heading {
+  min-height: 0 !important;
+  align-items: center !important;
+  padding: 10px 62px 10px 8px !important;
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1.5px dashed #b98a56 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#modal:has(.inventory-tabs) .modal-heading h2 {
+  font-family: var(--font-pen, 'Berry Pen', 'Berry Ribbon', sans-serif) !important;
+  font-size: 26px !important;
+  color: var(--b-ink) !important;
+  text-shadow: none !important;
+  margin: 2px 0 0;
+}
+#modal:has(.inventory-tabs) .modal-heading .eyebrow {
+  background: var(--b-accent) !important;
+  border: 0 !important;
+  color: #fff7e6 !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  padding: 3px 10px !important;
+}
+#modal:has(.inventory-tabs) .modal-heading .close {
+  top: 50% !important;
+  right: 6px !important;
+  transform: translateY(-50%);
+  width: 48px !important; height: 48px !important; min-width: 48px !important; min-height: 48px !important;
+  background: var(--b-muted) !important;
+  border: 2px solid var(--b-line) !important;
+  filter: none !important;
+  position: absolute !important;
+  display: grid !important;
+  place-items: center;
+}
+#modal:has(.inventory-tabs) .modal-heading .close::before {
+  content: '×';
+  font: 400 30px/1 var(--font-body, sans-serif);
+  color: var(--b-ink);
+}
+#modal .inventory-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px !important;
+  margin: 12px 0 10px !important;
+}
+#modal .inventory-tabs button {
+  width: auto !important; min-width: 0 !important;
+  height: auto !important; min-height: 46px !important;
+  padding: 6px 4px !important;
+  flex-direction: row !important; justify-content: center !important; align-items: center !important;
+  background: var(--b-muted) !important;
+  border: 2px solid transparent !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  color: var(--b-ink) !important;
+  font: 400 15px/1.2 var(--font-control) !important;
+  white-space: nowrap;
+}
+#modal .inventory-tabs button::before { display: none !important; }
+#modal .inventory-tabs button.active {
+  background: var(--b-accent) !important;
+  border-color: var(--b-accent-dark) !important;
+  color: #fff7e6 !important;
+  box-shadow: 0 3px 0 var(--b-accent-dark) !important;
+}
+#modal:has(.inventory-tabs) .inventory-summary {
+  background: var(--b-muted) !important;
+  border: 0 !important;
+  border-radius: var(--b-radius) !important;
+  color: var(--b-ink) !important;
+}
+/* 고르는 칸: 그림만 보이는 4열 작은 타일(이름·값은 아래 설명 칸과 읽어 주는 글에 그대로 있어요) */
+#modal.collection-modal:has(.inventory-tabs) .collection-picker {
+  grid-auto-flow: row !important;
+  grid-auto-columns: auto !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  max-height: 168px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  gap: 8px !important;
+  padding: 4px !important;
+}
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card, .inventory-item) {
+  background: var(--b-muted) !important;
+  border: 2px solid transparent !important;
+  border-image: none !important;
+  border-radius: var(--b-radius) !important;
+  box-shadow: none !important;
+  filter: none !important;
+  min-height: 0 !important;
+  aspect-ratio: 1;
+  padding: 6px !important;
+  display: grid !important;
+  place-items: center;
+  grid-template-rows: none !important;
+  position: relative;
+}
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card).active { border-color: var(--b-line) !important; }
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card).selected {
+  background: #ffe8b8 !important;
+  border-color: var(--b-accent) !important;
+  box-shadow: 0 0 0 2px var(--b-paper), 0 0 0 3.5px var(--b-accent) !important;
+  filter: none !important;
+}
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card) :is(strong, small) {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card) .collection-icon,
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card) .item-swatch { width: 100% !important; height: 100% !important; max-width: 64px; max-height: 64px; }
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card) [data-slot-badge], 
+#modal:has(.inventory-tabs) :is(.item-card, .collection-card) .slot-badge { display: none !important; }
+#modal:has(.inventory-tabs) .collection-detail {
+  background: var(--b-muted) !important;
+  border: 0 !important;
+  border-radius: var(--b-radius) !important;
+  box-shadow: none !important;
+  color: var(--b-ink) !important;
+  text-align: center;
+}
+#modal:has(.inventory-tabs) .collection-detail h3 { font-family: var(--font-pen, 'Berry Pen', sans-serif); font-size: 24px !important; color: var(--b-ink) !important; }
+#modal:has(.inventory-tabs) .collection-detail p { color: var(--b-ink) !important; }
+#modal:has(.inventory-tabs) .collection-detail .preview-tag { color: var(--b-ink-soft); background: #fff1ce99; border-radius: 8px; }
+#modal:has(.inventory-tabs) :is(#collection-action, .collection-detail .primary) {
+  border-image: none !important;
+  background: var(--b-accent) !important;
+  border: 2px solid var(--b-accent-dark) !important;
+  border-radius: var(--b-radius) !important;
+  color: #fff7e6 !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 0 0 2.5px var(--b-accent), inset 0 0 0 3.5px #e9a58f, 0 4px 0 var(--b-accent-dark) !important;
+}
+#modal:has(.inventory-tabs) :is(#collection-action, .collection-detail .primary):disabled { opacity: .72; }
+
+/* 폰 첫 화면에서 '모험 시작'이 한 화면에 들어오도록 위아래를 줄인다(design-tone-a 시험 기준) */
+@media (max-width: 600px) {
+  #start-screen .start-departure { margin-top: 6px !important; padding: 30px 14px 12px !important; }
+  #start-screen .departure-kicker { display: none !important; }
+  #start-screen .selected-character-info strong { font-size: 22px !important; }
+}
