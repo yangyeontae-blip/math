@@ -75,7 +75,7 @@
     "tests/common-improvements.test.ts": "66e53d6fd075196b6e1c58874b415a2ee544389b949200b2c5dfdb1f1e4e7df9",
     "src/village-art.ts": "f371f5950fbe21cd846aaab611e44de1ec739a42db2a6158b06ea8e02d0fc802",
     "tests/village-art.test.ts": "d606d65e0afd7596a4f1725a0d29bedb2468a914a8fdf8acd8cc7c492f94dbb9",
-    "src/academy.ts": "1a8795a35967810385dd4e482486815ac1de53938eb6e14c8b4e4f2d7151a413",
+    "src/academy.ts": "a165f526007451a1b36d772fa23bfc3a3a5013de57af4282760dc03735acc891",
     "src/academy.css": "efd629eee75c32e2a759b31724822ca2bfecf92c3b604e42a4231a75ebdfd08d",
     "tests/academy.test.ts": "818e1e04f72d8342c450cd9be56e17d1475a436843d89acbfc05b1369d74434e",
     "e2e/academy.spec.mjs": "a05ceb11d184d91b0aaab0c66e009c24d699ff073e8ec7c0dd1676e2465938fb",
@@ -181,7 +181,7 @@
     "src/forest-room.ts": "cf039d8ec262ef5a25c56f1dab49272803af9fc70b3b8d1e0505971b295d8e66",
     "src/hall.ts": "bd98b16358ccd45be680ae7dd72831ba271e50f94bf36de977473238101dfea3",
     "src/hall.css": "0ab566323258b867e12a63fccb02140ddfc45218818aaed01f795ed023b36c20",
-    "src/hall-controller.ts": "19ea5e92d98335ca77e828fb48f9f258f4ae976369e751bc28bf51b23f61ec71",
+    "src/hall-controller.ts": "64bfaa10f0e8accb1cba27292953bca8f7ea45975c04457ab918aff4f14a2c23",
     "tests/hall.test.mjs": "cebc0f46cff72405af061d63eacd8771f2d669cf9c07eff71f0812fb60fec8a7",
     "tests/hall-anticheat.test.mjs": "b255b479a414b4b27917caf70ce899c66abc2c2bc2279c33195896e71ee77554",
     "e2e/hall.spec.mjs": "55b7efa6fd234fc419a8d9bf1d8f244c135ffa0c4aa9e9cc59c378e277f53a48",
@@ -538,8 +538,8 @@
     "public/fonts/LICENSE-Maplestory.txt": "67318a335a285c24d0dff83feb971a21ba1bc8252023d603776b66f8d02f06c5",
     "public/art/berry-watercolor.png": "4555f4ada8bc913b32bcfc1b5ec16d2b59264bbe87f087dffbd6296f64286e03",
     "tests/career-math.test.ts": "d6f9082b70bc53a5c90f58466ba621f3934ea3b636b02d254b4fcacb5cf00975",
-    "e2e/career-math.spec.mjs": "bc1e9f2038c37d9799e8608f88b5fd3fb75eda9cc5745fb7d5a8b28c9bba1980",
-    "e2e/career-math-helpers.mjs": "038d2b9e440992d9738a06f3a667a6a02714acfd59e84b041c457fbdf355b45d",
+    "e2e/career-math.spec.mjs": "1609adbf03248422c16129b31d1931cb2bd049d46ffc5522b61688d0e3be3c1f",
+    "e2e/career-math-helpers.mjs": "a650c85df9495b216848af60a53ab9e0d56bdd513e73c585bc7a3ffaaaa11d52",
     "realtime/trade.mjs": "fef07fe652c8162e8a69bdffb8b9cd7132cc159f04340d7e450a4a8c3c6a85a1",
     "src/trade.ts": "ca97f6fe629a0b68cc94c20fe28898b5cf8ab0db04142437ecbbef89418c8c8c",
     "src/identity-ui.css": "ad81b997c8ccd12eba81e565173f9293fddfac59d7a3dcb2abd3d214e5957308",
@@ -566,8 +566,8 @@
     "public/art/math-forest/ribbon.webp": "a178523ee896e8f03d8e55c0ff75c55ce8ac3097baff133222b177edb456eef2",
     "public/art/math-forest/vine-corner.webp": "f55bf93a09b38a30bbff7eddf40df98e0dcb6f23cd7404f4f35521fe7063b33a",
     "src/hunting-entry-view.ts": "3bc6765d2f70d3ef057ce3fc310a7dd87e082b1538bbd91e5f87f071368792a7",
-    "src/storybook-paper.css": "f8b5886501f792e498830ff3eecbf72aac8885102923f3a6e1d1a1ac24c8de38",
-    "src/plaza-guide-view.ts": "3a199502ba4f59de969f11f9247386a43eda2b2d786f7f350c3b3db27c6e8a9c",
+    "src/storybook-paper.css": "c985c282653435f68a36e64049ca031b9e44ace08da5b1d067ef679a58b48ffe",
+    "src/plaza-guide-view.ts": "7765802419bc8ec523c0b21f257cc9382eb4e0bcebd96ae270832d3aefdc89e4",
     "public/art/hunting-grounds/card.webp": "13b80141431a72f9a1d4d7620e1866bc5e7efe48b86094dc0cc32a1d5494414e",
     "public/art/hunting-grounds/hero.webp": "c199459fc85239992bc7fa5f9076e16bebc58d1408a7d80b07f725e7a5bc6083",
     "public/art/hunting-grounds/icon-berry.webp": "fc457e1b7cad92038724b88257cdcb532d61d5df46925893092c404b85fb43fc",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "d16536fa968d8ccb00861b169080d06741fa60219cb076c2cf46b5f6623f8277"
+  "generation": "7b952fb975eeed1700d891b2aa375096ed1229f1072f70b2cc11b8e11600c33f"
 }
