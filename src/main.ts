@@ -17,6 +17,7 @@ import './design-tokens.css';
 import {uiIcon, uiLabel, decorateUiIcons} from './ui-icons';
 import {dawnItem,dawnShopBanner,dawnShopOrder,DAWN_START} from './dawn-collection';
 import './dawn-collection.css';
+import './home-address.css';
 import {itemIcon} from './item-icons';
 import {itemSlotAttributes,itemSlotArt,itemCardMeta,itemComparison} from './item-presentation';
 import './item-icons.css';
@@ -48,6 +49,7 @@ import {operatorAccess} from './operator-access';
 import {grantMathQuestionXp} from './rules';
 import {renderCharacterStats} from './character-stats';
 import {mountDisplayControls,storageLocation} from './display-controls';
+import {addressStartHtml,currentAddress,moveBypassed,moveScreenHtml,setMoveBypass,type AddressInfo} from './home-address';
 import {activeTitle as selectedNameplate,renderTitle,selectTitle,titleBonus,initSeenTitles,unseenUnlockedTitles} from './titles';
 let titleSeenReady=false;
 import {titleBag} from './title-view';
@@ -819,6 +821,9 @@ function showStart() {
   const activeNotices = activeVillageNotices();
   const unreadNotice = !!unseenPosterNotice(readSeenNotices(localStorage), activeNotices);
   $('#start-screen').classList.toggle('still-forest', !!still);
+  // 1/1 이사 뒤 옛 주소는 게임 대신 이사 안내만 보여요. 이 주소의 저장은 읽기만 하고 지우거나 바꾸지 않아요.
+  const address = currentAddress();
+  if (address.moved && !moveBypassed()) { showMoveScreen(address); return; }
   $('#start-screen').innerHTML = `<div class="forest-landscape" aria-hidden="true">
     <svg width="0" height="0" focusable="false"><filter id="crayon-edge">
       <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" result="grain"/>
@@ -848,6 +853,7 @@ function showStart() {
       <div class="start-world-caption" id="start-weather" aria-live="polite"><span class="weather-line">${uiIcon('cloud')} 기상청 날씨를 확인하고 있어요…</span></div>
     </div>
     <div class="start-actions">
+      ${addressStartHtml(address)}
       ${saved ? `<section class="returning-adventure" aria-label="저장된 모험"><div class="returning-heading">${uiIcon('book')} 이 기기에 저장된 모험</div><div class="returning-stage-wrap"><div class="returning-character-stage"><div id="returning-avatar" role="img" aria-label="저장된 캐릭터의 현재 옷차림"><span class="start-preview-loading">내 캐릭터를 불러오는 중…</span></div></div><div class="returning-meta"><div class="returning-player"><strong>${escape(saved.nickname)}</strong><span>${saved.grade}학년 · Lv.${saved.level}</span></div><button class="primary wide" id="continue">이어서 놀기</button></div></div></section>` : ''}
       <p id="start-save-warning" class="start-save-warning" role="alert"></p>
       <details class="start-new-adventure" id="start-new-adventure" data-has-save="${!!saved}" ${saved && !choices ? '' : 'open'}><summary>${uiIcon('leaf')} 새로운 모험 만들기 <span>＋</span></summary>
@@ -898,9 +904,17 @@ function showStart() {
   $('#nickname-input').onfocus = () => { for (const delay of [350, 700]) setTimeout(() => $('#new-game').scrollIntoView({ block: 'center', behavior: 'smooth' }), delay); };
   if (saved) $('#continue').onclick = () => begin(structuredClone(saved!), false);
   $('#start-account').onclick=account.show;
+  const moveKeep=document.getElementById('start-move-keep');if(moveKeep)moveKeep.onclick=account.show;
   $('#start-legal').onclick = openCopyrightNotice; $('#start-feedback').onclick = openFeedback;
   if (saveStore.status === 'recovered') startScreenError('이전 저장이 손상되어 직전 정상 기록을 찾았어요. 이어하기로 복구할 수 있어요.',true);
   if (storageError) startScreenError('이전 저장을 읽지 못했어요. 저장 파일을 불러오거나 새 모험을 시작할 수 있어요.',true);
+}
+function showMoveScreen(address: AddressInfo) {
+  $('#start-screen').innerHTML = moveScreenHtml(address, saved ? { nickname: saved.nickname, grade: saved.grade, level: saved.level } : null, storageError);
+  $('#start-screen').scrollTop = 0;
+  const keep = document.getElementById('move-keep'); if (keep) keep.onclick = account.show;
+  const download = document.getElementById('move-export'); if (download) download.onclick = exportSave;
+  $('#move-stay').onclick = () => { setMoveBypass(); showStart(); };
 }
 async function begin(s: Save, fresh: boolean, imported = false) {
   if(fresh||imported)account.detach();

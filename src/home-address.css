@@ -1,0 +1,98 @@
+/* 주소 하나로 모으기: 시작 화면 '이 주소에 저장돼요' 한 줄, 옛 주소 띠, 1/1 뒤 이사 안내 화면 */
+#start-screen .start-address-line {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(255, 253, 243, 0.92);
+  border: 1.5px solid #e3cf9e;
+  color: #55613f;
+  font: 500 14px/1.45 var(--font-body, sans-serif);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#start-screen .start-address-line b { color: #2f6c47; font-weight: 800; }
+
+#start-screen .start-move-band {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #fff3d2;
+  border: 2px solid #d8a750;
+  box-shadow: 0 4px 0 rgba(154, 108, 44, 0.22);
+  color: #5d3e14;
+}
+#start-screen .start-move-band p { margin: 0; display: grid; gap: 4px; font: 500 14px/1.5 var(--font-body, sans-serif); }
+#start-screen .start-move-band p > b { font-size: 17px; color: #6b4310; }
+#start-screen .start-move-band p span b { color: #2f6c47; overflow-wrap: anywhere; }
+#start-screen .start-move-band-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#start-screen .start-move-band-actions > * { min-height: 46px !important; margin: 0 !important; font: 800 16px/1.2 var(--font-body, sans-serif) !important; }
+#start-screen .start-move-band-actions > button.primary { background: #2f6c47 !important; color: #fff !important; border: 0 !important; border-radius: var(--radius-button, 14px) !important; box-shadow: 0 3px 0 #1f4a31 !important; }
+#start-screen .start-move-home,
+#start-screen .move-card a.secondary,
+#start-screen .move-card a.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: var(--radius-button, 14px);
+  font-weight: 800;
+  min-height: 44px;
+}
+#start-screen .start-move-home,
+#start-screen .move-card a.secondary {
+  background: #fffdf3;
+  color: #2f6c47;
+  border: 1.5px solid #c9b27a;
+}
+#start-screen .move-card a.primary { background: var(--color-primary, #2f6c47); color: var(--color-on-primary, #fff); }
+
+/* 1/1 뒤 옛 주소: 이사 안내 화면 */
+#start-screen .move-card {
+  position: relative;
+  width: min(560px, 100%);
+  margin: auto;
+  display: grid;
+  gap: 14px;
+  padding: 28px 26px 22px;
+  border: 2.5px solid #be8d42;
+  border-radius: 30px;
+  background: linear-gradient(168deg, rgba(255, 254, 248, 0.98) 0%, rgba(252, 244, 223, 0.97) 100%);
+  box-shadow: inset 0 0 0 4px #fffdf3, inset 0 0 0 5.5px #e6c684, 0 6px 0 rgba(154, 108, 44, 0.34), 0 18px 40px rgba(60, 50, 20, 0.18);
+  color: #3f4a31;
+  text-align: center;
+}
+#start-screen .move-kicker { font: 700 14px/1.3 var(--font-body, sans-serif); color: #9a6c2c; letter-spacing: .04em; }
+#start-screen .move-card h1 { margin: 0; font: 800 28px/1.3 var(--font-display, var(--font-body, sans-serif)); color: #2f6c47; }
+#start-screen .move-address { margin: 0; display: grid; gap: 2px; font: 500 14px/1.4 var(--font-body, sans-serif); color: #6a6a50; }
+#start-screen .move-address b { font-size: 24px; color: #24503a; overflow-wrap: anywhere; }
+#start-screen .move-here { margin: 0; font: 500 15px/1.6 var(--font-body, sans-serif); }
+#start-screen .move-here b { overflow-wrap: anywhere; }
+#start-screen .move-record {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #fffdf3;
+  border: 1.5px dashed #c9b27a;
+}
+#start-screen .move-record-kicker { font: 600 13px/1.3 var(--font-body, sans-serif); color: #8a7045; }
+#start-screen .move-record strong { font-size: 22px; color: #2f4a30; }
+#start-screen .move-record small { color: #6a6a50; font-size: 13px; }
+#start-screen .move-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+#start-screen .move-steps li { display: flex; gap: 10px; align-items: center; font: 500 15px/1.5 var(--font-body, sans-serif); }
+#start-screen .move-steps li > b {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: #2f6c47; color: #fff; font-size: 14px;
+}
+#start-screen .move-actions { display: grid; gap: 8px; }
+#start-screen .move-actions > * { margin: 0; min-height: 50px; font-size: 17px; }
+#start-screen .move-help { margin: 0; font: 500 14px/1.5 var(--font-body, sans-serif); color: #6a6a50; }
+#start-screen .move-stay { justify-self: center; min-height: 36px; font-size: 13px; color: #8a7045; background: none; text-decoration: underline; }
+
+@media (max-width: 560px) {
+  #start-screen .move-card { padding: 22px 16px 18px; border-radius: 24px; gap: 12px; }
+  #start-screen .move-card h1 { font-size: 23px; }
+  #start-screen .move-address b { font-size: 20px; }
+  #start-screen .start-move-band-actions { grid-template-columns: 1fr; }
+}
