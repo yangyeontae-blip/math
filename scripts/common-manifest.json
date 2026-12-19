@@ -183,9 +183,9 @@
     "src/hall.css": "0ab566323258b867e12a63fccb02140ddfc45218818aaed01f795ed023b36c20",
     "src/hall-controller.ts": "19ea5e92d98335ca77e828fb48f9f258f4ae976369e751bc28bf51b23f61ec71",
     "tests/hall.test.mjs": "cebc0f46cff72405af061d63eacd8771f2d669cf9c07eff71f0812fb60fec8a7",
-    "tests/hall-anticheat.test.mjs": "124ebd92e08c93e60c6354c5462a83316244fafd3a4ceca26ae35a9ccbb58fbe",
+    "tests/hall-anticheat.test.mjs": "b255b479a414b4b27917caf70ce899c66abc2c2bc2279c33195896e71ee77554",
     "e2e/hall.spec.mjs": "55b7efa6fd234fc419a8d9bf1d8f244c135ffa0c4aa9e9cc59c378e277f53a48",
-    "realtime/hall.mjs": "d273a3a68284bfcf2296dbed250a74f3f1ae0b2ef7f5eebbb2657d3c2ecac63c",
+    "realtime/hall.mjs": "ae22931b9df591955d1b525f685a31249f16a18880c25b6bd300eb643ff4e007",
     "realtime/party.mjs": "63fa5069fd4a56dc3a80ba0fea3b5359e7e85f8789f3a8ba40a3d4ae7d3d3469",
     "realtime/party.test.mjs": "bd8db87b885c4598bb7cdcf3d17996e829ada3f9db582d5397c045c74ee35caf",
     "tests/mail-feedback.test.ts": "beba37eb1192dbee56f56362aa14d87b1f2eb5b065b87d35c8249504bdb0e179",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "3aae6ada385501c8f01c38db1ee7ee3914779a33aba1c7e44ea10d2d87d8669b"
+  "generation": "d16536fa968d8ccb00861b169080d06741fa60219cb076c2cf46b5f6623f8277"
 }
