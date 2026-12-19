@@ -36,6 +36,7 @@ import {forestStageHtml} from './forest-stage-view';
 import {WORKSHOP_ONLY_POTIONS,SHOP_LIMITED_POTIONS,SHOP_BOOST_DAILY_LIMIT,shopBoostRemaining,ingredientDropText} from './potion-workshop';
 import {mountCommunity} from './community';
 import {mountAdventureAccount} from './account-view';
+import {openClassAccounts} from './class-accounts-view';
 import {mountHall} from './hall-controller';
 import { sealExport, openSealedFile, sealReport } from './save-seal';
 const SEAL_WARNING = '이 기기의 모험 기록이 게임 밖에서 크게 바뀐 흔적이 있어요. 명예의 전당 기록은 선생님이 확인할 수 있어요.';
@@ -2329,7 +2330,7 @@ function openSettings() {
   };
   $('#account-open').onclick=account.show;
   $('#export').onclick = exportSave; $('#help').onclick = openGuide; $('#copyright-notice').onclick = openCopyrightNotice;
-  if(plaza.operatorActive()){const logout=document.createElement('button');logout.className='secondary wide';logout.textContent='운영자 로그아웃';logout.onclick=async()=>{try{await plaza.logout();refresh();persist();openSettings();toast('운영자 인증을 해제했어요.');}catch{toast('서버에 연결하지 못했어요. 다시 시도해 주세요.');}};$('#modal-content').append(logout);}
+  if(plaza.operatorActive()){const logout=document.createElement('button');logout.className='secondary wide';logout.textContent='운영자 로그아웃';logout.onclick=async()=>{try{await plaza.logout();refresh();persist();openSettings();toast('운영자 인증을 해제했어요.');}catch{toast('서버에 연결하지 못했어요. 다시 시도해 주세요.');}};$('#modal-content').append(logout);const classIds=document.createElement('button');classIds.id='class-accounts-open';classIds.className='secondary wide';classIds.textContent='반 아이디 한꺼번에 만들기';classIds.onclick=()=>openClassAccounts({open:openModal,close:closeModal,toast});$('#modal-content').append(classIds);}
   const unlock = async () => { const input=$<HTMLInputElement>('#teacher-code'),code=input.value.trim();input.value='';try { const msg=applyTeacherCode(state!,code);audio.play('level');syncAvatar();refresh();persist();openSettings();toast(msg); }catch{const button=$<HTMLButtonElement>('#teacher-unlock');button.disabled=true;try{await plaza.authenticate(code);refresh();persist();openSettings();toast('운영자 인증이 완료되었어요. 현재 브라우저에서 7일간 유지돼요.');}catch(e){$('#teacher-error').textContent=(e as Error).message;}finally{button.disabled=false;}} }; $('#teacher-unlock').onclick = unlock; $<HTMLInputElement>('#teacher-code').onkeydown = e => { if (e.key === 'Enter') unlock(); };
   $('#return-title').onclick = () => { persist(); closeModal(); state = null; audio.music = false; showStart(); };
 }
