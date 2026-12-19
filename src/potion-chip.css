@@ -1,0 +1,18 @@
+/* 물약 칩: 버닝타임 칩과 같은 칩 줄(#chip-stack) 안에 놓아 겹치지 않아요. 모양은 같고 색만 초록 계열. */
+.potion-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:0;height:auto;margin:0;padding:6px 14px 6px 12px;border-radius:999px;border:1.5px solid #8cc49a;background:linear-gradient(180deg,#f2fbf3,#dcf2e0);color:#255b36;font-family:'Berry Ribbon','Malgun Gothic',sans-serif;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 3px 10px #25472d26;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.potion-chip[hidden]{display:none}
+.potion-chip .potion-more{display:none;padding:0 6px;border-radius:999px;background:#3f8f5a;color:#fff;font-size:.8em;line-height:1.5}
+.potion-chip .potion-part+.potion-part{padding-left:8px;border-left:1.5px solid #8cc49a}
+@media(max-width:900px){.potion-chip{font-size:14px}}
+@media(max-width:600px){
+  /* 폰: 이름표 아래로 내리고, 칩 하나로 합쳐요. 두 가지가 켜져 있으면 눌러서 두 줄로 펼쳐요 */
+  html body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 92px)}
+  .potion-chip{font-size:13px;padding:5px 10px}
+  .potion-chip .potion-part.extra{display:none}
+  .potion-chip .potion-more{display:inline-block}
+  .potion-chip.open{border-radius:16px;flex-direction:column;align-items:flex-start;gap:3px}
+  .potion-chip.open .potion-part+.potion-part{padding-left:0;border-left:0}
+  .potion-chip.open .potion-part.extra{display:inline}
+  .potion-chip.open .potion-more{display:none}
+}
+@media(max-height:500px){html body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 4px)}}

@@ -1,10 +1,12 @@
 /* 버닝타임 칩과 ×2 표시: 베리숲 팔레트(따뜻한 갈색·열매 주황·크림) */
-.burning-chip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:60;display:inline-flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:5px 12px 5px 9px;border-radius:999px;border:1.5px solid #e2b25a;background:linear-gradient(180deg,#fff7df,#ffe9b4);color:#7a4a17;font-family:var(--font-control,inherit);font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 3px 10px #7a4f2230;pointer-events:none}
+.chip-stack{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);pointer-events:none}
+.chip-stack:not(:has(>:not([hidden]))){display:none}
+.burning-chip{display:inline-flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:5px 12px 5px 9px;border-radius:999px;border:1.5px solid #e2b25a;background:linear-gradient(180deg,#fff7df,#ffe9b4);color:#7a4a17;font-family:var(--font-control,inherit);font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 3px 10px #7a4f2230;pointer-events:none}
 .burning-chip[hidden]{display:none}
 .burning-chip .burning-flame,.burning-rule .burning-flame{color:#e8711d;flex:none;vertical-align:-3px}
 .burning-x2{display:inline-block;margin-left:3px;padding:0 6px;border-radius:999px;background:#e8711d;color:#fff;font-size:.8em;font-weight:800;line-height:1.5;letter-spacing:.02em;vertical-align:1px}
 .burning-rule{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;line-height:1.5;color:#8a5a1f;font-family:var(--font-body,inherit)}
 @media(max-width:420px){.burning-chip{font-size:12px;padding:4px 10px 4px 8px}}
 /* 게임 중에는 위쪽 단추 줄 바로 아래에 둬서 HUD 단추와 겹치지 않게 해요 */
-body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 66px)}
-@media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}
+body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 66px)}
+@media(max-height:500px){body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 4px)}}

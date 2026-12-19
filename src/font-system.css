@@ -47,8 +47,8 @@ h1,h2,.modal-heading h2,.start-wordmark,.brand-mini,.sb-hero h2{font-weight:400!
 /* 12/18 선생님: 칭호의 네모난 테두리 싫음, 버닝타임 칩이 간판과 겹침 */
 .chosen-title.chosen-title.chosen-title.chosen-title,.title-preview .chosen-title{outline:0!important;outline-offset:0!important}
 .operator-mark,.plaza-nameplate .operator-mark{border-radius:999px!important}
-body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 90px)}
-@media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}
+body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 90px)}
+@media(max-height:500px){body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 4px)}}
 
 /* 12/18 선생님이 고른 간판(C 베리 리본) — 시작 화면 제목 */
 #start-screen .welcome-card h1.start-sign{margin:0 0 6px;padding:0;font-size:0;line-height:0;background:none;border:0;box-shadow:none}
@@ -73,9 +73,9 @@ body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px)
 /* 12/18 선생님: 상단 간판 글씨가 작고 버닝타임 칩과 겹침 → 간판을 키우고 칩은 간판 아래로 */
 #game #hud .brand-mini{transform:none!important;font-size:22px!important;line-height:1.2!important;padding:9px 24px!important}
 #game #hud .brand-mini span{font-size:.78em!important;margin-left:.25em}
-body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 100px);font-size:15px;padding:6px 14px 6px 10px}
-@media(max-width:900px){#game #hud .brand-mini{font-size:18px!important;padding:7px 18px!important}body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 84px);font-size:14px}}
-@media(max-height:500px){body:has(#hud:not([hidden])) .burning-chip{top:calc(env(safe-area-inset-top,0px) + 4px)}}
+body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 100px)}body:has(#hud:not([hidden])) .burning-chip{font-size:15px;padding:6px 14px 6px 10px}
+@media(max-width:900px){#game #hud .brand-mini{font-size:18px!important;padding:7px 18px!important}body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 84px)}body:has(#hud:not([hidden])) .burning-chip{font-size:14px}}
+@media(max-height:500px){body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 4px)}}
 
 /* 12/18 선생님: 명예의 전당·운영자 소식 글자가 작음 → 본문 최소 크기를 올림 */
 .hall-sheet,.hall-sheet p,.hall-sheet li,.hall-sheet td,.hall-sheet span,#modal.notice-modal .notice-list,#modal.notice-modal .notice-list p,#modal.notice-modal .notice-list li,#modal.notice-modal .notice-list span{font-size:max(1em,16px)}
