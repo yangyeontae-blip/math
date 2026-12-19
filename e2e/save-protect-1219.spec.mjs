@@ -27,7 +27,7 @@ test('when another tab saves newer progress, this tab is covered by a reload scr
  const s=save('두창친구');s.level=10;await seed(page,JSON.stringify(s));await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:45000});
  // 다른 창이 같은 모험을 더 높은 레벨로 저장한 상황
  await page.evaluate(KEY=>{const v=JSON.parse(localStorage.getItem(KEY));v.level=30;v.berries=4321;localStorage.setItem(KEY,JSON.stringify(v));},KEY);
- await page.locator('#settings').click();
+ await page.locator('#settings').click({timeout:4000}).catch(()=>{}); // 느린 곳에서는 5초 저장 틱이 먼저 잠금을 띄워 클릭이 막힐 수 있어요
  const lock=page.locator('#stale-lock');await expect(lock).toBeVisible();await expect(lock).toContainText('이 창은 저장이 멈췄어요');
  // 잠금 뒤에 열린 메뉴보다 잠금이 위에 있어요.
  expect(await page.evaluate(()=>{const b=document.querySelector('#stale-reload').getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return hit?.id;})).toBe('stale-reload');

@@ -78,6 +78,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;
 
 /** 시작 화면 '이 주소에 저장돼요' 한 줄 + 옛 주소용 띠. */
 export function addressStartHtml(info: AddressInfo): string {
+  if (info.kind === 'local' && info.label !== '이 기기 앱') return ''; // 개발 주소(127.0.0.1)에서는 안내 줄을 보이지 않아요
   const where = info.kind === 'local' && info.label === '이 기기 앱'
     ? '<p class="start-address-line" id="start-address-line">모험은 <b>이 기기 앱</b>에 저장돼요</p>'
     : `<p class="start-address-line" id="start-address-line">이 주소에 저장돼요: <b>${esc(info.label)}</b></p>`;

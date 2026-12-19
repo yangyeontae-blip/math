@@ -90,7 +90,7 @@
     "src/village-layout.ts": "f24f5d1eb97d0a772604dadc1afce21d34796d58447451090562efa962702303",
     "tests/hunting.test.ts": "0afdb9294338fd3ef80c254d22c6e271cd5d56a3cd1ccd5013a0a6131aa9fb0c",
     "tests/hunting-world.test.ts": "e3042142c4134835628f0018ecde0e4891ee1d62234199e6ec85af7edf9e0adc",
-    "e2e/hunting.spec.mjs": "605c07f9168a4e33dfa9979a787d7d54d66fb97432db613505bde80922aabcf4",
+    "e2e/hunting.spec.mjs": "a383438b48de1996a622fb21a1a64c6bb3b79e0900b36eeb98a7a6122cf33092",
     "src/item-rarity.ts": "3abece1a3de037e688632a91cd3f922c5c7fd0a41069ab9d8bcb4fc07bd12c2b",
     "src/item-rarity.css": "dc291327589daf1a47308758f97759edb826620ea39e0d2f59258af168450243",
     "src/legendary-pet.ts": "b97f00c4b27372e94ce525603c3c211a7687ec8e3461c69f27463a0d9c72b757",
@@ -166,7 +166,7 @@
     "src/display-controls.ts": "e9ad98305414809c60a8dc5d41de3380a367d6c7b77d30867bbc095b8655f8bb",
     "src/feedback-ui.css": "44efc3db48b0d28985967e4579375d0259fa5157e4466f1667694062e47f4868",
     "tests/feedback-upgrade.test.ts": "f88cfe0f74a405cb593e8c4ee82fe0bd5a0e4a0475f8a75d08d375628d8fb8c0",
-    "e2e/feedback-upgrade.spec.mjs": "5b041a574c50e26f68bd1cb92306c43d15565e2d627ea237f2b69ce55422e478",
+    "e2e/feedback-upgrade.spec.mjs": "89c029cc9cf18d4bd0d9675b7cf32e70cbd3f18a130b4cdece43d2bce3124254",
     "src/character-stats.ts": "7a6725eae36a31761b0efb6f3e8e4ff550f8a8f97ba0e16004ce58b6f6fe9463",
     "src/operator-access.ts": "06bc1b039dc487cbb92e4205e78518d01a7441619dbc5c2629ce139438e3038d",
     "src/operator-checkpoint.ts": "fc6c0ff1b6b2f744716241093a13af89f640b7006852b9350b2f0162bb0712c4",
@@ -190,7 +190,7 @@
     "realtime/party.test.mjs": "bd8db87b885c4598bb7cdcf3d17996e829ada3f9db582d5397c045c74ee35caf",
     "tests/mail-feedback.test.ts": "beba37eb1192dbee56f56362aa14d87b1f2eb5b065b87d35c8249504bdb0e179",
     "tests/career-expansion.test.ts": "d27a3dbf461ff1a68e9be5d2e529452b84ae6dd1ce67c624a2249014dd1fb52b",
-    "e2e/mail-feedback.spec.mjs": "a2ea2a422ef9334877a0a478cebb926e27298cebc7934dc79701128b2a9ae2bb",
+    "e2e/mail-feedback.spec.mjs": "e90a95cda1391f4920467711e1c5bd4034513e28fd52411a18c95d375770a5f9",
     "server/community.js": "84df060c163890742818c17232e5088e16452d92eabedeaec997fdcd0feca63f",
     "server/community-migration.sql": "a3837add61612288f1c31cd02a4f84091911c7a39f7a8bcf19770d4d3b8e9823",
     "src/community.ts": "9a133ddd7886537c938777d1d5fcde32b05e728709dfa9077828d4fe9db042f7",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "6c1bfd497ebee6e6154ffeecd988d156dabb0beeebb67e8f1a0e5ca52a6ff475"
+  "generation": "f3d9f6f83ea9f5bce8757a3322b8e8c4ac670b5300cb52874af670f96afb08e2"
 }

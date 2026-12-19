@@ -96,3 +96,8 @@
   #start-screen .move-address b { font-size: 20px; }
   #start-screen .start-move-band-actions { grid-template-columns: 1fr; }
 }
+
+/* 폰: 시작 화면이 길어지지 않게 안내 줄을 작게 */
+@media (max-width: 600px) {
+  #start-screen .start-address-line { padding: 4px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.35; }
+}

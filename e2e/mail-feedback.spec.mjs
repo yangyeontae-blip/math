@@ -62,8 +62,8 @@ test('mail feedback: fourth advancement requires its math mission and skill trai
  await expect(page.locator('[data-career-action="start-trial"]')).toHaveAttribute('data-rank','4');await expect(page.locator('[data-career-action="choose-job"][data-job="alchemist"]')).toBeDisabled();
  await page.locator('[data-career-action="start-trial"]').click();await completeMathTrial(page);
  await page.locator('[data-career-action="advance-job"]').click();await expect(page.locator('.career-heading h2')).toContainText('여명의 성기사');
- await page.locator('[data-career-action="upgrade-skill"][data-skill="dawnCrown"]').click();
- expect(await page.evaluate(()=>window.__berry.getState().berries)).toBe(4000);expect(await page.evaluate(()=>window.__berry.getState().career.upgrades.dawnCrown)).toBe(1);
+ const berriesBeforeUpgrade=await page.evaluate(()=>window.__berry.getState().berries);await page.locator('[data-career-action="upgrade-skill"][data-skill="dawnCrown"]').click();
+ expect(berriesBeforeUpgrade-await page.evaluate(()=>window.__berry.getState().berries)).toBe(1000);expect(await page.evaluate(()=>window.__berry.getState().career.upgrades.dawnCrown)).toBe(1);
  await page.screenshot({path:info.outputPath('fourth-career.png')});
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible();
  expect(await page.evaluate(()=>window.__berry.getState().career.ranks.knight)).toBe(4);expect(await page.evaluate(()=>window.__berry.getState().career.upgrades.dawnCrown)).toBe(1);
