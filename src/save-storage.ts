@@ -2,7 +2,10 @@
 import { checkSeal, writeSeal, type SealState } from './save-seal';
 type SealProgress = { level: number; berries: number; profileId: string };
 export type SaveStatus = 'saved' | 'error' | 'recovered' | 'stale';
-type Store = Pick<Storage, 'getItem' | 'setItem'>;
+type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
+/** 읽지 못한 저장 원본을 따로 지켜 두는 개수(2026-12-19). 넘치면 가장 오래된 사본 자리만 비워요. */
+export const UNREADABLE_LIMIT = 3;
+export type UnreadableCopy = { key: string; at: number; size: number };
 export class SafeSaveStore<T> {
   status: SaveStatus = 'saved';
   private lastRaw: string | null = null;
@@ -21,8 +24,35 @@ export class SafeSaveStore<T> {
   checkpoint(): T | null { try { return this.parse(this.storage().getItem(`${this.key}-checkpoint`)); } catch { return null; } }
   load(): T | null {
     this.loaded = true;
-    try { const raw = this.storage().getItem(this.key); const value = this.parse(raw); if(value){this.lastRaw=raw;this.status='saved';this.sealLoaded(raw!,value);return value;} const backup=this.checkpoint();this.lastRaw=null;this.status=backup?'recovered':this.storage().getItem(this.key+'-checkpoint')?'error':'saved';return backup; }
-    catch { const backup = this.checkpoint(); this.status = backup ? 'recovered' : 'error'; return backup; }
+    let raw: string | null = null;
+    try { raw = this.storage().getItem(this.key); const value = this.parse(raw); if(value){this.lastRaw=raw;this.status='saved';this.sealLoaded(raw!,value);return value;} const backup=this.checkpoint();this.lastRaw=null;this.status=backup?'recovered':this.storage().getItem(this.key+'-checkpoint')?'error':'saved';return backup; }
+    catch {
+      // 2026-12-19: 읽지 못한 원본은 새 모험·직전 사본 이어하기가 덮기 전에 따로 지켜 둬요(저장 키·형식은 그대로).
+      if (raw) this.preserveUnreadable(raw);
+      const backup = this.checkpoint(); this.status = backup ? 'recovered' : 'error'; return backup;
+    }
+  }
+  /** 이번에 읽지 못해 따로 지켜 둔 원본이 있는지(시작 화면 안내·새 모험 재확인용). */
+  preservedUnreadable: UnreadableCopy | null = null;
+  private unreadableList(): UnreadableCopy[] {
+    try { const list = JSON.parse(this.storage().getItem(`${this.key}-unreadable`) ?? '[]'); return Array.isArray(list) ? list.filter(v => v && typeof v.key === 'string' && Number.isFinite(v.at)) : []; } catch { return []; }
+  }
+  /** 따로 지켜 둔 읽지 못한 원본 목록(오래된 것부터). */
+  unreadableCopies(): UnreadableCopy[] { return this.unreadableList(); }
+  unreadableRaw(copy: UnreadableCopy): string | null { try { return this.storage().getItem(copy.key); } catch { return null; } }
+  private preserveUnreadable(raw: string, now = Date.now()) {
+    try {
+      const store = this.storage(), list = this.unreadableList();
+      const same = list.find(c => store.getItem(c.key) === raw);
+      if (same) { this.preservedUnreadable = same; return; }
+      let at = now; while (list.some(c => c.at === at)) at++;
+      const copy: UnreadableCopy = { key: `${this.key}-unreadable-${at}`, at, size: raw.length };
+      store.setItem(copy.key, raw);
+      list.push(copy);
+      while (list.length > UNREADABLE_LIMIT) { const oldest = list.shift()!; try { store.removeItem?.(oldest.key); } catch { /* 목록에서만 빼요. */ } }
+      store.setItem(`${this.key}-unreadable`, JSON.stringify(list));
+      this.preservedUnreadable = copy;
+    } catch { this.preservedUnreadable = null; }
   }
   write(value: T, now = Date.now(), options?: { force?: boolean }): boolean {
     try {
