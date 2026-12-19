@@ -681,6 +681,10 @@ export function potionEffects(s: Save, now = Date.now(), unit?: CurriculumUnitId
     xpSeconds: Math.max(0, Math.ceil((s.potions.xpUntil - now) / 1000)),
   } as const;
 }
+/** 전직 수련 문제로 세는 조건. 숲·시합장이 같은 판정(보상 자격과 같아요: 힌트를 쓰거나 너무 쉬운 연습은 세지 않아요)을 써요. */
+export function careerTrialCounts(s: Save, question: Question, usedHint: boolean, practiceTier?: PracticeTier): boolean {
+  return battleRewardReason(s, question, usedHint, practiceTier) === null;
+}
 /** 학년보다 쉬운 반복 계산과 힌트로 정답을 확인한 시합은 연습으로만 인정해요. */
 export function battleRewardReason(s: Save, question: Question, usedHint: boolean, practiceTier?: PracticeTier): 'hint' | 'easy' | null {
   if (usedHint) return 'hint';

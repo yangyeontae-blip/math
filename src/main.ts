@@ -111,7 +111,7 @@ import { mathTextHtml } from './math-format';
 import { VILLAGE_THEMES, villageThemeId } from './villages';
 import { dailyMissions, DAILY_STAMPS, DAILY_ALL_CLEAR_BONUS, claimDaily, dailyReady, dailyStampsShown, ensureDaily } from './daily';
 import type { World, AvatarPreview, GuideKind } from './world';
-import { formatScaled, operationsForGrade, battleMode, type CurriculumMistake, newSave, validateSave, CHARACTERS, MONSTERS, OUTFITS, PETS, POTIONS, RIDES, WEAPONS, HAIRSTYLES, FACES, WEAPON_UPGRADES, OUTFIT_UPGRADES, ROOM_GRID_COLUMNS, ROOM_GRID_ROWS, HERO_BREAD_PET_ID, Encounter, grantReward, rewardFor, battleRewardReason, potionEffects, buy, upgrade, buyRide, dismount, buyPet, unequipPet, buyLook, NICKNAME_CHANGE_PRICE, quoteNicknameChange, changeNickname, buyPotion, usePotion, applyTeacherCode, collectBerry, finishHunt, fellTree, treeDamage, canEnter, monsterBattleRounds, recordWrongAnswer, recordCorrectAnswer, STAGE_STORIES, journeyFor, multiplicationUsesStory, startMultiplicationFinal, answerMultiplicationFinal, questionAnswerText, curriculumUnitComplete, canStartCurriculumMission, recordCurriculumAttempt, completeCurriculumMission, curriculumGraduationAvailable, claimCurriculumGraduation, addRoomFurniture, removeRoomFurniture, placeRoomFurniture, roomFurniturePosition, defaultRoomFurniturePosition, OPERATIONS, NEW_CURRICULUM_UNITS, OPERATION_INFO, PRACTICE_TIER_NAMES, type CurriculumUnitId, type NewCurriculumUnitId, type ForestKind, type Operation, type PracticeTier, type SchoolGrade, practiceQuestion, type Save } from './rules';
+import { formatScaled, operationsForGrade, battleMode, type CurriculumMistake, newSave, validateSave, CHARACTERS, MONSTERS, OUTFITS, PETS, POTIONS, RIDES, WEAPONS, HAIRSTYLES, FACES, WEAPON_UPGRADES, OUTFIT_UPGRADES, ROOM_GRID_COLUMNS, ROOM_GRID_ROWS, HERO_BREAD_PET_ID, Encounter, grantReward, rewardFor, battleRewardReason, careerTrialCounts, potionEffects, buy, upgrade, buyRide, dismount, buyPet, unequipPet, buyLook, NICKNAME_CHANGE_PRICE, quoteNicknameChange, changeNickname, buyPotion, usePotion, applyTeacherCode, collectBerry, finishHunt, fellTree, treeDamage, canEnter, monsterBattleRounds, recordWrongAnswer, recordCorrectAnswer, STAGE_STORIES, journeyFor, multiplicationUsesStory, startMultiplicationFinal, answerMultiplicationFinal, questionAnswerText, curriculumUnitComplete, canStartCurriculumMission, recordCurriculumAttempt, completeCurriculumMission, curriculumGraduationAvailable, claimCurriculumGraduation, addRoomFurniture, removeRoomFurniture, placeRoomFurniture, roomFurniturePosition, defaultRoomFurniturePosition, OPERATIONS, NEW_CURRICULUM_UNITS, OPERATION_INFO, PRACTICE_TIER_NAMES, type CurriculumUnitId, type NewCurriculumUnitId, type ForestKind, type Operation, type PracticeTier, type SchoolGrade, practiceQuestion, type Save } from './rules';
 import { gradeRegions, gradeMissions, generateGradeQuestion, type GradeRegion } from './grade-content';
 import { STAGES, stageMonsters, stageBerries, berryValue, clearBonus } from './stages';
 import { Sound } from './audio';
@@ -566,7 +566,7 @@ mountBurningBanner();
 saved = saveStore.load(); storageError = saveStore.status === 'error';
 function renderSaveStatus() {
   const el = document.querySelector<HTMLElement>('#save-status'); if (!el) return;
-  const label = saveStore.status === 'error' ? '⚠ 저장 실패 · 설정에서 파일 보관' : saveStore.status === 'stale' ? '⚠ 다른 창에서 변경 · 파일 보관' : saveStore.status === 'recovered' ? '↩ 정상 기록 복구됨' : '✓ 저장됨';
+  const label = saveStore.status === 'error' ? '⚠ 저장 실패 · 설정에서 파일 보관' : saveStore.status === 'stale' ? '⚠ 다른 창에서 변경 · 파일 보관' : saveStore.status === 'blocked' ? '⚠ 기록을 지키려고 저장 멈춤' : saveStore.status === 'recovered' ? '↩ 정상 기록 복구됨' : '✓ 저장됨';
   if (el.textContent !== label) el.textContent = label;
   el.dataset.state = saveStore.status;
 }
@@ -616,8 +616,26 @@ function persistState(force: boolean) {
   }
   if (saveStore.status === 'error' && !storageError) toast('자동 저장에 실패했어요. 설정에서 저장 파일을 내려받아 주세요.');
   if (saveStore.status === 'stale' && !staleSaveError) showStaleLock();
+  if (saveStore.status === 'blocked' && !document.getElementById('save-blocked')) showSaveBlocked();
   storageError = saveStore.status === 'error'; staleSaveError = saveStore.status === 'stale'; renderSaveStatus();
   if(!storageError && !staleSaveError)account.changed(operatorCheckpoint(state));
+}
+// 2026-12-19 코드 감사: 읽지 못한 예전 기록을 따로 지키지 못했다면 그 기록을 덮을 저장을 모두 멈추고,
+// 원본을 파일로 받을 수 있게 해요. 아이에게는 선생님께 알리도록 안내해요.
+function showSaveBlocked() {
+  if (document.getElementById('save-blocked')) return;
+  if (($('#modal') as HTMLDialogElement).open) closeModal();
+  world?.setActive(false);
+  const lock = document.createElement('dialog');
+  lock.id = 'save-blocked'; lock.className = 'stale-lock'; lock.setAttribute('aria-labelledby', 'save-blocked-title');
+  lock.innerHTML = `<div class="stale-lock-card"><h2 id="save-blocked-title">기록을 지키려고 저장을 멈췄어요</h2><p>이 기기에 있는 예전 모험 기록을 읽지 못했고, 따로 지켜 두지도 못했어요. 지금 저장하면 그 기록이 사라질 수 있어서 저장을 멈췄어요.</p><p>아래 버튼으로 기록을 파일로 받아서 선생님께 보여 주세요.</p><button class="primary wide" id="blocked-export">예전 기록 파일로 받기</button><button class="secondary wide" id="blocked-reload">이 창 새로고침</button></div>`;
+  lock.addEventListener('cancel', e => e.preventDefault());
+  document.body.append(lock); lock.showModal();
+  ($('#blocked-reload') as HTMLButtonElement).onclick = () => location.reload();
+  ($('#blocked-export') as HTMLButtonElement).onclick = () => {
+    const raw = saveStore.currentRaw(); if (!raw) { toast('받을 기록을 찾지 못했어요.'); return; }
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = '베리숲-지켜둔기록.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toast('예전 기록을 파일로 받았어요. 선생님께 보여 주세요.');
+  };
 }
 // 2026-12-19: 다른 창이 더 새 기록을 저장하면 이 창은 저장을 멈춰요. 그 뒤에 놀던 것이 사라지지 않게
 // 토스트 대신 화면을 덮어 놀이를 멈추고, 새로고침으로 가장 최신 기록에서 이어 가게 해요.
@@ -909,6 +927,8 @@ function showStart() {
   document.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(button => button.onclick = () => { selectedGrade = Number(button.dataset.grade) as SchoolGrade; remember(); document.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(item => { const on = item === button; item.classList.toggle('selected', on); item.setAttribute('aria-checked', String(on)); }); });
   document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach(b => b.onclick = () => { selected = Number(b.dataset.character); remember(); document.querySelectorAll<HTMLButtonElement>('.character-choice[data-character]').forEach(x => { x.classList.toggle('selected', x === b); x.setAttribute('aria-pressed', String(x === b)); }); $('#character-desc').textContent=CHARACTERS[selected].desc;$('#start-character-name').textContent=CHARACTERS[selected].name; void showStartPreview(selected); });
   $('#new-game').onclick = () => {
+    if (saveStore.changedSinceLoad()) { showStaleLock(); return; }
+    if (saveStore.status === 'blocked') { showSaveBlocked(); return; }
     remember();
     const nickname = $('#nickname-input') as HTMLInputElement; let next: Save;
     try { next = newSave(nickname.value, selected, selectedGrade); } catch (e) { startScreenError((e as Error).message); nickname.focus(); return; }
@@ -936,6 +956,7 @@ function showMoveScreen(address: AddressInfo) {
   $('#move-stay').onclick = () => { setMoveBypass(); showStart(); };
 }
 async function begin(s: Save, fresh: boolean, imported = false) {
+  if (fresh && saveStore.changedSinceLoad()) { showStaleLock(); return; }
   if(fresh||imported)account.detach();
   const launch = document.querySelector<HTMLButtonElement>(fresh?'#new-game':'#continue')??document.querySelector<HTMLButtonElement>('#new-game, #continue');
   const launchLabel = launch?.textContent ?? '';
@@ -1891,7 +1912,7 @@ function submitAnswer() {
   const outcome = b.encounter.answer(submitted);
   if (outcome === 'ignored') return;
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
-  if(b.encounter.arena){if(!battleRewardReason(state,b.encounter.question,!!b.hintUsed,b.practice?.operation===b.encounter.question.operation?(b.adaptiveTier??b.practice?.tier):undefined))career.recordMathAnswer('arena');}else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
+  {const trialOk=careerTrialCounts(state,b.encounter.question,!!b.hintUsed,b.practice?.operation===b.encounter.question.operation?(b.adaptiveTier??b.practice?.tier):undefined);if(b.encounter.arena){if(trialOk)career.recordMathAnswer('arena');}else if(b.kind==='normal'&&journeyFor(state).stage>0&&trialOk)career.recordMathAnswer('forest');}
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
   if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);if(growth.xp)receipt(battleReceipt(b.encounter.question,submitted,Math.floor(burningNow())));toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
