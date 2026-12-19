@@ -24,7 +24,9 @@ export function mountBurningBanner() {
   if (chip) return;
   chip = document.createElement('div');
   chip.id = 'burning-chip'; chip.className = 'burning-chip'; chip.setAttribute('role', 'status'); chip.hidden = true;
-  document.body.appendChild(chip);
+  let stack = document.querySelector<HTMLElement>('#chip-stack');
+  if (!stack) { stack = document.createElement('div'); stack.id = 'chip-stack'; stack.className = 'chip-stack'; document.body.appendChild(stack); }
+  stack.prepend(chip);
   paint(); timer = window.setInterval(paint, 15_000);
   // 서버 시각을 한 번 받아 기기 시계 조작을 줄여요. 못 받으면 기기 시계를 그대로 써요.
   void fetchMarketQuote().then(q => { syncBurningClock(q.serverTime); paint(); }, () => {});

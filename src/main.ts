@@ -63,7 +63,9 @@ import {showFishMerchant} from './fish-merchant-view';
 import {scholarBonus} from './scholar-perks';
 import {showDonation,loadDonationTotal} from './donation-view';
 import {goalsReached} from './donation';
-import { type SkillId } from './academy';
+import { type SkillId, careerMathTrialView } from './academy';
+import { mountPotionChip } from './potion-chip';
+import './potion-chip.css';
 import { mountCareer } from './career-controller';
 import './world-four.css';
 import {WORLD_TWO_NAME,WORLD_THREE_NAME,WORLD_TWO_REGIONS,worldTwoEquipmentSource,worldTwoEquipment} from './world-two';
@@ -1855,7 +1857,7 @@ function submitAnswer() {
   const outcome = b.encounter.answer(submitted);
   if (outcome === 'ignored') return;
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
-  if(b.encounter.arena)career.recordMathAnswer('arena');else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
+  if(b.encounter.arena){if(!battleRewardReason(state,b.encounter.question,!!b.hintUsed,b.practice?.operation===b.encounter.question.operation?(b.adaptiveTier??b.practice?.tier):undefined))career.recordMathAnswer('arena');}else if(b.kind==='normal'&&journeyFor(state).stage>0)career.recordMathAnswer('forest');
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
   if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);if(growth.xp)receipt(battleReceipt(b.encounter.question,submitted,Math.floor(burningNow())));toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
@@ -1893,6 +1895,7 @@ function submitAnswer() {
   const clearReward = (b.result as ReturnType<typeof grantReward> & { clearReward?: number }).clearReward ?? 0, completionReward = (b.result as ReturnType<typeof grantReward> & { completionReward?: number }).completionReward ?? 0;
   const rewardReason = battleRewardReason(state, b.encounter.question, !!b.hintUsed, b.practice?.operation === b.encounter.question.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined);
   const practiceMessage = rewardReason === 'hint' ? '힌트를 보며 푼 시합이라 이번 베리·경험치·점수는 없어요. 통과 기록은 남아요.' : rewardReason === 'easy' ? '지금 학년보다 쉬운 계산은 보상 없는 연습이에요. 더 어려운 문제에 도전해 보세요.' : '';
+  const trialNote = rewardReason && b.encounter.arena && state.career.job && careerMathTrialView(state.career, state.level)?.started ? ' 전직 수련 문제로도 세지 않아요.' : '';
   if (b.kind === 'multiplicationGate') {
     $('#battle-result').innerHTML = `<div class="reward-banner multiplication-reward"><strong>🌻 곱셈의 숲 완전 정복!</strong><p>「곱셈숲 탐험가」 칭호를 얻었어요.</p><p>나의 방에 놓을 수 있는 <b>구구단 해바라기 화분</b>도 받았어요!</p><p>두 식이 서로 도와주는 곱셈과 나눗셈의 짝을 찾아냈어요.</p></div><button class="primary wide" id="next-battle">마을로 돌아가기 →</button>`;
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
@@ -1901,7 +1904,7 @@ function submitAnswer() {
     $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.kind === 'expGate' ? '🌟 별빛 원정 완수!' : '✦ 별빛 시합 성공!'}</strong><p>${b.kind === 'expGate' ? `🍓 완주 보상 +${b.result.berries}베리! 원정 ${state.expedition.completed}번을 완료했어요. ${b.newTitle && b.newTitle > 0 ? `새 칭호 「${EXPEDITION_TITLES[b.newTitle].name}」도 얻었어요!` : '다음 원정도 바로 떠날 수 있어요.'}` : `시합 ${state.expedition.active?.monsters.length ?? 2} / 2 · 출구까지 가 볼까요?`}</p><p>${b.kind === 'expGate' ? '원정을 끝까지 해냈어요! 다음 원정도 떠나 볼까요?' : '출구 문제까지 풀면 원정 완주 베리를 받아요.'}</p></div><button class="primary wide" id="next-battle">${b.kind === 'expGate' ? '다음 원정 고르기 →' : '숲으로 돌아가기'}</button>`;
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
   }
-  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry'):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp'):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${ingredientDropText(b.result.ingredients) ? `<p class="note">🌿 ${ingredientDropText(b.result.ingredients)} · 물약 공방에서 써요</p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
+  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry'):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp'):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${ingredientDropText(b.result.ingredients) ? `<p class="note">🌿 ${ingredientDropText(b.result.ingredients)} · 물약 공방에서 써요</p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}${trialNote}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
   $('#next-battle').onclick = nextBattle; $('#next-battle').focus();
 }
 function nextBattle() {
@@ -2375,6 +2378,7 @@ $('#inventory').onclick = () => openInventory();
 $('#codex-open').onclick = openNotebook;
 // 선생님 결정(2026-12-18): 저장 파일 불러오기는 막았어요(저장 파일을 고쳐서 불러오는 조작 방지). 내려받기는 그대로예요. 다른 기기로 옮길 때는 아이디 보관을 써요.
 $<HTMLInputElement>('#import-file').onchange = e => { (e.target as HTMLInputElement).value = ''; toast('저장 파일 불러오기는 막았어요. 다른 기기로 옮길 때는 「다른 기기에서 이어하기」의 아이디 보관을 써 주세요.'); };
+const potionChip = mountPotionChip();
 let saveTick = 0;
 setInterval(() => {
   refreshChristmas();
@@ -2384,8 +2388,7 @@ setInterval(() => {
     if (limit > 0 && sessionElapsed >= limit && !sessionExpired) { sessionExpired = true; if (!battle && !curriculumRun && !storyActivityOpen) showSessionSummary(); else toast('수업 시간이 다 되었어요. 지금 문제를 마치면 오늘 기록을 보여줄게요.'); }
   }
   if (state) { $('#weapon-effect').textContent = equipmentEffectText(state); $('#daily-open').classList.toggle('ready', dailyReady(state)); }
-  const potionStatus = document.querySelector<HTMLElement>('#potion-status');
-  if (state && potionStatus) { const effect = potionEffects(state); potionStatus.innerHTML = uiLabel(`지금 효과<br>${effect.berrySeconds ? `🍓 베리 ${effect.berryPotion}배 · ${buffTime(effect.berrySeconds)} 남음` : '🍓 베리 효과 없음'}<br>${effect.xpSeconds ? `🧪 경험치 ${effect.xpPotion}배 · ${buffTime(effect.xpSeconds)} 남음` : '🧪 경험치 효과 없음'}`); }
+  potionChip.update(state);
   if (!document.hidden && ++saveTick % 5 === 0) {
     persist();
     if (state && world?.active && !state.teacherMode && !plaza.operatorActive()) {
