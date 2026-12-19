@@ -86,7 +86,26 @@ test('reports may carry an optional save seal; the server stores edit marks for 
 
 test('judge limits are generous enough for the fastest honest pace measured from game rules',()=>{
  // 정답 하나 = 다음 레벨의 20% × (경험치 물약 최대 4배 × 버닝 2배) ≈ 1.6레벨. 30초에 6문제를 계속 맞히는 아이 ≈ 분당 19레벨.
- assert.ok(HALL_LIMITS.levelPerMinute>=19);
+ assert.ok(HALL_LIMITS.levelPerMinute>=48);
  const old={nickname:'a',level:500,berries:0,updatedAt:0,seenAt:0,levelBudget:0,berryBudget:0};
  const j=judgeHallReport(old,{level:550,berries:0},2.5*MIN);assert.equal(j.verdict,'accept');assert.equal(j.level,550);
+});
+
+test('물약 4배+버닝 2배로 30분 쉬지 않고 푼 정직한 아이는 격리되지 않고 늦어지지도 않는다',async()=>{
+ let now=1e12;const s=storage(),h=new HallOfFame(s,()=>now),r=kid({nickname:'빠른친구',level:1});
+ await h.report(r);
+ // 분당 약 48레벨(2.5분마다 120레벨)을 30분 동안 쉬지 않고 올린다.
+ let level=1;
+ for(let i=1;i<=12;i++){now+=2.5*MIN;level+=120;const res=await h.report({...r,level,berries:level*1000});assert.equal(res.held,undefined,'격리되면 안 돼요: '+i);assert.equal((await h.board('level',hallId(r.id))).mine.level,level,'보고한 값 그대로 보여야 해요: '+i);}
+ assert.equal(s.map.get('hall:quarantine:'+hallId(r.id)),undefined);
+ // 같은 보고를 5분 간격(분당 48레벨)으로 해도 마찬가지.
+ for(let i=1;i<=6;i++){now+=5*MIN;level+=240;assert.equal((await h.report({...r,level,berries:level*1000})).held,undefined);assert.equal((await h.board('level',hallId(r.id))).mine.level,level);}
+});
+
+test('9999레벨 같은 비정상 기록은 분당 60 몫에서도 여전히 격리된다',async()=>{
+ let now=1e12;const s=storage(),h=new HallOfFame(s,()=>now),r=kid({nickname:'장난꾸러기',level:80,berries:5000});
+ await h.report(r);now+=5*MIN;
+ const res=await h.report({...r,level:9999,berries:5000});assert.equal(res.held,true);
+ assert.equal(judgeHallReport({nickname:'a',level:80,berries:0,updatedAt:0,seenAt:0,levelBudget:300,berryBudget:0},{level:9999,berries:0},60*MIN).verdict,'quarantine');
+ assert.deepEqual((await h.board('level')).entries,[]);
 });
