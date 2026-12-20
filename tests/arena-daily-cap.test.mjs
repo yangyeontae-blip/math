@@ -93,3 +93,41 @@ test('꿈 저금통: 목표까지 한 번에 넣기는 남은 양과 지갑 중 
  saveIntoDreamGoal(u,tpl.targetBerries-5);u.berries=100;
  assert.equal(dreamGoalAllAmount(u),5);saveIntoDreamGoal(u,Math.max(10,dreamGoalAllAmount(u)));assert.equal(u.berries,95);
 });
+
+// 2026-12-20: 기기 날짜를 과거로 돌려도 100판 제한이 초기화되면 안 돼요(서버 시각 기준 또는 '앞으로만 가는 날짜').
+import {syncBurningClock,resetBurningClock,burningClockSynced,burningNow} from '../src/burning.ts';
+test('기기 날짜를 과거로 돌려도 시합장 100판 제한이 초기화되지 않아요',()=>{
+ forceBurningForTests(false);resetBurningClock();
+ const s=fresh();play(s,150);
+ const yesterday=T0-24*3_600_000;
+ assert.equal(arenaDailyCount(s,yesterday),150,'어제로 돌려도 오늘 센 판수가 그대로예요');
+ const full=rewardFor(fresh(),0,true,T0).berries;
+ assert.ok(rewardFor(s,0,true,yesterday).berries<=Math.floor(full*ARENA_DAILY_OVER_MULTIPLIER),'과거 날짜에서도 25% 이하');
+ grantReward(s,0,true,yesterday,true);
+ assert.equal(arenaDailyCount(s,T0),151,'과거 날짜로 판을 해도 기록은 앞 날짜에 이어서 쌓여요');
+ assert.equal(s.career.daily.arenaDate,kstDateKey(T0),'날짜 기록은 뒤로 가지 않아요');
+});
+test('서버 시각 없이 기기 날짜가 돌아가면 보상은 1/4로 보수적이에요(100판 전에도)',()=>{
+ forceBurningForTests(false);resetBurningClock();
+ const s=fresh();play(s,3);
+ const full=rewardFor(fresh(),0,true,T0).berries,back=rewardFor(s,0,true,T0-24*3_600_000).berries;
+ assert.equal(back,Math.floor(full*ARENA_DAILY_OVER_MULTIPLIER));
+ assert.equal(rewardFor(s,0,true,T0+1000).berries,full,'정상 시계면 그대로 온전해요');
+});
+test('서버 시각을 받은 뒤에는 기기 날짜가 아닌 서버 날짜가 기준이에요',()=>{
+ forceBurningForTests(false);resetBurningClock();
+ assert.equal(burningClockSynced(),false);
+ const dev=Date.now();syncBurningClock(dev+3*3_600_000,dev);
+ assert.equal(burningClockSynced(),true);
+ resetBurningClock();assert.equal(burningClockSynced(),false);
+});
+test('서버 시각을 받은 상태에서 기기 날짜만 돌리면(서버 날짜 기준) 100판 제한이 이어져요',()=>{
+ forceBurningForTests(false);resetBurningClock();
+ const s=fresh();play(s,120);
+ const dev=T0-48*3_600_000;syncBurningClock(T0,dev); // 기기는 이틀 전, 서버는 T0
+ const now=burningNow(dev);
+ assert.equal(kstDateKey(now),kstDateKey(T0));
+ assert.equal(arenaDailyCount(s,now),120);
+ assert.ok(rewardFor(s,0,true,now).berries<=Math.floor(rewardFor(fresh(),0,true,now).berries*ARENA_DAILY_OVER_MULTIPLIER));
+ resetBurningClock();
+});
