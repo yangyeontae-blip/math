@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { registerEnvSurface } from './storybook-art';
 
 // Mean sRGB of the lower fifth of each panorama.
 const horizon = {
@@ -276,7 +277,13 @@ export function groundMaterial(kind: Ground, width = 8, depth = 8, color = 0xfff
   const key = [kind,width,depth,color].join('/');
   let m = materials.get(key);
   if (!m) {
-    m = new T.MeshStandardMaterial({color, roughness: kind === 'water' ? .48 : .95});
+    m = new T.MeshStandardMaterial({
+      color,
+      roughness: kind === 'water' ? .14 : .93,
+      metalness: kind === 'water' ? .06 : 0,
+      envMapIntensity: kind === 'water' ? 1.45 : 1,
+    });
+    if (kind === 'water') registerEnvSurface(m);
     if (!classic && typeof document !== 'undefined') {
       m.map = tile(kind,width,depth);
       if (kind === 'water' || kind === 'wood') m.color.lerp(new T.Color(0xffffff),.62);
@@ -296,6 +303,8 @@ export function paintFloor(mesh:T.Mesh, kind:Ground, width=1, depth=1) {
 }
 
 const strength = {value:1};
+const wcTime = {value:0};
+export function setWatercolorTime(t:number) { wcTime.value = t; }
 export function crayonStrength(mode:Look, low:boolean, quiet:boolean, touch:boolean) {
   if (low || mode==='classic') return 0;
   return (mode==='weak' ? .42 : 1) * (quiet ? .22 : 1) * (touch ? .65 : 1);
@@ -303,9 +312,9 @@ export function crayonStrength(mode:Look, low:boolean, quiet:boolean, touch:bool
 
 export function bindCrayonLight(scene:T.Scene,host:HTMLElement,sun:T.DirectionalLight) {
   if (classic) return;
-  const base=sun.color.clone(), day=new T.Color(0xf8e6b9).lerp(new T.Color(0xe99958),.18);
+  const base=sun.color.clone(), day=new T.Color(0xfff0cc).lerp(new T.Color(0xf4b26c),.16);
   const ambient=scene.children.find((light):light is T.HemisphereLight=>light instanceof T.HemisphereLight);
-  const sky=ambient?.color.clone(), blue=new T.Color(0x93c6dd);
+  const sky=ambient?.color.clone(), blue=new T.Color(0xb6def5), nightSky=new T.Color(0x7c97c9);
   const previous=scene.onBeforeRender;
   let last=NaN;
   scene.onBeforeRender=function(...args) {
@@ -316,9 +325,10 @@ export function bindCrayonLight(scene:T.Scene,host:HTMLElement,sun:T.Directional
     const amount=night ? -strength.value : strength.value;
     if (amount===last) return;
     last=amount;
-    sun.color.copy(base).lerp(day,night ? .16*strength.value : strength.value);
-    if (ambient && sky) ambient.color.copy(sky).lerp(blue,night ? .04*strength.value : .12*strength.value);
-    sun.position.y=30-16*strength.value;
+    sun.color.copy(base).lerp(day,night ? .14*strength.value : .65*strength.value);
+    if (ambient && sky) ambient.color.copy(sky).lerp(night ? nightSky : blue,night ? .38*strength.value : .18*strength.value);
+    sun.userData.sunY = 28 - 10 * strength.value;
+    sun.position.y = sun.userData.sunY;
     sun.updateMatrixWorld();
     host.style.setProperty('--wc-grade',night ? 'transparent' : '#f8e6b9');
   };
@@ -352,10 +362,12 @@ function pigment(m:T.Material, enabled:boolean) {
         wcAt += cameraPosition;`);
       shader.uniforms.wcStrength=strength;
       shader.uniforms.wcOutlinePixels=outlinePixels;
+      shader.uniforms.wcTime=wcTime;
       shader.fragmentShader = `
         varying vec3 wcAt;
         uniform float wcStrength;
         uniform float wcOutlinePixels;
+        uniform float wcTime;
         float wcHatch(vec2 p, float frequency) {
           float phase=p.x*frequency + .83*sin(p.y*5.1+p.x*3.2)+.36*sin(p.y*11.7);
           float grain=fract(52.982*fract(dot(floor(p*vec2(59.,18.)),vec2(.06711,.00584))));
@@ -367,18 +379,25 @@ function pigment(m:T.Material, enabled:boolean) {
         vec2 wcD = vec2(wcP.x-wcP.y,wcP.x+wcP.y)*.7071;
         float wash = .61*wcHatch(wcD,24.) + .39*wcHatch(wcD.yx,32.);
         ${water ? `
-        // Use the existing world-space strokes for narrow, stable reflected light.
-        float crest = smoothstep(.18,.58,wash) * max(0.,(normal * mat3(viewMatrix)).y);
-        outgoingLight = outgoingLight * vec3(.82,.96,1.) + vec3(.33,.44,.48)*crest*wcStrength;`
+        // Animated sunlight sparkles & soft sky Fresnel reflection on water surfaces.
+        float wWave1 = sin(wcAt.x*2.3 + wcTime*1.35 + sin(wcAt.z*1.7 - wcTime*.85));
+        float wWave2 = sin(wcAt.z*2.7 - wcTime*1.1 + cos(wcAt.x*1.9 + wcTime*.7));
+        float glint = smoothstep(.70, .97, (wWave1 * wWave2 + 1.) * .5);
+        float wFresnel = pow(1. - abs(dot(normal, isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition))), 2.1);
+        float crest = smoothstep(.20,.60,wash) * max(0.,(normal * mat3(viewMatrix)).y);
+        outgoingLight = mix(outgoingLight * vec3(.84,.98,1.04), vec3(.75,.93,1.0), wFresnel * .36 * wcStrength);
+        outgoingLight += (vec3(.28,.40,.46)*crest + vec3(.55,.62,.58)*glint) * wcStrength;`
         : floor ? `wash += .55*wcHatch(${across?'wcP.yx':'wcP'},28.);
         float topFace=abs((normal * mat3(viewMatrix)).y);
         outgoingLight=mix(vec3(.25,.125,.065)*(.85+.25*diffuseColor.r),outgoingLight,topFace);
         // Reuse the shadowed direct light, without a second shadow-map lookup.
         float shade = 1.-smoothstep(.015,.22,dot(reflectedLight.directDiffuse,vec3(.3,.6,.1)));
-        outgoingLight *= 1.-vec3(.17,.13,.07)*shade*topFace*wcStrength;
-        ${snow ? `outgoingLight=mix(outgoingLight,vec3(.92,.94,1.),wcStrength*topFace*clamp(.055+.26*wash,0.,.32));
+        outgoingLight *= 1.-vec3(.25,.16,.06)*shade*topFace*wcStrength;
+        float dapple = sin(wcAt.x*.18 + sin(wcAt.z*.13)) * cos(wcAt.z*.16 - wcAt.x*.11);
+        outgoingLight *= mix(vec3(.955,.99,1.02), vec3(1.05,1.03,.955), (.5+.5*dapple) * topFace * wcStrength);
+        ${snow ? `outgoingLight=mix(outgoingLight,vec3(.92,.94,1.),wcStrength*topFace*clamp(.055+.22*wash,0.,.3));
         outgoingLight += vec3(.3,.34,.42)*smoothstep(.73,.94,wash)*wcStrength*topFace*(1.-shade);`
-          : `outgoingLight *= 1.+wcStrength*.34*wash;`}`
+          : `outgoingLight *= 1.+wcStrength*.16*wash;`}`
         : `float rim=1.-abs(dot(normal,isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition)));
         // Derivative width is measured in framebuffer pixels. Scale by DPR so
         // phone and desktop contours both occupy 1.5 CSS pixels, without shells.
@@ -389,9 +408,11 @@ function pigment(m:T.Material, enabled:boolean) {
         float red=max(0.,diffuseColor.r-2.*max(diffuseColor.g,diffuseColor.b));
         outgoingLight=mix(outgoingLight,vec3(.413,.521,.098),wcStrength*min(.09,green*.45));
         outgoingLight=mix(outgoingLight,vec3(.578,.042,.054),wcStrength*min(.06,red*.18));
-        outgoingLight *= 1.+wcStrength*.21*wash;
-        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),min(1.,wcStrength*1.4)*.82*contour);`}
-        outgoingLight = max(vec3(0.),mix(vec3(dot(outgoingLight,vec3(.213,.715,.072))),outgoingLight,1.+.075*wcStrength));
+        outgoingLight *= 1.+wcStrength*.13*wash;
+        float sunRim = smoothstep(.40,.86,rim) * max(0.,(normal * mat3(viewMatrix)).y * .65 + .38);
+        outgoingLight += vec3(.24,.19,.10) * sunRim * wcStrength;
+        outgoingLight=mix(outgoingLight,vec3(.16,.064,.025),min(1.,wcStrength*1.2)*.58*contour);`}
+        outgoingLight = max(vec3(0.),mix(vec3(dot(outgoingLight,vec3(.213,.715,.072))),outgoingLight,1.+.12*wcStrength));
         #include <opaque_fragment>`);
     };
   }

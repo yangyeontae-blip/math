@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { PAL, softRamp } from '../equipment-style';
+import { PAL, softRamp, applyToonRim } from '../equipment-style';
 import { applyCharacterMotion, type CharacterEmote, type CharacterExpression } from '../character-motion';
 
 /**
@@ -31,7 +31,7 @@ const shared = <G extends T.BufferGeometry>(geometry: G) => { geometry.userData.
 const smoothHead = shared(new T.SphereGeometry(1, 32, 24));
 const warmInk = new T.MeshBasicMaterial({ color: PAL.warmInk, side: T.BackSide });
 const hairInk = new T.MeshBasicMaterial({ color: 0x3b261f, side: T.BackSide });
-const fill = new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp, side: T.DoubleSide });
+const fill = applyToonRim(new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp, side: T.DoubleSide }));
 const shade = new T.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 });
 const blush = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -3 });
 blush.name = 'avatar-soft-blush';
@@ -121,7 +121,7 @@ const clothColorMaterials = new Map<number, T.MeshToonMaterial>();
 function skinMaterial(color: number) {
   let m = skinMaterials.get(color);
   if (!m) {
-    m = new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('skin-soft', 2, 2) ?? undefined });
+    m = applyToonRim(new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('skin-soft', 2, 2) ?? undefined }));
     skinMaterials.set(color, m);
   }
   return m;
@@ -129,7 +129,7 @@ function skinMaterial(color: number) {
 function hairMaterial(color: number) {
   let m = hairMaterials.get(color);
   if (!m) {
-    m = new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('hair-strands', 2, 1) ?? undefined, side: T.DoubleSide });
+    m = applyToonRim(new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('hair-strands', 2, 1) ?? undefined, side: T.DoubleSide }), true);
     hairMaterials.set(color, m);
   }
   return m;
@@ -137,7 +137,7 @@ function hairMaterial(color: number) {
 function clothMaterial(color: number) {
   let m = clothColorMaterials.get(color);
   if (!m) {
-    m = new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('cloth-weave', 3, 3) ?? undefined, side: T.DoubleSide });
+    m = applyToonRim(new T.MeshToonMaterial({ color, gradientMap: softRamp, map: getCharTexture('cloth-weave', 3, 3) ?? undefined, side: T.DoubleSide }));
     clothColorMaterials.set(color, m);
   }
   return m;

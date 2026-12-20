@@ -1,9 +1,99 @@
-import { CanvasTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
+import { CanvasTexture, EquirectangularReflectionMapping, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PMREMGenerator, RepeatWrapping, SRGBColorSpace, type Texture, type WebGLRenderer } from 'three';
 
 export const STORYBOOK_LIGHTING = Object.freeze({
-  sky: 0xfff7df, ground: 0x829f76, hemisphereIntensity: 2.1,
-  sun: 0xffe2b3, sunIntensity: 2.4, exposure: 1.08,
+  sky: 0xdff2ff, ground: 0x6f9458, hemisphereIntensity: 1.32,
+  sun: 0xffe4ad, sunIntensity: 3.15, exposure: 1.04,
 });
+
+/**
+ * 작은 절차적 동화 하늘 환경맵(PMREM)을 1회만 구워 모든 PBR 재질에 은은한 하늘 반사·입체감을 더해요.
+ * 저사양에서는 scene.environment를 null로 두어 셰이더 비용을 0으로 유지해요.
+ */
+export function makeStorybookEnv(renderer: WebGLRenderer): { texture: Texture; dispose: () => void } | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128; canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const sky = ctx.createLinearGradient(0, 0, 0, 64);
+  sky.addColorStop(0.0, '#78beef');
+  sky.addColorStop(0.32, '#bfe5fb');
+  sky.addColorStop(0.50, '#fff3d6');
+  sky.addColorStop(0.58, '#c5d79b');
+  sky.addColorStop(1.0, '#6c915a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 128, 64);
+  // 따뜻한 햇살 방향에 부드러운 태양 글로우를 올려 금·유리·물결이 생동감 있게 반짝여요.
+  const sun = ctx.createRadialGradient(40, 19, 1, 40, 19, 20);
+  sun.addColorStop(0, 'rgba(255,250,224,.95)');
+  sun.addColorStop(0.4, 'rgba(255,232,178,.45)');
+  sun.addColorStop(1, 'rgba(255,232,178,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(16, 0, 48, 42);
+  // 반대편 하늘빛 보조 반사
+  const cool = ctx.createRadialGradient(102, 22, 1, 102, 22, 22);
+  cool.addColorStop(0, 'rgba(205,238,255,.55)');
+  cool.addColorStop(1, 'rgba(205,238,255,0)');
+  ctx.fillStyle = cool;
+  ctx.fillRect(76, 0, 52, 46);
+  const src = new CanvasTexture(canvas);
+  src.colorSpace = SRGBColorSpace;
+  src.mapping = EquirectangularReflectionMapping;
+  const pmrem = new PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const rt = pmrem.fromEquirectangular(src);
+  src.dispose();
+  pmrem.dispose();
+  return { texture: rt.texture, dispose: () => rt.dispose() };
+}
+
+const GOLD_HEX = new Set([0xefca80, 0xf2ce78, 0xffdd91, 0xf2c14e, 0xffe18a, 0xffd36f, 0xffd56c, 0xffd77d, 0xefd363, 0xe1bc67, 0xe2ba6c, 0xffd966, 0xe8b84a, 0xe0a832]);
+const BERRY_HEX = new Set([0xf77591, 0xdd496f, 0xe36685, 0xd54d73, 0xc63850, 0xe84a5f, 0xbfeef9]);
+const LAMP_HEX = new Set([0xffe08a, 0xffe9af, 0xffd180, 0xfff1b8]);
+const GLASS_HEX = new Set([0xc0dce0, 0xc3e4e7, 0xbadadd]);
+const METAL_HEX = new Set([0x697e7f, 0xc7d8d2, 0xc7d9da, 0xc8e0dd, 0x9aabac]);
+
+const envMaterials = new Set<MeshStandardMaterial>();
+let activeEnvMap: Texture | null = null;
+/**
+ * 환경맵(PMREM)은 화면 전체가 아니라 물·금속·유리·베리 같은 광택 재질에만 선택적으로 연결해요.
+ * 잔디·벽·나무(화면의 95%+)는 CubeUV 샘플링 비용과 뿌연 워시아웃이 0이 되어 선명하고 빨라요.
+ */
+export function setStorybookEnvMap(texture: Texture | null): void {
+  if (activeEnvMap === texture) return;
+  activeEnvMap = texture;
+  for (const m of envMaterials) {
+    if (m.envMap !== texture) {
+      m.envMap = texture;
+      m.needsUpdate = true;
+    }
+  }
+}
+export function registerEnvSurface(material: MeshStandardMaterial): MeshStandardMaterial {
+  envMaterials.add(material);
+  if (activeEnvMap) material.envMap = activeEnvMap;
+  return material;
+}
+
+/** 색상 팔레트별 PBR 물성(금속·유리·베리·등불)을 공유 재질 생성 시 한 번만 적용해요. */
+export function applyStorybookSurface(material: MeshStandardMaterial, color: number): MeshStandardMaterial {
+  if (GOLD_HEX.has(color)) {
+    material.roughness = .28; material.metalness = .42; material.envMapIntensity = 1.35;
+    registerEnvSurface(material);
+  } else if (METAL_HEX.has(color)) {
+    material.roughness = .34; material.metalness = .45; material.envMapIntensity = 1.25;
+    registerEnvSurface(material);
+  } else if (GLASS_HEX.has(color)) {
+    material.roughness = .16; material.metalness = .14; material.envMapIntensity = 1.45;
+    registerEnvSurface(material);
+  } else if (BERRY_HEX.has(color)) {
+    material.roughness = .26; material.metalness = .05; material.envMapIntensity = 1.2;
+    registerEnvSurface(material);
+  } else if (LAMP_HEX.has(color)) {
+    material.roughness = .3; material.emissive.setHex(color); material.emissiveIntensity = .38;
+  }
+  return material;
+}
 
 export type StorybookSurface = 'grass' | 'stone' | 'wood' | 'water';
 const textures = new Map<Exclude<StorybookSurface, 'water'>, CanvasTexture>();
@@ -46,9 +136,11 @@ export function storybookMaterial(kind: StorybookSurface, color: number): MeshSt
   const key = `${kind}:${color}`; const existing = materials.get(key); if (existing) return existing;
   const material = new MeshStandardMaterial({
     color, map: kind === 'water' ? null : surfaceTexture(kind),
-    roughness: kind === 'water' ? .3 : kind === 'wood' ? .88 : 1,
-    metalness: 0,
+    roughness: kind === 'water' ? .12 : kind === 'wood' ? .88 : .96,
+    metalness: kind === 'water' ? .06 : 0,
+    envMapIntensity: kind === 'water' ? 1.45 : 1,
   });
+  if (kind === 'water') registerEnvSurface(material);
   material.userData.sharedStorybookAsset = true;
   materials.set(key, material); return material;
 }
@@ -82,7 +174,7 @@ export function makeContactShadow(radius = .65): Mesh<PlaneGeometry, MeshBasicMa
 
 /** Call only when the whole renderer is destroyed, never when switching regions. */
 export function disposeStorybookArt(): void {
-  for (const material of materials.values()) material.dispose(); materials.clear();
+  for (const material of materials.values()) { envMaterials.delete(material); material.dispose(); } materials.clear();
   for (const texture of textures.values()) texture.dispose(); textures.clear();
   shadowMaterial?.dispose(); shadowGeometry?.dispose(); shadowTexture?.dispose();
   shadowMaterial = null; shadowGeometry = null; shadowTexture = null;

@@ -1,6 +1,7 @@
 import { graphics, renderPixelRatio } from './graphics';
 import { bindCharacterShoulders, applyCharacterMotion, characterAttack, EMOTE_DURATION, type CharacterEmote, type CharacterEmoteKind } from './character-motion';
-import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, type Ground } from './watercolor';
+import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, setWatercolorTime, type Ground } from './watercolor';
+import { setToonRimStrength } from './equipment-style';
 import {toonCompanion,createInventoryWeapon,addInventoryOutfit,styleEquipment,updateEquipmentEffects} from './equipment-models';
 import {ChampionStatue} from './champion-statue';
 import {CHAMPION_SPOT,type ChampionEntry} from './champion';
@@ -56,7 +57,7 @@ import type { PetReaction } from './pet-care';
 import { VILLAGE_PROJECTS, projectSpec } from './adventure';
 import { VILLAGE_THEMES, villageThemeId, type VillageTheme } from './villages';
 import type { AmbienceScene } from './ambience';
-import { STORYBOOK_LIGHTING, storybookMaterial, seasonalParticleAt } from './storybook-art';
+import { STORYBOOK_LIGHTING, storybookMaterial, seasonalParticleAt, applyStorybookSurface, makeStorybookEnv, setStorybookEnvMap } from './storybook-art';
 import { StorybookScene, leafMaterial } from './storybook-scene';
 import { winterLamp } from "./winter-scenery";
 import { ChristmasOverlay, SIGN_SPOT } from './christmas-overlay';
@@ -65,7 +66,7 @@ type Entity = { id: string; name: string; x: number; z: number; mesh: T.Group; l
 export type GuideKind = 'village' | 'roomExit' | 'academyExit' | 'astralQuestion' | 'astralNext' | 'astralExit' | 'world2Gate' | 'world2Beacon' | 'huntingGate' | 'huntingExit' | 'academyGate' | 'academyBook' | 'guide' | 'marketExit' | 'noticeBoard' | 'homesteadGate' | 'shopStreet' | 'homeEditor' | 'homeExit' | 'homeVisitor' | 'discovery' | 'forestWork' | 'trailSeed' | 'trailLamp' | 'berry' | 'monster' | 'shop' | 'journey' | 'next' | 'star' | 'expMonster' | 'roomExit' | 'storyClue' | 'storyPuzzle' | 'storyMailbox' | 'village' | 'villageProject0' | 'villageProject1' | 'villageProject2';
 export type TrainingOptions = { job?: JobId | null; mode: 'single' | 'multi' | 'attacking'; skills: readonly SkillId[]; trialRank?: 1 | 2 | 3 | 4 | 5; skill?: SkillId | null };
 export const PLAZA_COMBAT_GATES = { hunting: { x: -18, z: -3 }, market: { x: -18, z: 5.5 } } as const;
-const mat = (color: number, roughness = .86) => new T.MeshStandardMaterial({ color, roughness });
+const mat = (color: number, roughness = .86) => applyStorybookSurface(new T.MeshStandardMaterial({ color, roughness }), color);
 const materials = new Map<number, T.MeshStandardMaterial>();
 const sharedGeometries = new Set<T.BufferGeometry>();
 const CAMERA_OFFSET = new T.Vector3(18, 25, 24);
@@ -741,7 +742,7 @@ export class World {
   private weatherMesh: T.InstancedMesh | null = null;
   private weatherDrops: { x: number; y: number; z: number; speed: number; sway: number; phase: number }[] = [];
   private weatherDummy = new T.Object3D();
-  private sun: T.DirectionalLight; private labelLayer: HTMLDivElement; private selectedId: string | null = null;
+  private sun: T.DirectionalLight; private envArt: { texture: T.Texture; dispose: () => void } | null = null; private shadowHalf = 0; private labelLayer: HTMLDivElement; private selectedId: string | null = null;
   private plazaVisual: PlazaWorld;
   private championStatue: ChampionStatue | null = null;
   private championEntries: ChampionEntry[] = [];
@@ -810,13 +811,14 @@ export class World {
     applyWatercolorScene(this.scene, 0xd0eade, 58, 112);
     const touchDevice = matchMedia('(pointer: coarse)').matches;
     this.renderer = new T.WebGLRenderer({ antialias: this.tier >= 3, alpha: true, powerPreference: 'high-performance' }); // 12/16: 셰이더 오류 검사(getProgramInfoLog 등)는 컴파일을 동기로 기다리게 해 느린 그래픽(소프트웨어 렌더)에서 첫 화면이 수십 초 멈췄어요. 개발 판에서만 켜요.
-    this.renderer.debug.checkShaderErrors = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.08; container.append(this.renderer.domElement);
+    this.renderer.debug.checkShaderErrors = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = touchDevice ? T.PCFShadowMap : T.PCFSoftShadowMap; /* 태블릿·휴대폰은 가벼운 그림자 */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure; container.append(this.renderer.domElement);
+    this.envArt = makeStorybookEnv(this.renderer);
+    setStorybookEnvMap(!initialLow && this.tier >= 2 ? (this.envArt?.texture ?? null) : null);
     paperLayer(this.scene,container,initialLow);
     this.camera = new T.OrthographicCamera(-18, 18, 14, -14, .1, 140);
-    this.renderer.toneMappingExposure = STORYBOOK_LIGHTING.exposure;
-    this.scene.add(new T.HemisphereLight(STORYBOOK_LIGHTING.sky, STORYBOOK_LIGHTING.ground, STORYBOOK_LIGHTING.hemisphereIntensity)); this.sun = new T.DirectionalLight(STORYBOOK_LIGHTING.sun, STORYBOOK_LIGHTING.sunIntensity); this.sun.position.set(-15, 30, 15); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -34, right: 34, top: 32, bottom: -30, far: 85 }); this.sun.shadow.normalBias = .035; this.sun.shadow.bias = -.00015; this.scene.add(this.sun); this.rim.position.set(9, 8, -14); this.scene.add(this.rim);
+    this.scene.add(new T.HemisphereLight(STORYBOOK_LIGHTING.sky, STORYBOOK_LIGHTING.ground, STORYBOOK_LIGHTING.hemisphereIntensity)); this.sun = new T.DirectionalLight(STORYBOOK_LIGHTING.sun, STORYBOOK_LIGHTING.sunIntensity); this.sun.position.set(-15, 22, 15); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 2, far: 85 }); this.sun.shadow.radius = 2.4; this.sun.shadow.normalBias = .026; this.sun.shadow.bias = -.0002; this.scene.add(this.sun); this.scene.add(this.sun.target); this.rim.position.set(11, 10, -14); this.scene.add(this.rim);
     bindCrayonLight(this.scene,this.container,this.sun);
-    const fill = new T.DirectionalLight(0xd8f3ff, .7); fill.position.set(18, 12, -14); this.scene.add(fill);
+    const fill = new T.DirectionalLight(0xaedfff, .36); fill.position.set(18, 12, -14); this.scene.add(fill);
     this.labelLayer = document.createElement('div'); this.labelLayer.className = 'world-labels'; container.append(this.labelLayer);
     this.plazaVisual = new PlazaWorld(this.scene,this.labelLayer,p=>{
       const root=new T.Group(),avatar=makeCharacter(p.character,p.outfit,p.weapon,p.outfitLevel,p.weaponLevel,p.hairstyle,p.face);root.add(avatar);
@@ -1919,10 +1921,29 @@ export class World {
     if (shouldRun && !this.animationRunning) { this.animationRunning = true; this.clock.start(); this.renderer.setAnimationLoop(() => this.frame()); }
     else if (!shouldRun && this.animationRunning) { this.animationRunning = false; this.onFrameSeconds?.(0); this.renderer.setAnimationLoop(null); if (!document.hidden) this.renderOnce(); }
   }
-  private renderOnce() { if (!document.hidden) { this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
+  /** 그림자 카메라를 주인공 시야 중심으로 좁히고 텍셀 단위로 맞춰 걸을 때 그림자가 떨리지 않으면서 선명하게 보여요. */
+  private syncSunShadow() {
+    if (!this.sun.castShadow) return;
+    const half = this.tier === 4 ? 28 : this.tier === 3 ? 22 : 17;
+    const cam = this.sun.shadow.camera;
+    if (this.shadowHalf !== half) {
+      this.shadowHalf = half;
+      cam.left = -half; cam.right = half; cam.top = half; cam.bottom = -half;
+      cam.updateProjectionMatrix();
+    }
+    const mapSize = Math.max(256, this.sun.shadow.mapSize.x || 512);
+    const step = (half * 2) / mapSize;
+    const tx = Math.round(this.follow.x / step) * step;
+    const tz = Math.round(this.follow.z / step) * step;
+    const sy = Number(this.sun.userData.sunY ?? 22);
+    this.sun.target.position.set(tx, 0, tz);
+    this.sun.position.set(tx - 15, sy, tz + 15);
+    this.sun.target.updateMatrixWorld();
+  }
+  private renderOnce() { if (!document.hidden) { setWatercolorTime(this.lowQuality || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : this.time); this.syncSunShadow(); this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
   setBackground(value:Parameters<typeof setLook>[1]) { setLook(this.scene,value); }
-  private rim = new T.DirectionalLight(0xffdfaa, 0);
+  private rim = new T.DirectionalLight(0xffd98a, 0);
   private nextPaint = 0;
   quality(low: boolean, tier=this.tier) {
     this.tier = tier;
@@ -1934,9 +1955,11 @@ export class World {
       shadow.map = null;
       shadow.mapSize.set(size,size);
     }
-    this.rim.visible = tier >= 3;
-    this.rim.intensity = tier === 4 ? .68 : .36;
-    this.renderer.toneMappingExposure = tier >= 3 ? 1.04 : 1.08;
+    this.rim.visible = !low && tier >= 2;
+    this.rim.intensity = tier === 4 ? .85 : tier === 3 ? .62 : .38;
+    setStorybookEnvMap(!low && tier >= 2 ? (this.envArt?.texture ?? null) : null);
+    setToonRimStrength(low ? 0 : tier >= 3 ? 1 : .75);
+    this.renderer.toneMappingExposure = low ? 1.08 : tier >= 3 ? STORYBOOK_LIGHTING.exposure : 1.06;
     const christmasOn = !!this.christmas;
     if (christmasOn) this.setChristmas(false);
     this.lowQuality = low;
@@ -1948,6 +1971,7 @@ export class World {
     this.storybook.quality(low,tier);
     this.resize();
     this.renderer.shadowMap.enabled = this.sun.castShadow = !low;
+    this.syncSunShadow();
     this.homeVisitors.forEach((v,i)=>v.entity.mesh.visible=i<(low?2:3));
     if (christmasOn) this.setChristmas(true);
   }
@@ -2231,6 +2255,8 @@ export class World {
     const now = performance.now(), period = 1000 / graphics[this.tier].fps;
     if (now + .7 >= this.nextPaint) {
       this.nextPaint = (now - this.nextPaint > period ? now : this.nextPaint) + period;
+      setWatercolorTime(this.lowQuality || combatReduced ? 0 : this.time);
+      this.syncSunShadow();
       this.renderer.render(this.scene, this.camera);
     }
   }
@@ -2272,10 +2298,10 @@ export class AvatarPreview {
   private shadowDisc: T.Mesh;
   private emote: CharacterEmote | null = null; private emoteStartedAt = 0; private greetedModel: T.Group | null = null;
   private portraitMode=false;
-  private scene = new T.Scene(); private camera = new T.PerspectiveCamera(30, 1, .1, 20); private renderer: T.WebGLRenderer; private model = new T.Group(); private resizeObserver: ResizeObserver; private animationFrame = 0; private lastFrame = 0; private drawWidth = 0; private drawHeight = 0;
+  private scene = new T.Scene(); private camera = new T.PerspectiveCamera(30, 1, .1, 20); private renderer: T.WebGLRenderer; private envArt: { texture: T.Texture; dispose: () => void } | null = null; private model = new T.Group(); private resizeObserver: ResizeObserver; private animationFrame = 0; private lastFrame = 0; private drawWidth = 0; private drawHeight = 0;
   constructor(private element: HTMLElement,private lowQuality=false) {
-    this.renderer = new T.WebGLRenderer({ alpha: true, antialias: true }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.lowQuality?1:1.5)); this.renderer.setClearColor(0x000000, 0); this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.4; element.append(this.renderer.domElement); this.scene.add(new T.HemisphereLight(0xfff4e0, 0x9db98a, 2.4)); const light = new T.DirectionalLight(0xffedcd, 2.6); light.position.set(-3, 4, 5); this.scene.add(light);
-    if (!this.lowQuality) { const rim = new T.DirectionalLight(0xffd37a, 1.6); rim.position.set(4, 2.4, -4); this.scene.add(rim); }
+    this.renderer = new T.WebGLRenderer({ alpha: true, antialias: true }); this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.lowQuality?1:1.5)); this.renderer.setClearColor(0x000000, 0); this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.32; element.append(this.renderer.domElement); this.scene.add(new T.HemisphereLight(0xeef7ff, 0x82a570, 1.85)); const light = new T.DirectionalLight(0xffe8bf, 2.85); light.position.set(-3, 4, 5); this.scene.add(light);
+    if (!this.lowQuality) { this.envArt = makeStorybookEnv(this.renderer); this.scene.environment = this.envArt?.texture ?? null; this.scene.environmentIntensity = .35; const rim = new T.DirectionalLight(0xffd782, 1.65); rim.position.set(4, 2.4, -4); this.scene.add(rim); }
     this.shadowDisc = new T.Mesh(new T.CircleGeometry(1, 28), new T.MeshBasicMaterial({ map: AvatarPreview.shadowTexture(), transparent: true, depthWrite: false, opacity: .55 })); this.shadowDisc.rotation.x = -Math.PI / 2; this.shadowDisc.position.y = .012; this.shadowDisc.visible = false; this.shadowDisc.renderOrder = -1; this.scene.add(this.shadowDisc); this.camera.position.set(2.2, 1.9, 5.8); this.camera.lookAt(0, 1.1, 0);
     this.resizeObserver = new ResizeObserver(() => this.draw()); this.resizeObserver.observe(element); this.animate(performance.now());
   }
@@ -2326,7 +2352,7 @@ export class AvatarPreview {
   }
   /** 캐릭터가 점프하거나 숨 쉬는 높이에 맞춰 바닥 그림자 크기·농도를 바꿔요. */
   private syncShadow() { if (!this.shadowDisc.visible) return; const body = this.model.userData.body as T.Group | undefined, lift = Math.max(0, (body?.position.y ?? 0) - (Number(body?.userData.baseY) || 0)); this.shadowDisc.scale.setScalar(.82 * (1 - Math.min(.3, lift * .8))); (this.shadowDisc.material as T.MeshBasicMaterial).opacity = .55 * (1 - Math.min(.45, lift * 1.2)); }
-  dispose() { cancelAnimationFrame(this.animationFrame); this.resizeObserver.disconnect(); disposeSalonMaterials(this.model);disposePpojjakiAssets(this.model);this.model.traverse(x => { if (x instanceof T.Mesh && !sharedGeometries.has(x.geometry)&&!x.geometry.userData.sharedSalonAsset&&!x.geometry.userData.ppoDisposed) x.geometry.dispose(); }); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove(); } // 미리보기를 자주 바꿔도 WebGL 창이 쌓여 게임 화면이 꺼지지 않도록 바로 돌려줘요.
+  dispose() { cancelAnimationFrame(this.animationFrame); this.resizeObserver.disconnect(); disposeSalonMaterials(this.model);disposePpojjakiAssets(this.model);this.model.traverse(x => { if (x instanceof T.Mesh && !sharedGeometries.has(x.geometry)&&!x.geometry.userData.sharedSalonAsset&&!x.geometry.userData.ppoDisposed) x.geometry.dispose(); }); this.envArt?.dispose(); this.envArt = null; this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove(); } // 미리보기를 자주 바꿔도 WebGL 창이 쌓여 게임 화면이 꺼지지 않도록 바로 돌려줘요.
 }
 
 /** Render the four selection portraits from the same 3D character models using one temporary WebGL context. */
@@ -2337,7 +2363,7 @@ export function characterPortraits(): string[] {
     renderer.setSize(144, 144, false);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.4;
+    renderer.toneMappingExposure = 1.36;
     const scene = new T.Scene();
     scene.add(new T.HemisphereLight(0xffffff, 0xa6ba93, 3));
     const light = new T.DirectionalLight(0xffedcd, 3); light.position.set(-3, 4, 5); scene.add(light);

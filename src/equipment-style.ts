@@ -26,6 +26,28 @@ export const softRamp=(()=>{
   return tex;
 })();
 
+const toonRimStrength={value:1};
+export function setToonRimStrength(value:number){toonRimStrength.value=value;}
+/** 캐릭터·펫·무기 툰 재질에 저비용 프레넬 림라이트(따뜻한 햇살 테두리)와 은은한 광택을 더해요. */
+export function applyToonRim<M extends T.MeshToonMaterial>(material:M, glint=false):M{
+  const prev=material.onBeforeCompile, prevKey=material.customProgramCacheKey;
+  material.customProgramCacheKey=()=>prevKey.call(material)+(glint?'/toon-rim-glint':'/toon-rim');
+  material.onBeforeCompile=(shader,renderer)=>{
+    prev.call(material,shader,renderer);
+    shader.uniforms.toonRimStrength=toonRimStrength;
+    shader.fragmentShader='uniform float toonRimStrength;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if (toonRimStrength > .001) {
+        float tRim = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 2.1);
+        float tUp = saturate((geometryNormal * mat3(viewMatrix)).y * .6 + .48);
+        outgoingLight += mix(vec3(1.0, .93, .74), diffuseColor.rgb + .32, .32) * tRim * tUp * toonRimStrength * ${glint?'.58':'.46'};
+        ${glint?`float tSpec = pow(saturate(dot(geometryNormal, normalize(geometryViewDir + normalize(vec3(-.38, .76, .52))))), 16.0);
+        outgoingLight += vec3(1.0, .96, .84) * tSpec * toonRimStrength * .32;`:''}
+      }
+      #include <opaque_fragment>`);
+  };
+  return material;
+}
+
 // Points encode size and silhouette. A disposed geometry must never be handed out again.
 const plates=new Map<string,T.ExtrudeGeometry>();
 export function equipmentPlate(points:number[][],depth:number){

@@ -5,8 +5,8 @@
     "src/graphics.css": "8c45bc63a0ca2aa528437311fa76f9ee4743b870fcdbdb8aac453f5fc0f5549e",
     "src/graphics.ts": "396ef5ccd1abd86a2a41efafe6acd66398495502819d19b3657f88c8d7641d83",
     "tests/storybook-scene.test.ts": "b8e7577caeb17230135e500641d9913661d5f0694a409b9ad9c2bce50c70f818",
-    "src/storybook-art.ts": "9886edfe8548fe0c0c8ac7e88508de2b73cd977c4ffa7301d0441a4838e406e3",
-    "src/storybook-scene.ts": "e8260ccd8ed11184c7f498895f3ab4348f1b0cd30480737397837ca3c6b594c0",
+    "src/storybook-art.ts": "b2b9dbf65de5fd57a4146ba4967600d6bb45699d9700528e8394fe1b41a81149",
+    "src/storybook-scene.ts": "af423b69382a453a9deca91bfce3c0f5d80648d6ff2178b209a29a4982a4df8f",
     "tests/storybook-art.test.ts": "ddefef8a1e556afdff88f34a5505004c3df51b95824c82640ee79dc8d95489de",
     "e2e/core-flows.spec.mjs": "204387f065a1f2e347ab40724fd5b2d3ae0e82b909d670981d26a7be2d05dc0f",
     "playwright.config.mjs": "048e8cc5ec21846850ac456f512cbad1e589c46fb61a445be680ecd98cc6c78e",
@@ -73,7 +73,7 @@
     "src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
     "src/world-map.css": "620241c64461980e9576e450f9af06572207e38be1c9289f189219fab040306b",
     "tests/common-improvements.test.ts": "66e53d6fd075196b6e1c58874b415a2ee544389b949200b2c5dfdb1f1e4e7df9",
-    "src/village-art.ts": "f371f5950fbe21cd846aaab611e44de1ec739a42db2a6158b06ea8e02d0fc802",
+    "src/village-art.ts": "8a5de6b98c65b723b88d97324fa77c98af02cf8861e61cc4ef9e286946035a07",
     "tests/village-art.test.ts": "d606d65e0afd7596a4f1725a0d29bedb2468a914a8fdf8acd8cc7c492f94dbb9",
     "src/academy.ts": "a165f526007451a1b36d772fa23bfc3a3a5013de57af4282760dc03735acc891",
     "src/academy.css": "efd629eee75c32e2a759b31724822ca2bfecf92c3b604e42a4231a75ebdfd08d",
@@ -386,7 +386,7 @@
     "public/fonts/LICENSE-NotoSansKR.txt": "a5cb775427506f70605da52b87cda1f39708c0165a3b5c23a24405916c1f33ec",
     "public/fonts/LICENSE-NotoSerifKR.txt": "7ae17b30116f90172a9a3d6afe13e0d275f7494e5eb1eed2f87b536539c746ee",
     "src/equipment-art.ts": "4e130533e40838ebd2092ae40e976b6632af8063b58a77f0ac28e7f1d95cc76f",
-    "src/equipment-models.ts": "cf655397ddf7f1482ca059bc71bf2ca3dbd0036153c9828996637197517aaa49",
+    "src/equipment-models.ts": "750914da65852d46da11212061bb04cbe89005a6d140773ac650154778d2ee73",
     "src/item-equipment.css": "7a8ba325f57e9d7fbbd6d9ab15ea5b13046e67c29034747c34b819a068e2b73b",
     "src/item-presentation.ts": "ed4d6a8ed65d64ce491d751db7ccfeb6e90b9c2f71cb3a8cef0da15b0f51449a",
     "tests/item-presentation.test.ts": "edbe39d0b8e34c23fea8571441162fd426c28d821fd0bf8b7b149ef75fe50590",
@@ -722,7 +722,7 @@
     "src/finance-woodland.css": "4dd9d995969c9c8eb4a96979fca5ba3f2bca9a4e98dc68a8cf40d9d2f85c3c7b",
     "public/art/finance/bank-v1.webp": "9501c342184660128b497ee8b1914300e9a72515d1d87f9851315a9708438c04",
     "public/art/finance/prompts.json": "bedd5c20df6f8a4237f4c81a86052c7115460d6115b95071dfb8eab5dd3f1d48",
-    "src/world.ts": "018c89595c923b20e8e360b0312844d8c3fd46acf667691a39a9cbbd09c09241",
+    "src/world.ts": "6a9dda9b58d386733d0ae46ed999638ad5396eb726c9156c83d86d6bc2ba3874",
     "src/vfx/pixel-burst.ts": "8e9e864578284554aa0ca96c23f191f2229412d97c7604b77814eb37b9fcf640",
     "src/vfx/pixelfx/sheets.ts": "15300db991d34bd08091d79a56031089aef3187b536fbed18035adfb3da185f1",
     "public/art/vfx/hit-pop.png": "c06c299cdf9fba3c410fc1e47a6905b6dc92f6d2554246fd4c826fd20a5f2f00",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "c97ebd1241e3b6a408863c0b220e95493b42737bd45970ba08156f5fb37a3e45"
+  "generation": "49809c41c220a1368c0a36a15b6bd0efd6d367024bdbab87d8d271a30cdd0987"
 }

@@ -1,13 +1,14 @@
 import { paintFloor } from './watercolor';
 import * as T from 'three';
-import { storybookMaterial } from './storybook-art';
+import { applyStorybookSurface, storybookMaterial } from './storybook-art';
+import { leafMaterial } from './storybook-scene';
 import { ENV_REMASTER, plazaPetalPaving, academyCrown } from './remaster/village-details';
 
 /** Shared architectural language. Pure scenery: no rewards, storage or interactions. */
 export const VILLAGE_ART = { grass:0xc6d99c, earth:0x9bb778, cream:0xf4e6c8, edge:0xd3bb94, wood:0x997151, mint:0x659d91, trim:0xfff4d9, leaf:0x76a866, berry:0xe36685 };
 const mats=new Map<number,T.MeshStandardMaterial>();
 function piece(g:T.Object3D,c:number,geo:T.BufferGeometry,x:number,y:number,z:number){
- if(!mats.has(c))mats.set(c,c===VILLAGE_ART.wood?storybookMaterial('wood',c):new T.MeshStandardMaterial({color:c,roughness:.92,flatShading:true}));
+ if(!mats.has(c))mats.set(c,c===VILLAGE_ART.wood?storybookMaterial('wood',c):applyStorybookSurface(new T.MeshStandardMaterial({color:c,roughness:.88,flatShading:true}),c));
  const m=new T.Mesh(geo,mats.get(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
 }
 const block=(g:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>piece(g,c,new T.BoxGeometry(w,h,d),x,y,z);
@@ -28,9 +29,9 @@ export function berryTreeModel(variant=0){
  for(const side of [-1,1]){const b=post(g,a.wood,side*.35,1.9,0,.12,1.15);b.rotation.z=-side*.55;}
  const shape=((variant%3)+3)%3,lean=shape===1?.15:shape===2?-.13:0;
  for(const [i,[x,y,z,r]]of [[0,2.7,0,1.25],[-.72,2.4,.1,.83],[.72,2.5,.16,.87],[-.2,3.5,-.1,.85],[.6,3.25,.1,.68]].entries()){
-  const crown=orb(g,i%2?0x6f9e61:a.leaf,x+lean*(y-2),y,z,r,shape===1?1.12:shape===2?.9:1);crown.rotation.y=i*.7;
+  const c=i%2?0x6f9e61:a.leaf,crown=orb(g,c,x+lean*(y-2),y,z,r,shape===1?1.12:shape===2?.9:1);crown.material=leafMaterial(c);crown.rotation.y=i*.7;
  }
- orb(g,0x97bd76,-.45+lean,3.65,.25,.65);orb(g,0xb1cd83,.65,3.1,.65,.57);
+ orb(g,0x97bd76,-.45+lean,3.65,.25,.65).material=leafMaterial(0x97bd76);orb(g,0xb1cd83,.65,3.1,.65,.57).material=leafMaterial(0xb1cd83);
  for(let i=0;i<7;i++){const angle=i*2.4,x=Math.cos(angle)*.98,z=Math.sin(angle)*.95,y=2.25+(i%3)*.42;for(const side of [-1,1])orb(g,side<0?a.berry:0xd54d73,x+side*.1,y,z,.18,1.15);const leaf=orb(g,0x447e57,x,y+.22,z,.15,.35);leaf.rotation.z=.4;}
  return g;
 }

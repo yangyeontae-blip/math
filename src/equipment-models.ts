@@ -4,11 +4,12 @@ import {WEAPONS,OUTFITS} from './rules';
 import {ITEM_RARITIES,itemRarity} from './item-rarity';
 import type {SkywardKit} from './skyward-art';
 
-import {PAL,ramp,equipmentPlate} from './equipment-style';
-const {ink,gold,cream}=PAL;
+import {PAL,softRamp,applyToonRim,equipmentPlate} from './equipment-style';
+const {ink,warmInk,gold,cream}=PAL;
 const colors=new Map<number,T.MeshToonMaterial>();
-const rim=new T.MeshBasicMaterial({color:ink,side:T.BackSide});
-function toon(color:number){let m=colors.get(color);if(!m){m=new T.MeshToonMaterial({color,gradientMap:ramp,side:T.DoubleSide});colors.set(color,m);}return m;}
+const rim=new T.MeshBasicMaterial({color:warmInk,side:T.BackSide});
+const GLINT_COLORS=new Set<number>([gold,PAL.dawn.gold,PAL.skyward.gold,PAL.paint.gold,0xffe59c,0xffe891,0xbfeef9,0xc8e0dd,0xe8f9dd]);
+function toon(color:number){let m=colors.get(color);if(!m){m=applyToonRim(new T.MeshToonMaterial({color,gradientMap:softRamp,side:T.DoubleSide}),GLINT_COLORS.has(color));colors.set(color,m);}return m;}
 function plate(k:SkywardKit,g:T.Group,color:number,points:number[][],z=0,depth=.09){
   return k.mesh(equipmentPlate(points,depth),color,0,0,z-depth/2,g);
 }
@@ -90,9 +91,9 @@ export function styleEquipment(root:T.Object3D,rank:number,glowColor:number){
   const meshes:T.Mesh[]=[];root.traverse(o=>{if(o instanceof T.Mesh)meshes.push(o);});
   for(const m of meshes){const old=m.material;if(!(old instanceof T.MeshStandardMaterial)||old.transparent)continue;
     m.material=toon(old.color.getHex());
-    const outline=new T.Mesh(m.geometry,rim);outline.name='equipment-outline';outline.scale.setScalar(1.035);
+    const outline=new T.Mesh(m.geometry,rim);outline.name='equipment-outline';outline.scale.setScalar(1.028);
     if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
-    outline.position.copy(m.geometry.boundingSphere!.center).multiplyScalar(-.035);
+    outline.position.copy(m.geometry.boundingSphere!.center).multiplyScalar(-.028);
     outline.userData.equipmentOutline=true;m.add(outline);
   }
   if(rank>=3){const sparkles=new T.Group();sparkles.name='equipment-glow';sparkles.userData.equipmentEffect=true;

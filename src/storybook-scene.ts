@@ -9,7 +9,7 @@ const leaves = new Map<number, T.MeshStandardMaterial>();
 const flatSurfaces = new Map<string,T.MeshStandardMaterial>();
 export function leafMaterial(color: number) {
   if (leaves.has(color)) return leaves.get(color)!;
-  const m = new T.MeshStandardMaterial({ color, roughness: .94 });
+  const m = new T.MeshStandardMaterial({ color, roughness: .84 });
   m.onBeforeCompile = shader => {
     shader.uniforms.storyTime = windTime; shader.uniforms.storyMotion = windStrength;
     shader.vertexShader = 'uniform float storyTime; uniform float storyMotion;\n' + shader.vertexShader;
@@ -18,10 +18,13 @@ export function leafMaterial(color: number) {
       #ifdef USE_INSTANCING
         storyAt = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
       #endif
-      transformed.x += sin(storyTime*.85 + storyAt.x*.37 + storyAt.z*.21) * .055 * storyMotion;
-      transformed.z += cos(storyTime*.65 + storyAt.x*.23) * .025 * storyMotion;`);
+      float storyLift = clamp(storyAt.y * .32, .16, 1.15);
+      float storyWave = sin(storyTime*.9 + storyAt.x*.37 + storyAt.z*.21);
+      transformed.x += storyWave * .055 * storyLift * storyMotion;
+      transformed.y += sin(storyTime*1.35 + storyAt.x*.51 - storyAt.z*.33) * .016 * storyLift * storyMotion;
+      transformed.z += cos(storyTime*.7 + storyAt.x*.23 + storyAt.z*.19) * .026 * storyLift * storyMotion;`);
   };
-  m.customProgramCacheKey = () => 'storybook-leaves-1';
+  m.customProgramCacheKey = () => 'storybook-leaves-2';
   leaves.set(color, m); return m;
 }
 
