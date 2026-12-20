@@ -42,6 +42,10 @@ export const adventureSessions = sqliteTable('adventure_sessions', {
 export const accountLimits = sqliteTable('account_limits', {
  key: text('key').primaryKey(), bucket: integer('bucket').notNull(), hits: integer('hits').notNull().default(1),
 }, table => [index('idx_account_limit_bucket').on(table.bucket)]);
+// 저장 파일 순번(2026-12-20, drizzle/0009_save_file_serials.sql). 캐릭터 번호를 서버 비밀로 HMAC한 지문 → 가장 큰 순번만. 개인정보 없음.
+export const saveFileSerials = sqliteTable('save_file_serials', {
+ profileTag: text('profile_tag').primaryKey(), serial: integer('serial').notNull(), updatedAt: integer('updated_at').notNull(),
+});
 
 export const communityRooms = sqliteTable('community_rooms', {
  id:text('id').primaryKey(),kind:text('kind').notNull(),payload:text('payload').notNull(),revision:integer('revision').notNull().default(0),expiresAt:integer('expires_at').notNull().default(0),

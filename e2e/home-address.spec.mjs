@@ -20,11 +20,11 @@ test('옛 주소(1/1 전): 띠에서 아이디 보관을 열고 게임도 그대
  await offline(context,info);await seed(page,save());
  await page.goto('/?bf-address=old&bf-now=2026-12-20',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#start-address-line')).toContainText('yangyeontae-blip.github.io/math');
- const band=page.locator('#start-move-band');await expect(band).toBeVisible();await expect(band).toContainText('새 집으로 가기 전에 아이디로 보관해요');
+ const band=page.locator('#start-move-band');await expect(band).toBeVisible();await expect(band).toContainText('새 집으로 가기 전에 저장 파일을 받아 두어요');
  await expect(page.locator('#start-move-home')).toHaveAttribute('href','https://yeontae.com/berryforest/');
  const before=await page.evaluate(KEY=>localStorage.getItem(KEY),KEY);
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:info.outputPath('old-before-move.png'),fullPage:true});
- await page.locator('#start-move-keep').click();await expect(page.locator('#modal')).toBeVisible();await expect(page.locator('#account-register')).toBeVisible();await page.waitForTimeout(700);
+ await page.locator('#start-move-keep').click();await expect(page.locator('#modal')).toBeVisible();await expect(page.locator('#account-import')).toBeVisible();await expect(page.locator('#account-register')).toHaveCount(0);await page.waitForTimeout(700);
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:info.outputPath('old-before-move-account.png')});
  expect(await page.evaluate(KEY=>localStorage.getItem(KEY),KEY)).toBe(before);
  await page.keyboard.press('Escape');await expect(page.locator('#continue')).toBeVisible();
@@ -42,8 +42,11 @@ test('옛 주소(1/1 뒤): 게임 대신 이사 안내, 이 기기 기록은 그
  await expect(page.locator('#move-go-home')).toHaveAttribute('href','https://yeontae.com/berryforest/');
  const before=await page.evaluate(KEY=>localStorage.getItem(KEY),KEY);expect(JSON.parse(before).level).toBe(74);
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:info.outputPath('old-after-move.png'),fullPage:true});
- // 보관 버튼은 아이디 보관 창을 열어요(서버는 막아 두어 실제로 올라가지 않아요).
- await page.locator('#move-keep').click();await expect(page.locator('#account-register')).toBeVisible();await page.keyboard.press('Escape');
+ // 2026-12-20: 보관 버튼은 잠근 저장 파일을 내려받아요. 이 시험은 인터넷을 막아 두어서, 평문 파일 없이 "인터넷이 연결되면 다시"만 떠요.
+ let downloaded=false;page.on('download',()=>{downloaded=true;});
+ await page.locator('#move-keep').click();await expect(page.locator('#toast')).toContainText('인터넷이 연결되면 다시 눌러 주세요',{timeout:20000});expect(downloaded).toBe(false);
+ // 아이디가 이미 있는 친구는 아이디 창(로그인)으로 가요. 새 아이디 만들기는 없어요.
+ await page.locator('#move-export').click();await expect(page.locator('#account-login')).toBeVisible();await expect(page.locator('#account-register')).toHaveCount(0);await page.keyboard.press('Escape');
  // 다시 열어도 같은 안내, 기록은 한 글자도 안 바뀌어요.
  await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#move-screen')).toBeVisible();
  expect(await page.evaluate(KEY=>localStorage.getItem(KEY),KEY)).toBe(before);

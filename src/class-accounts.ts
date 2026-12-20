@@ -1,4 +1,5 @@
 /** 반 아이디 일괄 만들기(운영자 도구). 기존 register API만 부르고, 실명 칸은 없다.
+ *  2026-12-20부터 서버는 운영자 토큰이 확인될 때만 새 아이디를 만든다(아이 스스로 만들기는 닫음).
  *  비밀번호·복구코드는 이 모듈의 반환값(메모리)에만 있고 저장소·로그에 남기지 않는다. */
 import {AdventureAccount,AccountError} from './account-client';
 
@@ -23,7 +24,7 @@ export function randomPassword(random:(n:number)=>Uint8Array=n=>crypto.getRandom
 export function formatRecoveryCode(code:string){return (code.match(/.{1,8}/g)||[code]).join('-');}
 
 /** 번호식 아이디를 차례로 만든다. 한 번에 하나씩 가입하고 바로 로그아웃해서 세션이 남지 않는다. */
-export async function createClassAccounts(opts:{code:string;count:number;start?:number;consent:boolean;fetcher?:typeof fetch;password?:()=>string;onProgress?:(done:number,total:number)=>void}):Promise<ClassAccountResult>{
+export async function createClassAccounts(opts:{code:string;count:number;start?:number;consent:boolean;fetcher?:typeof fetch;password?:()=>string;onProgress?:(done:number,total:number)=>void;operatorToken?:string}):Promise<ClassAccountResult>{
  const code=normalizeClassCode(opts.code);
  if(!code)throw new Error('반 코드는 영문 소문자로 시작하는 영문·숫자 14자 이하로 적어 주세요. (예: b32)');
  if(!Number.isInteger(opts.count)||opts.count<1||opts.count>CLASS_ACCOUNT_MAX)throw new Error('인원은 1~'+CLASS_ACCOUNT_MAX+'명으로 적어 주세요.');
@@ -34,7 +35,7 @@ export async function createClassAccounts(opts:{code:string;count:number;start?:
   const no=start+i,username=classUsername(code,no),password=(opts.password??randomPassword)();
   const api=new AdventureAccount(opts.fetcher);
   try{
-   const r=await api.enter('register',username,password,true);
+   const r=await api.enter('register',username,password,true,true,opts.operatorToken??'');
    result.rows.push({no,username:r.username,password,recoveryCode:formatRecoveryCode(String(r.recoveryCode))});
    await api.logout();
   }catch(e){

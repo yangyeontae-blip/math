@@ -3,6 +3,7 @@ import { PLAZA_ENDPOINT } from './plaza-endpoint';
 import { plazaDeviceIdentity } from './plaza-operator';
 import { applyGiftIn, applyGiftOut, checkGiftOut, giftErrorText, giftFee, parseGiftPayload, type GiftPayload } from './mail-gift';
 import type { Save } from './rules';
+import { bumpSaveFile } from './save-file';
 
 export const MAIL_URL = PLAZA_ENDPOINT.replace(/^wss:/, 'https:') + '/mail';
 const STATE_KEY = 'berry-forest-mail-v1';
@@ -51,7 +52,8 @@ export async function sendGift(s: Save, to: string, phrase: string, payload: Gif
 async function finishSend(s: Save, p: PendingSend, call: typeof mailCall, store: Store) {
   const r = await call<{ toNick: string }>('send', { to: p.to, phrase: p.phrase, payload: p.payload, requestId: p.requestId, fee: p.fee, nickname: s.nickname, level: s.level });
   const state = loadMailState(store);
-  if (r.ok) { applyGiftOut(s, p.payload); state.pending = state.pending.filter(x => x.requestId !== p.requestId); saveMailState(state, store); return { ok: true as const, toNick: r.toNick, fee: p.fee }; }
+  // 2026-12-20: 선물을 보낸 뒤에는 그 전에 받아 둔 저장 파일이 '옛 파일'이 돼요(되돌려 두 배 만들기 막기).
+  if (r.ok) { applyGiftOut(s, p.payload); void bumpSaveFile(s.profileId); state.pending = state.pending.filter(x => x.requestId !== p.requestId); saveMailState(state, store); return { ok: true as const, toNick: r.toNick, fee: p.fee }; }
   if (r.error !== 'unavailable') { state.pending = state.pending.filter(x => x.requestId !== p.requestId); saveMailState(state, store); }
   return r;
 }

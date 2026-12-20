@@ -1,5 +1,6 @@
 import {handleMarket} from './market.js';
 import { handleAccounts } from './accounts.js';
+import { handleSaveFile } from './save-file.js';
 import { handleCommunity } from './community.js';
 import { handleFeedback } from './feedback.js';
 import { handleDonation } from './donation.js';
@@ -199,6 +200,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/account/')) return handleAccounts(request, env);
+    if (url.pathname === '/api/save-file/pack' || url.pathname === '/api/save-file/open' || url.pathname === '/api/save-file/bump') return handleSaveFile(request, env);
     if (url.pathname === '/api/community/guild' || url.pathname === '/api/community/duel') return handleCommunity(request, env);
     if (url.pathname === '/api/feedback') return handleFeedback(request, env);
     if (url.pathname === '/api/market') return handleMarket(request,env,{json});

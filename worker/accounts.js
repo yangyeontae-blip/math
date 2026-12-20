@@ -1,6 +1,7 @@
 // Passwords, tokens and recovery codes are never logged or stored in plaintext.
 import {validateSave, newSave} from '../src/rules.ts';
-const ORIGINS=new Set(['https://yangyeontae-blip.github.io','https://yeontae.com','https://berry-forest-school.vercel.app','https://berry-forest.yangyeontae.workers.dev','https://berry-forest-school.yangyeontae.chatgpt.site']);
+import {operatorVerified} from './operator-check.js';
+export const ORIGINS=new Set(['https://yangyeontae-blip.github.io','https://yeontae.com','https://berry-forest-school.vercel.app','https://berry-forest.yangyeontae.workers.dev','https://berry-forest-school.yangyeontae.chatgpt.site']);
 const enc=new TextEncoder(),MAX_BYTES=524288,SESSION_MS=8*60*60*1000,REMEMBER_MS=30*24*60*60*1000,IP_AUTH_CAP=600,IP_SAVE_CAP=6000,USER_SAVE_CAP=120,GUESS_CAP=8,NAME_GUESS_CAP=40,INACTIVE_MS=365*24*60*60*1000;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -37,6 +38,9 @@ export async function handleAccounts(request,env){
   const hit=await env.DB.prepare('INSERT INTO account_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 WHERE hits < ? RETURNING hits').bind((auth?'auth:':'save:')+rateKey,bucket,cap).first();
   if(!hit)return reply({error:'잠시 쉬었다 다시 시도해 주세요.'},429);
   await env.DB.prepare('DELETE FROM account_limits WHERE bucket < ?').bind(bucket-1).run();
+  // 2026-12-20 선생님 "아이디는 복잡하고 부모님 동의가 필요해서 파일을 저장하라고": 새 아이디는 운영자(선생님 반 아이디 도구)만 만들어요.
+  // 이미 있는 아이디의 로그인·불러오기·저장은 그대로예요(이사 때까지).
+  if(action==='register'&&!await operatorVerified(env,body?.operatorToken))return reply({error:'새 아이디는 이제 선생님만 만들 수 있어요. 내 모험은 저장 파일로 지켜요.'},403);
   await env.DB.prepare('DELETE FROM adventure_sessions WHERE expires_at < ?').bind(now).run();
   // 개인정보 처리방침 제4조: 마지막 보관 뒤 1년 동안 쓰지 않은 계정은 자동 파기
   if(auth)await env.DB.prepare('DELETE FROM adventure_accounts WHERE updated_at < ?').bind(now-INACTIVE_MS).run();

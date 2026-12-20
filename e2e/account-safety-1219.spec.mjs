@@ -34,8 +34,8 @@ test('다른 기기에 더 앞선 같은 모험이 있으면 덮어쓰지 않고
 });
 test('로그인하지 않은 아이는 레벨 10·30·60을 처음 넘을 때 한 번씩만 보관 안내를 받는다',async({page},info)=>{
  await mockServer(page,null);const s=kid(10);await seed(page,s);await enter(page);
- const guest=page.locator('#account-status');await expect(guest).toContainText('이 기기에만 있어요 · 아이디로 보관하기');
- await page.evaluate(()=>window.__berry.persist());await expect(page.locator('#toast')).toContainText('아이디로 보관하면 기록이 안전해요',{timeout:20000});
+ const guest=page.locator('#account-status');await expect(guest).toContainText('이 기기에만 있어요 · 저장 파일로 지키기'); // 2026-12-20 아이디 대신 저장 파일
+ await page.evaluate(()=>window.__berry.persist());await expect(page.locator('#toast')).toContainText('저장 파일을 받아 두면 기록이 안전해요',{timeout:20000});
  if(SHOTS){await page.setViewportSize({width:360,height:740});await page.waitForTimeout(300);await page.screenshot({path:SHOTS+'/보관안내토스트_폰360_'+info.project.name+'.png'});}
  expect(await page.evaluate(()=>localStorage.getItem('berry-forest-account-nudge-v1'))).toBe('[10]');
  // 같은 레벨에서 다시 저장해도 두 번 뜨지 않는다
