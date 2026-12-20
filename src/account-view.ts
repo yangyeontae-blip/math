@@ -1,7 +1,7 @@
 import {AdventureAccount,AccountError,archiveAccountLocal,LOCAL_ACCOUNT_BACKUPS} from './account-client';
 import {validateSave,type Save} from './rules';
 import './account.css';
-type Hooks={current:()=>Save|null;open:(html:string,cls?:string)=>void;close:()=>void;replace:(s:Save)=>void;export:()=>void;toast:(m:string)=>void;persist:()=>void};
+type Hooks={current:()=>Save|null;open:(html:string,cls?:string)=>void;close:()=>void;replace:(s:Save)=>void;export:()=>void;import:()=>void;toast:(m:string)=>void;persist:()=>void};
 const esc=(v:unknown)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const NUDGE_KEY='berry-forest-account-nudge-v1',NUDGE_LEVELS=[10,30,60],UPLOAD_MS=30000;
 export function mountAdventureAccount(h:Hooks){
@@ -16,11 +16,11 @@ export function mountAdventureAccount(h:Hooks){
   const hud=document.getElementById('hud'),phone=!!document.documentElement.dataset.phoneHud&&!!hud;
   if(phone){if(el.parentElement!==hud)hud!.append(el);}else if(el.previousElementSibling!==anchor)anchor.after(el);
   const mode=conflict?'conflict':api.token&&linked?(trouble?'retry':savedAt?'ok':'wait'):'local';
-  const text={conflict:'다른 기기 기록이 있어요 · 눌러서 비교',retry:'아이디 저장을 다시 시도 중이에요',ok:'✓ 아이디에 저장됨 '+hhmm(savedAt),wait:'아이디에 저장하는 중…',local:'이 기기에만 있어요 · 아이디로 보관하기'}[mode];
+  const text={conflict:'다른 기기 기록이 있어요 · 눌러서 비교',retry:'아이디 저장을 다시 시도 중이에요',ok:'✓ 아이디에 저장됨 '+hhmm(savedAt),wait:'아이디에 저장하는 중…',local:'이 기기에만 있어요 · 저장 파일로 지키기'}[mode];
   if(el.textContent!==text)el.textContent=text;if(el.dataset.state!==mode)el.dataset.state=mode;
  }
  /** 로그인 안 한 아이에게 레벨 10·30·60을 처음 넘길 때 한 번씩만 알려요. */
- function nudge(s:Save){if(api.token||s.teacherMode)return;try{const done=new Set<number>(JSON.parse(localStorage.getItem(NUDGE_KEY)||'[]')),reached=NUDGE_LEVELS.filter(l=>s.level>=l&&!done.has(l));if(!reached.length)return;reached.forEach(l=>done.add(l));localStorage.setItem(NUDGE_KEY,JSON.stringify([...done]));const top=Math.max(...reached);setTimeout(()=>h.toast('레벨 '+top+' 달성! 아이디로 보관하면 기록이 안전해요.'),6500);}catch{/* 안내는 없어도 게임은 계속돼요. */}}
+ function nudge(s:Save){if(api.token||s.teacherMode)return;try{const done=new Set<number>(JSON.parse(localStorage.getItem(NUDGE_KEY)||'[]')),reached=NUDGE_LEVELS.filter(l=>s.level>=l&&!done.has(l));if(!reached.length)return;reached.forEach(l=>done.add(l));localStorage.setItem(NUDGE_KEY,JSON.stringify([...done]));const top=Math.max(...reached);setTimeout(()=>h.toast('레벨 '+top+' 달성! 설정에서 저장 파일을 받아 두면 기록이 안전해요.'),6500);}catch{/* 안내는 없어도 게임은 계속돼요. */}}
  const hasModal=()=>!!document.querySelector('.account-sheet');
  const frame=(html:string)=>{h.open('<section class="account-sheet"><header><span class="eyebrow">원할 때만 이용하는</span><button class="close" data-account-close aria-label="게임으로 돌아가기">×</button><h2>내 모험 보관하기</h2></header>'+html+'<p class="account-note">로그인하지 않아도 지금처럼 이어할 수 있어요.<br>실명·학교·이메일을 적지 마세요. “이 기기에서 기억하기”를 켜면 30일 동안 로그인이 이어져요. 학교 컴퓨터처럼 여럿이 쓰는 기기에서는 꺼 주세요.<br>1년 동안 보관하지 않은 계정은 자동으로 지워져요. <a href="'+import.meta.env.BASE_URL+'privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p></section>','account-modal');document.querySelector<HTMLButtonElement>('[data-account-close]')!.onclick=h.close;};
  const note=(m:string)=>{message=m;if(hasModal()){const el=document.querySelector<HTMLElement>('#account-message');if(el)el.textContent=m;}};
@@ -39,19 +39,21 @@ export function mountAdventureAccount(h:Hooks){
  function show(mode:'intro'|'register'|'login'|'recover'='intro'){
  if(api.token){void compare();return;}
  if(mode==='intro'){
-  frame(`<article class="account-save-card">
-    <h3>저장 파일로 모험 지켜 두기</h3>
-    <p>설정 → 저장 파일 내려받기를 눌러요.</p>
-    <p>파일은 내 기록을 지켜 두는 용도예요. 다른 기기로 옮길 때는 아래 아이디 보관을 써요.</p>
+  // 2026-12-20 선생님 "아이디는 복잡하고 부모님 동의가 필요해서 파일을 저장하라고": 새 아이디 만들기는 닫고 저장 파일로 지키고 옮겨요.
+  // 이미 아이디가 있는 친구의 로그인은 그대로예요(이사 때까지).
+  frame(`<article class="account-save-card" id="account-file-card">
+    <h3>저장 파일로 모험 지키고 옮기기</h3>
+    <p id="account-id-closed">아이디는 부모님 동의가 필요해서 이제 저장 파일을 써요.</p>
+    <p>다른 기기나 새 주소에서는 「저장 파일 불러오기」로 가장 최근에 받은 파일을 골라요. 받을 때와 불러올 때 인터넷이 필요해요.</p>
     ${h.current()?'<button class="primary wide" id="account-download">저장 파일 내려받기</button>':''}
+    <button class="${h.current()?'secondary':'primary'} wide" id="account-import">저장 파일 불러오기</button>
   </article>
   <button class="text-button wide" id="account-backups">이 기기의 이전 기록</button>
-  <h3>아이디로 모험 보관하기</h3><p>원할 때만 써요. 아이디 없이도 모험할 수 있어요.</p>
-  <aside class="account-guide" id="account-guide"><strong>아이디는 선생님이 나눠 준 종이로 쓰거나, 내가 직접 만들어요</strong><ul><li>선생님 종이가 없으면 여기서 직접 만들어도 돼요.</li><li>아이디와 비밀번호는 종이에 적어서 선생님이나 부모님께 맡겨요.</li><li>잊어버렸으면 복구코드로 찾고, 복구코드도 없으면 선생님께 말해요.</li></ul></aside>
-  <button class="secondary wide" id="account-login">보관한 모험 찾기 · 로그인</button>
-  <button class="text-button wide" id="account-register">처음 보관하기 · 아이디 만들기</button>`);
+  <h3>이미 아이디가 있는 친구</h3><p>선생님께 받은 아이디가 있으면 로그인해서 이어 해도 돼요.</p>
+  <button class="secondary wide" id="account-login">보관한 모험 찾기 · 로그인</button>`);
   document.querySelector('#account-download')?.addEventListener('click',h.export);
-  document.querySelector<HTMLButtonElement>('#account-register')!.onclick=()=>show('register');document.querySelector<HTMLButtonElement>('#account-login')!.onclick=()=>show('login');document.querySelector<HTMLButtonElement>('#account-backups')!.onclick=backups;return;}
+  document.querySelector<HTMLButtonElement>('#account-import')!.onclick=()=>{h.close();h.import();};
+  document.querySelector<HTMLButtonElement>('#account-login')!.onclick=()=>show('login');document.querySelector<HTMLButtonElement>('#account-backups')!.onclick=backups;return;}
  frame('<h3>'+({register:'내 모험의 아이디 만들기',login:'보관한 모험 찾기',recover:'비밀번호 되찾기'}[mode])+'</h3><form id="account-form"><label>아이디<input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="4" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{3,23}" required></label><small>영문자로 시작 · 영문·숫자·밑줄 4~24자</small>'+(mode==='recover'?'<label>복구코드<input name="recoveryCode" autocomplete="off" required></label>':'')+'<label>'+(mode==='recover'?'새 비밀번호':'비밀번호')+'<input name="password" type="password" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" minlength="10" maxlength="128" required></label>'+(mode!=='login'?'<label>비밀번호 한 번 더<input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>':'')+'<small>10~128자 · 다른 곳에서 쓰는 비밀번호는 피해주세요.</small>'+(mode==='login'||mode==='register'?'<label class="account-consent account-remember"><input name="remember" type="checkbox" checked>이 기기에서 기억하기 (30일) · 여럿이 쓰는 기기라면 꺼 주세요. 비밀번호는 저장하지 않아요.</label>':'')+(mode==='register'?'<label class="account-consent"><input name="consent" type="checkbox" required>아이디와 게임 기록(별명·레벨·아이템·진도·게임 안 학습 진행)을 서버에 보관하는 데 동의해요. 상세 학습 리포트는 보내지 않아요. 보호자와 함께 확인해 주세요.</label>':'')+'<p id="account-message" class="error" role="alert"></p><button type="submit" class="primary wide">'+(mode==='register'?'아이디 만들기':mode==='login'?'로그인':'비밀번호 바꾸기')+'</button></form><button class="text-button wide" id="account-mode-back">돌아가기</button>'+(mode==='login'?'<button class="text-button wide" id="account-forgot">비밀번호를 잊었어요</button>':''));
  document.querySelector<HTMLButtonElement>('#account-mode-back')!.onclick=()=>show();document.querySelector<HTMLButtonElement>('#account-forgot')?.addEventListener('click',()=>show('recover'));
  document.querySelector<HTMLFormElement>('#account-form')!.onsubmit=async event=>{event.preventDefault();const form=event.currentTarget as HTMLFormElement,data=new FormData(form),username=String(data.get('username')),password=String(data.get('password')),button=form.querySelector<HTMLButtonElement>('button[type=submit]')!;if(mode!=='login'&&password!==data.get('confirm')){note('두 비밀번호가 달라요. 다시 확인해 주세요.');return;}button.disabled=true;try{if(mode==='recover'){const r=await api.request('recover',{username,password,recoveryCode:String(data.get('recoveryCode'))});api.username=username.toLowerCase();recovery(r.recoveryCode,false);}else{const r=await api.enter(mode,username,password,data.get('consent')==='on',data.get('remember')==='on');if(!form.isConnected){stop();await api.logout();return;}if(mode==='register')recovery(r.recoveryCode,true);else{await resume();await compare();}}}catch(e){note(e instanceof Error?e.message:'연결하지 못했어요. 이 기기 기록은 그대로예요.');}finally{if(button.isConnected)button.disabled=false;}};

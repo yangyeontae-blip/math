@@ -58,7 +58,7 @@ test('공지 포스터: 이사·의견 감사 공지에 포스터가 있고 한 
 test('공지 포스터: 상세는 포스터 + 접힌 자세히 본문, 포스터 없는 공지는 기존 모양', () => {
   const move = VILLAGE_NOTICES.find(n => n.id === 'move-2027-01-01')!;
   const html = noticeDetailHtml(move);
-  assert.match(html, /<details class="notice-more">/); assert.ok(html.includes('아이디 만들기')); assert.ok(!html.includes('id="poster-cta"'));
+  assert.match(html, /<details class="notice-more">/); assert.ok(html.includes('저장 파일 불러오기')); assert.ok(!html.includes('아이디 만들기')); assert.ok(!html.includes('id="poster-cta"'));
   assert.ok(!noticeDetailHtml(VILLAGE_NOTICES.find(n => !n.poster)!).includes('notice-poster'));
 });
 test('공지 포스터: 첫 접속 팝업은 안 본 가장 새 포스터 공지 하나, 본 뒤에는 없다', () => {

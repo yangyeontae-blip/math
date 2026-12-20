@@ -85,21 +85,21 @@ export function addressStartHtml(info: AddressInfo): string {
   if (info.kind !== 'old') return where;
   const home = addressLabel(HOME_ADDRESS);
   return where + `<section class="start-move-band" id="start-move-band" aria-label="새 집 이사 안내">
-    <p><b>새 집으로 가기 전에 아이디로 보관해요</b><span>1월 1일부터 베리숲 집은 <b>${esc(home)}</b>이에요. 기록은 저절로 옮겨지지 않아요.</span></p>
-    <div class="start-move-band-actions"><button type="button" class="primary" id="start-move-keep">아이디로 보관하기</button><a class="secondary start-move-home" id="start-move-home" href="${esc(HOME_ADDRESS)}">새 집 열어 보기</a></div>
+    <p><b>새 집으로 가기 전에 저장 파일을 받아 두어요</b><span>1월 1일부터 베리숲 집은 <b>${esc(home)}</b>이에요. 기록은 저절로 옮겨지지 않아요.</span></p>
+    <div class="start-move-band-actions"><button type="button" class="primary" id="start-move-keep">저장 파일로 옮기기</button><a class="secondary start-move-home" id="start-move-home" href="${esc(HOME_ADDRESS)}">새 집 열어 보기</a></div>
   </section>`;
 }
 
 export interface MoveSaveSummary {nickname: string; grade: number; level: number}
 
-/** 1/1 뒤 옛 주소가 게임 대신 보여 주는 '이사 안내 + 이 기기 기록 아이디로 보관' 화면. */
+/** 1/1 뒤 옛 주소가 게임 대신 보여 주는 '이사 안내 + 이 기기 기록을 저장 파일로 내려받기' 화면(2026-12-20 아이디 대신 저장 파일). */
 export function moveScreenHtml(info: AddressInfo, save: MoveSaveSummary | null, unreadable: boolean): string {
   const home = addressLabel(HOME_ADDRESS);
   const record = save
     ? `<div class="move-record"><span class="move-record-kicker">이 기기에 남은 모험</span><strong>${esc(save.nickname)}</strong><span>${save.grade}학년 · Lv.${save.level}</span><small>이 기록은 지우지 않고 그대로 두었어요.</small></div>`
     : unreadable
       ? '<div class="move-record move-record-empty"><strong>이 기기 기록을 읽지 못했어요</strong><small>지우지 않고 그대로 두었어요. 선생님께 알려 주세요.</small></div>'
-      : '<div class="move-record move-record-empty"><strong>이 기기에는 저장된 모험이 없어요</strong><small>새 집에서 새로 시작하거나, 아이디로 보관한 모험을 찾아요.</small></div>';
+      : '<div class="move-record move-record-empty"><strong>이 기기에는 저장된 모험이 없어요</strong><small>새 집에서 새로 시작하거나, 저장 파일을 불러와요.</small></div>';
   return `<div class="forest-landscape" aria-hidden="true"></div><section class="move-card" id="move-screen" aria-labelledby="move-title">
     <span class="move-kicker">2027년 1월 1일 · 베리숲 이사</span>
     <h1 id="move-title">베리숲이 새 집으로 이사했어요</h1>
@@ -107,16 +107,16 @@ export function moveScreenHtml(info: AddressInfo, save: MoveSaveSummary | null, 
     <p class="move-here">여기는 옛 주소 <b>${esc(info.label)}</b>예요. 주소가 다르면 기록도 따로 있어서, 새 집에는 이 기록이 저절로 가지 않아요.</p>
     ${record}
     <ol class="move-steps">
-      <li><b>1</b><span>${save ? '아래 버튼으로 <b>이 기기 기록을 아이디로 보관</b>해요' : '아이디가 없으면 새 집에서 만들어요'}</span></li>
+      <li><b>1</b><span>${save ? '아래 버튼으로 <b>저장 파일을 내려받아요</b>' : '다른 기기에서 받은 저장 파일을 준비해요'}</span></li>
       <li><b>2</b><span><b>새 집</b>으로 가요</span></li>
-      <li><b>3</b><span>“다른 기기에서 이어하기 → 보관한 모험 찾기”로 로그인해요</span></li>
+      <li><b>3</b><span>“다른 기기에서 이어하기 → 저장 파일 불러오기”로 그 파일을 골라요</span></li>
     </ol>
     <div class="move-actions">
-      ${save ? '<button type="button" class="primary wide" id="move-keep">이 기기 기록을 아이디로 보관하기</button>' : ''}
+      ${save ? '<button type="button" class="primary wide" id="move-keep">이 기기 기록을 저장 파일로 내려받기</button>' : ''}
       <a class="${save ? 'secondary' : 'primary'} wide move-go-home" id="move-go-home" href="${esc(HOME_ADDRESS)}">새 집으로 가기</a>
-      ${save ? '<button type="button" class="secondary wide" id="move-export">저장 파일 내려받기(만약을 위해)</button>' : ''}
+      ${save ? '<button type="button" class="secondary wide" id="move-export">아이디가 있는 친구: 아이디로 보관하기</button>' : ''}
     </div>
-    <p class="move-help">아이디는 선생님이 종이로 나눠 줘요. 잘 모르겠으면 선생님께 이 화면을 보여 주세요.</p>
+    <p class="move-help">내려받을 때와 불러올 때 인터넷이 필요해요. 잘 모르겠으면 선생님께 이 화면을 보여 주세요.</p>
     <button type="button" class="text-button move-stay" id="move-stay">보관이 잘 안 되면: 오늘만 여기서 이어서 놀기</button>
   </section>`;
 }

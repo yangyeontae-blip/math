@@ -87,11 +87,29 @@ test('no player-facing text still tells children to load a save file (5 places f
   for (const phrase of ['저장 파일을 불러오거나', '보관함이나 저장 파일을 열어요', '저장 파일을 불러올 수 있어요']) assert.ok(!main.includes(phrase), phrase);
   assert.ok(!account.includes('기존 불러오기로 복원'));
   const move = NOTICES.find(n => n.id === 'move-2027-01-01')!;
-  assert.ok(!move.title.includes('저장 파일')); assert.ok(move.title.includes('아이디'));
+  // 2026-12-20 선생님 결정으로 이사는 아이디 대신 저장 파일로 옮겨요(불러오기가 서버 확인으로 다시 열림).
+  assert.ok(move.title.includes('저장 파일')); assert.ok(!move.title.includes('아이디로'));
 });
 
-test('save-file import only runs for a server-verified operator', () => {
+test('save-file import: operators as before (old plain files too), players only through the server (2026-12-20)', () => {
   const handler = main.slice(main.indexOf("$<HTMLInputElement>('#import-file').onchange"));
-  assert.match(handler, /^\$<HTMLInputElement>\('#import-file'\)\.onchange = async e => \{\n[^\n]*\n  if \(!plaza\.operatorActive\(\)\) \{ toast\('저장 파일 불러오기는 막았어요/);
+  const operator = handler.indexOf('if (plaza.operatorActive()) {'), open = handler.indexOf('opened = await openSaveFile(parsed);'), refuse = handler.indexOf("if (opened.kind !== 'ok') { refuseImport(opened.kind); return; }", open), load = handler.indexOf('void begin(incoming, false, true)', refuse);
+  assert.ok(operator > 0 && open > operator && refuse > open && load > refuse, 'player path must open through the server before loading');
+  // 운영자는 옛 평문 파일도 그대로(봉인 경고 포함), 잠근 파일은 운영자 토큰으로 서버가 풀어요.
+  assert.match(handler, /openSaveFile\(parsed, \{ operatorToken: plaza\.operatorToken\(\) \}\)/);
+  assert.match(handler, /const old = openSealedFile\(parsed\); incoming = validateSave\(old\.value\)/);
   assert.match(main, /if\(plaza\.operatorActive\(\)\)\{const load=document\.createElement\('button'\);[^}]*id='operator-import'/);
+  assert.match(main, /load\.id='player-import';load\.textContent='저장 파일 불러오기'/);
+  for (const text of ['파일 내용이 바뀌어서 불러올 수 없어요. 선생님께 보여 주세요.', '더 최근 파일이 있어요. 가장 최근에 받은 파일을 불러와 주세요.', '인터넷이 연결되면 다시 불러와 주세요.']) assert.ok(main.includes(text), text);
+});
+
+test('downloads are only the server-locked file; no plain save file is made any more (2026-12-20)', () => {
+  const exporter = main.slice(main.indexOf('async function exportSave()'), main.indexOf('function confirmAction('));
+  assert.match(exporter, /const packed = await packSaveFile\(operatorCheckpoint\(s\)\);/);
+  assert.match(exporter, /if \(!packed\) \{ toast\('[^']*인터넷이 연결되면 다시 눌러 주세요\.'\); return; \}/);
+  assert.match(exporter, /new Blob\(\[JSON\.stringify\(packed\.file\)\]/);
+  assert.ok(!/sealExport|JSON\.stringify\(operatorCheckpoint/.test(main), '평문 저장 파일을 만드는 길이 남아 있으면 안 돼요');
+  assert.ok(!account.includes('id="account-register"'), '아이 화면에서 새 아이디 만들기는 닫혀요');
+  assert.ok(account.includes('아이디는 부모님 동의가 필요해서 이제 저장 파일을 써요.'));
+  assert.ok(account.includes('id="account-import"') && account.includes('id="account-login"'));
 });

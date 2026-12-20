@@ -57,7 +57,7 @@
     "src/learning-tools.ts": "d8a2ad493162cb20f402aa23f05557c4d5cdd360e0f30027677615177fe817bd",
     "src/math-format.ts": "1cd347b406f4641a9fb7c9745e008878ca89c837ac5d779777f074818c609b7d",
     "src/notices.css": "62e58af2f339c3f6da89d7231eb2cb830e7424af80caff116ff46371eff0245a",
-    "src/notices.ts": "dd4bfa2c4c1dff948becfd3ddaf770f471126eed2f8978dabf47e667fd3d1048",
+    "src/notices.ts": "c2d11438fe55dd2e46cb38ff3cd7a173d259e18e6ae6039f7a69a6155d612903",
     "src/pet-care.ts": "96f52db45ffc9af53676598b2772555f9b48a5c9675495cca499320070a35492",
     "src/ranking.ts": "9696fb7434f1c8a89ec564e82d25caafa0cb46a414fae71722e9a7b79f8f2f15",
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
@@ -120,7 +120,7 @@
     "src/plaza.css": "23e4a2e29f14b78a883eca45cf23ee08a71ff6dacfefbd0e86a3ca3e9cf43b17",
     "tests/plaza.test.ts": "9eb1516f2d57b0ef0ce4e5ed7a873193b5bc80cd9f94781bda5b8b3888597995",
     "e2e/plaza.spec.mjs": "c7e72073abcbb91b88de589189a86214edb2e79c39775cd5d5efa2e7b7d55b5e",
-    "e2e/plaza-server.mjs": "cd016309ab2ef4b00c50c706f47a120efd73e6ad09e25646404a2aeb90f5d16b",
+    "e2e/plaza-server.mjs": "5721e51379034b139ec272b30c46dca4a5341263939da96b73e8a763228fec16",
     "scripts/build-plaza.mjs": "cd9262c9c77bdb2ed4bb6589c14f3d211405f5b8f9a37b815832200d7c15538d",
     "realtime/index.mjs": "7805d98d059ac9c45585386ba12a3b556644122313ad7195211cdd2fed0ca01b",
     "realtime/wrangler.jsonc": "0adbae14e1e83fa46a0235c034910f28a9b42bca7dcd377d62a852a2a860e78f",
@@ -140,7 +140,7 @@
     "e2e/plaza-social.spec.mjs": "e66d3fc7af034860f53505bc752f346e873b9ceacfc753b6b54e023e1f8984f8",
     "realtime/social.mjs": "d63acdc7d23dd9f86c08fe8165ab79addef68ccc24cc0eb75deb59c46ad01469",
     "realtime/social.test.mjs": "c154680df761879c44daa88596f40911c338b1e3bf78d352913948ff6dc9d5fe",
-    "tests/notices.test.ts": "bd6378e97aa8bf28a4149ab3902b2d68048930bf07bfd235349ba8cc9a78f886",
+    "tests/notices.test.ts": "502b97106e48ea025f44d807e12a89d44da08d4559d5a42b269ab6d72a947166",
     "src/skyward-collection.ts": "66a2d7a7d8e2e0914a423b724b04d83b73602d8dba2099f221cac88f2bf91edf",
     "src/skyward-art.ts": "5250c064bd6e56d09e93949aa72ddbc262fff945a288ea35f459f803f8a654f6",
     "src/skyward-collection.css": "4db7182715af7c3ebb69a0e5e447fe98ea246f554649603ba2ed9986243daa54",
@@ -199,7 +199,7 @@
     "tests/community-server.test.mjs": "858f77e8232ba54ffb3de561ba374a8cbdb8ed3f9584683af9b9a9e162ce3b58",
     "tests/berry-machine.test.ts": "81007146e56989ee16c959601e1e7c811a8f7d7e9419441deeaabc0d59c2cfa6",
     "tests/world-three.test.ts": "081b8110972b8b3489b8363c9235cf25fcd6f85f3d46bd2705518957145748af",
-    "e2e/community-server.mjs": "78d3fc2437502282789d93f8bac1293ca9843423a3a9b0c1345cc276f9feeafe",
+    "e2e/community-server.mjs": "e5f01d66ac58ec05178685e8a6c4f56be41483a22e74a587f33b774f505800a9",
     "e2e/community.spec.mjs": "da416251c306e7b18a3fbc8b6362fd682544d8ae89113a1aa4ec0245ba9cc0b8",
     "src/graphics-recovery.ts": "55315957165d5c1d6f77d11f9c131ad1721d43860bda43646be1d7121de19bcb",
     "src/graphics-recovery.css": "a7389ddc64c391021977237331977b5d59f7afa459e6bfde00fcaa10bd0fba10",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "1215dd3384337298a897eabde6fdd422446df24f06e746858e71a581539c727d"
+  "generation": "c97ebd1241e3b6a408863c0b220e95493b42737bd45970ba08156f5fb37a3e45"
 }

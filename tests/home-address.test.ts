@@ -49,7 +49,8 @@ test('시작 화면 한 줄과 옛 주소 띠', () => {
   assert.doesNotMatch(home, /start-move-band/);
   const old = addressStartHtml(classifyAddress('https://berry-forest-school.vercel.app/'));
   assert.match(old, /이 주소에 저장돼요: <b>berry-forest-school\.vercel\.app<\/b>/);
-  assert.match(old, /새 집으로 가기 전에 아이디로 보관해요/);
+  // 2026-12-20 선생님: 아이디 대신 저장 파일로 옮겨요.
+  assert.match(old, /새 집으로 가기 전에 저장 파일을 받아 두어요/); assert.doesNotMatch(old, /아이디로 보관/);
   assert.match(old, /href="https:\/\/yeontae\.com\/berryforest\/"/);
   assert.match(addressStartHtml(classifyAddress('capacitor://localhost/')), /이 기기 앱/);
 });
@@ -57,7 +58,7 @@ test('시작 화면 한 줄과 옛 주소 띠', () => {
 test('이사 안내 화면: 기록이 있으면 보관 버튼, 없으면 새 집 안내', () => {
   const info = classifyAddress('https://yangyeontae-blip.github.io/math/');
   const withSave = moveScreenHtml(info, {nickname: '<b>숲</b>', grade: 3, level: 74}, false);
-  assert.match(withSave, /이 기기 기록을 아이디로 보관하기/);
+  assert.match(withSave, /id="move-keep">이 기기 기록을 저장 파일로 내려받기/); assert.match(withSave, /저장 파일 불러오기/);
   assert.match(withSave, /Lv\.74/);
   assert.match(withSave, /지우지 않고 그대로/);
   assert.match(withSave, /&lt;b&gt;숲&lt;\/b&gt;/, '닉네임은 글자로만 보여요');

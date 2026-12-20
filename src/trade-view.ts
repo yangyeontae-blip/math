@@ -3,6 +3,7 @@
 import type { PlazaPlayer } from './plaza-protocol';
 import type { TradeMessage } from './plaza-client';
 import type { Save } from './rules';
+import { bumpSaveFile } from './save-file';
 import { EMPTY_OFFER, applyTrade, checkOwnOffer, itemKindName, itemName, parseTradeOffer, tradableItems, tradeFee, type TradeOffer } from './trade';
 
 type Send = (message: { type: 'trade-request' | 'trade-reply' | 'trade-offer' | 'trade-lock' | 'trade-cancel'; [key: string]: unknown }) => boolean;
@@ -113,6 +114,8 @@ export function mountTrade(h: Hooks) {
         if (!gave || !got || applied.has(id)) return;
         applied.add(id);
         const { fee } = applyTrade(s, gave, got);
+        // 2026-12-20: 내가 준 것이 있으면, 거래 전에 받아 둔 저장 파일은 '옛 파일'이 돼요(옛 파일로 되돌려 두 배 만들기 막기).
+        if (gave.berries || gave.items.length) void bumpSaveFile(s.profileId);
         h.persist(); h.refresh(); current = null; h.close();
         h.toast(`거래 완료! ${got.berries || got.items.length ? `받은 것: ${offerText(got).join(', ')}` : '보내기만 했어요'}${fee ? ` · 수수료 ${n(fee)}베리` : ''}`);
         return;
