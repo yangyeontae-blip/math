@@ -16,7 +16,7 @@ test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 
   await page.screenshot({path:`${dir}/popup-arena-${info.project.name}.png`});
   await page.locator('#poster-cta').click();await expect(pop).toBeHidden();
   await enter(page,false);
-  await expect(pop.locator('.poster-headline')).toHaveText('아이디로 보관하면 안전해요',{timeout:15000});
+  await expect(pop.locator('.poster-headline')).toHaveText('내 모험은 저장 파일로 지켜요',{timeout:15000});
   await expect(pop.locator('.poster-art img')).toHaveJSProperty('complete',true);await page.waitForTimeout(500);
   await page.screenshot({path:`${dir}/popup-keep-${info.project.name}.png`});
   await page.locator('#poster-cta').click();await expect(pop).toBeHidden();
@@ -38,6 +38,6 @@ test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 
   await page.screenshot({path:`${dir}/board-list-${info.project.name}.png`});
   await page.keyboard.press('Escape');
   await enter(page,false);await page.waitForTimeout(2500);await expect(pop).toBeHidden();
-  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),SEEN))).toEqual(['arena-rule-2026-12-20','keep-record-2026-12-20','move-2027-01-01','feedback-thanks-2026-12-12']);
+  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),SEEN))).toEqual(['arena-rule-2026-12-20','save-file-2026-12-20','move-2027-01-01','feedback-thanks-2026-12-12']);
   expect(errors).toEqual([]);
 });

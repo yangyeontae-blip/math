@@ -43,7 +43,7 @@ export function mountTrade(h: Hooks) {
     const s = h.state(); if (!s || !current) return;
     const fee = tradeFee(draft), problem = checkOwnOffer(s, draft);
     const feeEl = el('#trade-fee'); if (feeEl) feeEl.textContent = `수수료 ${n(fee)}베리 (보내는 것 가치의 1%) · 내 베리 ${n(s.berries)}`;
-    const err = el('#trade-error'); if (err) err.textContent = problem ?? '';
+    const err = el('#trade-error'); if (err) err.textContent = problem ? (current.theirLock && !current.myLock ? `${problem} 상대가 먼저 확정해서 바꿀 수 없어요. 거래를 취소하고 다시 시작해 주세요.` : problem) : '';
     const theirs = el('#trade-theirs'); if (theirs) theirs.innerHTML = offerText(current.theirs).map(t => `<li>${esc(t)}</li>`).join('');
     const lockState = el('#trade-locks'); if (lockState) lockState.textContent = `${current.myLock ? '나: 확정함' : '나: 고르는 중'} · ${current.theirLock ? `${current.partner}: 확정함` : `${current.partner}: 고르는 중`}`;
     const lock = el<HTMLButtonElement>('#trade-lock'); if (lock) { lock.disabled = !!problem || current.myLock; lock.textContent = current.myLock ? '상대의 확정을 기다려요' : '이대로 확정'; }
@@ -62,7 +62,7 @@ export function mountTrade(h: Hooks) {
       <div class="trade-actions"><button id="trade-lock" class="primary">이대로 확정</button><button id="trade-cancel" class="secondary">거래 취소</button></div></div>`, 'trade-modal');
     const changed = () => { draft = readDraft(); updateLive(); if (sendTimer) clearTimeout(sendTimer); sendTimer = setTimeout(() => { if (current) h.send({ type: 'trade-offer', tradeId: current.id, offer: draft }); }, 250); };
     el('#trade-mine')!.addEventListener('input', changed);
-    el<HTMLButtonElement>('#trade-lock')!.onclick = () => { const st = h.state(); if (!current || !st) return; draft = readDraft(); const problem = checkOwnOffer(st, draft); if (problem) { updateLive(); return; } if (sendTimer) clearTimeout(sendTimer); h.send({ type: 'trade-offer', tradeId: current.id, offer: draft }); h.send({ type: 'trade-lock', tradeId: current.id }); };
+    el<HTMLButtonElement>('#trade-lock')!.onclick = () => { const st = h.state(); if (!current || !st) return; if (current.theirLock) { draft = current.mine; const problem = checkOwnOffer(st, draft); if (problem) { updateLive(); return; } h.send({ type: 'trade-lock', tradeId: current.id }); return; } draft = readDraft(); const problem = checkOwnOffer(st, draft); if (problem) { updateLive(); return; } if (sendTimer) clearTimeout(sendTimer); h.send({ type: 'trade-offer', tradeId: current.id, offer: draft }); h.send({ type: 'trade-lock', tradeId: current.id }); };
     el<HTMLButtonElement>('#trade-cancel')!.onclick = () => { if (current) h.send({ type: 'trade-cancel', tradeId: current.id }); };
     updateLive();
   }
@@ -98,7 +98,14 @@ export function mountTrade(h: Hooks) {
         // 신청 뒤 문제를 연 경우에도 늦게 도착한 승인이 화면을 가로채지 않아요.
         if (fresh && !h.available()) { h.send({ type: 'trade-cancel', tradeId: id }); return; }
         current = { id, partner: String((m.partner as { nickname?: string })?.nickname ?? '친구'), mine, theirs, myLock: m.myLock === true, theirLock: m.theirLock === true };
-        if (fresh || !el('#trade-mine')) { draft = mine; render(s); } else updateLive();
+        // 12/20: 누군가 확정하면 서버가 내 제안 변경을 받지 않아요. 화면에만 남은(보내지지 않은) 고침이 있으면
+        // 실제로 주고받을 내용과 화면이 어긋나므로, 확정이 걸리면 화면을 서버의 내 제안으로 다시 그려요.
+        const locked = current.myLock || current.theirLock;
+        if (fresh || !el('#trade-mine') || (locked && JSON.stringify(readDraft()) !== JSON.stringify(mine))) {
+          if (locked && !fresh && el('#trade-mine') && JSON.stringify(readDraft()) !== JSON.stringify(mine)) h.toast('상대가 먼저 확정해서 마지막으로 보낸 제안으로 되돌렸어요.');
+          if (sendTimer) { clearTimeout(sendTimer); sendTimer = undefined; }
+          draft = mine; render(s);
+        } else updateLive();
         return;
       }
       if (m.type === 'trade-done') {
