@@ -50,8 +50,8 @@ export function shouldAutoPlayIntro(hasSave: boolean, storageError: boolean, sea
   if (navigator.webdriver && !/[?&]intro=1(&|$)/.test(search)) return false;
   if (storageError) return false; // 저장된 모험이 있어도 한 번도 못 본 기기는 한 번 보여 줘요(2026-12-19)
   void hasSave;
-  if (!canRemember()) return false;
-  return !introSeen();
+  // 12/20 선생님: 인트로는 접속할 때마다 보여 줘요(건너뛰기 버튼으로 바로 넘길 수 있음).
+  return true;
 }
 
 export function maybePlayIntro(hasSave: boolean, storageError: boolean) {

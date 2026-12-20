@@ -51,23 +51,21 @@ for(const [name,act] of [['화면 탭',p=>p.mouse.click(60,60)],['Esc 키',p=>p.
  });
 }
 
-test('두 번째 접속에는 안 뜨고, 저장된 모험이 있어도 처음이면 한 번 뜨고, 설정에서 다시 볼 수 있다',async({page,context},info)=>{
+test('접속할 때마다 뜨고(12/20 선생님), 건너뛸 수 있고, 설정에서 다시 볼 수 있다',async({page,context},info)=>{
  test.setTimeout(180000);
  await prepare(page,context,info);
  await page.goto('/?intro=1',{waitUntil:'domcontentloaded'});
  await expect(intro(page)).toBeVisible();await page.keyboard.press('Escape');await gone(page);
- await page.reload({waitUntil:'domcontentloaded'});await startReady(page);await expect(intro(page)).toHaveCount(0);   // 두 번째 접속
+ await page.reload({waitUntil:'domcontentloaded'});await expect(intro(page)).toBeVisible();await page.keyboard.press('Escape');await gone(page);await startReady(page);   // 두 번째 접속에도 뜸
  await page.locator('#nickname-input').fill('숲길친구');await page.locator('#new-game').click();await expect(page.locator('#hud')).toBeVisible({timeout:45000});
  // 설정에서 다시 보기
  await page.locator('#settings').click();await expect(page.locator('#intro-replay')).toBeVisible();
  await page.locator('#intro-replay').click();
  await expect(intro(page)).toBeVisible();await expect(page.locator('#modal')).not.toHaveAttribute('open','');
  await page.locator('.ic-skip').click();await gone(page);await expect(page.locator('#hud')).toBeVisible();
- // 기존 플레이어(2026-12-19 변경): 저장된 모험이 있어도 한 번도 못 본 기기는 처음 한 번 보여 주고, 본 뒤에는 안 뜬다
- await page.evaluate(k=>localStorage.removeItem(k),SEEN);
+ // 저장된 모험이 있어도, 본 적이 있어도 접속할 때마다 뜬다
  await page.reload({waitUntil:'domcontentloaded'});await expect(intro(page)).toBeVisible();await page.keyboard.press('Escape');await gone(page);
- expect(await page.evaluate(k=>localStorage.getItem(k),SEEN)).not.toBeNull();
- await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#continue')).toBeVisible();await expect(intro(page)).toHaveCount(0);
+ await expect(page.locator('#continue')).toBeVisible();
 });
 
 test('시험 환경에서는 ?intro=1 이 없으면 오프닝이 자동으로 건너뛰어진다',async({page,context},info)=>{
