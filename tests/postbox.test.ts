@@ -35,9 +35,9 @@ test('의견은 옛 ChatGPT Sites 주소가 아니라 지금 게임 서버로 �
 });
 
 test('공지판에 우체통 안내가 크리스마스·기부함 소식 바로 다음에 있다', () => {
-  assert.equal(sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18)$/.test(n.id))[1].id, 'save-help-2026-12-12');
-  assert.equal(sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18)$/.test(n.id))[2].id, 'feedback-thanks-2026-12-12');
-  const n = sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18)$/.test(n.id)).find(x => !['move-2027-01-01','save-help-2026-12-12','feedback-thanks-2026-12-12','forest-update-2026-12-01','christmas-2026', 'fishing-donation-2026-11-26'].includes(x.id))!;
+  assert.equal(sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|keep-record)-2026-12-20)$/.test(n.id))[1].id, 'save-help-2026-12-12');
+  assert.equal(sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|keep-record)-2026-12-20)$/.test(n.id))[2].id, 'feedback-thanks-2026-12-12');
+  const n = sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|keep-record)-2026-12-20)$/.test(n.id)).find(x => !['move-2027-01-01','save-help-2026-12-12','feedback-thanks-2026-12-12','forest-update-2026-12-01','christmas-2026', 'fishing-donation-2026-11-26'].includes(x.id))!;
   assert.equal(n.id, 'postbox-2026-11-23');
   for (const w of ['우체통', '이름', '50베리']) assert.ok(n.body.includes(w), w);
 });

@@ -57,7 +57,7 @@
     "src/learning-tools.ts": "d8a2ad493162cb20f402aa23f05557c4d5cdd360e0f30027677615177fe817bd",
     "src/math-format.ts": "1cd347b406f4641a9fb7c9745e008878ca89c837ac5d779777f074818c609b7d",
     "src/notices.css": "62e58af2f339c3f6da89d7231eb2cb830e7424af80caff116ff46371eff0245a",
-    "src/notices.ts": "2ea9e89a706ef217f990d8b01a18a51cc0c324578f16929b1000a679b06f4390",
+    "src/notices.ts": "5105cb97b9c8ed3bfaf4371c5031a6ea0bb9c6bd52c8a3804034cc9f607fce2b",
     "src/pet-care.ts": "96f52db45ffc9af53676598b2772555f9b48a5c9675495cca499320070a35492",
     "src/ranking.ts": "9696fb7434f1c8a89ec564e82d25caafa0cb46a414fae71722e9a7b79f8f2f15",
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "b649e87490e9225fe8ab053f9892b0e34ecdf163620a64444c31304ad6214a2e"
+  "generation": "4b6cef6d0104891d37fd61e111af650b163605dde917640eaf65374b611ec8f4"
 }

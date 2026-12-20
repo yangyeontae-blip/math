@@ -10,7 +10,18 @@ test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await enter(page,true);
   const pop=page.locator('#modal.notice-poster-modal');await expect(pop).toBeVisible({timeout:15000});
-  await expect(pop.locator('.poster-headline')).toHaveText('새 집으로 이사 가요!');
+  // 12/20 새 포스터 두 장이 먼저 하나씩
+  await expect(pop.locator('.poster-headline')).toHaveText('시합장은 하루 100판까지!');
+  await expect(pop.locator('.poster-art img')).toHaveJSProperty('complete',true);await page.waitForTimeout(500);
+  await page.screenshot({path:`${dir}/popup-arena-${info.project.name}.png`});
+  await page.locator('#poster-cta').click();await expect(pop).toBeHidden();
+  await enter(page,false);
+  await expect(pop.locator('.poster-headline')).toHaveText('아이디로 보관하면 안전해요',{timeout:15000});
+  await expect(pop.locator('.poster-art img')).toHaveJSProperty('complete',true);await page.waitForTimeout(500);
+  await page.screenshot({path:`${dir}/popup-keep-${info.project.name}.png`});
+  await page.locator('#poster-cta').click();await expect(pop).toBeHidden();
+  await enter(page,false);
+  await expect(pop.locator('.poster-headline')).toHaveText('새 집으로 이사 가요!',{timeout:15000});
   await expect(pop.locator('.poster-steps li')).toHaveCount(3);
   await expect(pop.locator('.poster-art img')).toHaveJSProperty('complete',true);
   await page.waitForTimeout(700);
@@ -27,6 +38,6 @@ test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 
   await page.screenshot({path:`${dir}/board-list-${info.project.name}.png`});
   await page.keyboard.press('Escape');
   await enter(page,false);await page.waitForTimeout(2500);await expect(pop).toBeHidden();
-  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),SEEN))).toEqual(['move-2027-01-01','feedback-thanks-2026-12-12']);
+  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),SEEN))).toEqual(['arena-rule-2026-12-20','keep-record-2026-12-20','move-2027-01-01','feedback-thanks-2026-12-12']);
   expect(errors).toEqual([]);
 });
