@@ -7,13 +7,15 @@ export const BURNING_WINDOWS: readonly {kind: BurningKind; from: number; to: num
 export const BURNING_RULE_TEXT = '버닝타임 · 10~14시 열매 2배 · 18~20시 경험치 2배';
 export const BURNING_KIND_NAME: Record<BurningKind, string> = {berry: '열매', xp: '경험치'};
 const KST_OFFSET = 9 * 3600_000, HOUR = 3600_000, DAY = 24 * HOUR;
-let serverOffset = 0;
+let serverOffset = 0, serverSynced = false;
 /** 서버 시각을 받으면 기기 시계와의 차이를 저장해요. 잘못된 값은 무시해요. */
 export function syncBurningClock(serverTime: unknown, deviceNow = Date.now()) {
-  if (typeof serverTime === 'number' && Number.isFinite(serverTime) && serverTime > 0) serverOffset = serverTime - deviceNow;
+  if (typeof serverTime === 'number' && Number.isFinite(serverTime) && serverTime > 0) { serverOffset = serverTime - deviceNow; serverSynced = true; }
 }
-export function resetBurningClock() { serverOffset = 0; }
-export function burningNow() { return Date.now() + serverOffset; }
+export function resetBurningClock() { serverOffset = 0; serverSynced = false; }
+/** 이번 실행에서 서버 시각을 한 번이라도 받았는지(시합장 하루 제한이 기기 날짜를 믿어도 되는지 가르는 데 써요). */
+export function burningClockSynced() { return serverSynced; }
+export function burningNow(deviceNow = Date.now()) { return deviceNow + serverOffset; }
 function kstMs(now: number) { return ((now + KST_OFFSET) % DAY + DAY) % DAY; }
 /** 시험 전용: true/false로 고정하거나 undefined로 풀어요. 기존 시험이 실제 시각에 흔들리지 않게 하려는 장치예요. */
 let forced: boolean | undefined = import.meta.env?.VITE_E2E_NO_BURNING === '1' ? false : undefined; // 화면 시험 빌드만 켜는 값(배포 빌드엔 없음): 시험이 실제 시각(버닝 2배)에 흔들리지 않게

@@ -1774,7 +1774,7 @@ function startExpeditionGate() {
 }
 function renderBattle() {
   prepareAdaptiveQuestion();
-  if (!battle || !state) return; const b = battle, e = b.encounter, m = MONSTERS[e.monster], q = e.question, rewardReason = battleRewardReason(state, q, !!b.hintUsed, b.practice?.operation === q.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined), reward = rewardFor(state, e.monster, e.arena, Date.now(), !rewardReason), op = q.operation ?? 'division', info = OPERATION_INFO[op], multiplication = op === 'multiplication', symbol = info.symbol, operationName = info.name;
+  if (!battle || !state) return; const b = battle, e = b.encounter, m = MONSTERS[e.monster], q = e.question, rewardReason = battleRewardReason(state, q, !!b.hintUsed, b.practice?.operation === q.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined), reward = rewardFor(state, e.monster, e.arena, burningNow(), !rewardReason), op = q.operation ?? 'division', info = OPERATION_INFO[op], multiplication = op === 'multiplication', symbol = info.symbol, operationName = info.name;
   const dp = q.places, da = dp ? formatScaled(q.dividend, dp[0]) : String(q.dividend), db = dp ? formatScaled(q.divisor, dp[1]) : String(q.divisor);
   const story = !b.story ? '' : dp ? `<p class="expedition-story">${decimalStory(op, da, db)}</p>` : op === 'addition'
     ? `<p class="expedition-story">사과 바구니에 사과가 ${q.dividend}개, 다른 바구니에 ${q.divisor}개 있어요. 모두 합하면 몇 개일까요?</p>`
@@ -1939,7 +1939,7 @@ function submitAnswer() {
     b.result = { berries: completed.berries, xp: 0, score: 0, levels: 0, milestones: [], ingredients: [] };
   } else {
     const rewardEligible = !battleRewardReason(state, b.encounter.question, !!b.hintUsed, b.practice?.operation === b.encounter.question.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined);
-    b.result = b.encounter.arena ? grantReward(state, b.encounter.monster, true, Date.now(), rewardEligible) : (finishHunt(state, Number(b.id.slice(7)), rewardEligible) ?? rematchHunt(state, Number(b.id.slice(7)), rewardEligible));
+    b.result = b.encounter.arena ? grantReward(state, b.encounter.monster, true, burningNow(), rewardEligible) : (finishHunt(state, Number(b.id.slice(7)), rewardEligible) ?? rematchHunt(state, Number(b.id.slice(7)), rewardEligible));
     if (b.result && (b.result.xp > 0 || b.result.berries > 0)) receipt({ k: 'm', m: b.encounter.monster, s: b.encounter.arena ? 0 : journeyFor(state).stage, a: b.encounter.arena ? 1 : 0, t: Math.floor(burningNow()) });
   }
   if (!b.result) return;

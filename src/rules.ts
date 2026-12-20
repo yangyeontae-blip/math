@@ -4,7 +4,7 @@ import { emptyMarket, validMarket, type MarketSave } from './stock-market';
 import {DAWN_WEAPONS,DAWN_OUTFITS,DAWN_PETS,DAWN_RIDES,dawnItem} from './dawn-collection';
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
 import {operatorAccess} from './operator-access';
-import {burningBerryMultiplier,burningXpMultiplier} from './burning';
+import {burningBerryMultiplier,burningXpMultiplier,burningClockSynced} from './burning';
 import {SKYWARD_WEAPONS,SKYWARD_OUTFITS,SKYWARD_RIDES,SKYWARD_PETS,skywardItem} from './skyward-collection';
 import {emptyAstralStudy,validAstralStudy,type AstralStudy} from './astral-study';
 import { isBlockedNickname } from './nickname';
@@ -704,9 +704,12 @@ export function grantMathQuestionXp(s:Save,base=12,now=Date.now(),unit?:Curricul
 export const ARENA_DAILY_FULL_REWARDS=100;
 export const ARENA_DAILY_OVER_MULTIPLIER=.25;
 export function kstDateKey(now:number){return new Date(now+9*3_600_000).toISOString().slice(0,10);}
-export function arenaDailyCount(s:Save,now=Date.now()){const d=s.career.daily;return Number.isFinite(now)&&d.arenaDate===kstDateKey(now)?d.arena??0:0;}
-export function arenaRewardMultiplier(s:Save,now=Date.now()){return arenaDailyCount(s,now)>=ARENA_DAILY_FULL_REWARDS?ARENA_DAILY_OVER_MULTIPLIER:1;}
-function recordArenaReward(s:Save,now:number){if(!Number.isFinite(now))return;const date=kstDateKey(now),d=s.career.daily;d.arena=(d.arenaDate===date?d.arena??0:0)+1;d.arenaDate=date;}
+/** 날짜 기록(arenaDate)은 앞으로만 가요. 기기 날짜를 과거로 돌려도 가장 늦은 날짜를 기준으로 세요(서버 시각을 받았다면 now가 이미 서버 기준이에요). */
+function arenaEffectiveDate(s:Save,now:number){const d=s.career.daily,today=kstDateKey(now);return d.arenaDate&&d.arenaDate>today?d.arenaDate:today;}
+export function arenaDailyCount(s:Save,now=Date.now()){const d=s.career.daily;return Number.isFinite(now)&&d.arenaDate===arenaEffectiveDate(s,now)?d.arena??0:0;}
+/** 서버 시각이 없는데 기기 날짜가 기록보다 과거면(시계를 돌렸을 수 있어요) 게임은 계속하되 보상은 1/4로 보수적으로 줘요. */
+export function arenaRewardMultiplier(s:Save,now=Date.now()){const d=s.career.daily;if(Number.isFinite(now)&&!burningClockSynced()&&d.arenaDate&&d.arenaDate>kstDateKey(now))return ARENA_DAILY_OVER_MULTIPLIER;return arenaDailyCount(s,now)>=ARENA_DAILY_FULL_REWARDS?ARENA_DAILY_OVER_MULTIPLIER:1;}
+function recordArenaReward(s:Save,now:number){if(!Number.isFinite(now))return;const date=arenaEffectiveDate(s,now),d=s.career.daily;d.arena=(d.arenaDate===date?d.arena??0:0)+1;d.arenaDate=date;}
 export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.now(), eligible = true) {
   const m = MONSTERS[monster], w = WEAPONS[s.weapon];
   const { berryMultiplier, xpMultiplier } = potionEffects(s, now);
