@@ -58,13 +58,13 @@ function monthSection(s:Save,v:View){
     const cls=['cal-cell',c.inMonth?'':'is-out',c.today?'is-today':'',c.holiday?'is-holiday':'',!c.school&&!c.holiday?'is-weekend':'',v.pick===c.day?'is-picked':''].filter(Boolean).join(' ');
     const marks=(stamps.attendance.has(c.day)?'<i class="mk-stamp" title="출석 도장">★</i>':'')+(stamps.savings.has(c.day)?'<i class="mk-coin" title="적금 넣은 날">●</i>':'')+(dueDays.has(c.day)?'<i class="mk-due" title="예금 받는 날">받</i>':'');
     const label=`${dayLabel(c.day)}${c.today?', 오늘':''}${c.holiday?', '+c.holiday:''}${c.school?'':', 쉬는 날'}`;
-    return `<td>${c.inMonth?`<button type="button" class="${cls}" data-cal-day="${c.day}" aria-label="${escape(label)}"${c.today?' aria-current="date"':''}><b>${c.date}</b><span class="cal-marks">${marks}</span></button>`:'<span class="cal-blank"></span>'}</td>`;
+    return `<td>${c.inMonth?`<button type="button" class="${cls}" data-cal-day="${c.day}" aria-pressed="${v.pick===c.day}" aria-label="${escape(label)}"${c.today?' aria-current="date"':''}><b>${c.date}</b><span class="cal-marks">${marks}</span></button>`:'<span class="cal-blank"></span>'}</td>`;
   };
   const picked=v.pick??kstDay(v.now),pr=restReason(picked),pickText=`${dayLabel(picked)} · ${pr===null?'학교 가는 날':pr==='주말'?'쉬는 날(주말)':`쉬는 날(${pr})`}`;
   return `<section class="calendar-month" aria-labelledby="cal-month-title"><div class="calendar-month-head"><button type="button" class="secondary cal-nav" data-cal-nav="-1" aria-label="지난달">‹</button><h3 id="cal-month-title">${v.year}년 ${v.month}월</h3><button type="button" class="secondary cal-nav" data-cal-nav="1" aria-label="다음 달">›</button></div>
   <table class="calendar-grid"><thead><tr>${WEEKDAY_NAMES.map((w,i)=>`<th scope="col" class="${i===0?'is-sun':i===6?'is-sat':''}">${w}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>
   <p class="calendar-pick" role="status" aria-live="polite">${escape(pickText)}</p>
-  <p class="calendar-legend"><span><i class="mk-stamp">★</i> 출석 도장</span><span><i class="mk-coin">●</i> 적금 넣은 날</span><span><i class="mk-due">받</i> 예금 받는 날</span><span class="lg-holiday">빨간 날 = 공휴일</span></p></section>`;
+  <p class="calendar-legend"><span><i class="mk-stamp">★</i> 출석 도장</span><span><i class="mk-coin">●</i> 적금 넣은 날</span><span><i class="mk-due">받</i> 예금 받는 날</span><span class="lg-holiday">분홍 칸은 공휴일</span></p></section>`;
 }
 
 function holidaySection(now:number){

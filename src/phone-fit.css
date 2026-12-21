@@ -12,10 +12,10 @@ html[data-phone-dock=bar] #game #hud .phone-dock {
   gap: 0 !important;
   justify-content: space-between !important;
 }
+html[data-phone-hud] #game #hud .phone-dock #date-chip { --ph-cap: var(--date-short, '달력') }
 /* 달력도 다른 칸과 같은 손그림 메달 모양으로(크림 원판 + 나무 테 위에 달력 그림) */
 html[data-phone-dock=bar] #game #hud .phone-dock #date-chip {
   --art-medal: url('/art/ui-icons/calendar.webp');
-  --ph-cap: '달력' !important;
 }
 html[data-phone-dock=bar] #game #hud .phone-dock :is(#inventory, #stage-map, #plaza-return, #party-open, #plaza-status, #plaza-chat-toggle, #settings, #date-chip, #hud-toggle, #view-toggle, #phone-more) {
   flex: 1 1 0 !important;

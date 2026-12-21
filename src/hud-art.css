@@ -773,7 +773,7 @@ html[data-phone-hud] #game #hud .ph-growth-row > b {
     height: 38px !important;
     filter: var(--art-medallion-shadow) !important;
   }
-  #game #hud .top-actions :is(#inventory, #stage-map, #settings) {
+  #game #hud .top-actions :is(#inventory, #stage-map, #settings, #date-chip) {
     width: 66px !important;
     height: 76px !important;
     min-width: 66px !important;
@@ -785,9 +785,41 @@ html[data-phone-hud] #game #hud .ph-growth-row > b {
     filter: var(--art-medallion-shadow);
     transition: transform .2s var(--art-bounce);
   }
-  #game #hud .top-actions :is(#inventory, #stage-map, #settings):hover {
+  #game #hud .top-actions :is(#inventory, #stage-map, #settings, #date-chip):hover {
     transform: translateY(-2px) scale(1.05);
   }
+  #game #hud .top-actions #date-chip { --pc-medal: none; --date-cap: var(--date-long); }
+  #game #hud .top-actions #date-chip-day {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width: 46px;
+    height: 44px;
+    background: var(--art-paper-top);
+    border: 2px solid var(--art-rim-dark);
+    border-radius: 6px 7px 10px 5px;
+    box-shadow: inset 0 9px #cb4938, inset 0 -3px var(--art-paper-mid), 0 2px var(--art-rim);
+    padding-top: 9px;
+    box-sizing: border-box;
+    color: var(--art-ink);
+    text-shadow: none;
+    font: 700 25px/29px var(--art-font-ui);
+  }
+  #date-chip-day::before, #date-chip-day::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 7px;
+    width: 4px;
+    height: 9px;
+    border: 1.5px solid var(--art-ink);
+    border-radius: 5px;
+    background: var(--art-gold);
+  }
+  #date-chip-day::after { left: auto; right: 7px; }
+  #game #hud .top-actions .icon-button:focus-visible { outline-color: var(--art-forest); }
   #game #hud .top-actions #inventory { --pc-medal: url('/art/hud2/bag.webp'); }
   #game #hud .top-actions #stage-map { --pc-medal: url('/art/hud2/map.webp'); }
   #game #hud .top-actions #settings { --pc-medal: url('/art/hud2/settings.webp'); }

@@ -4,7 +4,7 @@ import {maybePlayIntro, playIntro, mountIntroReplay, setIntroParticleScale} from
 import './watercolor.css';
 import {showBank} from './bank-view';
 import {showCalendar} from './calendar-view';
-import {dayChip,isSchoolDay,restReason,kstDay} from './school-days';
+import {dayChip,dayParts,WEEKDAY_NAMES,isSchoolDay,restReason,kstDay} from './school-days';
 import {mountNewspaper} from './forest-newspaper';
 import {townNewsHtml} from './town-news';
 import {showStockMarket} from './stock-market-view';
@@ -338,7 +338,11 @@ function openCalendar(){
 /** HUD 날짜 칩: 이 기기 시계로 한국 날짜를 보여 줘요(보기만 하고 보상·은행에는 쓰지 않아요). */
 function updateDateChip(){
   const now=Date.now(),reason=restReason(kstDay(now)),day=document.getElementById('date-chip-day'),chip=document.getElementById('date-chip');
-  if(day)day.textContent=dayChip(now);chip?.style.setProperty('--date-cap',`"${new Date(now+9*3600000).getUTCMonth()+1}/${new Date(now+9*3600000).getUTCDate()}"`);if(chip){chip.setAttribute('title',isSchoolDay(now)?'학교 가는 날':reason==='주말'?'쉬는 날':reason??'');chip.setAttribute('aria-label','달력 열기 · 오늘은 '+dayChip(now));}
+  const {month,date,weekday}=dayParts(kstDay(now));
+  if(day)day.textContent=String(date);
+  chip?.style.setProperty('--date-short',`"${month}/${date}"`);
+  chip?.style.setProperty('--date-long',`"${month}월 · ${WEEKDAY_NAMES[weekday]}"`);
+  if(chip){chip.setAttribute('title',isSchoolDay(now)?'학교 가는 날':reason==='주말'?'쉬는 날':reason??'');chip.setAttribute('aria-label','달력 열기 · 오늘은 '+dayChip(now));}
 }
 function openEnhancedStockMarket(){
   if(!state)return;
