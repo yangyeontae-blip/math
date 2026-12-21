@@ -4,6 +4,7 @@ import { GIFT_PHRASES, GIFT_RULES, giftErrorText, giftFee, giftLabel, giftableIt
 import { mailCall, mailOpen, openGift, sendGift, settlePending, type MailGift, type MailSent, type MailView } from './mail-client';
 import { RESALE_KIND_NAMES, resale, resaleList, type ResaleEntry } from './resale';
 import { itemIcon, type ItemIconKind } from './item-icons';
+import { uiIcon } from './ui-icons';
 import type { Save } from './rules';
 import './postbox.css';
 import './postbox-hub.css';
@@ -47,7 +48,7 @@ export function showPostboxHub(h: HubHooks, start: Screen = 'home') {
     if (root.isConnected) paint();
   }
 
-  const header = () => `<div class="hub-top"><button class="hub-back" data-hub="home" ${screen === 'home' ? 'hidden' : ''}>← 우체통 첫 화면</button><span class="hub-purse" aria-label="내 베리">🫐 ${(save()?.berries ?? 0).toLocaleString()}</span></div>`;
+  const header = () => `<div class="hub-top"><button class="hub-back" data-hub="home" ${screen === 'home' ? 'hidden' : ''}>← 우체통 첫 화면</button><span class="hub-purse" aria-label="내 베리">${uiIcon('berry')} ${(save()?.berries ?? 0).toLocaleString()}</span></div>`;
   const noticeLine = () => `<p class="hub-notice" role="status">${esc(notice)}</p>`;
   const offlineBox = () => `<div class="hub-offline"><img src="${art}seal.webp" alt="" aria-hidden="true"><p><strong>우체통 서버가 아직 준비 중이에요.</strong><br>조금 뒤에 다시 와 주세요. 되팔기는 지금도 할 수 있어요.</p><button class="hub-btn" data-hub="retry">다시 연결해 볼게요</button></div>`;
 
@@ -111,11 +112,11 @@ export function showPostboxHub(h: HubHooks, start: Screen = 'home') {
       const e = sell.entry, total = e.unit * sell.qty;
       return `<div class="hub-confirm"><div class="hub-sell-art">${resaleIcon(e)}</div><h3>${esc(e.name)}${e.count > 1 ? ` ${sell.qty}개` : ''}, 팔까요?</h3>
         ${e.count > 1 ? `<div class="hub-stepper"><button data-qty="-1" aria-label="하나 줄이기" ${sell.qty <= 1 ? 'disabled' : ''}>−</button><b>${sell.qty}개</b><button data-qty="1" aria-label="하나 늘리기" ${sell.qty >= e.count ? 'disabled' : ''}>＋</button><button class="hub-link" data-qty="all">전부</button></div>` : ''}
-        <p class="hub-big">🫐 ${total.toLocaleString()}베리를 받아요</p><p>한 번 팔면 되돌릴 수 없어요. 다시 사려면 상점 값을 내야 해요.</p>${noticeLine()}
+        <p class="hub-big">${uiIcon('berry')} ${total.toLocaleString()}베리를 받아요</p><p>한 번 팔면 되돌릴 수 없어요. 다시 사려면 상점 값을 내야 해요.</p>${noticeLine()}
         <div class="hub-actions"><button class="hub-btn hub-ghost" data-hub="unsell">그만둘래요</button><button class="hub-btn" data-hub="sellgo">팔게요</button></div></div>`;
     }
     const list = resaleList(s), ok = list.filter(e => !e.locked), locked = list.filter(e => e.locked);
-    const row = (e: ResaleEntry) => `<li class="${e.locked ? 'is-locked' : ''}"><div class="hub-row-art">${resaleIcon(e)}</div><div class="hub-row-text"><b>${esc(e.name)}${e.count > 1 ? ` <em>×${e.count}</em>` : ''}</b><small>${RESALE_KIND_NAMES[e.kind]}${e.detail ? ' · ' + esc(e.detail) : ''}</small>${e.locked ? `<small class="hub-why">${esc(e.locked)}</small>` : ''}</div>${e.locked ? '<span class="hub-price hub-price-off">팔 수 없어요</span>' : `<button class="hub-btn hub-small" data-sell="${e.key}"><span>🫐 ${e.unit.toLocaleString()}</span>팔기</button>`}</li>`;
+    const row = (e: ResaleEntry) => `<li class="${e.locked ? 'is-locked' : ''}"><div class="hub-row-art">${resaleIcon(e)}</div><div class="hub-row-text"><b>${esc(e.name)}${e.count > 1 ? ` <em>×${e.count}</em>` : ''}</b><small>${RESALE_KIND_NAMES[e.kind]}${e.detail ? ' · ' + esc(e.detail) : ''}</small>${e.locked ? `<small class="hub-why">${esc(e.locked)}</small>` : ''}</div>${e.locked ? '<span class="hub-price hub-price-off">팔 수 없어요</span>' : `<button class="hub-btn hub-small" data-sell="${e.key}"><span>${uiIcon('berry')} ${e.unit.toLocaleString()}</span>팔기</button>`}</li>`;
     return `<p class="hub-soft hub-lead">상점이 원가의 일부(옷·무기·펫·탈것 40%, 물약 30%, 겹친 카드 50%)를 베리로 사 줘요. 강화에 쓴 베리도 일부 돌려받아요.</p>
       ${ok.length ? `<ul class="hub-rows">${ok.map(row).join('')}</ul>` : '<div class="hub-empty"><img src="' + art + 'sale.webp" alt="" aria-hidden="true"><p>지금 팔 수 있는 물건이 없어요.</p></div>'}
       ${locked.length ? `<h3 class="hub-sub">지금은 팔 수 없는 물건</h3><ul class="hub-rows">${locked.map(row).join('')}</ul>` : ''}${noticeLine()}`;
@@ -180,7 +181,7 @@ export function showPostboxHub(h: HubHooks, start: Screen = 'home') {
       else if (a === 'unreport') { reporting = null; paint(); }
       else if (a === 'reportgo' && reporting) { const id = reporting.id; reporting = null; void mailCall('report', { giftId: id }).then(r => { notice = r.ok ? '선생님께 알렸고, 이 친구의 선물은 더 오지 않아요.' : giftErrorText(r.error); return load(); }); }
       else if (a === 'unsell') { sell = null; notice = ''; paint(); }
-      else if (a === 'sellgo' && sell) { const s = save(); if (!s) return; try { const r = resale(s, sell.entry.kind, sell.entry.id, sell.qty); h.persist(); h.refresh(); h.toast(`🫐 ${r.message}`); sell = null; notice = ''; } catch (err) { notice = (err as Error).message; } paint(); }
+      else if (a === 'sellgo' && sell) { const s = save(); if (!s) return; try { const r = resale(s, sell.entry.kind, sell.entry.id, sell.qty); h.persist(); h.refresh(); h.toast(`🍓 ${r.message}`); sell = null; notice = ''; } catch (err) { notice = (err as Error).message; } paint(); }
       else go(a as Screen);
       return;
     }

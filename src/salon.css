@@ -1,34 +1,33 @@
-.salon-modal{width:min(1040px,calc(100vw - 28px));max-width:1040px;background:var(--color-surface)!important;color:#573f50}
-.salon-banner{padding:20px 24px;background:var(--color-berry-soft);border:2px solid #fff;border-radius:var(--radius-card);margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--color-text)}
-.salon-banner strong{display:block;font-size:1.35rem;margin:3px 0}
-.salon-banner small{color:var(--color-text-muted)}
-.salon-balance{white-space:nowrap;padding:12px 16px;background:#fffaf3;border-radius:18px;color:#794459}
-.salon-tabs{display:flex;gap:12px;margin:16px 0}
-.salon-tabs button{flex:1;min-height:48px;background:#fff;color:#8b5470;border:2px solid #f1ceda;border-radius:var(--radius-button)}
-.salon-tabs button.active{background:var(--color-berry);color:var(--color-on-primary);border-color:var(--color-berry)}
-.salon-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.salon-modal{width:min(1040px,calc(100vw - 28px));max-width:1040px;background:var(--color-surface)!important;color:#60391e}
+.salon-banner{padding:12px 16px;background:#fffaf0;border:2px solid #d9be8c;border-radius:16px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#60391e}
+.salon-banner p{margin:0;font-size:.95rem;line-height:1.5;color:#6b4b28;word-break:keep-all}
+.salon-banner strong{display:block;font-size:1.2rem;margin:3px 0}
+.salon-banner small{color:#7a5a36}
+.salon-balance{white-space:nowrap;padding:8px 14px;background:#f3dbab;border:1.5px solid #c9a068;border-radius:14px;color:#60391e}
+.salon-tabs{display:flex;gap:10px;margin:12px 0}
+.salon-tabs button{flex:1;min-height:48px;background:#fffaf0;color:#60391e;border:2px solid #c9a068;border-radius:14px;box-shadow:none}
+.salon-tabs button.active{background:#285940;color:#fffdf6;border-color:#1f4833}
+.salon-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
 .salon-catalog{min-width:0}
-.salon-ribbon{text-align:center;padding:8px 16px;border:2px dashed #fff;background:var(--color-berry);color:var(--color-on-primary);border-radius:var(--radius-card);font-size:1rem}
+.salon-ribbon{text-align:left;padding:0 2px 8px;margin:0 0 10px;border:0;border-bottom:1.5px solid #d9be8c;background:transparent;color:#60391e;border-radius:0;font-size:1rem}
 .salon-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.salon-card{position:relative;overflow:hidden;min-width:0;border:3px solid #fff;border-radius:var(--radius-card);padding:0;background:#fff;box-shadow:var(--shadow-card);white-space:normal;color:#624756;text-align:center}
-.salon-card[aria-pressed=true]{border-color:#91597e;box-shadow:0 0 0 2px #f6c8d9}
-.salon-portrait{display:block;height:142px;background:var(--color-berry-soft);overflow:hidden}
-.salon-card:nth-child(3n+2) .salon-portrait{background:var(--color-selected-bg)}
+.salon-card{position:relative;overflow:hidden;min-width:0;border:2px solid #d9be8c;border-radius:16px;padding:0;background:#fffdf6;box-shadow:none;white-space:normal;color:#60391e;text-align:center}
+.salon-card[aria-pressed=true]{border-color:#a64128;box-shadow:inset 0 0 0 1.5px #a64128}
+.salon-portrait{display:block;height:142px;background:#f7ebd0;overflow:hidden}
+.salon-card:nth-child(3n+2) .salon-portrait{background:#eef3df}
 .salon-portrait img{width:100%;height:100%;object-fit:contain}
-.salon-card strong{display:block;font-size:0.875rem;padding:8px 4px 3px;overflow-wrap:anywhere}
-.salon-card small{display:block;font-size:0.875rem;padding:2px 4px 8px;color:var(--color-text-muted)}
-.salon-equipped{position:absolute;top:7px;left:7px;border-radius:10px;background:#fff9f0;padding:3px 8px;font-size:0.875rem;color:#70405c}
-.salon-mirror{position:sticky;top:0;padding:16px;border:2px solid #edcedc;border-radius:var(--radius-card);background:#fffcf7;text-align:center;min-width:0}
-.salon-mirror h3{font-size:1.2rem;line-height:1.5;margin:12px 0 4px}
-.salon-stage{height:270px;border:7px solid #fff;border-radius:100px 100px 28px 28px;background:var(--color-berry-soft);box-shadow:0 0 0 2px #edd5be;overflow:hidden}
+.salon-card strong{display:block;font-size:0.875rem;padding:8px 4px 3px;overflow-wrap:anywhere;color:#4f2e15}
+.salon-card small{display:block;font-size:0.875rem;padding:2px 4px 8px;color:#7a5a36}
+.salon-equipped{position:absolute;top:7px;left:7px;border-radius:8px;background:#285940;padding:3px 8px;font-size:0.8rem;color:#fffdf6}
+.salon-mirror{position:sticky;top:0;padding:14px;border:2px solid #d9be8c;border-radius:16px;background:#fffaf0;text-align:center;min-width:0}
+.salon-mirror h3{font-size:1.15rem;line-height:1.45;margin:10px 0 4px;color:#4f2e15}
+.salon-stage{height:230px;border:2px solid #d9be8c;border-radius:16px;background:#f6ebd0;box-shadow:none;overflow:hidden}
 .salon-stage canvas{display:block;width:100%;height:100%}
-.salon-description{font-size:.88rem;line-height:1.7;min-height:3.4em;color:var(--color-text-muted)}
-.salon-note{font-size:0.875rem;line-height:1.7;color:var(--color-text-muted);margin:12px 0 0}
+.salon-description{font-size:.88rem;line-height:1.6;min-height:2.8em;color:#6b4b28}
+.salon-note{font-size:0.85rem;line-height:1.6;color:#7a5a36;margin:10px 0 0}
 .salon-modal button{min-height:48px}
 .salon-modal :focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
-@media(max-width:680px){.salon-modal{padding:16px}.salon-banner{padding:12px;align-items:flex-start;flex-direction:column;background:var(--color-berry-soft);color:var(--color-text);border-radius:var(--radius-card)}.salon-banner strong{font-size:1.15rem}.salon-layout{display:flex;flex-direction:column;gap:20px}.salon-mirror{position:static;order:-1;width:100%;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 16px;text-align:left;padding:12px}.salon-stage{height:162px;grid-row:1/5;border-width:4px;background:var(--color-berry-soft)}.salon-mirror h3{margin:0;font-size:1.05rem}.salon-description{font-size:0.875rem;margin:0;min-height:0}.salon-mirror .wide{margin:0;font-size:0.875rem}.salon-mirror .salon-note{margin:0;font-size:0.875rem}.salon-catalog{width:100%}.salon-cards{gap:8px}.salon-portrait{height:104px;background:var(--color-berry-soft)}.salon-card strong{font-size:0.875rem}.salon-card small{font-size:0.875rem}.salon-equipped{font-size:0.875rem;top:4px;left:4px}}
-
-@media(max-width:680px){.salon-banner small:first-child{display:none}.salon-banner small{font-size:0.875rem;line-height:1.6}.salon-banner{gap:8px;padding:12px 12px;background:var(--color-berry-soft);color:var(--color-text);border-radius:var(--radius-card)}.salon-banner strong{font-size:1rem}.salon-balance{font-size:0.875rem;padding:8px 12px}.salon-modal .modal-heading h2{font-size:1.35rem}}
+@media(max-width:680px){.salon-modal{padding:14px}.salon-banner{padding:10px 12px;align-items:flex-start;flex-direction:column;gap:8px;background:#fffaf0;color:#60391e;border-radius:14px}.salon-banner strong{font-size:1.05rem}.salon-balance{font-size:0.875rem;padding:6px 12px}.salon-layout{display:flex;flex-direction:column;gap:16px}.salon-mirror{position:static;order:-1;width:100%;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;text-align:left;padding:12px}.salon-stage{height:156px;grid-row:1/5;background:#f6ebd0}.salon-mirror h3{margin:0;font-size:1.05rem}.salon-description{font-size:0.875rem;margin:0;min-height:0}.salon-mirror .wide{margin:0;font-size:0.875rem}.salon-mirror .salon-note{margin:0;font-size:0.82rem}.salon-catalog{width:100%}.salon-cards{gap:8px}.salon-portrait{height:104px;background:#f7ebd0}.salon-card strong{font-size:0.875rem}.salon-card small{font-size:0.875rem}.salon-equipped{font-size:0.78rem;top:4px;left:4px}.salon-modal .modal-heading h2{font-size:1.35rem}}
 
 .level-milestone:not([hidden]){display:block;color:#674564;font-size:0.875rem;font-weight:900;line-height:1.2;margin:2px 0;white-space:nowrap}
 .secret-merchant-modal{width:min(460px,calc(100% - 24px))}

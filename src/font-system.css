@@ -67,8 +67,9 @@ body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) +
   #start-screen #start-burning{display:block;margin-top:0;text-align:center;word-break:keep-all;text-wrap:balance}
   #start-screen #start-burning .burning-flame{display:inline-block;margin-right:4px}
   body:has(.burning-chip:not([hidden])) #start-screen .start-story{padding-top:30px!important}
-  body:has(.burning-chip:not([hidden])) #start-screen #start-burning{display:none}
 }
+/* 버닝 칩이 위쪽에 이미 떠 있을 땐 PC·폰 모두 중복 버닝 안내 줄을 숨긴다 */
+body:has(.burning-chip:not([hidden])) #start-screen #start-burning{display:none}
 @media(max-width:600px) and (orientation:portrait) and (min-height:900px){#start-screen .start-sign img{width:min(300px,72vw)}}
 /* 12/18 선생님: 상단 간판 글씨가 작고 버닝타임 칩과 겹침 → 간판을 키우고 칩은 간판 아래로 */
 #game #hud .brand-mini{transform:none!important;font-size:22px!important;line-height:1.2!important;padding:9px 24px!important}

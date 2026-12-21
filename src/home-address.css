@@ -102,10 +102,10 @@
   #start-screen .start-address-line { padding: 4px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.35; }
 }
 
-/* 시작 화면 '오프닝 보기': 자리를 차지하지 않게 오른쪽 위 구석에 작게 */
-#start-screen .start-intro-link{position:absolute;top:8px;right:10px;z-index:3;margin:0;padding:6px 10px;min-height:44px;border:0;background:none;color:#55613f;font:600 13px/1.2 var(--font-body,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 시작 화면 '오프닝 보기': PC·폰 모두 같은 종이 알약 단추로 통일 */
+#start-screen .start-intro-link{position:absolute;top:12px;left:12px;right:auto;z-index:3;margin:0;padding:6px 14px;min-height:40px;border:1.5px solid #c7984e;border-radius:999px;background:rgba(255,250,236,.92);box-shadow:0 2px 0 rgba(154,108,44,.22);color:#5b3a17;font:700 14px/1.2 var(--font-body,sans-serif);text-decoration:none;cursor:pointer}
+#start-screen .start-intro-link:hover{background:#fffdf4}
 
-/* 12/20 선생님: 폰에서 '오프닝 보기'가 오른쪽 위 '소식' 버튼과 같은 자리라 눌림이 겹침 → 폰에서는 왼쪽 위로 */
 @media (max-width: 900px) {
-  #start-screen .start-intro-link{left:10px;right:auto;top:12px;padding:6px 12px;border-radius:999px;background:rgba(255,250,236,.88);box-shadow:0 1px 4px rgba(60,40,10,.18);text-decoration:none;color:#4b5a32}
+  #start-screen .start-intro-link{left:10px;right:auto;top:10px;padding:6px 12px;font-size:13px}
 }

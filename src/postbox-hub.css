@@ -4,14 +4,15 @@
 .hub-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin-top:10px;padding:2px 4px 4px;scrollbar-gutter:stable}
 .hub-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;min-height:40px}
 .hub-back{border:0;background:rgba(255,249,237,.9);border-radius:999px;padding:8px 14px;font:800 14px var(--font-brand,'Berry Ribbon',sans-serif);color:#7a4d2b;box-shadow:inset 0 0 0 2px #e5cfa8;cursor:pointer;min-height:40px}
-.hub-purse{margin-left:auto;padding:7px 14px;border-radius:999px;background:#fff7ea;box-shadow:inset 0 0 0 2px #e5cfa8;font-weight:800;color:#8a3d2e;font-size:15px}
+.hub-purse{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#fff7ea;box-shadow:inset 0 0 0 2px #d9bf8a;font-weight:800;color:#60391e;font-size:15px}
+.hub-purse .ui-icon,.hub-big .ui-icon,.hub-rows .hub-btn .ui-icon{width:19px;height:19px;vertical-align:-3px}
 .hub-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.hub-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px 12px;border:3px solid transparent;border-radius:26px;cursor:pointer;color:#5a3d22;font-family:inherit;box-shadow:inset 0 -5px 0 rgba(0,0,0,.07),0 3px 8px rgba(90,60,30,.12);transition:transform .15s,border-color .15s}
+.hub-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px 12px;border:2px solid #d9bf8a;border-radius:20px;cursor:pointer;color:#5a3d22;font-family:inherit;box-shadow:0 3px 0 #c7a97655;transition:transform .15s,border-color .15s}
 .hub-tile:hover{transform:translateY(-2px)}.hub-tile:active{transform:translateY(1px)}
 .hub-tile img{width:84px;height:84px;object-fit:contain}
 .hub-tile b{font:800 19px var(--font-brand,'Berry Ribbon',sans-serif)}
 .hub-tile small{font-size:13px;color:#7b5a3a;text-align:center;line-height:1.35}
-.hub-tile-letter{background:#fbecb8}.hub-tile-gift{background:#f8d8d6}.hub-tile-inbox{background:#e3ecd0}.hub-tile-sale{background:#dcebf2}
+.hub-tile-letter{background:#fbf1ce}.hub-tile-gift{background:#fae7e2}.hub-tile-inbox{background:#ebf1dc}.hub-tile-sale{background:#e8f0f2}
 .hub-badge{position:absolute;top:8px;right:12px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:#c8513f;color:#fff8ec;font:800 15px/28px system-ui;text-align:center;font-style:normal;box-shadow:0 2px 0 #96352b}
 .hub-tile:focus-visible,.hub-btn:focus-visible,.hub-back:focus-visible,.hub-chip:focus-visible,.hub-item:focus-visible,.hub-phrase:focus-visible,.hub-match:focus-visible,.hub-links button:focus-visible,.hub-tabs button:focus-visible{outline:3px solid #2f7d5b;outline-offset:3px}
 .hub-my{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:14px 0 4px;padding:10px 16px;border-radius:18px;background:rgba(255,249,237,.9);box-shadow:inset 0 0 0 2px #e5cfa8;color:#6b4a2c;font-size:14px}

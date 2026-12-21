@@ -1,8 +1,9 @@
 /* 연못 낚시터 */
 .fishing-paper .sb-hero>img{object-position:center 60%}
+.fishing-paper .fishing-head .sb-hero-text{padding-bottom:46px}
 .fishing-paper .sb-ribbon{gap:10px}
 .fishing-paper .sb-ribbon .sb-chip{min-height:46px;cursor:pointer}
-.fishing-paper .sb-ribbon .sb-chip[aria-pressed="true"]{background:#e9f5f7;border-color:#7fb6c7;color:#245a6b;box-shadow:0 2px 0 #7fb6c788,inset 0 0 0 2px #fff}
+.fishing-paper .sb-ribbon .sb-chip[aria-pressed="true"]{background:#edf5df;border-color:#4f7f4f;color:#245c3c;box-shadow:inset 0 0 0 1.5px #fffaf0}
 .fishing-paper .sb-note{margin-top:2px}
 .fishing-paper .fish-body{padding:0 16px}
 .fishing-paper .sb-cast{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;margin:6px 0 14px;border-radius:999px;font:700 1.25rem var(--sb-title);color:#fff8e2;

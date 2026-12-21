@@ -72,7 +72,7 @@ img.pond-fish.is-unknown{filter:brightness(0) opacity(.28)}
 .merchant-quiz{margin:12px 0;padding:12px;border-radius:18px;background:#e9f5f7;border:2px solid #7fb6c7}
 .merchant-quiz h4{margin:0 0 4px;font:700 1rem var(--sb-title);color:#245a6b}.merchant-quiz p{margin:4px 0 8px;line-height:1.5}
 .merchant-choices{display:flex;gap:8px;flex-wrap:wrap}.merchant-choices button{flex:1;min-height:48px;min-width:96px}
-.merchant-links{display:flex;gap:8px;padding:8px 16px 14px;flex-wrap:wrap}.merchant-links .secondary{flex:1;min-height:46px}
+.merchant-links{display:flex;gap:10px;padding:8px 16px 14px;flex-wrap:wrap;align-items:stretch}.merchant-paper .merchant-links .secondary,.merchant-paper .merchant-links .sb-back{flex:1;min-width:140px;min-height:50px;margin:0;width:auto}
 @media(max-width:600px){
  .pond-scene{height:170px}.pond-book{gap:8px}.pond-slot{padding:10px 6px}
  .merchant-row{grid-template-columns:44px minmax(0,1fr);row-gap:4px}.merchant-row img.pond-fish.mini{width:44px;height:34px}.merchant-row button{grid-column:1/-1}

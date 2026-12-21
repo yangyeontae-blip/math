@@ -7,7 +7,8 @@
 #modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal):not([data-skin]) #modal-content,
 #modal.academy-modal:has(#modal-content > :is(.sb-paper,.career-sheet)) #modal-content{background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important}
 #modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal,.academy-modal) .modal-navigation:has(#modal-back[hidden]){display:none}
-#modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal,.academy-modal) .modal-navigation #modal-back{background:#fffaf0;border:2px solid #e2cf9f}
+#modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal,.academy-modal) .modal-navigation{position:static;padding:0 0 8px;background:transparent!important}
+#modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal,.academy-modal) .modal-navigation #modal-back{background:#fffaf0;border:2px solid #c9a46a;box-shadow:0 2px 0 #8a5a3344}
 #modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal).is-open,#modal:is(.fishing-modal,.potion-workshop-modal,.donation-modal){filter:drop-shadow(0 18px 40px #244d4540)}
 
 /* 2. 복잡한 머리 그림 위 글씨는 종이 띠 위에 올려 읽히게 해요. */

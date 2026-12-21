@@ -4,7 +4,7 @@
 #modal.calendar-modal {
   --cal-line:#dbc8a7;
   --cal-pink:#fce3df;
-  background:var(--art-paper-top);
+  background:var(--b-grain, url('/art/crayon/paper_grain.webp')) center/280px repeat, var(--art-paper-top) !important;
   color:var(--art-ink);
 }
 .calendar-paper {
