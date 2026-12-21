@@ -1,3 +1,4 @@
+import {GEAR3_ICONS} from '../src/gear3-manifest';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,huntingPower,WEAPONS,OUTFITS,RIDES,PETS} from '../src/rules';
@@ -42,8 +43,10 @@ test('every weapon, outfit, ride and pet shows its painted v3 icon',async()=>{
   const {itemIcon}=await import('../src/item-icons');
   for(const [kind,items] of Object.entries({weapon:WEAPONS,outfit:OUTFITS,ride:RIDES,pet:PETS}))for(let id=0;id<items.length;id++){
     assert.ok(existsSync(`public/art/berry-items-v3/${kind}-${id}.webp`),`${kind}-${id}`);
-    const html=itemIcon(kind as 'weapon',id),gear2=existsSync(`public/art/gear2/${kind}-${id}.webp`);
-    assert.ok(html.includes(gear2?`art/gear2/${kind}-${id}.webp`:`berry-items-v3/${kind}-${id}.webp`),`${kind}-${id} ${gear2?'gear2':'v3'}`);
+    const html=itemIcon(kind as 'weapon',id),gear3=Boolean(GEAR3_ICONS[`${kind}-${id}`]),gear2=existsSync(`public/art/gear2/${kind}-${id}.webp`);
+    if(gear3)assert.ok(existsSync(`public/art/gear3/${kind}-${id}.webp`),`${kind}-${id} gear3 file`);
+    const want=gear3?`art/gear3/${kind}-${id}.webp`:gear2?`art/gear2/${kind}-${id}.webp`:`berry-items-v3/${kind}-${id}.webp`;
+    assert.ok(html.includes(want),`${kind}-${id} ${want}`);
   }
   for(let id=0;id<10;id++)assert.ok(itemIcon('potion',id).includes(existsSync(`public/art/gear2/potion-${id}.webp`)?`art/gear2/potion-${id}.webp`:`berry-items-v3/potion-${id}.webp`)&&existsSync(`public/art/berry-items-v3/potion-${id}.webp`));
 });

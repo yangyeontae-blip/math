@@ -35,3 +35,7 @@ img.catalog-item-icon[data-gear-rarity=legendary]{filter:drop-shadow(0 2px 2px #
 .codex-icon-cell figcaption{font-size:11px;line-height:1.25;color:#6b5a3e;word-break:keep-all}
 .codex-icon-cell.is-unseen{opacity:.55;min-height:92px;align-content:center}
 .codex-icon-cell.is-unseen span{font-size:26px}
+
+/* gear3(연필·수채): 희귀도는 그림의 선 밀도로 보여 주므로 빛번짐·후광·애니메이션·색 배경을 끈다. */
+img.catalog-item-icon[data-gear3]{filter:drop-shadow(0 1px 1px #6b4a2a30)!important;animation:none!important}
+.item-swatch:has(img[data-gear3]),.collection-icon:has(img[data-gear3]),.inventory-icon:has(img[data-gear3]){border-color:#e6dccb!important;background:#fbf7ef!important;box-shadow:none!important}
