@@ -145,7 +145,7 @@
     "src/skyward-art.ts": "5250c064bd6e56d09e93949aa72ddbc262fff945a288ea35f459f803f8a654f6",
     "src/skyward-collection.css": "4db7182715af7c3ebb69a0e5e447fe98ea246f554649603ba2ed9986243daa54",
     "tests/skyward-collection.test.ts": "af378113d616eb4d093ab5e6e4b84e69121b2a11c73523b0544636e16827d335",
-    "e2e/skyward-collection.spec.mjs": "f7fe58be3ba63c5bded03201128f0d23913fc2e478532850a6c9fe59285b0063",
+    "e2e/skyward-collection.spec.mjs": "a2e584abec51a07c7ff595d03a89410671df3939e85c26a4873af4e51e7179f3",
     "public/art/skyward-outfit-29.svg": "96a56054cef0b0b3e013ba53d6d9f47f88dadb564784a4c1ca8d95f2f337498f",
     "public/art/skyward-outfit-30.svg": "85f975b6ec835bf2022221f5caec9fadc0c4c68256e887a598a3a1b36c02deda",
     "public/art/skyward-outfit-31.svg": "316c6ce846cbc6442355371b73caf17560d59bad6d29f3b8d8ab4dd6836bbfff",
@@ -166,7 +166,7 @@
     "src/display-controls.ts": "e9ad98305414809c60a8dc5d41de3380a367d6c7b77d30867bbc095b8655f8bb",
     "src/feedback-ui.css": "44efc3db48b0d28985967e4579375d0259fa5157e4466f1667694062e47f4868",
     "tests/feedback-upgrade.test.ts": "f88cfe0f74a405cb593e8c4ee82fe0bd5a0e4a0475f8a75d08d375628d8fb8c0",
-    "e2e/feedback-upgrade.spec.mjs": "89c029cc9cf18d4bd0d9675b7cf32e70cbd3f18a130b4cdece43d2bce3124254",
+    "e2e/feedback-upgrade.spec.mjs": "f328d5e79b3de446b51271766faeebed1f41544d0f0989b5ac6ce90b9a0bceb1",
     "src/character-stats.ts": "7a6725eae36a31761b0efb6f3e8e4ff550f8a8f97ba0e16004ce58b6f6fe9463",
     "src/operator-access.ts": "06bc1b039dc487cbb92e4205e78518d01a7441619dbc5c2629ce139438e3038d",
     "src/operator-checkpoint.ts": "fc6c0ff1b6b2f744716241093a13af89f640b7006852b9350b2f0162bb0712c4",
@@ -228,8 +228,8 @@
     "public/art/dawn-weapon-44.svg": "656a7025136e9667e56e667e1b4262a508e191e15ea497ff413da2c7ea3b1287",
     "tests/forest-party-presence.test.ts": "2f043cef28ecd4b3ca5caad8041ad0a6454ece4de84c2bf37bff27029bfb5115",
     "scripts/generate-item-icons.mjs": "18d52f0826f978be8ea63420677ac3692e07c7cd00fc9de086c308fbf448725f",
-    "src/item-icons.ts": "5c1acd14f54bd0af6588411d914c8da8eb8e141cc613a900fb111cc50ae60f99",
-    "src/item-icons.css": "8af64d5e0f26827342530fedb954266f04a181bdac82bf1d6a5852ec92e98870",
+    "src/item-icons.ts": "82eebca1d2074b16e42850f5776229743cbdf595cf8c546e49ef92e665bb3df1",
+    "src/item-icons.css": "a435848c8d3ab4b861bc4a76d1502a6f30f68c3b4595b6ca3ffee441928aea2e",
     "src/item-icon-paths.ts": "5c1655892eec3744db7fae6a18ad82e40b6bc5620332b2191e51d85e8da2468a",
     "public/art/berry-items-v1/dawn-outfit-32.svg": "05ecdff705aeb88206eea1e23883ebac95bc23aae67ee42ade96e26990ffbcf2",
     "public/art/berry-items-v1/dawn-outfit-33.svg": "c3d6571f6343b3bfd4b4399986d314de0998155ee86444f071eaf3aa2ef262f2",
@@ -389,7 +389,7 @@
     "src/equipment-models.ts": "750914da65852d46da11212061bb04cbe89005a6d140773ac650154778d2ee73",
     "src/item-equipment.css": "7a8ba325f57e9d7fbbd6d9ab15ea5b13046e67c29034747c34b819a068e2b73b",
     "src/item-presentation.ts": "ed4d6a8ed65d64ce491d751db7ccfeb6e90b9c2f71cb3a8cef0da15b0f51449a",
-    "tests/item-presentation.test.ts": "edbe39d0b8e34c23fea8571441162fd426c28d821fd0bf8b7b149ef75fe50590",
+    "tests/item-presentation.test.ts": "4bfba8dd2f131f13774b22ac975c7dd6daefce27d8edd2228a7d4d580fd01e36",
     "public/art/berry-items-v2/dawn-outfit-32.svg": "ac9227c51c3d066fe6f82f36707f3a3ae7d4614d9378a6a0582b5b4d3080e4bf",
     "public/art/berry-items-v2/dawn-outfit-33.svg": "f0062629c47973ae998eeb3ee2f5e9bea5ecb2293ef00f0d0579e556777692b7",
     "public/art/berry-items-v2/dawn-outfit-34.svg": "4317c7acc96b46970cccd9499e5c7d934c032c70d4e65d20469be1b19776b97b",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "49809c41c220a1368c0a36a15b6bd0efd6d367024bdbab87d8d271a30cdd0987"
+  "generation": "b1daca4f44e995a2048f73684d976243c42232e1cdd98d2a9cc86083ba19338f"
 }

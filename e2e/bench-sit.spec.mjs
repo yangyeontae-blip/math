@@ -24,5 +24,6 @@ test('player can sit on a plaza bench and stands up when moving', async ({ page 
   expect(await page.evaluate(() => window.__berry.getWorld().sitOnBench('benchPlaza1'))).toBe(false);
   await page.locator('.room-activity-panel [data-room-life="stop"]').click();
   expect(await page.evaluate(() => window.__berry.getWorld().roomActivityStatus)).toBeNull();
-  expect(await page.evaluate(() => window.__berry.getWorld().player.userData.body.position.y)).toBe(0);
+  // 느린 CI(소프트웨어 그래픽)에서는 일어서는 프레임이 한 번 더 돌 수 있어 기다려서 본다.
+  await expect.poll(() => page.evaluate(() => window.__berry.getWorld().player.userData.body.position.y), { timeout: 15000 }).toBe(0);
 });
