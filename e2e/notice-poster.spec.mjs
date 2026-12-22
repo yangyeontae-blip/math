@@ -6,7 +6,7 @@ async function enter(page,first){const s=newSave('포스터모험가',0);s.level
   await page.goto('/?noticeposter=1',{waitUntil:'domcontentloaded'});
   if(first)await page.evaluate(({s,KEY})=>{localStorage.clear();localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem('berry-forest-ambience-v1','off');},{s,KEY});
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:30000});}
-test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 주고 본 뒤에는 다시 뜨지 않는다',async({page},info)=>{test.setTimeout(process.env.CI?360000:180000);
+test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 주고 본 뒤에는 다시 뜨지 않는다',async({page},info)=>{test.setTimeout(process.env.CI?420000:180000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await enter(page,true);
   const pop=page.locator('#modal.notice-poster-modal');await expect(pop).toBeVisible({timeout:15000});
@@ -14,6 +14,11 @@ test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 
   await expect(pop.locator('.poster-headline')).toHaveText('내 농장이 생겼어요');
   await expect(pop.locator('.poster-art img')).toHaveJSProperty('complete',true);await page.waitForTimeout(500);
   await page.screenshot({path:`${dir}/popup-farm-${info.project.name}.png`});
+  await page.locator('#poster-cta').click();await expect(pop).toBeHidden();
+  await enter(page,false);
+  await expect(pop.locator('.poster-headline')).toHaveText('우리 집에 놀러 와!',{timeout:15000});
+  await expect(pop.locator('.poster-art img')).toHaveJSProperty('complete',true);await page.waitForTimeout(500);
+  await page.screenshot({path:`${dir}/popup-home-${info.project.name}.png`});
   await page.locator('#poster-cta').click();await expect(pop).toBeHidden();
   await enter(page,false);
   // 12/20 새 포스터 두 장이 그다음 하나씩
@@ -44,6 +49,6 @@ test('첫 접속 공지 포스터 팝업: 안 본 포스터를 하나씩 보여 
   await page.screenshot({path:`${dir}/board-list-${info.project.name}.png`});
   await page.keyboard.press('Escape');
   await enter(page,false);await page.waitForTimeout(2500);await expect(pop).toBeHidden();
-  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),SEEN))).toEqual(['farm-2026-12-22','arena-rule-2026-12-20','save-file-2026-12-20','move-2027-01-01','feedback-thanks-2026-12-12']);
+  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),SEEN))).toEqual(['farm-2026-12-22','home-2026-12-22','arena-rule-2026-12-20','save-file-2026-12-20','move-2027-01-01','feedback-thanks-2026-12-12']);
   expect(errors).toEqual([]);
 });

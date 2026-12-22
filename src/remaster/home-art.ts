@@ -64,14 +64,16 @@ function wallpaperTexture(){
  * 굴뚝(연기), 덩굴·베리가 감긴 아치 현관, 둥근 창과 꽃상자. 앞(+z)이 현관이에요.
  * 바닥 폭은 기존 충돌 원(반지름 2.7) 안이에요.
  */
-export function createHomeExterior(){
+export function createHomeExterior(roofColor?:number,wallColor?:number){
+ // 벽지 색을 고르면 바깥 벽도 같은 색을 옅게 칠해요.
+ const plaster=wallColor===undefined?0xefcf9c:new T.Color(wallColor).lerp(new T.Color(0xfff1d6),.3).getHex();
  const root=new T.Group();root.name='berry-cottage';const outline:T.Mesh[]=[];
  // 꽃 모양 돌 기단
  const plinth=new T.Mesh(new T.ExtrudeGeometry(flowerShape(2.55,10,.1),{depth:.32,bevelEnabled:false,curveSegments:4}),paint(0xcdb995));plinth.rotation.x=-Math.PI/2;plinth.castShadow=plinth.receiveShadow=true;root.add(plinth);
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;sp(root,i%2?0xbfa985:0xd7c6a2,Math.cos(a)*2.18,.38,Math.sin(a)*2.18,.2,1.5,.5,1,6);}
  // 둥근 벽(크림 회벽) + 나무 기둥
  // 벽은 눈보다 진한 따뜻한 회벽 + 아래 돌 띠 + 가로 나무띠로 '두꺼운 집 벽'처럼 읽혀요.
- const wall=mk(root,new T.CylinderGeometry(2.04,2.12,2.5,28,1,false),paint(0xefcf9c,{flat:false}),0,1.55,0);outline.push(wall);
+ const wall=mk(root,new T.CylinderGeometry(2.04,2.12,2.5,28,1,false),paint(plaster,{flat:false}),0,1.55,0);outline.push(wall);
  outline.push(mk(root,new T.CylinderGeometry(2.2,2.26,.78,28),paint(0xa8957a),0,.7,0));
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+(i%2)*.07;const st=sp(root,i%3?0x9c876b:0xbcaa8c,Math.cos(a)*2.24,.52+(i%2)*.34,Math.sin(a)*2.24,.22,1.35,.7,.6,6);st.rotation.y=-a;}
  to(root,0x8a5a3a,0,2.05,0,2.09,.07,Math.PI*2,28).rotation.x=Math.PI/2;
@@ -82,10 +84,10 @@ export function createHomeExterior(){
  dome(2.38,.7,2.85,0x6f9e61);
  for(let i=0;i<20;i++){const a=i/20*Math.PI*2;sp(root,i%2?0x5d8c55:0x76a866,Math.cos(a)*2.3,2.88,Math.sin(a)*2.3,.3,1,.5,1,8);}
  // 지붕 2층: 베리 분홍 돔
- dome(2.0,.72,3.55,0xd9677f);
+ dome(2.0,.72,3.55,roofColor??0xd9677f);
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2;sp(root,0xf3c0c8,Math.cos(a)*1.93,3.6,Math.sin(a)*1.93,.2,1,.6,1,6);}
  // 지붕 3층: 작은 진분홍 돔 + 씨앗 점
- dome(1.18,.8,4.42,0xc84f6b);
+ dome(1.18,.8,4.42,roofColor??0xc84f6b);
  for(let i=0;i<16;i++){const a=i*2.4,phi=.35+(i%4)*.28,rr=Math.cos(phi)*1.2;sp(root,0xfff0b8,Math.cos(a)*rr,4.42+Math.sin(phi)*1.2*.8,Math.sin(a)*rr,.05,1,1.3,1,5);}
  // 꼭대기 베리(라즈베리처럼 알갱이) + 잎 왕관 + 꼭지
  const top=new T.Group();top.position.y=5.42;root.add(top);
@@ -100,13 +102,13 @@ export function createHomeExterior(){
  const front=2.05;
  // 현관 앞벽: 두께 있는 네모 벽 + 박공 지붕(집 모양 실루엣) — 둥근 벽 앞에 붙은 불투명한 정면
  {const fw=2.5,fh=2.55,fz=1.72,fd=.66;
-  outline.push(bx(root,0xefcf9c,0,.32+fh/2,fz,fw,fh,fd));
+  outline.push(bx(root,plaster,0,.32+fh/2,fz,fw,fh,fd));
   for(const x of [-fw/2,fw/2])bx(root,0x8a5a3a,x,.32+fh/2,fz+fd/2+.02,.16,fh,.06);
   bx(root,0x8a5a3a,0,.32+fh-.06,fz+fd/2+.02,fw+.1,.14,.06);
   bx(root,0xa8957a,0,.62,fz-.03,fw+.12,.6,fd);
   const gable=new T.Shape();gable.moveTo(-fw/2-.3,0);gable.lineTo(fw/2+.3,0);gable.lineTo(0,1.05);gable.lineTo(-fw/2-.3,0);
-  const gableWall=mk(root,new T.ExtrudeGeometry(gable,{depth:fd+.05,bevelEnabled:false}),paint(0xefcf9c),0,.32+fh,fz-fd/2);outline.push(gableWall);
-  for(const side of [-1,1]){const roof=bx(root,0xc84f6b,side*.78,.32+fh+.55,fz+.02,1.78,.16,fd+.5);roof.rotation.z=-side*.6;outline.push(roof);}
+  const gableWall=mk(root,new T.ExtrudeGeometry(gable,{depth:fd+.05,bevelEnabled:false}),paint(plaster),0,.32+fh,fz-fd/2);outline.push(gableWall);
+  for(const side of [-1,1]){const roof=bx(root,roofColor??0xc84f6b,side*.78,.32+fh+.55,fz+.02,1.78,.16,fd+.5);roof.rotation.z=-side*.6;outline.push(roof);}
   sp(root,0xe9788b,0,.32+fh+1.12,fz+.05,.17);
   const vent=mk(root,new T.CircleGeometry(.2,14),glow(0xffe3a3,.55),0,.32+fh+.42,fz+fd/2+.06);vent.castShadow=false;to(root,0x8a5a3a,0,.32+fh+.42,fz+fd/2+.06,.21,.05,Math.PI*2,14);}
  const doorFrame=mk(root,new T.ExtrudeGeometry(archRing(1.05,1.75,.16),{depth:.16,bevelEnabled:false,curveSegments:10}),paint(0xbcaa8c),0,.32,front-.04);outline.push(doorFrame);
@@ -154,15 +156,15 @@ const roomEditing=()=>typeof document!=='undefined'&&!!document.querySelector('.
  * 크기와 문 자리는 이전 방과 같아요(바닥 15×12, 뒤 벽 z=-5.8, 앞 문 폭 2.7).
  * 꾸미기 화면(배치 칸)이 열려 있으면 햇살·앞쪽 장식을 약하게 해요.
  */
-export function createRoomShell(parent:T.Object3D){
+export function createRoomShell(parent:T.Object3D,wall?:number,floor?:number){
  const raw=new T.Group();raw.name='room-shell';
  // 바닥: 받침 + 꿀빛 마루 + 판자 + 가장자리 몰딩
  mk(raw,new T.BoxGeometry(15,1.15,12),wood(0xa9845e),0,-.58,0);
  mk(raw,new T.BoxGeometry(14.4,.08,11.4),wood(0xe2c79c),0,.02,0);
- for(let i=0;i<18;i++){const m=mk(raw,new T.BoxGeometry(.76,.025,11.35),wood(i%3===0?0xd4b68a:i%3===1?0xe8d0a6:0xdcc196),-6.8+i*.8,.075,0);m.castShadow=false;}
+ for(let i=0;i<18;i++){const m=mk(raw,new T.BoxGeometry(.76,.025,11.35),wood(floor??(i%3===0?0xd4b68a:i%3===1?0xe8d0a6:0xdcc196)),-6.8+i*.8,.075,0);m.castShadow=false;}
  for(let i=0;i<40;i++){const col=i%18,row=Math.floor(rand(i)*5);bx(raw,0xbf9f74,-6.8+col*.8,.09,-5+row*2.3+rand(i+7)*1.2,.74,.012,.02).castShadow=false;}
  // 뒤 벽: 벽지 + 세이지 징두리 + 크림 몰딩
- const wallMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.95});const wp=wallpaperTexture();if(wp){wp.repeat.set(10,3.2);wallMat.map=wp;}else wallMat.color.setHex(0xf7ead0);wallMat.userData.sharedStorybookAsset=true;
+ const wallMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.95});const wp=wallpaperTexture();if(wp){wp.repeat.set(10,3.2);wallMat.map=wp;}else wallMat.color.setHex(0xf7ead0);if(wall)wallMat.color.setHex(wall);wallMat.userData.sharedStorybookAsset=true;
  mk(raw,new T.BoxGeometry(15,4.6,.4),wallMat,0,2.3,-5.8);
  bx(raw,0x8fb59c,0,.62,-5.56,14.4,1.24,.1);
  for(let i=0;i<14;i++)bx(raw,0x7ea48b,-6.5+i*1,.62,-5.5,.06,1.1,.04);

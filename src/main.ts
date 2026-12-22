@@ -1,3 +1,7 @@
+import {book,album,paintBox} from './home-book';
+import {leaveHome,fillPhotos,hopRoomFurniture,mountHome,mountRoom,photo,repaintHome} from './home-stage';
+import {plus,visit,gardenObjects,guests,returnBasket} from './home-plus';
+import {CATALOG} from './homestead';
 import { graphics, readGraphics, recommendGraphics, writeGraphics } from './graphics';
 import {claimIntro, classic, readLook, quietBackground, type Look} from './look';
 import {maybePlayIntro, playIntro, mountIntroReplay, setIntroParticleScale} from './intro-cinematic';
@@ -66,7 +70,7 @@ import {showFishing} from './fishing-view';
 import {showFishMerchant,type MerchantHooks} from './fish-merchant-view';
 import {showFarmShop} from './farm-shop-view';
 import {showFarm} from './farm-view';
-import {farmBadge} from './farm';
+import {farmBadge, farmDay} from './farm';
 import {fetchMarketQuote} from './market-client';
 import {scholarBonus} from './scholar-perks';
 import {showDonation,loadDonationTotal} from './donation-view';
@@ -300,18 +304,31 @@ function enterHomeGarden() {
 }
 function enterMyRoom() {
   if (!state || !enterHomeGarden()) return;
-  persist(); state.homestead.inside=false; world.enterRoom(state); closeModal(); refresh(); persist();
+  persist(); state.homestead.inside=false; lendFurniture(state); world.enterRoom(state); closeModal(); refresh(); persist();
   toast('나의 집이에요. 문을 나가면 내 정원으로 돌아가요.');
 }
 function openHomeHub() {
   if (!state) return;
   rememberMenu('home', openHomeHub);
-  navPage('나의 집', '<p>방을 꾸미고, 정원에서 놀고, 농장에서 열매를 키우고, 찾아온 주민을 만나요.</p><div class="nav-list">' + navButton('room','🏠 방','모은 가구로 내 방 꾸미기') + navButton('garden','🌿 정원','걷기 · 꾸미기 · 목장과 화단') + navButton('farm','🍎 농장으로',farmBadge(state,burningNow())||'나무를 심고 열매 거두기') + navButton('residents','💌 주민','부탁을 들어주고 추억 모으기') + '</div>', {room:()=>{if(enterHomeGarden()){state!.homestead.inside=false;world.enterRoom(state!);refresh();persist();openRoom();}},garden:openGardenHub,farm:openFarm,residents:openResidents});
+  const now=burningNow();
+  if(returnBasket(state,now)){persist();if(world.inHomestead)world.enterHomestead(state,true);}
+  if(visit(state,now)!==undefined)persist();
+  const s=state,toGuests=()=>{navPage('손님 도감',album(s),{home:openHomeHub});fillPhotos($('#modal-content'));},toRoom=()=>{leaveHome();if(enterHomeGarden()){s.homestead.inside=false;lendFurniture(s);world.enterRoom(s);refresh();persist();openRoom();}};
+  navPage('나의 집',book(s,now),{guests:toGuests,design:()=>{leaveHome();if(enterHomeGarden())openHomestead();},room:toRoom,garden:openGardenHub,farm:openFarm,residents:openResidents});
+  fillPhotos($('#modal-content'));
+  mountHome($('#home-scene'),s,{low:s.settings.lowQuality,guest:plus(s).day===farmDay(now)?plus(s).seen.at(-1):undefined,avatar:()=>makeCharacterRuntime(s.character,s.outfit,-1,s.outfits[s.outfit]??0,0,s.hairstyle,s.face),
+    say:text=>{$('#home-say').textContent=text;},sound:()=>audio.play('berry'),room:toRoom,farm:openFarm,album:toGuests});
+  bindPaint(()=>repaintHome(s));
 }
+/** 색 단추: 고르면 그림이 바로 바뀌어요. */
+function bindPaint(repaint:()=>void){document.querySelectorAll<HTMLButtonElement>('[data-paint]').forEach(b=>b.onclick=()=>{if(!state)return;const part=Number(b.dataset.paint);plus(state).paint[part]=Number(b.dataset.color);document.querySelectorAll(`[data-paint="${part}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));persist();audio.play('berry');repaint();});}
+/** 아직 가구가 하나도 없는 아이에게 앉고 읽을 수 있는 가구 두 개를 빌려줘요. */
+const LOANED=[0,5];let lentOnce=false;
+function lendFurniture(s:Save){if(lentOnce||s.room.furniture.length||FURNITURE.some((_,id)=>furnitureEarned(s,id)))return;lentOnce=true;if(addRoomFurniture(s,0))placeRoomFurniture(s,0,1,1);if(addRoomFurniture(s,5))placeRoomFurniture(s,5,3,0);}
 function openGardenHub() {
   if (!state) return;
   rememberMenu('garden-hub', openGardenHub);
-  navPage('나의 집 · 정원', '<p>내가 꾸민 정원에서 쉬어 가요.</p><div class="nav-list">' + navButton('walk','🌿 정원에서 걷기') + navButton('design','📐 정원 꾸미기','만들기 · 배치 · 회전 · 보관') + navButton('projects','🌷 정원 만들기 놀이','꽃밭 · 산책길 · 나눔 식탁') + navButton('meadow','🐑 목장과 작은 화단','구조한 양과 꽃 돌보기') + '</div>', {walk:()=>{if(enterHomeGarden())closeModal();},design:()=>{if(enterHomeGarden())openHomestead();},projects:()=>{if(enterHomeGarden())openVillageProjects();},meadow:()=>{visitFromMenu(()=>switchStage(0),openGarden);}});
+  navPage('나의 집 · 정원', '<p>내가 꾸민 정원에서 쉬어 가요.</p><div class="nav-list">' + navButton('walk','정원에서 걷기','놓인 물건을 눌러 놀아요') + navButton('design','정원 꾸미기','만들기 · 배치 · 회전 · 보관') + navButton('projects','정원 만들기 놀이','꽃밭 · 산책길 · 나눔 식탁') + navButton('meadow','목장과 작은 화단','구조한 양과 꽃 돌보기') + '</div>', {walk:()=>{if(enterHomeGarden())closeModal();},design:()=>{if(enterHomeGarden())openHomestead();},projects:()=>{if(enterHomeGarden())openVillageProjects();},meadow:()=>{visitFromMenu(()=>switchStage(0),openGarden);}});
 }
 function openResidents() {
   if (!state) return;
@@ -868,7 +885,7 @@ function openStartNotice() {
   if (!notice) return;
   markNoticeSeen(localStorage, notice.id); syncStartNoticeDot();
   openModal(noticePosterHtml(notice, import.meta.env.BASE_URL, { cta: true }) + noticeMoreHtml(notice), 'notice-modal notice-poster-modal');
-  $('#poster-cta').onclick = () => closeModal();
+  $('#poster-cta').onclick = () => {closeModal();if(state){if(notice.id==='farm-2026-12-22')openFarm();if(notice.id==='home-2026-12-22')openHomeHub();}};
   ($('#poster-cta') as HTMLButtonElement).focus({ preventScroll: true }); $('#modal-content').scrollTop = 0; $('#modal').scrollTop = 0;
 }
 function showStart() {
@@ -1190,7 +1207,7 @@ async function loadWorld(lowQuality:boolean) {
   world.onNear = (name, id) => { if((id==='huntingGate'||id==='world2Gate'||id==='shopStreet')&&matchMedia('(max-width:600px)').matches)setQuestCollapsed(true); nearNpcName = name || nearNpcName; $('#interact').hidden = !name; const verb = actionVerb(id); $('#interact').textContent = name ? id?.startsWith('tree') ? `${name} · F로 휘두르기` : `${name} · ${verb} E` : ''; $('#touch-talk').textContent = verb; $('#touch-attack').hidden = !id?.startsWith('tree'); };
   world.onAttack = id => { if (!state) return; if (!id) { audio.play('swing'); return; } const result = world.hitTree(id, treeDamage(state)); if (!result) return; audio.play('chop'); if (!result.fell) { toast(`통통! 나무가 흔들렸어요 · ${result.remaining}만큼 남았어요`); return; } const reward = (2 + Math.floor(Math.random() * 3)) as 2 | 3 | 4, value = fellTree(state, Number(id.slice(4)), reward); if (!value) return; audio.play('berry'); refresh(); persist(); toast(`🌳 나무를 베었어요! 🍓 +${value}베리`); };
   world.onInteract = id => { if (!state || bubbleOpen()) return; if (id === 'storyFriend') { openModal(title('편지 친구 · 달래', '네 편지를 받고 찾아왔어!') + '<p>흩어진 편지를 모아 줘서 고마워. 이제 마을에서 자주 만나자! 호수 다리와 별빛 쉼터도 함께 구경하고 싶어.</p><button class="primary wide" data-close>또 만나!</button>'); return; } const line = greetingFor(id, Math.random, { ...lineContext(), christmas: christmasActive() }); if (line) { world.setPaused(true); world.clearInput(); showBubble(nearNpcName || '마을 친구', line, () => { world.setPaused(!state); world.clearInput(); handleInteract(id); }, index => audio.talk(index)); return; } handleInteract(id); };
-  const handleInteract = (id: string) => { if (!state) return;if(id==='championStatue'){hall.show();return;}if(id==='postbox'){openPostbox();return;}if(id==='donationBox'){openDonation();return;}if(id==='stockExchange'){openEnhancedStockMarket();return;}if(id==='berryBank'){openEnhancedBank();return;}if(id.startsWith('bench')){world.sitOnBench(id);return;}if(id==='berryMachine'){openBerryMachine();return;}if(id==='potionWorkshop'){openPotionWorkshop();return;}if(id==='fishingDock'){openFishing();return;}if(id==='farmGate'){openFarm();return;}if(astral.onInteract(id))return; if(id.startsWith('roomUse')){world.beginRoomActivity(Number(id.slice(7)));return;}if(id==='world2Gate'||id==='world2Board'){career.showWorldTwo();return;}if(id.startsWith('world2Beacon')){career.lightWorldTwoBeacon(Number(id.slice(12)));return;}if(id==='huntingGate'){career.showHunting();return;}if(id==='huntingExit'){career.exitHunting();return;}if(id.startsWith('huntingZone')){career.enterHunting(Number(id.slice(11)));return;}if(id==='trainingExit'){career.exitTraining();return;}if(id==='academyPractice'){career.showPractice();return;} if(id==='academyGate'){enterAcademy();return;}if(id==='academyExit'){leaveAcademy();return;}if(id==='academyTeacher'||id==='academyBook'){openAcademyMenu();return;}if(id==='academyRecords'){openAcademyMenu(true);return;} const journey = journeyFor(state); if (id === 'homesteadGate') {if(enterHomeGarden())closeModal();} else if (id === 'homeEditor') openHomestead(); else if (id === 'shopStreet') enterShopStreet(); else if(id==='marketExit'){world.exitMarket(state);syncAvatar();closeModal();refresh();persist();} else if (id === 'homeExit') {persist();switchStage(0);} else if (id.startsWith('homeVisitor')) openHomeVisitor(Number(id.slice(11))); else if (id.startsWith('homeObject')) interactHomeObject(Number(id.slice(10))); else if (id === 'discovery') openCurrentDiscovery(); else if (id.startsWith('forestWork')) openForestWork(Number(id.slice(10))); else if (id.startsWith('trailSeed')) { if (collectTrailSeed(state, Number(id.slice(9)))) { persist(); world.refreshForestTrail(state); refresh(); audio.play('berry'); toast(`✦ 빛씨앗 묶음 ${state.forestTrail.seeds.length}/6 · 나무 등불로 가져가요!`); } } else if (id.startsWith('trailLamp')) openTrailLamp(Number(id.slice(9))); else if (id.startsWith('tree')) world.attack(); else if (id.startsWith('villageProject')) openVillageProjects(); else if (id === 'storyMailbox') openStoryBoard(); else if (id.startsWith('storyClue')) collectStoryClue(Number(id.slice('storyClue'.length))); else if (id === 'storyPuzzle') void startStoryQuestion(); else if (id === 'guide') openPlazaWelcome(); else if (id === 'shepherd') openGarden(); else if (id === 'weapon' || id === 'outfit') openShop(id); else if (id === 'ride') openRideShop(); else if (id === 'pet') openPetShop(); else if (id === 'fishMerchant') openFishMerchant(); else if (id === 'beauty') openBeauty(); else if (id === 'secretMerchant') openSecretMerchant(); else if (id === 'arena') openArena(); else if (id === 'journey') openAdventureMap(); else if (id === 'room') enterMyRoom(); else if (id === 'roomDecor') openRoom(); else if (id === 'roomExit') { state.room.inside=false; world.enterHomestead(state,true); closeModal(); refresh(); persist(); toast('내 정원으로 돌아왔어요!'); } else if (id === 'village') switchStage(0); else if (id === 'noticeBoard') openNoticeBoard(); else if (id === 'hallGuide') hall.show(); else if (id === 'unit') openVillageBoard(); else if (id === 'next') openNextGate(); else if (id.startsWith('expMonster')) { const monsterId = Number(id.slice('expMonster'.length)), monster = stageMonsters(state.journey.stage)[monsterId]; if (state.forest === 'division' && state.expedition.active && monster) startBattle(monster.type, false, id); } else if (id.startsWith('shadow')) { const mistake = shadowList[Number(id.slice(6))]; if (mistake) void startCurriculumReview(mistake.unit, mistake); } else if (id.startsWith('monster')) { const huntId = Number(id.slice(7)); beginHuntBattle(stageMonsters(journey.stage)[huntId].type, id); } };
+  const handleInteract = (id: string) => { if (!state) return;if(id==='championStatue'){hall.show();return;}if(id==='postbox'){openPostbox();return;}if(id==='donationBox'){openDonation();return;}if(id==='stockExchange'){openEnhancedStockMarket();return;}if(id==='berryBank'){openEnhancedBank();return;}if(id.startsWith('bench')){world.sitOnBench(id);return;}if(id==='berryMachine'){openBerryMachine();return;}if(id==='potionWorkshop'){openPotionWorkshop();return;}if(id==='fishingDock'){openFishing();return;}if(id.startsWith('gardenGuest')){const guest=guests[Number(id.slice(11))];toast(guest[0]+' · '+guest[2]);world.reactPet('happy');return;}if(id==='farmGate'){openFarm();return;}if(astral.onInteract(id))return; if(id.startsWith('roomUse')){world.beginRoomActivity(Number(id.slice(7)));return;}if(id==='world2Gate'||id==='world2Board'){career.showWorldTwo();return;}if(id.startsWith('world2Beacon')){career.lightWorldTwoBeacon(Number(id.slice(12)));return;}if(id==='huntingGate'){career.showHunting();return;}if(id==='huntingExit'){career.exitHunting();return;}if(id.startsWith('huntingZone')){career.enterHunting(Number(id.slice(11)));return;}if(id==='trainingExit'){career.exitTraining();return;}if(id==='academyPractice'){career.showPractice();return;} if(id==='academyGate'){enterAcademy();return;}if(id==='academyExit'){leaveAcademy();return;}if(id==='academyTeacher'||id==='academyBook'){openAcademyMenu();return;}if(id==='academyRecords'){openAcademyMenu(true);return;} const journey = journeyFor(state); if (id === 'homesteadGate') {openHomeHub();} else if (id === 'homeEditor') openHomestead(); else if (id === 'shopStreet') enterShopStreet(); else if(id==='marketExit'){world.exitMarket(state);syncAvatar();closeModal();refresh();persist();} else if (id === 'homeExit') {persist();switchStage(0);} else if (id.startsWith('homeVisitor')) openHomeVisitor(Number(id.slice(11))); else if (id.startsWith('homeObject')) interactHomeObject(Number(id.slice(10))); else if (id === 'discovery') openCurrentDiscovery(); else if (id.startsWith('forestWork')) openForestWork(Number(id.slice(10))); else if (id.startsWith('trailSeed')) { if (collectTrailSeed(state, Number(id.slice(9)))) { persist(); world.refreshForestTrail(state); refresh(); audio.play('berry'); toast(`✦ 빛씨앗 묶음 ${state.forestTrail.seeds.length}/6 · 나무 등불로 가져가요!`); } } else if (id.startsWith('trailLamp')) openTrailLamp(Number(id.slice(9))); else if (id.startsWith('tree')) world.attack(); else if (id.startsWith('villageProject')) openVillageProjects(); else if (id === 'storyMailbox') openStoryBoard(); else if (id.startsWith('storyClue')) collectStoryClue(Number(id.slice('storyClue'.length))); else if (id === 'storyPuzzle') void startStoryQuestion(); else if (id === 'guide') openPlazaWelcome(); else if (id === 'shepherd') openGarden(); else if (id === 'weapon' || id === 'outfit') openShop(id); else if (id === 'ride') openRideShop(); else if (id === 'pet') openPetShop(); else if (id === 'fishMerchant') openFishMerchant(); else if (id === 'beauty') openBeauty(); else if (id === 'secretMerchant') openSecretMerchant(); else if (id === 'arena') openArena(); else if (id === 'journey') openAdventureMap(); else if (id === 'room') enterMyRoom(); else if (id === 'roomDecor') openRoom(); else if (id === 'roomExit') { state.room.inside=false; world.enterHomestead(state,true); closeModal(); refresh(); persist(); toast('내 정원으로 돌아왔어요!'); } else if (id === 'village') switchStage(0); else if (id === 'noticeBoard') openNoticeBoard(); else if (id === 'hallGuide') hall.show(); else if (id === 'unit') openVillageBoard(); else if (id === 'next') openNextGate(); else if (id.startsWith('expMonster')) { const monsterId = Number(id.slice('expMonster'.length)), monster = stageMonsters(state.journey.stage)[monsterId]; if (state.forest === 'division' && state.expedition.active && monster) startBattle(monster.type, false, id); } else if (id.startsWith('shadow')) { const mistake = shadowList[Number(id.slice(6))]; if (mistake) void startCurriculumReview(mistake.unit, mistake); } else if (id.startsWith('monster')) { const huntId = Number(id.slice(7)); beginHuntBattle(stageMonsters(journey.stage)[huntId].type, id); } };
 }
 $('#interact').onclick = () => world.interact(); $('#touch-talk').onclick = () => world.interact(); $('#touch-attack').onpointerdown = e => { e.preventDefault(); world.attack(); }; $('#touch-jump').onpointerdown = e => { e.preventDefault(); world.jump(); };
 function openStoryBoard() {
@@ -1333,7 +1350,7 @@ function showNoticePosterPopup(): boolean {
   if (!notice) return false;
   markNoticeSeen(localStorage, notice.id);
   openModal(noticePosterHtml(notice, import.meta.env.BASE_URL, { cta: true }) + '<button class="secondary wide" id="poster-more" type="button">자세히 보기</button>', 'notice-modal notice-poster-modal');
-  $('#poster-cta').onclick = () => closeModal();
+  $('#poster-cta').onclick = () => {closeModal();if(state){if(notice.id==='farm-2026-12-22')openFarm();if(notice.id==='home-2026-12-22')openHomeHub();}};
   $('#poster-more').onclick = () => openNoticeBoard(notice.id);
   ($('#poster-cta') as HTMLButtonElement).focus({ preventScroll: true }); $('#modal-content').scrollTop = 0; $('#modal').scrollTop = 0;
   return true;
@@ -2185,9 +2202,9 @@ function openPetCare(id: number) {
 
 const FURNITURE = ['🍄 버섯 의자', '🪴 새싹 화분', '🧸 곰 인형', '🪟 둥근 창문', '🛏 구름 침대', '📚 모험 책장', '🕯 별빛 조명', '🧺 베리 바구니', '🌻 구구단 해바라기 화분', '🌙 달빛 컴퍼스 장식', '🍰 조각케이크 쿠션', '⚖️ 물방울 저울', '📊 별빛 그래프판', '🎓 학년 수학 수료장', '📐 반듯반듯 도형 액자', '🕰️ 똑딱 숲시계', '🔟 열칸 무지개 러그', '✉️ 숲 편지 액자', '💧 반짝 호수 유리병', '🌟 별빛 나무 장식'];
 let selectedRoomFurniture: number | null = null;
-const furnitureIcon = (id: number) => FURNITURE[id].split(' ')[0];
 const furnitureName = (id: number) => FURNITURE[id].split(' ').slice(1).join(' ');
-function furnitureUnlocked(s: Save, id: number) {
+function furnitureUnlocked(s: Save, id: number) { return LOANED.includes(id) || furnitureEarned(s, id); }
+function furnitureEarned(s: Save, id: number) {
   if (id >= 17 && id <= 19) return s.story.completed.includes(id - 17);
   if (id === 8) return s.teacherMode || s.multiplicationCompleted;
   if (id >= 9 && id <= 12) return s.teacherMode || s.curriculum.units[(['circle', 'fraction', 'measurement', 'pictograph'] as NewCurriculumUnitId[])[id - 9]].rewardClaimed;
@@ -2201,27 +2218,27 @@ function openRoom() {
   if (!state) return;
   const placed = state.room.furniture, unlockedFurniture = FURNITURE.filter((_, id) => furnitureUnlocked(state!, id)).length;
   if (selectedRoomFurniture !== null && !furnitureUnlocked(state, selectedRoomFurniture)) selectedRoomFurniture = null;
-  const furnitureCards = FURNITURE.map((item, id) => {
-    const unlocked = furnitureUnlocked(state!, id);
-    if(!unlocked)return '';
-    return `<button class="item-card ${selectedRoomFurniture===id ? 'selected' : ''}" data-furniture="${id}" aria-pressed="${selectedRoomFurniture===id}"><span class="item-swatch">${item.split(' ')[0]}</span><strong>${item.split(' ').slice(1).join(' ')}</strong><small>${placed.includes(id) ? '방에 놓인 가구 · 눌러서 옮기기' : '보관 중 · 눌러서 놓기'}</small></button>`;
-  }).join('');
+  const lent=(id:number)=>LOANED.includes(id)&&!furnitureEarned(state!,id);
+  const furnitureCards = FURNITURE.map((_, id) => !furnitureUnlocked(state!, id) ? '' :
+    `<button class="room-item ${selectedRoomFurniture===id ? 'selected' : ''}" data-furniture="${id}" aria-pressed="${selectedRoomFurniture===id}">${photo('room:'+id)}<b>${furnitureName(id)}</b><small>${placed.includes(id) ? '방에 있어요' : lent(id) ? '빌려줬어요' : '보관 중'}</small></button>`).join('');
   const cells = Array.from({ length: ROOM_GRID_COLUMNS * ROOM_GRID_ROWS }, (_, index) => {
     const column = index % ROOM_GRID_COLUMNS, row = Math.floor(index / ROOM_GRID_COLUMNS);
     const occupant = placed.find(id => { const p = roomFurniturePosition(state!, id); return p.column === column && p.row === row; });
     const selected = occupant !== undefined && occupant === selectedRoomFurniture;
-    return `<button class="room-layout-cell ${occupant === undefined ? 'empty' : 'filled'} ${selected ? 'selected' : ''}" data-room-column="${column}" data-room-row="${row}" ${occupant === undefined ? '' : `data-room-occupant="${occupant}" draggable="true"`} aria-label="${occupant === undefined ? `${row + 1}번째 줄 ${column + 1}번째 빈 자리` : `${FURNITURE[occupant]}${selected ? ', 선택됨' : ''}`}">${occupant === undefined ? '<span class="room-empty-dot">＋</span>' : `<span class="room-cell-icon">${furnitureIcon(occupant)}</span><small>${furnitureName(occupant)}</small>`}</button>`;
+    return `<button class="room-layout-cell ${occupant === undefined ? 'empty' : 'filled'} ${selected ? 'selected' : ''}" data-room-column="${column}" data-room-row="${row}" ${occupant === undefined ? '' : `data-room-occupant="${occupant}" draggable="true"`} aria-label="${occupant === undefined ? `${row + 1}번째 줄 ${column + 1}번째 빈 자리` : `${furnitureName(occupant)}${selected ? ', 선택됨' : ''}`}"></button>`;
   }).join('');
-  const chosen = selectedRoomFurniture === null ? '먼저 아래에서 가구를 골라요' : `${FURNITURE[selectedRoomFurniture]} · 원하는 칸을 눌러요`;
   const canRemoveSelected = selectedRoomFurniture !== null && placed.includes(selectedRoomFurniture);
-  openModal(title('① 가구 고르기 → ② 빈칸 누르기', '내 방 꾸미기') + `<p class="note">놓은 버섯 의자와 모험 책장 가까이에서 E 또는 대화 버튼으로 앉거나 책을 읽어요. 놓인 가구를 누르면 바로 뺄 수도 있어요.</p><section class="room-placement"><div class="room-layout-header"><strong role="status">${chosen}</strong>${canRemoveSelected ? '<button type="button" id="room-store-top" class="secondary">📦 이 가구 빼기</button>' : ''}</div><div class="room-layout-board" role="grid" aria-label="내 방 가구 배치판">${cells}</div><p class="room-save-note">✓ 바로 저장돼요 · 놓인 가구를 누르면 바로 빼거나 다른 칸으로 옮길 수 있어요.</p><h3>내 가구 ${unlockedFurniture}개</h3><div class="room-easy-catalog">${furnitureCards || '<p>모험에서 친구를 만나면 가구를 발견해요.</p>'}</div><button id="room-store-selected" class="secondary wide" ${canRemoveSelected ? '' : 'disabled'}>📦 선택한 가구 방에서 빼기 (보관함으로)</button></section><details class="room-furniture-drawer"><summary>더 세밀하게 옮기기 · 자동 정리</summary><p>다른 가구가 있는 칸으로 옮기면 두 가구의 자리가 바뀌어요.</p><div class="room-move-pad"><button data-room-move="up">▲ 위</button><button data-room-move="left">◀ 왼쪽</button><button data-room-move="down">▼ 아래</button><button data-room-move="right">▶ 오른쪽</button></div><button class="text-button wide" id="room-auto-arrange" ${placed.length?'':'disabled'}>가구 자동 정리</button></details><button class="primary wide" data-close>완성! 방 둘러보기</button>`, 'room-modal');
+  const chosen = selectedRoomFurniture === null ? '가구를 고르거나, 방에 있는 가구를 눌러요' : `${furnitureName(selectedRoomFurniture)}, 어디에 둘까요?`;
+  openModal(title('나의 집', '내 방 꾸미기') + `<section class="room-placement"><div class="room-scene ${selectedRoomFurniture===null?'':'placing'}" id="room-view" role="grid" aria-label="내 방 가구 배치판">${cells}</div><p class="room-guide" role="status">${chosen}</p><div class="room-easy-catalog">${furnitureCards}</div>${unlockedFurniture<=LOANED.length?'<p class="room-hint">모험에서 친구를 만나면 새 가구가 생겨요.</p>':''}<button id="room-store-selected" class="secondary wide" ${canRemoveSelected ? '' : 'hidden'}>이 가구 보관하기</button>${paintBox(state,false)}</section><details class="room-furniture-drawer"><summary>한 칸씩 옮기기 · 자동 정리</summary><div class="room-move-pad"><button data-room-move="up">위로</button><button data-room-move="left">왼쪽</button><button data-room-move="down">아래로</button><button data-room-move="right">오른쪽</button></div><button class="text-button wide" id="room-auto-arrange" ${placed.length?'':'disabled'}>가구 자동 정리</button></details>${world.inRoom?'<button class="secondary wide" id="room-photo">방 사진 저장</button>':''}<button class="primary wide" data-close>완성! 방 둘러보기</button>`, 'room-modal');
+  fillPhotos($('#modal-content'));mountRoom($('#room-view'),state,state.settings.lowQuality);
+  bindPaint(()=>{if(!state)return;mountRoom($('#room-view'),state,state.settings.lowQuality);if(world.inRoom)world.enterRoom(state,true);});
   const moveFurniture = (id: number, column: number, row: number, message = '새 자리로 옮겼어요!') => {
     if(!placed.includes(id)){
-      if(placed.some(other=>{const p=roomFurniturePosition(state!,other);return p.column===column&&p.row===row;})){toast('＋가 있는 빈자리를 눌러 주세요.');return;}
+      if(placed.some(other=>{const p=roomFurniturePosition(state!,other);return p.column===column&&p.row===row;})){toast('비어 있는 자리를 눌러 주세요.');return;}
       if(!furnitureUnlocked(state!,id)||!addRoomFurniture(state!,id)){toast('방이 가득 찼어요. 가구 하나를 보관하면 놓을 수 있어요.');return;}
     }
     if (!placeRoomFurniture(state!, id, column, row)) return;
-    selectedRoomFurniture = id; world.updateRoomFurniture(state!); persist(); openRoom(); toast(`${FURNITURE[id]} ${message}`);
+    selectedRoomFurniture = id; world.updateRoomFurniture(state!); persist(); openRoom(); hopRoomFurniture(id); audio.play('berry'); toast(`${furnitureName(id)} · ${message}`);
   };
   document.querySelectorAll<HTMLButtonElement>('[data-room-select]').forEach(button => button.onclick = () => { selectedRoomFurniture = Number(button.dataset.roomSelect); openRoom(); });
   document.querySelectorAll<HTMLButtonElement>('[data-room-column]').forEach(cell => {
@@ -2240,6 +2257,7 @@ function openRoom() {
     if (column === p.column && row === p.row) { toast('방 끝이에요. 다른 방향으로 옮겨 보세요!'); return; }
     moveFurniture(selectedRoomFurniture, column, row, '한 칸 옮겼어요!');
   });
+  document.getElementById('room-photo')?.addEventListener('click',()=>world.saveRoomPhoto());
   $('#room-auto-arrange').onclick = () => { placed.forEach((id, index) => { state!.room.positions[String(id)] = defaultRoomFurniturePosition(index); }); world.updateRoomFurniture(state!); persist(); openRoom(); toast('가구를 차례대로 반듯하게 정리했어요!'); };
   document.querySelectorAll<HTMLButtonElement>('[data-furniture]').forEach(button => button.onclick = () => {
     const id = Number(button.dataset.furniture); if (!furnitureUnlocked(state!, id)) return;
@@ -2247,8 +2265,6 @@ function openRoom() {
   });
   const storeSelectedFurniture = () => { if (selectedRoomFurniture === null) return; removeRoomFurniture(state!, selectedRoomFurniture); selectedRoomFurniture = null; world.updateRoomFurniture(state!); persist(); openRoom(); toast('가구를 방에서 빼서 보관했어요. 언제든 다시 놓을 수 있어요.'); };
   $('#room-store-selected').onclick = storeSelectedFurniture;
-  const topStoreBtn = document.querySelector<HTMLButtonElement>('#room-store-top');
-  if (topStoreBtn) topStoreBtn.onclick = storeSelectedFurniture;
 }
 function openNotebook() { openAdventureBook('learning'); }
 function renderLearningNotebook() {
@@ -2591,7 +2607,7 @@ function combatFxTestHandle() {
   };
 }
 if ((import.meta as unknown as { env?: { DEV?: boolean; VITE_BROWSER_TEST?: string } }).env?.DEV || import.meta.env.VITE_BROWSER_TEST === '1') {
-  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openPostbox, openFishing, openFishMerchant, openFarm, openFarmShop, openShopStreet, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openCalendar, openStockMarket:openEnhancedStockMarket, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
+  const devApi = { getWorld:()=>world, combatFx: combatFxTestHandle(), openPostbox, openFishing, openFishMerchant, openFarm, openFarmShop, openShopStreet, openDonation, openNoticeBoard, openExpeditionBoard, beginExpedition, openBank:openEnhancedBank, openCalendar, openStockMarket:openEnhancedStockMarket, openAdventureMap, openPotionWorkshop, careerSchool:()=>career.showSchool(),careerPractice:()=>career.showPractice(),careerRecords:()=>career.showRecords(),huntingMenu:()=>career.showHunting(), openArena, beginHuntBattle, openStageMap, openSettings, openDaily, openInventory, openShop, openPetShop, openGuide, openNotebook, openHomeHub, openRoom, openCurriculumUnit, switchStage, refresh, getState: () => state, begin, openReport, openBeauty, persist, openHomestead, enterHomeGarden, closeModal, testBattleQuestion: () => battle ? ({ answer: formatScaled(battle.encounter.question.answer, battle.encounter.question.places?.[2] ?? 0), remainder: battle.encounter.question.remainder }) : null, testHomeEditor: () => { if (state) showHomeEditor(state, homesteadHooks(), 0); } };
   Object.assign(window, { __berry: devApi }); void import('./dev-audit').then(module => module.installAudit(devApi as never));
 }
 
@@ -2656,9 +2672,10 @@ function openForestWork(step: number) {
   });
 }
 
-function homesteadHooks(): HomeHooks { return {
+function homesteadHooks(): HomeHooks { return {pop:()=>audio.play("berry"),cheer:()=>audio.play('victory'),
   open:html=>{rememberMenu(html.includes('data-home-editor')?'home-editor':'residents',html.includes('data-home-editor')?openHomestead:openResidents);openModal(html,html.includes('data-home-editor')?'homestead-modal home-editor-modal':'homestead-modal');},save:persist,changed:()=>{if(state&&world.inHomestead)world.enterHomestead(state,true);refresh();},
-  enter:()=>{if(!state)return;if(world.inRoom||state.expedition.active){toast('방이나 진행 중인 원정을 마치고 나의 집에 들어와요.');return;}persist();world.enterHomestead(state);closeModal();refresh();persist();toast('나의 집에 왔어요! 꾸미기 책상과 주민에게 다가가 보세요.');},
+  enter:()=>{if(!state)return;if(world.inRoom||state.expedition.active){toast('방이나 진행 중인 원정을 마치고 나의 집에 들어와요.');return;}returnBasket(state,burningNow());const visitor=visit(state,burningNow());persist();world.enterHomestead(state);closeModal();refresh();persist();
+    toast(visitor===undefined?'놓인 물건을 누르세요. 의자와 침대는 가까이 가서 쉬어요.':guests[visitor][0]+' 손님이 놀러 왔어요! '+guests[visitor][3]+' 장식을 선물로 받았어요.');},
   leave:leaveHomestead,full:()=>true,paywall:()=>toast('모든 도안을 무료로 즐길 수 있어요.'),notebook:openAdventureMap,back:previousMenu,
   react:()=>{audio.play('level');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)world.celebrate();},
 }; }
@@ -2666,7 +2683,7 @@ function openHomestead(){if(state){rememberMenu('home-editor',openHomestead);syn
 function leaveHomestead(){if(!state)return;persist();state.homestead.inside=false;state.room.inside=false;switchStage(0);toast('마을 중앙 광장으로 돌아왔어요!');}
 const lastVisitorLines=new Map<number,string>();
 function openHomeVisitor(index=0){if(!state)return;const line=pickVisitorLine(state,index===0,lastVisitorLines.get(index));lastVisitorLines.set(index,line);openModal(homeHeading(escape(HOME_VISITORS[index]||'마을 주민'))+`<p class="visitor-speech">${escape(line)}</p><button id="home-visitor-requests" class="secondary wide">주민 부탁과 추억 보기</button><button class="primary wide" data-close>함께 더 둘러보기</button>`,'homestead-modal');$('#home-visitor-requests').onclick=openResidents;}
-function interactHomeObject(uid:number){if(!state)return;const object=state.homestead.objects.find(o=>o.uid===uid);if(!object)return;const item=HOME_ITEMS[object.kind];if(object.kind===15&&state.pet>=0){world.reactPet('happy');audio.play('berry');}openModal(homeHeading(`${item.icon} ${item.name}`)+`<p>${object.kind===15?state.pet>=0?'함께 온 펫 친구가 놀이터에서 신나게 재주를 부려요!':'펫 친구와 함께 오면 놀이터에서 재주를 볼 수 있어요.':object.kind===18?'벤치에서 잠깐 쉬며 내가 만든 정원을 둘러봐요.':object.kind===17?'직접 만든 물레방아가 물을 따라 돌아가요.':'내가 배치한 시설이에요. 주민들이 찾아와 함께 즐겨요.'}</p><button id="home-object-design" class="primary wide">꾸미기 책상에서 옮기거나 꾸미기</button><button id="home-object-requests" class="secondary wide">주민 부탁과 추억</button><button class="text-button wide" data-close>정원에서 더 놀기</button>`,'homestead-modal');$('#home-object-design').onclick=openHomestead;$('#home-object-requests').onclick=()=>{openResidents();};}
+function interactHomeObject(uid:number){if(!state)return;const object=gardenObjects(state).find(o=>o.uid===uid);if(!object)return;const item=CATALOG[object.kind];world.playHome(object);audio.play("berry");toast(world.homeResponse);}
 function discoveryHooks(){const s=state!;return {open:(html:string)=>openModal(html,'homestead-modal'),save:persist,changed:()=>{world.refreshDiscovery(s);refresh();},
  travel:(forest:ForestKind,stage:number)=>{if(!state||state.expedition.active){toast('진행 중인 원정을 마친 뒤 찾아가요.');return;}if(state.forest!==forest||journeyFor(state).stage!==stage||world.inHomestead||world.inRoom)switchStage(stage,forest);else closeModal();world.guideTo('discovery');toast('발자국과 표지판을 따라 숨은 장소를 찾아요.');},
  field:()=>{closeModal();world.guideTo(s.forest==='addition'?trailGoal(s).guide:'forestWork');},home:openHomeHub,

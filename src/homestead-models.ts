@@ -2,7 +2,8 @@ import { fountainModel, gardenBench } from './village-art';
 import { ENV_REMASTER, berryBloomFountain, outlineFor } from './remaster/village-details';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { HOME_ITEMS, type HomeObject } from './homestead';
+import {plusModel} from './home-props';
+import { CATALOG as HOME_ITEMS, type HomeObject } from './homestead';
 const materials=new Map<number,T.MeshStandardMaterial>();
 function piece(g:T.Group,color:number,geometry:T.BufferGeometry,x:number,y:number,z:number){if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.85}));const m=new T.Mesh(geometry,materials.get(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
 const box=(g:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>piece(g,c,new T.BoxGeometry(w,h,d),x,y,z);
@@ -29,7 +30,17 @@ function baseItemModel(kind:number){
  else if(kind===13||kind===16){box(g,cream,0,.15,0,3.6,.3,3.6);for(const x of [-1.4,1.4])for(const z of [-1.4,1.4])post(g,wood,x,1.1,z,.1,2.2);if(ENV_REMASTER&&kind===13){const dome=piece(g,0xd9677f,new T.SphereGeometry(2.3,18,8,0,Math.PI*2,0,Math.PI/2),0,2.25,0);dome.scale.y=.52;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;ball(g,i%2?0x76a866:0x5d8c55,Math.cos(a)*2.15,2.3,Math.sin(a)*2.15,.28);}ball(g,0xe9788b,0,3.55,0,.34);ball(g,0x5f9a5d,0,3.9,0,.16);}else{const roof=piece(g,kind===16?0xb7d9c7:0xcb9e85,new T.ConeGeometry(2.6,1,4),0,2.7,0);roof.rotation.y=Math.PI/4;}for(const side of [-1,1]){box(g,wood,0,2.18,side*1.4,3,.15,.16);box(g,wood,side*1.4,2.18,0,.16,.15,3);}if(kind===16)for(const x of [-.8,0,.8])flower(x,0,green);else box(g,wood,0,.65,0,2.4,.2,1);}
  else if(kind===14||kind===18){box(g,wood,0,.8,0,3.5,.22,kind===14?1.5:.65);for(const x of [-1.3,1.3])post(g,wood,x,.4,0,.1,.8);if(kind===18)box(g,wood,0,1.2,.35,3.5,.55,.15);else for(const x of [-.5,.3,.8])ball(g,0xe7ac85,x,1,0,.2);}
  else if(kind===15){box(g,0xb8ce8d,0,.05,0,3.8,.1,3.8);for(const x of [-1.3,1.3])post(g,wood,x,.6,0,.08,1.2);const ramp=box(g,0xefc692,0,.7,0,2.4,.18,1);ramp.rotation.z=.25;for(const z of [-1.4,1.4])ball(g,0xc9b2db,.7,.3,z,.25);}
- else if(kind===17||kind===22){box(g,cream,0,.6,0,2.2,1.2,1.5);if(kind===17){box(g,blue,0,.06,0,3.7,.12,3.7);box(g,blue,-1.5,1,0,.15,1.7,.4);}else piece(g,0xc9a7a0,new T.ConeGeometry(1.5,1,6),0,1.7,0);const rotor=new T.Group();rotor.position.set(0,kind===17?1.2:2,1);rotor.userData.homeRotor=true;g.add(rotor);for(let i=0;i<(kind===17?8:4);i++){const a=i*Math.PI/(kind===17?4:2);const m=box(rotor,wood,Math.cos(a)*.9,Math.sin(a)*.9,0,.8,.2,.2);m.rotation.z=a;}}
+ else if(kind===17||kind===22){
+  const rotor=new T.Group();rotor.userData.homeRotor=true;g.add(rotor);
+  if(kind===17){
+   box(g,blue,0,.06,0,3.7,.12,3.7);box(g,cream,.55,.75,-.35,1.9,1.5,1.7);const roof=piece(g,0xd9786a,new T.ConeGeometry(1.75,1.15,4),.55,2.05,-.35);roof.rotation.y=Math.PI/4;box(g,wood,.75,.6,.52,.55,1,.08);
+   box(g,wood,-1.1,2.1,-.5,.5,.14,1.7);rotor.position.set(-1.1,1.2,.72);
+   piece(rotor,wood,new T.TorusGeometry(.98,.09,6,20),0,0,0);for(let i=0;i<8;i++){const a=i*Math.PI/4,m=box(rotor,wood,Math.cos(a)*.62,Math.sin(a)*.62,0,1.2,.1,.12);m.rotation.z=a;const paddle=box(rotor,0xc99a63,Math.cos(a)*1.05,Math.sin(a)*1.05,0,.12,.36,.5);paddle.rotation.z=a;}
+  }else{
+   piece(g,cream,new T.CylinderGeometry(.72,1.12,2.5,10),0,1.25,0);piece(g,0xe08a7c,new T.ConeGeometry(1,1.05,10),0,3,0);box(g,wood,0,.55,1.02,.6,1.1,.12);piece(g,blue,new T.CylinderGeometry(.2,.2,.1,10),0,1.65,.93).rotation.x=Math.PI/2;
+   rotor.position.set(0,2.55,1.15);piece(rotor,wood,new T.SphereGeometry(.2,8,6),0,0,.05);
+   for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,arm=box(rotor,wood,Math.cos(a)*.85,Math.sin(a)*.85,0,1.7,.1,.1);arm.rotation.z=a;const sail=box(rotor,i%2?0xf6c1c9:0xfff3d6,Math.cos(a)*1.05-Math.sin(a)*.26,Math.sin(a)*1.05+Math.cos(a)*.26,.02,1.2,.46,.05);sail.rotation.z=a;}
+  }}
  else if(kind===19){post(g,wood,0,1,0,.09,2);ball(g,0xffe4a6,0,2.1,0,.35);for(const x of [-.25,.25])box(g,wood,x,2.1,0,.045,.6,.48);const cap=piece(g,0x659d91,new T.ConeGeometry(.4,.25,4),0,2.48,0);cap.rotation.y=Math.PI/4;}
  else if(kind===20){post(g,wood,0,.5,0,.1,1);box(g,pink,0,1.2,0,.9,.8,.65);box(g,cream,0,1.25,.35,.65,.08,.04);const cap=piece(g,0xb97c7b,new T.ConeGeometry(.68,.35,4),0,1.74,0);cap.rotation.y=Math.PI/4;box(g,0x805e4c,.28,1.05,.35,.1,.1,.05);}
  else if(kind===21){post(g,wood,0,.7,0,.1,1.4);box(g,cream,0,1.3,0,1.6,.65,.15);}
@@ -39,15 +50,22 @@ function baseItemModel(kind:number){
 }
 /** 베리숲 2.0: 정원 설치물에도 크레용 갈색 윤곽선(재질 하나라 병합 뒤 그리기 1번). */
 export function homeItemModel(kind:number){
+ if(kind>=24)return plusModel(kind);
  const g=baseItemModel(kind);
  if(ENV_REMASTER&&kind!==12&&kind>2){const parts:T.Mesh[]=[];g.traverse(o=>{if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor&&!o.userData.homeRotor)parts.push(o);});const line=outlineFor(parts,.03,g);if(line)g.add(line);}
  return g;
 }
 export function homeScenery(objects:HomeObject[]){
  const root=new T.Group(),raw=new T.Group(),rotors:T.Group[]=[];
- for(const o of objects){const item=HOME_ITEMS[o.kind],w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,g=homeItemModel(o.kind);g.position.set((o.column+(w-1)/2-5.5)*2,0,(o.row+(h-1)/2-5.5)*2);g.rotation.y=o.rotation*Math.PI/2;raw.add(g);}
+ for(const o of objects){const item=HOME_ITEMS[o.kind],w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,g=homeItemModel(o.kind);g.position.set((o.column+(w-1)/2-5.5)*2,0,(o.row+(h-1)/2-5.5)*2);g.rotation.y=o.rotation*Math.PI/2;g.traverse(part=>part.userData.homeUid=o.uid);raw.add(g);}
  raw.updateMatrixWorld(true);const groups=new Map<T.Material,T.BufferGeometry[]>();
- raw.traverse(o=>{if(o.userData.homeRotor){const rotation=new T.Quaternion(),scale=new T.Vector3(),position=new T.Vector3();o.matrixWorld.decompose(position,rotation,scale);const copy=o.clone(true) as T.Group;copy.position.copy(position);copy.quaternion.copy(rotation);copy.scale.copy(scale);rotors.push(copy);}if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor){const m=o.material as T.Material;const list=groups.get(m)??[];list.push(o.geometry.clone().applyMatrix4(o.matrixWorld));groups.set(m,list);}});
+ raw.traverse(o=>{if(o.userData.homeRotor){const rotation=new T.Quaternion(),scale=new T.Vector3(),position=new T.Vector3();o.matrixWorld.decompose(position,rotation,scale);const inner=o.clone(true) as T.Group,copy=new T.Group();inner.position.set(0,0,0);inner.rotation.set(0,0,0);copy.userData.homeUid=o.userData.homeUid;copy.position.copy(position);copy.quaternion.copy(rotation);copy.scale.copy(scale);copy.add(inner);rotors.push(inner);}if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor){const m=o.material as T.Material;const list=groups.get(m)??[];const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);
+ // Keep picking exact even after combining meshes by material.
+ if(!geo.index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i));
+ geo.setAttribute('homeUid',new T.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(o.userData.homeUid),1));
+ list.push(geo);groups.set(m,list);}});
  for(const [material,list]of groups){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());if(geometry){const m=new T.Mesh(geometry,material);m.receiveShadow=true;m.castShadow=true;root.add(m);}}
- raw.traverse(o=>{if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor)o.geometry.dispose();});rotors.forEach(r=>root.add(r));return {root,rotors};
+ raw.traverse(o=>{if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor)o.geometry.dispose();});rotors.forEach(r=>root.add(r.parent!));return {root,rotors};
 }
+
+export { guestModel } from './home-guests';

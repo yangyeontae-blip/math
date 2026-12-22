@@ -43,7 +43,7 @@
 .navigation-modal .nav-list button,.navigation-modal .nav-links button{overflow-wrap:anywhere}
 @media(max-width:600px){#hud .quest-card{width:210px;max-height:calc(100dvh - 245px);overflow-y:auto;background:var(--color-surface);border-radius:var(--radius-card);box-shadow:var(--shadow-panel)}#hud .quest-card .quest{flex-wrap:wrap}#hud .quest-guide{width:100%}.notebook-tabs button{padding:12px 8px;font-size:14px}.destination-card{min-height:100px}.notebook-tabs{gap:4px}}
 @media(max-height:500px){#hud .quest-card{top:72px;max-height:calc(100dvh - 190px);background:var(--color-surface);border-radius:var(--radius-card);box-shadow:var(--shadow-panel)}.notebook-tabs{position:static}}
-.home-editor-modal button,.home-editor-modal .editor-camera button,.home-editor-modal .editor-tools button{min-height:44px!important;min-width:44px}
+.home-editor-modal button{min-height:44px!important;min-width:44px}
 #hud .top-actions .icon-button{min-width:44px;min-height:44px}
 
 /* A quiet shortcut: recommendations belong inside the menu, not a large HUD banner. */
