@@ -9,7 +9,7 @@
     "src/storybook-scene.ts": "af423b69382a453a9deca91bfce3c0f5d80648d6ff2178b209a29a4982a4df8f",
     "tests/storybook-art.test.ts": "ddefef8a1e556afdff88f34a5505004c3df51b95824c82640ee79dc8d95489de",
     "e2e/core-flows.spec.mjs": "204387f065a1f2e347ab40724fd5b2d3ae0e82b909d670981d26a7be2d05dc0f",
-    "playwright.config.mjs": "048e8cc5ec21846850ac456f512cbad1e589c46fb61a445be680ecd98cc6c78e",
+    "playwright.config.mjs": "3aa3038b392e5006b853d06e28c470a5b2712f0548328139082e95bf9b6a55f9",
     "scripts/check-common.mjs": "04faf72d9b67113d1cc1e04718198933a4d1e4451cc4585a385b5c9dd3311d39",
     "scripts/sync-common.mjs": "4375626348ebfdf9f60d9ef355b5baf310a1c480c007f20d41c5258c95e698cb",
     "src/adaptive.ts": "b943e7d99164396cd587e3191cecee50107276a776c78824f28bf3c6f8ae46c2",
