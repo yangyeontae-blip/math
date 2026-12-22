@@ -1,12 +1,13 @@
-// 수산물 상점: 상인 아저씨에게 낚은 물고기를 팔아요. 크기·등급이 클수록 비싸고, 하루 12마리까지 사요.
+// 농수산물 가게의 '물고기' 칸(기본 칸): 낚은 물고기를 팔아요. '씨앗·열매' 칸은 farm-shop-view.ts에 있어요. 크기·등급이 클수록 비싸고, 하루 12마리까지 사요.
 import type { Save } from './rules';
 import { todayKey } from './daily';
 import { BAG_LIMIT, BIG_CATCH_BONUS, FEATURED_BONUS, QUIZ_BONUS, SELL_DAILY_LIMIT, TIER_INFO, answerChangeQuiz, changeQuiz, featuredFish, fishById, fishPrice, isBigCatch, releaseFish, rollPondDay, sellAll, sellFish, sellLeft } from './pond';
 import { fishImg } from './pond-view';
+import { bindShopTabs, shopTabs, showFarmShop } from './farm-shop-view';
 import './storybook-paper.css';
 import './fishing-paper.css';
 
-export type MerchantHooks = { open: (html: string, cls?: string) => void; persist: () => void; stored: () => boolean; refresh: () => void; toast: (text: string) => void; toFishing: () => void };
+export type MerchantHooks = { open: (html: string, cls?: string) => void; persist: () => void; stored: () => boolean; refresh: () => void; toast: (text: string) => void; toFishing: () => void; toFarm: () => void };
 const esc = (text: string) => text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 const n = (v: number) => v.toLocaleString('ko-KR');
 
@@ -24,12 +25,13 @@ export function showFishMerchant(s: Save, h: MerchantHooks, message = '') {
     if (p.quiz) quiz = '<p class="sb-note merchant-quiz-done">오늘 거스름돈 문제는 풀었어요. 내일 또 만나요!</p>';
     else { const q = changeQuiz(today); quiz = `<section class="merchant-quiz"><h4>🪙 거스름돈 맞히기 <small>맞히면 +${QUIZ_BONUS}베리</small></h4><p>손님이 ${n(q.pay)}베리를 냈어요. 물고기 값은 ${n(q.cost)}베리예요. 거스름돈은 얼마일까요?</p><div class="merchant-choices">${q.choices.map(v => `<button class="secondary" data-fish-answer="${v}">${n(v)}베리</button>`).join('')}</div></section>`; }
   }
-  h.open(`<section class="sb-paper fishing-paper merchant-paper"><header class="sb-hero fishing-head merchant-head"><img src="${base}art/market/banner-fish.webp" alt="" decoding="async"><div class="sb-hero-text"><small>상점거리 · 수산물 상점</small><h2>수산물 상인 쑥이</h2><p>“신선한 물고기는 언제나 환영이야! 크고 귀한 놈일수록 값을 후하게 쳐 주지.”</p></div></header>
+  h.open(`<section class="sb-paper fishing-paper merchant-paper"><header class="sb-hero fishing-head merchant-head"><img src="${base}art/market/banner-fish.webp" alt="" decoding="async"><div class="sb-hero-text"><small>상점거리</small><h2>농수산물 가게</h2><p>“신선한 물고기는 언제나 환영이야! 크고 귀한 놈일수록 값을 후하게 쳐 주지.”</p></div></header>${shopTabs('fish')}
     <p class="sb-note fishing-status"><b>오늘 산 물고기 ${p.sold}/${SELL_DAILY_LIMIT}마리</b> · 오늘 번 돈 🍓 ${n(p.earned)} · 내 베리 ${n(s.berries)}<br>오늘의 인기: <b>${esc(star.name)}</b> ${FEATURED_BONUS}배 · 대어(최대 크기의 85% 이상)는 ${BIG_CATCH_BONUS}배</p>
     <div class="fish-body">${message}<ul class="merchant-list">${rows}</ul>
     <button class="primary wide" id="fish-sell-all" ${p.bag.length && left > 0 ? '' : 'disabled'}>비싼 것부터 한꺼번에 팔기 ${p.bag.length && left > 0 ? `(🍓 ${n(total)})` : ''}</button>${quiz}
     <p class="pond-rule">가방 ${p.bag.length}/${BAG_LIMIT} · 값은 크기에 따라 기본값의 0.5배~1.5배예요. 팔면 도감 기록은 그대로 남아요.</p></div>
     <div class="merchant-links"><button class="secondary" id="fish-to-pond">연못에서 더 낚기</button><button class="sb-back" data-close>가게 나가기</button></div></section>`, 'fishing-modal merchant-modal');
+  bindShopTabs(tab => tab === 'farm' ? showFarmShop(s, h, () => showFishMerchant(s, h)) : undefined);
   const save = () => { h.persist(); if (!h.stored()) h.toast('저장하지 못했어요. 저장 파일을 내려받아 주세요.'); h.refresh(); };
   const guard = (fn: () => void) => { try { fn(); } catch (error) { showFishMerchant(s, h, `<p class="error" role="alert">${esc((error as Error).message)}</p>`); } };
   document.querySelectorAll<HTMLButtonElement>('[data-fish-sell]').forEach(b => b.onclick = () => guard(() => {

@@ -30,7 +30,7 @@ function oddsHtml(season: ReturnType<typeof seasonOf>, part: ReturnType<typeof d
 function bagHtml(s: Save) {
   const p = pondOf(s), today = todayKey();
   const chips = p.bag.length ? p.bag.map(c => `<li style="--tier:${TIER_INFO[fishById(c.id)!.tier].color}">${fishImg(c.id, 'mini')}<span>${esc(fishById(c.id)!.name)} ${c.cm}cm</span><small>${n(fishPrice(c, today))}베리</small></li>`).join('') : '<li class="is-empty">아직 비어 있어요. 낚시를 해 볼까요?</li>';
-  return `<section class="pond-bag"><h4>🧺 물고기 가방 <small>${p.bag.length}/${BAG_LIMIT}</small></h4><ul>${chips}</ul><button class="secondary wide" id="pond-merchant">🐟 수산물 상점에서 팔기 <small>(오늘 ${sellLeft(s, today)}/${SELL_DAILY_LIMIT}마리 더 팔 수 있어요)</small></button></section>`;
+  return `<section class="pond-bag"><h4>🧺 물고기 가방 <small>${p.bag.length}/${BAG_LIMIT}</small></h4><ul>${chips}</ul><button class="secondary wide" id="pond-merchant">🐟 농수산물 가게에서 팔기 <small>(오늘 ${sellLeft(s, today)}/${SELL_DAILY_LIMIT}마리 더 팔 수 있어요)</small></button></section>`;
 }
 
 export function pondBodyHtml(s: Save, message = '') {

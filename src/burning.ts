@@ -13,14 +13,20 @@ export const NEW_YEAR_START = Date.parse('2026-12-22T22:00:00+09:00');
 export const NEW_YEAR_END = Date.parse('2027-01-01T00:00:00+09:00');
 export const NEW_YEAR_XP = 2, NEW_YEAR_FOREST_XP = 3, NEW_YEAR_FOREST_BERRY = 3;
 let serverOffset = 0, serverSynced = false;
+/** 서버 시각을 받은 순간과 그때의 '흐른 시간 시계'. 기기 날짜를 바꿔도 이 시계는 그대로 흘러요. */
+let serverAt = 0, steadyAt = 0;
+const steady = () => typeof performance === 'undefined' ? Date.now() : performance.now();
 /** 서버 시각을 받으면 기기 시계와의 차이를 저장해요. 잘못된 값은 무시해요. */
 export function syncBurningClock(serverTime: unknown, deviceNow = Date.now()) {
-  if (typeof serverTime === 'number' && Number.isFinite(serverTime) && serverTime > 0) { serverOffset = serverTime - deviceNow; serverSynced = true; }
+  if (typeof serverTime === 'number' && Number.isFinite(serverTime) && serverTime > 0) { serverOffset = serverTime - deviceNow; serverSynced = true; serverAt = serverTime; steadyAt = steady(); }
 }
-export function resetBurningClock() { serverOffset = 0; serverSynced = false; }
+export function resetBurningClock() { serverOffset = 0; serverSynced = false; serverAt = steadyAt = 0; }
 /** 이번 실행에서 서버 시각을 한 번이라도 받았는지(시합장 하루 제한이 기기 날짜를 믿어도 되는지 가르는 데 써요). */
 export function burningClockSynced() { return serverSynced; }
 export function burningNow(deviceNow = Date.now()) { return deviceNow + serverOffset; }
+/** 믿을 수 있는 숲 시각(농장처럼 하루에 한 번만 받는 일에 써요). 서버 시각을 받은 뒤 흐른 시간만 더해서 기기 날짜를 앞뒤로 돌려도 바뀌지 않아요.
+ * 아직 서버 시각을 못 받았으면 null이에요. 기기가 잠들면 조금 늦을 수 있으니 화면을 열 때 다시 맞춰요. */
+export function forestClock(): number | null { return serverSynced ? Math.floor(serverAt + Math.max(0, steady() - steadyAt)) : null; }
 function kstMs(now: number) { return ((now + KST_OFFSET) % DAY + DAY) % DAY; }
 /** 시험 전용: true/false로 고정하거나 undefined로 풀어요. 기존 시험이 실제 시각에 흔들리지 않게 하려는 장치예요. */
 let forced: boolean | undefined = import.meta.env?.VITE_E2E_NO_BURNING === '1' ? false : undefined; // 화면 시험 빌드만 켜는 값(배포 빌드엔 없음): 시험이 실제 시각(버닝 2배)에 흔들리지 않게

@@ -195,6 +195,18 @@ export function homesteadGarden(){
  gardenBench(g,7.5,18.5);flowerBed(g,7.5,17.2,3);return g;
 }
 
+/** 내 농장 문(2026-12-22): 통나무 기둥과 나무 간판, 양옆 울타리, 열매 상자. 문은 +z 쪽이에요. */
+export function farmGateModel(){
+ const g=new T.Group(),wood=0xa67c52,dark=0x86613f,cream=0xf6e7c6;
+ for(const side of [-1,1]){post(g,wood,side*1.55,1.6,0,.2,3.2);orb(g,0x8fb765,side*1.55,3.35,0,.42,.8);
+  for(const y of [.5,1])block(g,wood,side*2.6,y,0,1.9,.16,.12);for(const x of [2.2,2.8,3.4])block(g,dark,side*x,.7,.05,.16,1.35,.14);}
+ block(g,dark,0,3.05,0,3.5,.22,.3);block(g,cream,0,2.55,.06,2.3,.75,.14);
+ // 간판 그림: 사과 한 알과 새싹
+ orb(g,0xd9574a,-.45,2.52,.18,.24,1);block(g,0x7a5c42,-.45,2.8,.18,.05,.16,.05);orb(g,0x7fae52,.4,2.66,.18,.2,.6);orb(g,0x9cc56b,.66,2.6,.18,.17,.6);block(g,0x6f9548,.5,2.42,.18,.05,.36,.05);
+ block(g,0xb98f5f,2.35,.3,.75,1,.5,.7);for(let i=0;i<6;i++)orb(g,i%2?0xd9574a:0xf0c04f,2.05+(i%3)*.3,.62,.6+Math.floor(i/3)*.28,.15,1);
+ return g;
+}
+
 function leafCrest(g:T.Object3D,x:number,y:number,z:number,scale=1){
  const shape=new T.Shape();shape.moveTo(0,-.45);shape.bezierCurveTo(-.75,-.1,-.65,.65,.45,.75);shape.bezierCurveTo(.67,.05,.42,-.3,0,-.45);
  const m=piece(g,0xc9ac62,new T.ShapeGeometry(shape,12),x,y,z);m.scale.setScalar(scale);
@@ -341,7 +353,7 @@ export function potionWorkshopModel(){
  return g;
 }
 
-/** 2026-12-18 수산물 가게 다시 만들기: 바다빛 판자벽·줄무늬 차양·얼음 상자·물고기 간판과 풍향계·나무 부두 마루. 문은 +z 쪽이에요. */
+/** 2026-12-18 농수산물 가게(2026-12-22에 이름을 바꾸고 열매 상자를 더했어요): 바다빛 판자벽·줄무늬 차양·얼음 상자·물고기 간판과 풍향계·나무 부두 마루. 문은 +z 쪽이에요. */
 export function seafoodShopModel(){
  const g=new T.Group(),sea=0x5f93a3,seaDeep=0x4c7d8c,plank=0x8fabb2,foam=0xf6efe0,deck=0xb08b66,rope=0xd8c49a,coral=0xd9826f;
  const fishColors=[0x7fa7b8,0xe7a77f,0xb8c7cf,0xd88e86];
@@ -374,7 +386,10 @@ export function seafoodShopModel(){
  fish(g,seaDeep,-2.25,2.3,1.74,1.15);
  // 왼쪽 앞: 쌓은 생선 상자와 그물 바구니.
  block(g,0x9c7b58,-2.8,.3,1.5,.75,.45,.6);block(g,0xae8c66,-2.75,.72,1.5,.6,.38,.5);fish(g,fishColors[2],-2.75,.95,1.5,.45);
- post(g,0x6d9d8b,-2.75,.3,2.5,.36,.55);for(const [i,c] of fishColors.slice(0,3).entries())orb(g,c,-2.9+i*.15,.62,2.5,.12,.45);
+ // 농수산물 가게: 열매 상자(사과·황금 배)와 씨앗 자루. 가게 앞 왼쪽에 함께 놓아요.
+ block(g,0xb98f5f,-2.75,.3,2.5,.95,.42,.7);block(g,0xd3ad78,-2.75,.5,2.5,.99,.07,.74);
+ for(let i=0;i<8;i++)orb(g,i%4<2?0xd9574a:0xf0c04f,-3.07+(i%4)*.21,.6,2.34+Math.floor(i/4)*.28,.13,1);
+ orb(g,0xd9c39a,-1.95,.4,2.75,.27,1.15);post(g,0xc2a472,-1.95,.72,2.75,.13,.12);orb(g,0x7fa552,-1.95,.84,2.75,.09,1);
  return g;
 }
 
