@@ -9,7 +9,7 @@ const SYMBOL:Record<string,string>={addition:'+',subtraction:'−',multiplicatio
 function safeLevel(level:number){return Math.max(1,Math.min(100000,Math.floor(Number.isFinite(level)?level:1)));}
 const clampStage=(n:number)=>Math.max(0,Math.min(10,Math.floor(Number.isFinite(n)?n:0)));
 
-export function mathForestEntryHtml(o:{level:number;grade:number;forests:ForestChoice[];links:string;base:string}){
+export function mathForestEntryHtml(o:{level:number;grade:number;forests:ForestChoice[];links:string;base:string;event?:string}){
  const level=safeLevel(o.level),xp=mathQuestionXp(level,12),berries=mathLevelBerries(level),art=o.base+MATH_FOREST_ART;
  const forests=o.forests.map(f=>{const open=clampStage(f.open),found=clampStage(f.found),emblem=SYMBOL[f.id]?'<img src="'+art+'emblem-'+f.id+'.webp" alt="" decoding="async">':'<b>'+f.icon+'</b>';
   return '<button class="mf-forest mf-'+f.id+'" data-nav="'+f.id+'"><span class="mf-emblem" aria-hidden="true">'+emblem+'</span>'
@@ -19,6 +19,7 @@ export function mathForestEntryHtml(o:{level:number;grade:number;forests:ForestC
   +'<img class="mf-vine left" src="'+art+'vine-corner.webp" alt="" aria-hidden="true"><img class="mf-vine right" src="'+art+'vine-corner.webp" alt="" aria-hidden="true">'
   +'<section class="mf-hero"><img class="mf-hero-img" src="'+art+'hero.webp" alt="" decoding="async"><div class="mf-hero-text"><small>'+o.grade+'학년 수학숲 · Lv. '+level.toLocaleString()+'</small><h3>오늘은 어느 숲으로<br>갈까요?</h3></div></section>'
   +'<section class="math-reward-notice mf-ribbon" aria-label="수학 보상 안내"><div class="mf-ribbon-band"><img class="mf-ribbon-art" src="'+art+'ribbon.webp" alt="" aria-hidden="true"><span class="mf-chip berry">🍓 한 판 +'+berries.toLocaleString()+'</span><span class="mf-chip xp">✨ 1문제 '+xp.toLocaleString()+' XP</span><span class="mf-chip orb">⚗️ 구슬 +1</span></div><p class="mf-fine">숲을 고르고 열린 단계를 탐험해요. 학년과 난도에 맞는 문제를 힌트 없이 처음 맞혔을 때의 보상이에요. 지혜 구슬은 '+WORKSHOP_MAX_ORBS+'개까지 모여요. 힌트로 배우거나 틀려도 가진 것은 줄지 않아요.</p></section>'
+  +(o.event??'')
   +'<div class="nav-list mf-forests">'+forests+'</div>'
   +'<div class="nav-links mf-links">'+o.links+'</div>'
   +'</div>';

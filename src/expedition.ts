@@ -75,7 +75,7 @@ export function canFinishExpedition(s: Save) {
 export function expeditionBerryReward(stage: number) { return 60 + Math.min(10, Math.max(1, stage)) * 15; }
 export function finishExpedition(s: Save, answer: number) {
   if (!canFinishExpedition(s) || answer !== s.expedition.active!.gateQuestion.answer) return null;
-  const berries = expeditionBerryReward(s.expedition.active!.stage) * burningBerryMultiplier();
+  const berries = expeditionBerryReward(s.expedition.active!.stage) * burningBerryMultiplier(undefined, true);
   s.expedition.active = null;
   s.expedition.completed++;
   s.berries += berries;

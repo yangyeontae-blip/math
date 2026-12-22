@@ -1,6 +1,8 @@
 import {CLOUD_ISLANDS,CLOUD_GOAL,BOSS_GOAL,cloudLock,cloudUnits} from './world-four';
 import {generateReviewQuestion,answerCurriculumQuestion} from './curriculum';
-import {burningBerryMultiplier,burningXpMultiplier} from './burning';
+import {burningBerryMultiplier,burningNow,burningXpMultiplier,newYearActive,NEW_YEAR_XP} from './burning';
+/** 한 번만 받는 경험치 선물도 새해 이벤트 동안에는 2배예요(평소 버닝타임에는 그대로). */
+const giftXp=(xp:number,now:number)=>newYearActive(now)?xp*NEW_YEAR_XP:xp;
 import {chargeBerryMachine,berryMachineMultiplier} from './berry-machine';
 import {titleBonus} from './titles';
 import {operatorAccess} from './operator-access';
@@ -12,7 +14,7 @@ import {WORLD_TWO_REGIONS,WORLD_TWO_BEACONS,WORLD_TWO_CORE_REGIONS,canEnterWorld
 import type {HuntDefeatEvent} from './hunting';
 const claims=new WeakMap<Save,Set<string>>();
 function award(s:Save,berries:number,xp:number){s.berries=Math.min(1e9,s.berries+berries);s.xp+=xp;s.world2.totalBerries=Math.min(1e9,s.world2.totalBerries+berries);s.world2.totalXp=Math.min(1e9,s.world2.totalXp+xp);let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return levels;}
-export function claimWorldTwoRegion(s:Save,id:number){const r=s.world2.regions[id];if(!r||r.claimed||!worldTwoRegionReady(s.world2,id))return [] as number[];r.claimed=true;const granted=[] as number[];for(let i=0;id<WORLD_TWO_CORE_REGIONS&&i<3;i++){const weapon=27+id*3+i;if(s.weapons[weapon]===undefined){s.weapons[weapon]=0;granted.push(weapon);}}award(s,WORLD_TWO_REGIONS[id].bonus,1000+id*500);return granted;}
+export function claimWorldTwoRegion(s:Save,id:number,now=burningNow()){const r=s.world2.regions[id];if(!r||r.claimed||!worldTwoRegionReady(s.world2,id))return [] as number[];r.claimed=true;const granted=[] as number[];for(let i=0;id<WORLD_TWO_CORE_REGIONS&&i<3;i++){const weapon=27+id*3+i;if(s.weapons[weapon]===undefined){s.weapons[weapon]=0;granted.push(weapon);}}award(s,WORLD_TWO_REGIONS[id].bonus,giftXp(1000+id*500,now));return granted;}
 export function activateWorldTwoBeacon(s:Save,id:number,player:{x:number;z:number}){const l=s.world2.location,p=WORLD_TWO_BEACONS[id];if(!l||l.boss||!Number.isInteger(id)||!p||!canEnterWorldTwo(s.world2,s.level,l.region)||!Number.isFinite(player.x)||!Number.isFinite(player.z)||Math.hypot(player.x-p.x,player.z-p.z)>3)return {activated:false,completed:false};const r=s.world2.regions[l.region];if(r.beacons.includes(id))return {activated:false,completed:false};r.beacons.push(id);r.beacons.sort();const before=r.claimed;claimWorldTwoRegion(s,l.region);return {activated:true,completed:!before&&r.claimed};}
 function dailySlot(region:number,boss:boolean) {
   return boss ? worldTwoBoss(region)!.dailySlot : region < WORLD_TWO_CORE_REGIONS ? region : region<6 ? region+1 : region+2;
@@ -60,11 +62,11 @@ export function grantWorldTwoReward(s:Save,event:HuntDefeatEvent,seconds:number,
       progress.wins=Math.min(1e9,progress.wins+1);
       progress.bestSeconds=Math.min(progress.bestSeconds??Infinity,seconds);
     }
-    if (first) levels+=award(s,encounter.firstBerries,encounter.firstXp);
+    if (first) levels+=award(s,encounter.firstBerries,giftXp(encounter.firstXp,now));
   } else {
     const region=s.world2.regions[location.region], wasClaimed=region.claimed;
     region.kills=Math.min(1e9,region.kills+1);
-    claimWorldTwoRegion(s,location.region);
+    claimWorldTwoRegion(s,location.region,now);
     completed=!wasClaimed&&region.claimed;
   }
   return {...reward,levels,completed,boss:location.boss,first};

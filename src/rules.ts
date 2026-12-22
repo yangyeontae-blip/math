@@ -382,10 +382,10 @@ export function completeCurriculumMission(s: Save, unit: NewCurriculumUnitId, mi
   const progress = s.curriculum.units[unit], firstCompletion = !progress.completedMissions.includes(mission);
   progress.stars[mission] = Math.max(progress.stars[mission], stars);
   let berries = 0;
-  if (firstCompletion) { progress.completedMissions.push(mission); progress.completedMissions.sort((a, b) => a - b); berries += Math.floor((30 + mission * 5) * burningBerryMultiplier()); }
+  if (firstCompletion) { progress.completedMissions.push(mission); progress.completedMissions.sort((a, b) => a - b); berries += Math.floor((30 + mission * 5) * burningBerryMultiplier(undefined, true)); }
   const unitCompleted = progress.completedMissions.length === 10;
   const unitRewarded = unitCompleted && !progress.rewardClaimed;
-  if (unitRewarded) { progress.rewardClaimed = true; berries += Math.floor(300 * burningBerryMultiplier()); }
+  if (unitRewarded) { progress.rewardClaimed = true; berries += Math.floor(300 * burningBerryMultiplier(undefined, true)); }
   s.berries += berries;
   return { firstCompletion, unitCompleted, unitRewarded, berries };
 }
@@ -408,7 +408,7 @@ export function canEnter(s: Save, stage: number, forest: ForestKind = s.forest) 
 export function collectBerry(s: Save, id: number) {
   const journey = journeyFor(s), stage = journey.stage, map = journey.maps[stage];
   if (!Number.isInteger(id) || !stageBerries(stage)[id] || map.berries.includes(id)) return 0;
-  const value = (berryValue(stage) + OUTFITS[s.outfit].berryBonus) * burningBerryMultiplier(); map.berries.push(id); s.berries += value; s.tutorial.collected = true; recordDaily(s, 'berry'); return value;
+  const value = (berryValue(stage) + OUTFITS[s.outfit].berryBonus) * burningBerryMultiplier(undefined, stage > 0); map.berries.push(id); s.berries += value; s.tutorial.collected = true; recordDaily(s, 'berry'); return value;
 }
 export function recordWrongAnswer(s: Save, q: Question) {
   s.learning.wrong++;
@@ -426,14 +426,14 @@ export function treeDamage(s: Save) { return WEAPONS[s.weapon].treePower + s.wea
 export function fellTree(s: Save, id: number, reward: 2 | 3 | 4) {
   const journey = journeyFor(s), map = journey.maps[journey.stage];
   if (!Number.isInteger(id) || !stageTrees(journey.stage)[id] || map.trees.includes(id) || ![2, 3, 4].includes(reward)) return 0;
-  const gain = reward * burningBerryMultiplier(); map.trees.push(id); s.berries += gain; return gain;
+  const gain = reward * burningBerryMultiplier(undefined, journey.stage > 0); map.trees.push(id); s.berries += gain; return gain;
 }
 export function finishHunt(s: Save, id: number, rewardEligible = true) {
   const journey = journeyFor(s), stage = journey.stage, map = journey.maps[stage], monsters = stageMonsters(stage);
   if (!Number.isInteger(id) || !monsters[id] || map.monsters.includes(id)) return null;
   map.monsters.push(id); const reward = grantReward(s, monsters[id].type, false, Date.now(), rewardEligible);
   let clearReward = 0;
-  if (stage > 0 && map.monsters.length === monsters.length && !map.cleared) { map.cleared = true; clearReward = (clearBonus(stage) + OUTFITS[s.outfit].clearBonus) * burningBerryMultiplier(); s.berries += clearReward; }
+  if (stage > 0 && map.monsters.length === monsters.length && !map.cleared) { map.cleared = true; clearReward = (clearBonus(stage) + OUTFITS[s.outfit].clearBonus) * burningBerryMultiplier(undefined, true); s.berries += clearReward; }
   let completionReward = 0;
   if (map.cleared && stage === 10 && (s.forest === 'addition' || s.forest === 'subtraction')) {
     const key = s.forest === 'addition' ? 'additionCompleted' : 'subtractionCompleted';
@@ -699,7 +699,8 @@ export const MATH_BERRY_PER_LEVEL=8;
 export function mathLevelBerries(level:number,rounds=1){const safe=Math.max(1,Math.min(100000,Math.floor(Number.isFinite(level)?level:1)));return safe*MATH_BERRY_PER_LEVEL*Math.max(1,Math.floor(rounds));}
 /** A correct math answer keeps at least 20% of the next-level XP at high levels. */
 export function mathQuestionXp(level:number,base:number,questions=1){return 2*Math.max(base,Math.ceil(Math.max(1,Math.min(100000,level))*4)*questions);}
-export function grantMathQuestionXp(s:Save,base=12,now=Date.now(),unit?:CurriculumUnitId){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now,unit),tb=titleBonus(s),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*burningBerryMultiplier(now)*berryMachineMultiplier(s)*tb.berries);s.berries=Math.min(1e9,s.berries+berries);const xp=Math.floor(mathQuestionXp(s.level,base)*effects.xpMultiplier*burningXpMultiplier(now)*tb.xp);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
+/** 수학숲의 단원 문제·원정·마지막 문 정답 보상. 부르는 곳이 모두 수학숲이라 새해 이벤트에서 수학숲 배수를 써요. */
+export function grantMathQuestionXp(s:Save,base=12,now=Date.now(),unit?:CurriculumUnitId){chargeBerryMachine(s);chargePotionWorkshop(s,1);const effects=potionEffects(s,now,unit),tb=titleBonus(s),berries=Math.floor(mathLevelBerries(s.level)*effects.berryMultiplier*burningBerryMultiplier(now,true)*berryMachineMultiplier(s)*tb.berries);s.berries=Math.min(1e9,s.berries+berries);const xp=Math.floor(mathQuestionXp(s.level,base)*effects.xpMultiplier*burningXpMultiplier(now,true)*tb.xp);s.xp+=xp;let levels=0;while(s.level<100000&&s.xp>=s.level*40){s.xp-=s.level*40;s.level++;levels++;s.berries=Math.min(1e9,s.berries+20+({30:30000,50:50000,100:100000}[s.level]??0));}if(s.level===100000)s.xp=Math.min(s.xp,s.level*40-1);return {xp,levels,berries};}
 /** 2026-12-19: 시합장도 사냥처럼 하루(한국 날짜) 첫 100판만 온전한 보상, 그 뒤에는 25%예요. 서버 천장(realtime/hall-ceiling.mjs)도 같은 grantReward를 써서 이 규칙이 그대로 따라와요. */
 export const ARENA_DAILY_FULL_REWARDS=100;
 export const ARENA_DAILY_OVER_MULTIPLIER=.25;
@@ -721,8 +722,8 @@ export function rewardFor(s: Save, monster: number, arena: boolean, now = Date.n
   const levelBerries = mathLevelBerries(s.level, arena ? 1 : monsterBattleRounds(monster, false));
   const arenaMul = arena ? arenaRewardMultiplier(s, now) : 1;
   return {
-    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * burningBerryMultiplier(now) * berryMachineMultiplier(s) * tb.berries * arenaMul) : 0,
-    xp: eligible ? Math.floor((mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier * burningXpMultiplier(now) * tb.xp * arenaMul) : 0,
+    berries: eligible ? Math.floor((2*(berries + w.bonus) + levelBerries) * berryMultiplier * burningBerryMultiplier(now, stage > 0) * berryMachineMultiplier(s) * tb.berries * arenaMul) : 0,
+    xp: eligible ? Math.floor((mathQuestionXp(s.level,xp,arena?1:stage===10&&monster===stageMonsters(10).at(-1)!.type?5:monsterBattleRounds(monster,false)) + 2*OUTFITS[s.outfit].xpBonus) * xpMultiplier * burningXpMultiplier(now, stage > 0) * tb.xp * arenaMul) : 0,
     score: eligible && arena ? Math.round(m.score * (w.multiplier + s.weapons[s.weapon] * 0.1)) : 0,
   };
 }

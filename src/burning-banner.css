@@ -10,3 +10,13 @@
 /* 게임 중에는 위쪽 단추 줄 바로 아래에 둬서 HUD 단추와 겹치지 않게 해요 */
 body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 66px)}
 @media(max-height:500px){body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 4px)}}
+/* 새해 기원 이벤트: 해돋이 빛의 칩과 수학숲 입구 띠 */
+.burning-chip.new-year{border-color:#dc8a5a;background:linear-gradient(180deg,#fff4e2,#ffd9b8);color:#7c3a1c}
+.burning-chip.new-year .burning-flame,.new-year-ribbon .burning-flame{color:#d9622b}
+.new-year-ribbon{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;padding:10px 14px;border-radius:14px;border:1.5px solid #dc8a5a;background:#fff1de;color:#6d3419;font-family:var(--font-body,inherit);font-size:15px;line-height:1.5}
+.new-year-ribbon .burning-flame{flex:none;width:22px;height:22px}
+.new-year-ribbon b{color:#b8431a}
+.new-year-ribbon small{display:inline-block;margin-left:8px;font-size:13px;color:#865035}
+/* 며칠 내내 떠 있는 새해 칩: 세로 폰에서는 장소 이름판·알림 위쪽 빈 하늘에, 태블릿에서는 달력 단추 왼쪽에 둬요 */
+@media(max-width:600px) and (min-height:501px){html body:has(#hud:not([hidden])):has(.burning-chip.new-year) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 42px)}}
+@media(min-width:601px) and (max-width:900px) and (min-height:501px){html body:has(#hud:not([hidden])):has(.burning-chip.new-year) .chip-stack{left:calc(50% - 60px)}}

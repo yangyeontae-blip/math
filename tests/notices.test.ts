@@ -9,7 +9,7 @@ test('공지: 고정 우선, 각 그룹 최신순, 원본 순서 보존', () => 
   assert.deepEqual(input.map(n => n.id), ['old', 'new', 'pin']);
 });
 test('의견 감사 공지는 저장 안내 바로 아래, 다른 공지의 기존 상대 순서는 유지한다', () => {
-  const sorted = sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20)$/.test(n.id));
+  const sorted = sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20|new-year-2026-12-22)$/.test(n.id));
   assert.deepEqual(sorted.slice(0, 3).map(n => n.id), ['move-2027-01-01', 'save-help-2026-12-12', 'feedback-thanks-2026-12-12']);
   const thanks = sorted[2];
   assert.equal(thanks.pinned, true); assert.equal(thanks.publishedAt, '2026-12-12');
@@ -17,7 +17,7 @@ test('의견 감사 공지는 저장 안내 바로 아래, 다른 공지의 기�
   // 입력 배열이 뒤집혀도 같은 결과이고, 다른 동률 공지의 ID순은 유지한다.
   const input = [notice('z', thanks.publishedAt, true), thanks, sorted[1], notice('a', thanks.publishedAt, true)];
   assert.deepEqual(sortedNotices(input).map(n => n.id), ['save-help-2026-12-12', 'a', thanks.id, 'z']);
-  const f = (a: VillageNotice[]) => a.filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20)$/.test(n.id));
+  const f = (a: VillageNotice[]) => a.filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20|new-year-2026-12-22)$/.test(n.id));
   assert.deepEqual(f(sortedNotices([...VILLAGE_NOTICES].reverse())), sorted);
   assert.deepEqual(sorted.filter(n => n !== thanks), f(sortedNotices(VILLAGE_NOTICES.filter(n => n !== thanks))));
 });
@@ -43,7 +43,7 @@ test('공지: 운영자 데이터의 고유 ID와 유효한 게시일', () => {
 
 test('공지: 세계 2 요청 범위와 이후 친구 서버 계획을 고정 공지로 안내한다',()=>{const latest=VILLAGE_NOTICES.find(n=>n.id==='world-two-plan-2026-11-03')!;assert.ok(latest);assert.equal(latest.pinned,true);assert.equal(latest.body,'의견 보내기를 검토한 결과 ‘세계 2의 지역 3곳 + 새 장비 12종 + 혼자 도전 가능한 보스 1종’를 추가하고, 이후에 서버를 만들어 친구들과 만날 수 있도록 하겠습니다.');});
 
-test('공지: 렉 완화 안내는 실제 설정과 저장 후 새로고침 순서를 안내한다',()=>{const n=sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20)$/.test(n.id)).find(x=>x.id==='lag-help-2026-11-05')!;assert.equal(n.id,'lag-help-2026-11-05');assert.ok(n.pinned);for(const label of ['가벼운 화면','계절과 날씨 이벤트','혼자 다니기','친구들과 만나기','저장 파일 내려받기','의견 보내기'])assert.ok(n.body.includes(label));assert.ok(n.body.indexOf('저장 파일 내려받기')<n.body.indexOf('새로고침'));assert.ok(!/캐시.*삭제|저장소.*삭제/.test(n.body));});
+test('공지: 렉 완화 안내는 실제 설정과 저장 후 새로고침 순서를 안내한다',()=>{const n=sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20|new-year-2026-12-22)$/.test(n.id)).find(x=>x.id==='lag-help-2026-11-05')!;assert.equal(n.id,'lag-help-2026-11-05');assert.ok(n.pinned);for(const label of ['가벼운 화면','계절과 날씨 이벤트','혼자 다니기','친구들과 만나기','저장 파일 내려받기','의견 보내기'])assert.ok(n.body.includes(label));assert.ok(n.body.indexOf('저장 파일 내려받기')<n.body.indexOf('새로고침'));assert.ok(!/캐시.*삭제|저장소.*삭제/.test(n.body));});
 
 import { noticePosterHtml, unseenPosterNotice, readSeenNotices, markNoticeSeen, NOTICE_SEEN_KEY } from '../src/notices';
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
@@ -63,6 +63,8 @@ test('공지 포스터: 상세는 포스터 + 접힌 자세히 본문, 포스터
 });
 test('공지 포스터: 첫 접속 팝업은 안 본 가장 새 포스터 공지 하나, 본 뒤에는 없다', () => {
   const s = mem();
+  assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'new-year-2026-12-22');
+  markNoticeSeen(s, 'new-year-2026-12-22');
   assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'arena-rule-2026-12-20');
   markNoticeSeen(s, 'arena-rule-2026-12-20');
   assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'save-file-2026-12-20');
@@ -73,7 +75,7 @@ test('공지 포스터: 첫 접속 팝업은 안 본 가장 새 포스터 공지
   markNoticeSeen(s, 'feedback-thanks-2026-12-12');
   assert.equal(unseenPosterNotice(readSeenNotices(s)), undefined);
   assert.deepEqual(readSeenNotices({ getItem: () => '{깨짐' }), []);
-  assert.deepEqual(JSON.parse(s.getItem(NOTICE_SEEN_KEY)!), ['arena-rule-2026-12-20', 'save-file-2026-12-20', 'move-2027-01-01', 'feedback-thanks-2026-12-12']);
+  assert.deepEqual(JSON.parse(s.getItem(NOTICE_SEEN_KEY)!), ['new-year-2026-12-22', 'arena-rule-2026-12-20', 'save-file-2026-12-20', 'move-2027-01-01', 'feedback-thanks-2026-12-12']);
 });
 test('공지 포스터: 그림 파일이 실제로 있다', async () => {
   const { existsSync } = await import('node:fs');

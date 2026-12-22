@@ -15,10 +15,14 @@ export interface VillageNotice {
   body: string;
   pinned: boolean;
   christmas?: boolean;
+  newYear?: boolean; // 새해 기원 이벤트 동안만 보여요(burning.ts의 newYearActive)
   poster?: NoticePoster;
 }
 
 export const VILLAGE_NOTICES: readonly VillageNotice[] = [
+  { id: 'new-year-2026-12-22', title: '🌅 새해 기원 이벤트: 수학숲 경험치·베리 3배!', publishedAt: '2026-12-22', pinned: true, newYear: true,
+    poster: { image: 'new-year-2026-12-22.webp', headline: '새해 기원 이벤트', sub: '수학숲은 경험치와 베리 3배! 다른 곳도 경험치 2배!', stamp: '12월 31일까지', cta: '수학숲에서 만나요!' },
+    body: '한 해 동안 베리숲을 찾아 준 친구들, 고마워요. 새해 소원을 빌며 함께 모험해요!\n\n· 수학숲: 경험치 3배, 베리 3배\n· 다른 곳: 경험치 2배 (베리는 그대로예요)\n· 기간: 12월 31일 밤 11시 59분까지\n\n이벤트 동안 버닝타임은 쉬어요. 1월 1일에 다시 시작해요.\n힌트 없이 처음 맞힌 문제에 보상이 붙는 규칙은 그대로예요. 레벨업 선물과 한 번만 받는 완주 선물은 3배가 아니에요.' },
   { id: 'arena-rule-2026-12-20', title: '🏁 시합장 새 규칙: 하루 100판까지 보상을 다 받아요', publishedAt: '2026-12-20', pinned: true,
     poster: { image: 'arena-rule-2026-12-20.webp', headline: '시합장은 하루 100판까지!', sub: '그 뒤에는 보상이 4분의 1로 줄어요. 불타는 날 이벤트는 최대 3배!', cta: '알겠어요!' },
     body: '시합장 보상 규칙이 바뀌었어요.\n\n· 하루 100판까지는 보상을 다 받아요.\n· 100판이 넘으면 보상이 4분의 1로 줄어요.\n· 대신 불타는 날(버닝타임) 이벤트는 최대 3배까지 받아요.\n\n여러 친구가 오래오래 즐겁게 놀 수 있도록 정한 규칙이에요.' },
@@ -105,12 +109,12 @@ export function noticeMoreHtml(notice: VillageNotice): string {
 
 export function noticeListHtml(notices: readonly VillageNotice[] = VILLAGE_NOTICES, base = '/'): string {
   const list = sortedNotices(notices);
-  return `<p class="notice-intro">운영자가 전하는 베리숲의 소식이에요.</p><div class="notice-list">${list.length ? list.map(n => `<button class="secondary notice-card${n.poster ? ' has-poster' : ''}" data-notice="${text(n.id)}"${n.christmas ? ' data-christmas-notice' : ''}>${n.poster ? `<img class="notice-thumb" src="${posterSrc(n.poster.image, base)}" alt="" width="72" height="54" loading="lazy">` : ''}<span>${n.pinned ? '<small class="notice-pin">📌 중요 공지</small>' : ''}<strong>${text(n.title)}</strong><time datetime="${text(n.publishedAt)}">${text(n.publishedAt)}</time></span><span aria-hidden="true">›</span></button>`).join('') : '<p class="notice-empty" role="status">아직 등록된 소식이 없어요.</p>'}</div>`;
+  return `<p class="notice-intro">운영자가 전하는 베리숲의 소식이에요.</p><div class="notice-list">${list.length ? list.map(n => `<button class="secondary notice-card${n.poster ? ' has-poster' : ''}" data-notice="${text(n.id)}"${n.christmas ? ' data-christmas-notice' : ''}${n.newYear ? ' data-new-year' : ''}>${n.poster ? `<img class="notice-thumb" src="${posterSrc(n.poster.image, base)}" alt="" width="72" height="54" loading="lazy">` : ''}<span>${n.pinned ? '<small class="notice-pin">📌 중요 공지</small>' : ''}<strong>${text(n.title)}</strong><time datetime="${text(n.publishedAt)}">${text(n.publishedAt)}</time></span><span aria-hidden="true">›</span></button>`).join('') : '<p class="notice-empty" role="status">아직 등록된 소식이 없어요.</p>'}</div>`;
 }
 
 export function noticeDetailHtml(notice: VillageNotice, base = '/'): string {
   if (notice.poster) {
-    return `<article class="notice-article has-poster"${notice.christmas ? ' data-christmas-notice' : ''}>${noticePosterHtml(notice, base)}<time datetime="${text(notice.publishedAt)}">${text(notice.publishedAt)}</time><details class="notice-more"><summary>자세히 보기</summary><p class="notice-body">${text(notice.body)}</p></details></article><button class="secondary wide" id="notice-back">← 공지 목록</button>`;
+    return `<article class="notice-article has-poster"${notice.christmas ? ' data-christmas-notice' : ''}${notice.newYear ? ' data-new-year' : ''}>${noticePosterHtml(notice, base)}<time datetime="${text(notice.publishedAt)}">${text(notice.publishedAt)}</time><details class="notice-more"><summary>자세히 보기</summary><p class="notice-body">${text(notice.body)}</p></details></article><button class="secondary wide" id="notice-back">← 공지 목록</button>`;
   }
-  return `<article class="notice-article"${notice.christmas ? ' data-christmas-notice' : ''} aria-labelledby="notice-title"><h3 id="notice-title" tabindex="-1">${text(notice.title)}</h3><time datetime="${text(notice.publishedAt)}">${text(notice.publishedAt)}</time><p class="notice-body">${text(notice.body)}</p></article><button class="secondary wide" id="notice-back">← 공지 목록</button>`;
+  return `<article class="notice-article"${notice.christmas ? ' data-christmas-notice' : ''}${notice.newYear ? ' data-new-year' : ''} aria-labelledby="notice-title"><h3 id="notice-title" tabindex="-1">${text(notice.title)}</h3><time datetime="${text(notice.publishedAt)}">${text(notice.publishedAt)}</time><p class="notice-body">${text(notice.body)}</p></article><button class="secondary wide" id="notice-back">← 공지 목록</button>`;
 }

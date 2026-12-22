@@ -163,9 +163,10 @@ import { mountPhoneHud } from './phone-hud';
 import { checkForestGraphics, readChoices, rememberChoices } from './start-session';
 import { frameHint } from './frame-hint';
 import { toolSpec, toolHtml, adjustTool } from './learning-tools';
-import { burningBerryMultiplier, burningNow } from './burning';
+import { burningBerryMultiplier, burningNow, newYearActive } from './burning';
 import { recordReceipt, receiptBatch, settleReceipts, battleReceipt, type ReceiptItem } from './answer-receipts';
-import { mountBurningBanner, burningX2Html, burningX2Text, burningStartLine, burningHelpHtml } from './burning-banner';
+import { mountBurningBanner, burningX2Html, burningX2Text, burningStartLine, burningHelpHtml, newYearForestHtml } from './burning-banner';
+import './burning-banner.css';
 
 const CLIENT_BUILD = '2026-12-03.feedback-fixes.1';
 document.documentElement.dataset.clientBuild = CLIENT_BUILD;
@@ -285,7 +286,7 @@ function openNavigation() {
 function openAdventureMap() {
   if (!state) return;
   rememberMenu('adventure', openAdventureMap);
-  navPage('수학숲으로 모험하기', mathForestEntryHtml({level:state.level,grade:state.grade,base:import.meta.env.BASE_URL,links:navButton('subjects',`📚 ${state.grade}학년 단원 지도`) + navButton('stories','✉️ 이야기 의뢰') + navButton('expedition','🌟 별빛 원정','입장 조건 확인 · 진행 중인 원정 이어가기') + navButton('back','← 전체 지도'),forests:operationsForGrade(state.grade).map(f=>({id:f,icon:FOREST_INFO[f].icon,name:FOREST_INFO[f].name,open:Array.from({length:10},(_,i)=>i+1).filter(n=>canEnter(state!,n,f)).length,found:state!.exploration.solved.filter(id=>id.startsWith(f+':')).length}))}), {...Object.fromEntries(operationsForGrade(state.grade).map(f=>[f,()=>openStageMap(f)])), subjects:()=>openStageMap(), stories:openStoryBoard, expedition:openExpeditionBoard, back:openNavigation});
+  navPage('수학숲으로 모험하기', mathForestEntryHtml({event:newYearForestHtml(),level:state.level,grade:state.grade,base:import.meta.env.BASE_URL,links:navButton('subjects',`📚 ${state.grade}학년 단원 지도`) + navButton('stories','✉️ 이야기 의뢰') + navButton('expedition','🌟 별빛 원정','입장 조건 확인 · 진행 중인 원정 이어가기') + navButton('back','← 전체 지도'),forests:operationsForGrade(state.grade).map(f=>({id:f,icon:FOREST_INFO[f].icon,name:FOREST_INFO[f].name,open:Array.from({length:10},(_,i)=>i+1).filter(n=>canEnter(state!,n,f)).length,found:state!.exploration.solved.filter(id=>id.startsWith(f+':')).length}))}), {...Object.fromEntries(operationsForGrade(state.grade).map(f=>[f,()=>openStageMap(f)])), subjects:()=>openStageMap(), stories:openStoryBoard, expedition:openExpeditionBoard, back:openNavigation});
 }
 function enterHomeGarden() {
   if (!state) return false;
@@ -667,7 +668,7 @@ function refresh() {
   if(!titleSeenReady){titleSeenReady=true;initSeenTitles(s);}const selected=selectedNameplate(s);if(world)world.titleMoveSpeed=titleBonus(s).moveSpeed;if(s.selectedTitleId&&!selected){s.selectedTitleId=null;toast('칭호 착용 조건이 바뀌어 표시를 해제했어요. 가방에서 다른 칭호를 골라요.');}
   const plate=$('#level-milestone');if(plate.dataset.selectedTitle!==(selected?.id??'')){plate.innerHTML=selected?renderTitle(selected):'';plate.dataset.selectedTitle=selected?.id??'';}plate.hidden=!selected;plate.classList.toggle('has-title-effects',!s.settings.lowQuality&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
   $('#level').textContent=String(s.level);$('#nickname').textContent=s.nickname;$('#nickname').classList.toggle('long-name',[...s.nickname].length>8);$('#berries').textContent=s.berries.toLocaleString();const careerBadge=$('#career-title');const careerRank=s.career.job?s.career.ranks[s.career.job]:0;careerBadge.textContent=career.jobName()+(careerRank?' · '+careerRank+'차':'');careerBadge.dataset.job=s.career.job??'novice';$('#guardian-title').hidden=true;
-  $('#xp-fill').style.width = `${s.xp / (s.level * 40) * 100}%`; $('#xp-text').textContent = `경험치 ${s.xp} / ${s.level * 40}${burningX2Text('xp')}`;
+  $('#xp-fill').style.width = `${s.xp / (s.level * 40) * 100}%`; $('#xp-text').textContent = `경험치 ${s.xp} / ${s.level * 40}${burningX2Text('xp', journeyFor(s).stage > 0 || !!s.astralStudy.location)}`;
   $('#weapon-name').textContent = `${WEAPONS[s.weapon].icon} ${WEAPONS[s.weapon].name} +${s.weapons[s.weapon]} · ${OUTFITS[s.outfit].name}`;decorateCatalogUI($('#weapon-name'));
   $('#weapon-effect').textContent = equipmentEffectText(s);
   const expedition = s.forest === 'division' ? s.expedition.active : null;
@@ -832,7 +833,7 @@ async function showReturningPreview(s:Save){
   }
 }
 function activeVillageNotices() {
-  return VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive());
+  return VILLAGE_NOTICES.filter(n => (!n.christmas || christmasActive()) && (!n.newYear || newYearActive()));
 }
 /** 시작 화면 '소식' 알약의 안 읽음 점: 첫 접속 포스터와 같은 본 목록(berry-forest-notice-seen-v1) 하나만 봐요. */
 function startPosterNotice() {
@@ -1310,7 +1311,7 @@ function showNoticePosterPopup(): boolean {
   if (!state || state.teacherMode) return false;
   // 자동 화면 시험(webdriver)에서는 다른 시험을 가리지 않게 숨기고, 포스터 전용 시험만 ?noticeposter=1 로 켜요.
   if (navigator.webdriver && !/[?&]noticeposter=1/.test(location.search)) return false;
-  const notice = unseenPosterNotice(readSeenNotices(localStorage), VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive()));
+  const notice = unseenPosterNotice(readSeenNotices(localStorage), activeVillageNotices());
   if (!notice) return false;
   markNoticeSeen(localStorage, notice.id);
   openModal(noticePosterHtml(notice, import.meta.env.BASE_URL, { cta: true }) + '<button class="secondary wide" id="poster-more" type="button">자세히 보기</button>', 'notice-modal notice-poster-modal');
@@ -1324,7 +1325,7 @@ function openNoticeBoard(startId?: string) {
   rememberMenu('notices', () => openNoticeBoard());
   if (!state) return;
   const show = (id?: string, news = false) => {
-    const notices = VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive());
+    const notices = activeVillageNotices();
     const notice = notices.find(n => n.id === id);
     const tabs = `<div class="notice-tabs" role="group" aria-label="읽을 소식"><button class="secondary" data-board="notices" aria-pressed="${!news}">운영자 공지</button><button class="secondary" data-board="news" aria-pressed="${news}">우리 동네 소식통</button></div>`;
     openModal(title('마을 광장', news ? '우리 동네 소식통' : '운영자 소식') + tabs + (news ? townNewsHtml(state!) + '<section class="forest-paper" id="forest-newspaper"></section>' : notice ? noticeDetailHtml(notice, import.meta.env.BASE_URL) : noticeListHtml(notices, import.meta.env.BASE_URL)), 'notice-modal');
@@ -1652,7 +1653,7 @@ async function submitCurriculumAnswer(value: string) {
   const numberEntry = document.querySelector<HTMLElement>('.curriculum-number');
   if (numberEntry) numberEntry.hidden = true;
   const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state,12,Date.now(),q.unit):{xp:0,levels:0,berries:0};if(mathReward.xp)receipt({k:'u',u:q.unit,t:Math.floor(burningNow())});refresh();
-  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry'):'');
+  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp',true)+' · 베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry',true):'');
   const result = $('#curriculum-result'); result.hidden = false;
   result.innerHTML = `<div class="curriculum-explanation"><strong>🌟 이렇게 생각해요</strong><p>${mathTextHtml(q.explanation)}</p></div><button id="curriculum-next" class="primary wide">${run.story ? '이야기 의뢰로 돌아가기 ✉️' : run.index + 1 < run.total ? '다음 문제 →' : run.review ? '복습 마치기' : run.graduation ? '졸업 모험 마치기 🎓' : '임무 완료하기 ✨'}</button>`;
   const recoveryFinished = run.review && run.index + 1 === run.total;
@@ -1670,7 +1671,7 @@ async function submitCurriculumAnswer(value: string) {
     const defeated = run.shadow, waiting = shadowList.some(item => item.unit === defeated.unit && item.skill === defeated.skill);
     state.curriculum.wrongSkills = state.curriculum.wrongSkills.filter(item => !(item.unit === defeated.unit && item.skill === defeated.skill));
     syncShadows();
-    if (waiting && run.hints === 0) { const shadowGain = SHADOW_REWARD * burningBerryMultiplier(); state.berries += shadowGain; refresh(); toast(`🌟 그림자 몬스터를 물리쳤어요! 🍓 +${shadowGain}${burningX2Text('berry')}`); }
+    if (waiting && run.hints === 0) { const shadowGain = SHADOW_REWARD * burningBerryMultiplier(undefined, true); state.berries += shadowGain; refresh(); toast(`🌟 그림자 몬스터를 물리쳤어요! 🍓 +${shadowGain}${burningX2Text('berry',true)}`); }
   }
   audio.play('correct'); persist(); $('#curriculum-next').onclick = finishCurriculumQuestion;
 }
@@ -1924,7 +1925,7 @@ function submitAnswer() {
   if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   {const trialOk=careerTrialCounts(state,b.encounter.question,!!b.hintUsed,b.practice?.operation===b.encounter.question.operation?(b.adaptiveTier??b.practice?.tier):undefined);if(b.encounter.arena){if(trialOk)career.recordMathAnswer('arena');}else if(b.kind==='normal'&&journeyFor(state).stage>0&&trialOk)career.recordMathAnswer('forest');}
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
-  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);if(growth.xp)receipt(battleReceipt(b.encounter.question,submitted,Math.floor(burningNow())));toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp')+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry'));}
+  if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);if(growth.xp)receipt(battleReceipt(b.encounter.question,submitted,Math.floor(burningNow())));toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp',true)+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry',true));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
   if (!b.encounter.arena && !['multiplicationGate', 'expGate'].includes(b.kind) && b.round < (b.goalRounds ?? 1)) {
     audio.play('correct'); world.celebrate(); persist();
@@ -1969,7 +1970,7 @@ function submitAnswer() {
     $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.kind === 'expGate' ? '🌟 별빛 원정 완수!' : '✦ 별빛 시합 성공!'}</strong><p>${b.kind === 'expGate' ? `🍓 완주 보상 +${b.result.berries}베리! 원정 ${state.expedition.completed}번을 완료했어요. ${b.newTitle && b.newTitle > 0 ? `새 칭호 「${EXPEDITION_TITLES[b.newTitle].name}」도 얻었어요!` : '다음 원정도 바로 떠날 수 있어요.'}` : `시합 ${state.expedition.active?.monsters.length ?? 2} / 2 · 출구까지 가 볼까요?`}</p><p>${b.kind === 'expGate' ? '원정을 끝까지 해냈어요! 다음 원정도 떠나 볼까요?' : '출구 문제까지 풀면 원정 완주 베리를 받아요.'}</p></div><button class="primary wide" id="next-battle">${b.kind === 'expGate' ? '다음 원정 고르기 →' : '숲으로 돌아가기'}</button>`;
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
   }
-  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry'):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp'):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${ingredientDropText(b.result.ingredients) ? `<p class="note">🌿 ${ingredientDropText(b.result.ingredients)} · 물약 공방에서 써요</p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}${trialNote}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
+  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry',!b.encounter.arena&&journeyFor(state).stage>0):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp',!b.encounter.arena&&journeyFor(state).stage>0):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${ingredientDropText(b.result.ingredients) ? `<p class="note">🌿 ${ingredientDropText(b.result.ingredients)} · 물약 공방에서 써요</p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}${trialNote}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
   $('#next-battle').onclick = nextBattle; $('#next-battle').focus();
 }
 function nextBattle() {
