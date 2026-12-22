@@ -13,7 +13,7 @@ const NOON = kst('2026-12-22T12:00:00');
 const harvestAll = (s: Save, now: number) => { let n = 0; while (farmStatus(s, now).ripe) { harvestFarm(s, now); n++; } return n; };
 
 test('농장: 선생님이 정한 값과 땅 넓이', () => {
-  assert.deepEqual(FARM_CROPS.map(c => [c.fruit, c.seed, c.price]), [['호두', 700, 500], ['사과', 800, 600], ['체리', 1000, 700], ['황금 배', 2000, 900]]);
+  assert.deepEqual(FARM_CROPS.map(c => [c.fruit, c.seed, c.price]), [['호두', 700, 500], ['사과', 800, 600], ['체리', 1000, 700], ['황금 배', 1500, 900]]);
   assert.deepEqual(FARM_LANDS.map(l => [l.plots, l.price]), [[12, 0], [24, 30000], [48, 100000], [96, 300000], [160, 800000], [300, 2000000]]);
   for (const c of FARM_CROPS) assert.ok(c.price * FARM_HARVESTS > c.seed * 2, '한 그루는 늘 이득이에요');
 });

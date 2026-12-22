@@ -9,7 +9,7 @@ export const FARM_CROPS: readonly FarmCrop[] = [
   { id: 'walnut', tree: '호두나무', fruit: '호두', seed: 700, price: 500, level: 1 },
   { id: 'apple', tree: '사과나무', fruit: '사과', seed: 800, price: 600, level: 1 },
   { id: 'cherry', tree: '체리나무', fruit: '체리', seed: 1000, price: 700, level: 1 },
-  { id: 'pear', tree: '황금 배나무', fruit: '황금 배', seed: 2000, price: 900, level: 50 },
+  { id: 'pear', tree: '황금 배나무', fruit: '황금 배', seed: 1500, price: 900, level: 50 },
 ];
 export const FARM_LANDS: readonly { plots: number; price: number }[] = [
   { plots: 12, price: 0 }, { plots: 24, price: 30_000 }, { plots: 48, price: 100_000 }, { plots: 96, price: 300_000 }, { plots: 160, price: 800_000 }, { plots: 300, price: 2_000_000 },
