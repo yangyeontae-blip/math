@@ -57,7 +57,7 @@
     "src/learning-tools.ts": "d8a2ad493162cb20f402aa23f05557c4d5cdd360e0f30027677615177fe817bd",
     "src/math-format.ts": "1cd347b406f4641a9fb7c9745e008878ca89c837ac5d779777f074818c609b7d",
     "src/notices.css": "bd601c6a954b9705d38bf20cd70d51cade7b45d06f0ca55fbe1cc1b5b66a25c3",
-    "src/notices.ts": "390973b722b3f96c7f46d12307c505b40feb955f4c40a36e64e452ff654d137d",
+    "src/notices.ts": "b307337d4da1b15433b8343cc09f500ada6ac70867e4c82bc1c44e316c1fc6ac",
     "src/pet-care.ts": "96f52db45ffc9af53676598b2772555f9b48a5c9675495cca499320070a35492",
     "src/ranking.ts": "9696fb7434f1c8a89ec564e82d25caafa0cb46a414fae71722e9a7b79f8f2f15",
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
@@ -750,5 +750,5 @@
     "src/home-life.ts": "3076471287e9f40161e146a41012115b08ef2d93f3423babb804a205af5117f4",
     "src/home-stage.ts": "e75b1fe00732097a8be66f754955472231fdf45ddd87b2f2dba31b55f43985e0"
   },
-  "generation": "f3f59bddd58134a815254bb45fa4f0dcde5381e7985b24a6af070fd2a590a6f4"
+  "generation": "fac516be32dd12b2a53a4c1eed7120c36a0de77621fd51eabebb5bc0b7dacec3"
 }

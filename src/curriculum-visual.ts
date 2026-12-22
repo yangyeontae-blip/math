@@ -166,3 +166,11 @@ export function curriculumVisualHtml(visual: CurriculumVisual): string {
   if (visual.kind === 'array') return `<div class="curriculum-visual array-visual" style="--array-columns:${visual.columns}">${Array.from({ length: visual.rows * visual.columns }, () => '<i></i>').join('')}</div>`;
   return `<div class="curriculum-visual groups-visual"><span>${Array.from({ length: Math.min(visual.divisor, 9) }, () => '<b>●●●</b>').join('')}</span><small>${visual.total}개를 ${visual.divisor}씩 묶으면 ${visual.remainder ? `${visual.remainder}개가 남아요` : '남는 것이 없어요'}</small></div>`;
 }
+
+/** 그림 밑 이름이나 그림 설명이 정답과 같으면 숨겨요(12/23: '선분'을 묻는 문제 그림 밑에 '선분'이라고 적혀 있었어요). */
+export function questionVisualHtml(q: { visual: Parameters<typeof curriculumVisualHtml>[0]; answer: string; choices?: { value: string; label: string }[] }): string {
+  const v = q.visual as { kind: string; label?: string }, plain = (t: string) => t.replace(/\s|[은는이가을를]$/g, '');
+  const right = [q.answer, q.choices?.find(c => c.value === q.answer)?.label ?? ''].map(plain).filter(t => t.length > 1);
+  if (v.kind !== 'geometry' || !v.label || !right.some(t => plain(v.label!).includes(t) || t.includes(plain(v.label!)))) return curriculumVisualHtml(q.visual);
+  return curriculumVisualHtml({ ...q.visual, label: undefined } as typeof q.visual);
+}

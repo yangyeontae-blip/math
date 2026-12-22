@@ -62,3 +62,14 @@
  .farm-sheet{left:0;right:0;bottom:0;width:auto;max-height:calc(100% - 64px);border-radius:22px 22px 0 0;border-width:3px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.farm-message.is-new,.farm-sheet{animation:none}}
+/* 가로 폰(12/23 눈 검사): 문제·보기·확인 단추가 스크롤 없이 한 화면에 들어오게 */
+@media (max-height:500px) and (min-width:640px){
+ .farm-sheet{top:6px;bottom:6px;right:8px;width:min(620px,calc(100% - 16px));max-height:none;padding:8px 14px}
+ .farm-question header{margin-bottom:2px}.farm-question h3{font-size:1.12rem;line-height:1.35}
+ #modal .farm .farm-sheet .farm-round{width:44px;height:44px;min-width:44px;min-height:44px!important}
+ .farm-visual{margin:4px 0}.farm-visual .curriculum-visual{max-height:112px;min-height:0;padding:4px;overflow:hidden}.farm-visual svg{max-height:104px}
+ .farm-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}#modal .farm .farm-choices button{min-height:48px!important;font-size:1.08rem;padding:4px!important}
+ .farm-number{margin:6px 0}.farm-number input{min-height:48px}#modal .farm .farm-sheet :is(.farm-main,.farm-second,.farm-link){min-height:44px!important;padding:4px 12px!important;font-size:1.1rem}
+ .farm-note,.farm-hints{margin:4px 0!important;padding-block:6px;line-height:1.35;font-size:.95rem}
+ .farm-sheet .farm-actions{grid-template-columns:1fr 1fr}.farm-bill{padding:6px 14px;gap:0}
+}

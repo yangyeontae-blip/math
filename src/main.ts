@@ -114,7 +114,7 @@ import './style.css';
 import './item-equipment.css';
 import { NEUTRAL_TITLE, titleLeaksAnswer } from './leak-guard';
 import './garden.css';
-import { curriculumVisualHtml } from './curriculum-visual';
+import { questionVisualHtml } from './curriculum-visual';
 import { curriculumActivityHtml } from './curriculum-activity';
 import { mathTextHtml } from './math-format';
 import { VILLAGE_THEMES, villageThemeId } from './villages';
@@ -1470,7 +1470,7 @@ async function openCurriculumUnit(unit: NewCurriculumUnitId) {
   document.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(button => button.onclick = () => void startCurriculumMission(unit, Number(button.dataset.mission)));
 }
 
-function curriculumQuestionVisual(question: CurriculumQuestion) { return curriculumVisualHtml(question.visual); }
+function curriculumQuestionVisual(question: CurriculumQuestion) { return questionVisualHtml(question); }
 
 const GUARDIAN_BLUEPRINTS: Record<NewCurriculumUnitId, number[]> = {
   plane: [0, 1, 2, 3, 5, 7], lengthTime: [0, 1, 2, 4, 5, 7], fractionDecimal: [0, 1, 2, 4, 6, 7],
