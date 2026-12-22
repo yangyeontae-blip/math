@@ -24,6 +24,7 @@ import {emptyCareer,validCareer,expandCareer,type CareerProgress} from './academ
 import {HUNT_ZONES,type HuntDefeatEvent} from './hunting';
 import {todayKey} from './daily';
 import { emptyFishing, validFishing, type FishingState } from './fishing';
+import { cleanPlus,emptyPlus,type Plus } from './home-plus';
 import { emptyFarm, validFarm, type Farm } from './farm';
 import { scholarBonus } from './scholar-perks';
 import { emptyPotionWorkshop, validPotionWorkshop, potionWorkshopOf, chargePotionWorkshop, dropHuntingIngredient, dropMathBattleIngredient, nextDropSeq, type IngredientDrop, shopBoostRemaining, recordShopBoost, workshopRecipe, WORKSHOP_ONLY_POTIONS, SHOP_LIMITED_POTIONS, SHOP_BOOST_DAILY_LIMIT, type PotionWorkshop } from './potion-workshop';
@@ -253,7 +254,7 @@ export interface Save {
   donation?: { given: number; gifts: number };
   workshop?: PotionWorkshop;
   /** 내 농장(2026-12-22). 농장을 쓰기 시작할 때 생겨요. 없으면 빈 농장이에요. */
-  farm?: Farm;
+  farm?: Farm; homePlus?: Plus;
   /** 금융의 숲 실제 베리 경제 체험 및 선택 이유 기록(2026-12). */
   finSoc?: FinanceSociologySave;
   daily?: DailyState;
@@ -302,7 +303,7 @@ export function newSave(nickname: string, character: number, grade: SchoolGrade 
   if (!nickname.trim() || [...nickname.trim()].length > 10 || !Number.isInteger(character) || character < 0 || character > 3 || !Number.isInteger(grade) || grade < 1 || grade > 6) throw new Error('이름은 1~10자, 학년과 캐릭터를 골라 주세요.');
   const hairstyle = CHARACTERS[character].style;
   // farm을 빼지 마세요: 계정 서버(worker/accounts.js)는 newSave에 있는 칸만 골라 보관해요.
-  return { version: 28, farm: emptyFarm(), bank: emptyBank(), market: emptyMarket(), donationClaims: [], fishing: emptyFishing(), donation: { given: 0, gifts: 0 }, workshop: emptyPotionWorkshop(), finSoc: emptyFinanceSociology(grade), profileId:crypto.randomUUID(), partyClaims:[], selectedTitleId:null, astralStudy:emptyAstralStudy(), world2: emptyWorldTwo(), career: emptyCareer(), grade, nickname: nickname.trim(), character, berries: 0, level: 1, xp: 0, weapon: 0, outfit: 0, weapons: { 0: 0 }, outfits: { 0: 0 }, ride: -1, rides: {}, pet: -1, pets: {}, hairstyle, hairstyles: { 0: true, [hairstyle]: true }, face: 0, faces: { 0: true }, teacherMode: false, best: 0, position: { x: 0, z: 8 }, tutorial: { collected: false, battle: false, shop: false }, settings: { music: true, sound: true, lowQuality: false, maxDividend: 0, multiplicationRange: 'stage', sessionMinutes: 0, focusUnit: 'all', spiralReview: true, practice: { operation: 'auto', tier: 1, skipPicker: false } }, learning: { elapsedSeconds: 0, correct: 0, wrong: 0, wrongQuestions: [] }, discoveries: { monsters: [], pets: [], outfits: [0] }, room: { furniture: [], inside: false, positions: {} }, forest: grade <= 2 ? 'addition' : 'division', journey: emptyJourney(), multiplicationJourney: emptyJourney(), multiplicationFinal: null, multiplicationCompleted: false, multiplicationRewardClaimed: false, additionJourney: emptyJourney(), subtractionJourney: emptyJourney(), additionCompleted: false, subtractionCompleted: false, curriculum: emptyCurriculumProgress(), potions: { stock: POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 }, garden: { rescued: 0, flowers: [-1, -1, -1] }, expedition: emptyExpedition(), story: emptyStory(), homestead: emptyHomestead(), exploration: emptyExploration(), forestTrail: emptyForestTrail(), forestActivities: emptyForestActivities(), petFriends: {}, adventure: emptyAdventure(grade) };
+  return { version: 28, homePlus: emptyPlus(), farm: emptyFarm(), bank: emptyBank(), market: emptyMarket(), donationClaims: [], fishing: emptyFishing(), donation: { given: 0, gifts: 0 }, workshop: emptyPotionWorkshop(), finSoc: emptyFinanceSociology(grade), profileId:crypto.randomUUID(), partyClaims:[], selectedTitleId:null, astralStudy:emptyAstralStudy(), world2: emptyWorldTwo(), career: emptyCareer(), grade, nickname: nickname.trim(), character, berries: 0, level: 1, xp: 0, weapon: 0, outfit: 0, weapons: { 0: 0 }, outfits: { 0: 0 }, ride: -1, rides: {}, pet: -1, pets: {}, hairstyle, hairstyles: { 0: true, [hairstyle]: true }, face: 0, faces: { 0: true }, teacherMode: false, best: 0, position: { x: 0, z: 8 }, tutorial: { collected: false, battle: false, shop: false }, settings: { music: true, sound: true, lowQuality: false, maxDividend: 0, multiplicationRange: 'stage', sessionMinutes: 0, focusUnit: 'all', spiralReview: true, practice: { operation: 'auto', tier: 1, skipPicker: false } }, learning: { elapsedSeconds: 0, correct: 0, wrong: 0, wrongQuestions: [] }, discoveries: { monsters: [], pets: [], outfits: [0] }, room: { furniture: [], inside: false, positions: {} }, forest: grade <= 2 ? 'addition' : 'division', journey: emptyJourney(), multiplicationJourney: emptyJourney(), multiplicationFinal: null, multiplicationCompleted: false, multiplicationRewardClaimed: false, additionJourney: emptyJourney(), subtractionJourney: emptyJourney(), additionCompleted: false, subtractionCompleted: false, curriculum: emptyCurriculumProgress(), potions: { stock: POTIONS.map(() => 0), berryMultiplier: 1, berryUntil: 0, xpMultiplier: 1, xpUntil: 0 }, garden: { rescued: 0, flowers: [-1, -1, -1] }, expedition: emptyExpedition(), story: emptyStory(), homestead: emptyHomestead(), exploration: emptyExploration(), forestTrail: emptyForestTrail(), forestActivities: emptyForestActivities(), petFriends: {}, adventure: emptyAdventure(grade) };
 }
 
 export function defaultRoomFurniturePosition(index: number): RoomFurniturePosition {
@@ -1120,6 +1121,7 @@ export function validateSave(value: unknown): Save {
     if (DAILY_GOAL_LIMITS.some((m, i) => !integer(d.progress[i], 0, m.max) || typeof d.claimed[i] !== 'boolean' || (d.claimed[i] && d.progress[i] < m.min)) || d.allClaimed !== d.claimed.every(Boolean)) return fail();
   }
   for (const [key, max] of [['monsters', MONSTERS.length], ['pets', PETS.length], ['outfits', OUTFITS.length]] as const) if (!Array.isArray(s.discoveries[key]) || s.discoveries[key].some(id => !integer(id, 0, max - 1))) return fail();
+  cleanPlus(s);
   // Old saves may contain an arena choice or current forest unavailable to this grade.
   // Keep all earned progress and inventory; return to a grade-appropriate village.
   const available = operationsForGrade(s.grade);

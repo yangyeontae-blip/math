@@ -1,3 +1,6 @@
+import {farmDay} from './farm';
+import {burningNow} from './burning';
+import {gardenObjects,completed,colors,guests} from './home-plus';
 import { graphics, renderPixelRatio } from './graphics';
 import { bindCharacterShoulders, applyCharacterMotion, characterAttack, EMOTE_DURATION, type CharacterEmote, type CharacterEmoteKind } from './character-motion';
 import { bindCrayonLight, setLook, mountSky, classic, applyWatercolorScene, paperLayer, paintFloor, forestTint, nightPalette, edgeMist, setWatercolorTime, type Ground } from './watercolor';
@@ -37,8 +40,8 @@ import { financeStallModel, PLAZA_BENCHES, MARKET_BENCHES, donationBoxModel, pos
 import { shopSignText, shopInteraction } from './shop-signs';
 import { showEntityLabel } from './navigation';
 import { FINANCE_STALLS, POTION_WORKSHOP_SPOT, MARKET_SCALE, MARKET_RADIUS, MARKET_DOOR_OFFSET, MARKET_SHOPS, VILLAGE_SPOTS, HALL_GUIDE_SPOT, POSTBOX_SPOT, DONATION_SPOT, villageWelcomeClear, villageTreeSpot, villageMonsterSpot } from './village-layout';
-import { homeScenery } from './homestead-models';
-import { HOME_ITEMS, objectCells, visitorTargets, homeRoute, homeReachable, type HomeObject } from './homestead';
+import { guestModel,homeScenery } from './homestead-models';
+import { CATALOG as HOME_ITEMS, objectCells, visitorTargets, homeRoute, homeReachable, type HomeObject } from './homestead';
 import { HOME_EXIT, HOME_PROJECT_SPOTS, HOME_VISITORS, atHomeExit } from './home-experience';
 import { discoveryHere, discoveryInfo, discoverySpot, discoveryId } from './exploration';
 import { fieldHere, fieldSpec, FIELD_INFO, FIELD_SPOTS } from './forest-activities';
@@ -803,7 +806,7 @@ export class World {
   private homeVisitors:{entity:Entity;cell:number;path:number[];pause:number;turn:number;kind:number}[]=[];
   hallGuideDog: T.Group | null = null;
   active = false; paused = true; inRoom = false; onCollect = (_id: number) => {}; onStar = (_id: number) => {}; onInteract = (_id: string) => {}; onAttack = (_id: string | null) => {}; onNear = (_name: string | null, _id: string | null) => {}; onJump = () => {}; onRescue = () => {}; onStageLoaded = (_stage: number) => {};
-  private roomActivity:{id:number;kind:RoomActionKind;stand:T.Vector3;book:T.Group|null;page:number;bench?:string}|null=null;
+  private roomActivity:{id:number;kind:RoomActionKind;stand:T.Vector3;book:T.Group|null;page:number;bench?:string;lie?:boolean}|null=null;
   private roomActivityPanel!:HTMLDivElement;
   constructor(private container: HTMLElement, initialLow=false, private tier=initialLow?1:3) {
     this.lowQuality=initialLow;
@@ -839,7 +842,17 @@ export class World {
     window.addEventListener('keyup', e => this.keys.delete(keyOf(e))); window.addEventListener('blur', () => this.clearInput()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.clearInput(); });
     let combatPointer: { x: number; y: number; id: number } | null = null;
     this.renderer.domElement.addEventListener('pointerdown', e => { combatPointer = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
-    this.renderer.domElement.addEventListener('pointerup', e => { const from = combatPointer; combatPointer = null; if (!from || from.id !== e.pointerId || Math.hypot(from.x - e.clientX, from.y - e.clientY) > 12 || !this.active || this.paused || this.textInputFocus || this.storyActivityFocus) return; const rect = this.renderer.domElement.getBoundingClientRect(); if(this.isPublicPlaza&&this.championStatue){this.championStatue.root.updateWorldMatrix(true,true);const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),this.camera);if(ray.intersectObject(this.championStatue.root,true).some(hit=>hit.object.visible)){this.onInteract('championStatue');return;}}if(!this.combatWorld)return; this.selectHuntTarget(this.combatWorld.pick(new T.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), this.camera)); });
+    this.renderer.domElement.addEventListener('pointerup', e => { const from = combatPointer; combatPointer = null; if (!from || from.id !== e.pointerId || Math.hypot(from.x - e.clientX, from.y - e.clientY) > 12 || !this.active || this.paused || this.textInputFocus || this.storyActivityFocus) return; const rect = this.renderer.domElement.getBoundingClientRect(); if(this.inHomestead&&this.homeRoot){
+      const ray=new T.Raycaster();
+      ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),this.camera);
+      for(const hit of ray.intersectObject(this.homeRoot,true)){
+        if(hit.object.userData.guestId!==undefined){this.onInteract('gardenGuest'+hit.object.userData.guestId);break}
+        const uid=hit.object.userData.homeUid??(hit.object as T.Mesh).geometry?.attributes.homeUid?.getX(hit.face?.a??0);
+        if(uid){this.onInteract('homeObject'+uid);break}
+      }
+      return;
+    }
+    if(this.isPublicPlaza&&this.championStatue){this.championStatue.root.updateWorldMatrix(true,true);const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),this.camera);if(ray.intersectObject(this.championStatue.root,true).some(hit=>hit.object.visible)){this.onInteract('championStatue');return;}}if(!this.combatWorld)return; this.selectHuntTarget(this.combatWorld.pick(new T.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), this.camera)); });
     this.renderOnce();
   }
   private sign(parent:T.Object3D,text:string,x:number,y:number,z:number,width=3.4,color='#416e62',foreground=false,mounted=false) {
@@ -1383,13 +1396,13 @@ export class World {
     applyWatercolorScene(this.scene, 0xd5eddb, 40, 85);
     box(this.scene,VILLAGE_ART.grass,0,-.5,8,29,1,43, 'grass');this.scene.add(homesteadGarden());box(this.scene,0xe5d0a5,0,.02,20,3.8,.04,16, 'path');box(this.scene,0xe5d0a5,0,.02,12,4,.04,2, 'path');box(this.scene,0x8daf76,0,.2,-12.7,26,.4,.5);for(const side of [-1,1]){box(this.scene,0x8daf76,side*12.7,.2,0,.5,.4,26);box(this.scene,0x8daf76,side*8,.2,12.7,10,.4,.5);}
 
-    const built=homeScenery(s.homestead.objects);this.homeRoot=built.root;this.scene.add(built.root);this.craftAnimated.push(...built.rotors);
-    for(const o of s.homestead.objects){const item=HOME_ITEMS[o.kind],cells=objectCells(o),w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,x=(o.column+(w-1)/2-5.5)*2,z=(o.row+(h-1)/2-5.5)*2;
+    const built=homeScenery(gardenObjects(s));this.homeRoot=built.root;this.scene.add(built.root);this.craftAnimated.push(...built.rotors);
+    for(const o of gardenObjects(s)){const item=HOME_ITEMS[o.kind],cells=objectCells(o),w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,x=(o.column+(w-1)/2-5.5)*2,z=(o.row+(h-1)/2-5.5)*2;
       if(item.solid)cells.forEach(c=>this.colliders.push({x:(c.column-5.5)*2,z:(c.row-5.5)*2,r:.72}));
-      if(item.interactive)this.addEntity(`homeObject${o.uid}`,`${item.icon} ${item.name}`,x,z,new T.Group());
+      this.addEntity(`homeObject${o.uid}`,item.name,x,z,new T.Group());
     }
     const editor=new T.Group();cylinder(editor,0xb98a62,0,.55,0,.6,.6,1.1,8);box(editor,0xf8ebbe,0,1.2,0,1.4,.12,1);this.addEntity('homeEditor','📐 마을 꾸미기 책상',-3,12,editor);
-    {const home=createHomeExterior();home.root.position.set(-8,0,16.7);home.fx.position.set(-8,0,16.7);this.scene.add(home.root,home.fx);this.colliders.push({x:-8,z:16.7,r:2.7});}box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
+    {const home=createHomeExterior(colors[s.homePlus?.paint[2]??-1]);home.root.position.set(-8,0,16.7);home.fx.position.set(-8,0,16.7);this.scene.add(home.root,home.fx);this.colliders.push({x:-8,z:16.7,r:2.7});}box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
     const projects=new T.Group();projects.position.z=10;this.scene.add(projects);this.storyScenery=projects;this.buildVillageProjects(projects,s,10);
     // 내 농장 문: 나의 집 맞은편 길 끝에 있어요. 울타리 문을 지나면 농장 화면이 열려요.
     box(this.scene,0xe5d0a5,5.6,.04,21.3,8,.06,1.6,'path');{const farm=farmGateModel();farm.rotation.y=.45;this.sign(farm,'내 농장',0,5.7,0,4.6);this.addEntity('farmGate','🌳 내 농장',9.6,20.6,farm);}
@@ -1398,7 +1411,12 @@ export class World {
     for (const z of [16,20,24]) { const arrow=mesh(new T.ConeGeometry(.38,.75,3),0xfff4d4,0,.09,z,this.scene);arrow.rotation.x=Math.PI/2; }
     this.homeTargets=visitorTargets(s);
     if(!this.homeTargets.length)this.homeTargets=[{uid:0,kind:-1,cell:125},{uid:0,kind:-1,cell:126}];
-    const visitorCells=[...new Set([137,138,...homeReachable(s.homestead.objects)])];
+    const guest=s.homePlus?.seen.at(-1);
+    if(guest!==undefined&&s.homePlus?.day===farmDay(burningNow())){
+      const model=guestModel(guest);this.addEntity('gardenGuest'+guest,guests[guest][0],2.8,12.5,model);
+      model.traverse(o=>o.userData.guestId=guest);this.homeRoot?.attach(model);
+    }
+    const visitorCells=[...new Set([137,138,...homeReachable(gardenObjects(s))])];
     for(let i=0;i<Math.min(3,visitorCells.length);i++){const model=i===0?makePet(16):makeCharacter(i, i===1?4:7,0),cell=visitorCells[i];this.addEntity(`homeVisitor${i}`,`${HOME_VISITORS[i]} · 정원 구경`,(cell%12-5.5)*2,(Math.floor(cell/12)-5.5)*2,model);const entity=this.entities[this.entities.length-1];entity.mesh.visible=i<(s.settings.lowQuality?2:3);this.homeVisitors.push({entity,cell,path:[],pause:i+1,turn:i,kind:-1});}
     this.mergeStaticScenery();this.player.position.set(pos.x,0,pos.z);this.placePetNearPlayer();this.lastSafe.set(0,0,12);this.follow.copy(this.player.position);this.quality(s.settings.lowQuality);
   }
@@ -1406,7 +1424,7 @@ export class World {
     const s=this.homeSave;if(!s)return;const targets=this.homeTargets;
     for(const visitor of this.homeVisitors){if(!visitor.entity.mesh.visible)continue;const model=visitor.entity.mesh;
       if(visitor.pause>0){visitor.pause-=dt;continue;}
-      if(!visitor.path.length){const turn=visitor.turn++,target=s.homestead.memories.includes(3)&&turn%3===0?targets.filter(t=>t.kind===14)[turn%Math.max(1,targets.filter(t=>t.kind===14).length)]??targets[turn%targets.length]:targets[turn%targets.length];if(!target)continue;visitor.kind=target.kind;visitor.path=homeRoute(s.homestead.objects,visitor.cell,target.cell).slice(1);if(!visitor.path.length){visitor.pause=s.homestead.memories.length?6:4;model.scale.y=1;}continue;}
+      if(!visitor.path.length){const turn=visitor.turn++,target=s.homestead.memories.includes(3)&&turn%3===0?targets.filter(t=>t.kind===14)[turn%Math.max(1,targets.filter(t=>t.kind===14).length)]??targets[turn%targets.length]:targets[turn%targets.length];if(!target)continue;visitor.kind=target.kind;visitor.path=homeRoute(gardenObjects(s),visitor.cell,target.cell).slice(1);if(!visitor.path.length){visitor.pause=s.homestead.memories.length?6:4;model.scale.y=1;}continue;}
       model.scale.y=1;const next=visitor.path[0],x=(next%12-5.5)*2,z=(Math.floor(next/12)-5.5)*2,dx=x-model.position.x,dz=z-model.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.65);
       if(d>.01){model.position.x+=dx/d*step;model.position.z+=dz/d*step;model.rotation.y=Math.atan2(dx,dz);}visitor.entity.x=model.position.x;visitor.entity.z=model.position.z;
       model.traverse(o=>{if(o.userData.petTail)o.rotation.y=Math.sin(this.time*7)*.25;if(o.userData.petPaw)o.rotation.x=Math.sin(this.time*10+Number(o.userData.petPaw)*Math.PI/2)*.22;});
@@ -1674,7 +1692,16 @@ export class World {
     this.clearInput(); this.clearMap(); this.inRoom = true; s.room.inside = true; this.stage = 0; this.platforms = [];
     applyWatercolorScene(this.scene, 0xf1dfc5, 35, 65);
     // 베리숲 2.0: 아치창·창밖 숲·커튼·꽃잎 러그·햇살(크기와 문 자리는 이전과 같아요).
-    createRoomShell(this.scene);
+    const paint=s.homePlus?.paint??[];
+    createRoomShell(this.scene,colors[paint[0]],colors[paint[1]]);
+    completed(s).forEach((ok,i)=>{
+      if(!ok)return;
+      for(let j=0;j<(s.settings.lowQuality?2:7);j++){
+        const spark=box(this.scene,i===2?0xffed90:colors[i],0,4,-3+j*.7,i===2?.8:.14,.12,.12);
+        spark.userData.theme=i;spark.userData.phase=j*1.73+i;
+        this.craftAnimated.push(spark);
+      }
+    });
     this.addEntity('roomExit', '내 정원으로 돌아가기', 0, 4.2, this.gate(0x6eb7a1));
     const sign = new T.Group(); box(sign, 0x9a754f, 0, 1, 0, 1.8, 1.5, .25); box(sign, 0xf2dfac, 0, 1.05, .16, 1.45, 1.1, .08); this.addEntity('roomDecor', '내 방 꾸미기', 5.65, 4.05, sign);
     this.furnitureRoot = new T.Group(); this.scene.add(this.furnitureRoot);
@@ -1687,11 +1714,60 @@ export class World {
   private benchTurn=new Map<string,number>();
   private addBenchSeat(id:string,x:number,z:number,turn:number){const seat=new T.Group();seat.name='bench-seat';this.benchTurn.set(id,turn);this.addEntity(id,'벤치 · 앉아 쉬기',x,z,seat);}
   /** 벤치에 앉기. 다시 누르거나 움직이거나 점프하면 일어나요. 앉은 동안은 집 안 의자와 같은 자세를 써요. */
+  homeResponse='';
+  playHome(o:HomeObject){
+    const k=o.kind,id='homeObject'+o.uid,e=this.entities.find(x=>x.id===id);if(!e)return;
+    const form=k>=24&&k<60?k%6:-1;
+    this.homeResponse=['흙먼지가 퐁!','자갈이 또르르','발끝으로 톡톡','꽃잎이 살랑','나무를 똑똑','문 앞에서 인사해요','딸기향 따라 나비가 왔어!','해바라기 위로 나비가 팔랑','향기를 따라 나비가 왔어!','버섯 포자가 폴폴','나뭇잎 비가 내려요','열매가 툭툭','물장구를 쳐요','그늘에서 쉬어요','소풍 시간이야!','같이 뛰자!','새싹이 반짝','물살이 빨라져요','나란히 앉아요','등불을 켜요','편지가 도착했어!','이쪽으로 가요','바람이 분다!','꽃비가 내려요'][k]??['불이 켜졌어요','앉아서 쉬어요','물결이 퍼져요','책을 펼쳐요','하늘까지 흔들흔들','낮잠 시간'][form]??'친구의 선물이 반짝!';
+    const sit=k===18||form===1||form===5;
+    if(form===4){const seat=this.craftAnimated.find(m=>m.name==='swing'&&m.userData.homeUid===o.uid);if(seat)seat.userData.start=this.time}
+    if(sit&&Math.hypot(this.player.position.x-e.x,this.player.position.z-e.z)>3.2){this.homeResponse='가까이 다가가서 한 번 더 눌러요.';return}
+    if(sit){this.benchTurn.set(id,o.rotation*Math.PI/2);this.sitOnBench(id);if(form===5&&this.roomActivity){this.roomActivity.lie=true;this.renderRoomActivity()}}
+    this.reactPet(form===5?'sleep':sit?'sit':k===15?'spin':'happy');
+    if(k===15)this.jump();
+    const water=k===12||k===17||form===2;
+    this.burst(new T.Vector3(e.x,water?1.5:.85,e.z),water?0x68dfff:colors[k%6],8+k%8);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const fx=new T.Group();fx.position.set(e.x,1.8,e.z);this.homeRoot?.add(fx);
+    const wings=k>=6&&k<=8,book=form===3;
+    if(wings||book)for(const side of [-1,1])box(fx,book?0xfff4ce:0xff9ada,side*.24,0,0,.48,.09,.52);
+    else if(k===19||form===0)box(fx,0xffec77,0,.22,0,.65,.65,.65);
+    else if(k===22||k===17)for(const m of this.craftAnimated)if(m.userData.homeRotor&&Math.hypot(m.position.x-e.x,m.position.z-e.z)<1.6)m.userData.fast=this.time+3;
+    if(!fx.children.length&&k!==22&&k!==17){
+      const count=this.lowQuality?3:6;
+      if(k===20||k===21){
+        box(fx,0xffedcd,0,0,0,1,.68,.08);
+        for(const side of [-1,1])box(fx,0xcc7569,.22*side,.12,.055,.57,.06,.04).rotation.z=.55*side;
+      }else for(let j=0;j<count;j++){
+        const shade=water?0x7dd9fa:k===11?0xd95262:k===10||k===16?0x88c66c:colors[(j+k)%6];
+        const drop=box(fx,shade,0,0,0,k<3?.32:.15,water?.25:.1,.16);
+        drop.userData.petal=j/count;
+      }
+    }
+    const start=this.time;
+    const tick=()=>{
+      const t=this.time-start;
+      if(t>2.8||fx.parent!==this.homeRoot||!this.active){fx.removeFromParent();this.disposeModel(fx);return}
+      fx.position.y=1.9+.2*Math.sin(t*4);
+      if(wings)fx.position.x=e.x+Math.sin(t*3);
+      fx.children.forEach((m,i)=>{
+        if(m.userData.petal!==undefined){
+          const a=m.userData.petal*6.28,phase=(t*(.55+.1*(k%5))+m.userData.petal)%1;
+          if(k<3)m.position.set((i%2?1:-1)*.22,-1.72+phase*.35,phase*1.7-.85);
+          else if(water)m.position.set(Math.cos(a)*phase*1.5,-.9+5*phase*(1-phase),Math.sin(a)*phase*1.5);
+          else if([3,10,11,23].includes(k))m.position.set(Math.cos(a+t),1.8-3.3*phase,Math.sin(a+t));
+          else m.position.set(Math.cos(a+t)*.85,phase*2-1,Math.sin(a+t)*.85);
+          m.rotation.z=t*(1+k%4);m.scale.setScalar(Math.sin(phase*Math.PI));
+        }else if(wings||book)m.rotation.z=(i?1:-1)*(wings?Math.sin(t*17):Math.max(.2,1.5-t*2));
+      });
+      requestAnimationFrame(tick);
+    };tick();
+  }
   sitOnBench(id:string){const entity=this.entities.find(e=>e.id===id),turn=this.benchTurn.get(id);if(!entity||turn===undefined||!this.active||this.paused||Math.hypot(this.player.position.x-entity.x,this.player.position.z-entity.z)>3.2)return false;if(this.roomActivity?.bench===id){this.stopRoomActivity();return true;}this.stopRoomActivity();const stand=this.player.position.clone();this.clearInput();this.player.position.set(entity.x+Math.sin(turn)*.12,0,entity.z+Math.cos(turn)*.12);this.player.rotation.y=turn;this.roomActivity={id:-1,kind:'sit',stand,book:null,page:0,bench:id};this.renderRoomActivity();this.applyRoomActivityPose();this.renderOnce();return true;}
   beginRoomActivity(id:number){const action=roomAction(id),entity=this.entities.find(e=>e.id==='roomUse'+id);if(!this.inRoom||!action||!entity||!this.active||this.paused||Math.hypot(this.player.position.x-entity.x,this.player.position.z-entity.z)>3)return false;if(this.roomActivity?.id===id){this.stopRoomActivity();return true;}this.stopRoomActivity();const stand=this.player.position.clone();this.clearInput();this.player.position.set(entity.x,0,entity.z+(action.kind==='read'?1.15:0));this.player.rotation.y=0;let book:T.Group|null=null;if(action.kind==='read'){book=new T.Group();book.name='room-reading-book';for(const side of [-1,1]){const cover=box(book,0x769c86,side*.2,.79,.5,.44,.045,.47);cover.rotation.z=side*.2;const page=box(book,0xfff1cd,side*.2,.83,.5,.4,.035,.43);page.rotation.z=side*.2;}this.player.userData.body.add(book);}this.roomActivity={id,kind:action.kind,stand,book,page:0};this.renderRoomActivity();this.applyRoomActivityPose();this.renderOnce();return true;}
   stopRoomActivity(){const activity=this.roomActivity;if(!activity)return;this.roomActivity=null;this.roomActivityPanel.hidden=true;if(activity.book){activity.book.removeFromParent();this.disposeModel(activity.book);}const body=this.player.userData.body as T.Group|undefined;if(body){body.position.y=0;body.rotation.x=body.rotation.z=0;body.scale.y=1;}for(const foot of (this.player.userData.feet??[]) as T.Mesh[]){foot.position.y=.18;foot.position.z=.05;}for(const arm of (this.player.userData.arms??[]) as T.Mesh[])arm.rotation.x=0;for(const hand of (this.player.userData.hands??[]) as T.Mesh[]){hand.position.y=.57-1.1;hand.position.z=.02;}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=true;this.player.position.copy(activity.stand);this.clearInput();this.renderOnce();}
-  private renderRoomActivity(){const activity=this.roomActivity;if(!activity)return;this.roomActivityPanel.hidden=false;if(activity.kind==='sit'){this.roomActivityPanel.innerHTML='<strong>'+(activity.bench?'벤치에서 쉬는 중':'버섯 의자에서 쉬는 중')+'</strong><p>이동하거나 E를 누르면 일어나요.</p><button data-room-life="stop">일어나기</button>';return;}const page=ROOM_BOOK_PAGES[activity.page];this.roomActivityPanel.innerHTML='<small>모험 책장 · '+(activity.page+1)+' / '+ROOM_BOOK_PAGES.length+'</small><h3>'+page.title+'</h3><p>'+page.text+'</p><div><button data-room-life="next">다음 장 읽기</button><button data-room-life="stop">책 덮기</button></div>';}
-  private applyRoomActivityPose(){const activity=this.roomActivity;if(!activity)return;const body=this.player.userData.body as T.Group;for(const shoulder of (this.player.userData.shoulders??[]) as T.Group[]){shoulder.rotation.set(0,0,0);shoulder.position.y=1.1;}if(activity.kind==='sit'){body.position.y=.48;body.scale.y=.78;body.rotation.z=0;for(const foot of this.player.userData.feet as T.Mesh[]){foot.position.y=-.3;foot.position.z=.58;}}else{body.rotation.x=.07;for(const arm of this.player.userData.arms as T.Mesh[])arm.rotation.x=-.7;for(const hand of this.player.userData.hands as T.Mesh[]){hand.position.y=.8-1.1;hand.position.z=.4;}}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=false;}
+  private renderRoomActivity(){const activity=this.roomActivity;if(!activity)return;this.roomActivityPanel.hidden=false;if(activity.kind==='sit'){this.roomActivityPanel.innerHTML='<strong>'+(activity.lie?'낮잠 자는 중':activity.bench?'앉아서 쉬는 중':'버섯 의자에서 쉬는 중')+'</strong><p>이동하거나 E를 누르면 일어나요.</p><button data-room-life="stop">일어나기</button>';return;}const page=ROOM_BOOK_PAGES[activity.page];this.roomActivityPanel.innerHTML='<small>모험 책장 · '+(activity.page+1)+' / '+ROOM_BOOK_PAGES.length+'</small><h3>'+page.title+'</h3><p>'+page.text+'</p><div><button data-room-life="next">다음 장 읽기</button><button data-room-life="stop">책 덮기</button></div>';}
+  private applyRoomActivityPose(){const activity=this.roomActivity;if(!activity)return;const body=this.player.userData.body as T.Group;for(const shoulder of (this.player.userData.shoulders??[]) as T.Group[]){shoulder.rotation.set(0,0,0);shoulder.position.y=1.1;}if(activity.lie){body.rotation.z=1.55;body.position.y=1.18;}else if(activity.kind==='sit'){body.position.y=.48;body.scale.y=.78;body.rotation.z=0;for(const foot of this.player.userData.feet as T.Mesh[]){foot.position.y=-.3;foot.position.z=.58;}}else{body.rotation.x=.07;for(const arm of this.player.userData.arms as T.Mesh[])arm.rotation.x=-.7;for(const hand of this.player.userData.hands as T.Mesh[]){hand.position.y=.8-1.1;hand.position.z=.4;}}const weapon=this.player.userData.weapon as T.Group|undefined;if(weapon)weapon.visible=false;}
   updateRoomFurniture(s: Save, render = true) {
     if (!this.inRoom || !this.furnitureRoot) return;
     this.stopRoomActivity();
@@ -1942,6 +2018,12 @@ export class World {
     this.sun.position.set(tx - 15, sy, tz + 15);
     this.sun.target.updateMatrixWorld();
   }
+  saveRoomPhoto(){
+    if(!this.inRoom||document.hidden)return;
+    this.renderOnce();
+    const a=document.createElement('a');a.download='berry-room.png';
+    a.href=this.renderer.domElement.toDataURL('image/png');a.click();
+  }
   private renderOnce() { if (!document.hidden) { setWatercolorTime(this.lowQuality || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : this.time); this.syncSunShadow(); this.storybook.update(this.time,this.player.position,this.petModel?.position??null,this.shadowFloor);this.renderer.render(this.scene, this.camera); } }
   restore(s: Save) { this.setAvatar(s.character, s.outfit, s.weapon, s.outfits[s.outfit], s.weapons[s.weapon], s.ride, s.pet, s.hairstyle, s.face); if(s.astralStudy.location)this.enterAstralStudy(s,{...s.astralStudy.location});else if (s.homestead.inside) this.enterHomestead(s,true); else if (s.room.inside) this.enterRoom(s); else this.loadStage(s); this.quality(s.settings.lowQuality); }
   setBackground(value:Parameters<typeof setLook>[1]) { setLook(this.scene,value); }
@@ -2166,7 +2248,13 @@ export class World {
     for (let left = Math.min(frame, .25); left > 1e-6; left -= .04) this.updateCombat(Math.min(.04, left));
     if (this.combatRuntime && this.combatAimUntil > this.time) this.player.rotation.y += Math.atan2(Math.sin(this.combatAimAngle - this.player.rotation.y), Math.cos(this.combatAimAngle - this.player.rotation.y)) * (1 - Math.exp(-dt * 18));
     if (this.storyActivityFocus && this.storyActivityRoot) this.storyActivityRoot.traverse(o => { if (o.userData.storyWheel && o.parent?.userData.storyActivity) { const water = this.storyActivityRoot!.userData.waterSolved; if (water) o.rotation.z -= dt; } });
-    for (const o of this.craftAnimated) { if (o.userData.homeRotor) { if(!matchMedia('(prefers-reduced-motion: reduce)').matches)o.rotation.z-=dt*.8; } else if (o.userData.fieldWheel) { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) o.rotation.z -= dt * .7; } else if (o.userData.storyWheel) o.rotation.z -= dt * .7; else { o.rotation.y += dt * .6; o.scale.setScalar(1.5 + Math.sin(this.time * 1.7 + Number(o.userData.storySparkle)) * .12); } }
+    for (const o of this.craftAnimated) { if(o.name==='swing'){
+      const t=this.time-o.userData.start;
+      if(t>=0&&t<=3&&!matchMedia('(prefers-reduced-motion: reduce)').matches)o.rotation.x=Math.sin(6*t)*.64*(1-t/3);
+    }else if(o.userData.theme!==undefined){
+      const i=o.userData.theme,t=(matchMedia('(prefers-reduced-motion: reduce)').matches?0:this.time)+o.userData.phase;
+      o.position.x=((t*(i===2?5:1)+6)%12)-6;o.position.y=3.7+.55*Math.sin(t*(1+i/3));o.rotation.z=i===2?-.35:t;
+    } else if (o.userData.homeRotor) { if(!matchMedia('(prefers-reduced-motion: reduce)').matches)o.rotation.z-=dt*(o.userData.fast>this.time?5:.8); } else if (o.userData.fieldWheel) { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) o.rotation.z -= dt * .7; } else if (o.userData.storyWheel) o.rotation.z -= dt * .7; else { o.rotation.y += dt * .6; o.scale.setScalar(1.5 + Math.sin(this.time * 1.7 + Number(o.userData.storySparkle)) * .12); } }
     for (const c of this.coins) { c.mesh.rotation.y += dt; c.mesh.position.y = c.y + Math.sin(this.time * 2.8 + c.mesh.position.x) * .12; }
     // 화면 크기는 한 프레임에 한 번만 읽어요. 이름표마다 읽으면 그때마다 페이지 배치를 다시 계산해 태블릿에서 버벅여요.
     const viewW = this.container.clientWidth, viewH = this.container.clientHeight;
@@ -2202,7 +2290,7 @@ export class World {
       }); }
       const d = Math.hypot(p.x - e.x, p.z - e.z), r = reach(e); if (e.mesh.visible && r < distance) { near = e; distance = r; }
       const v = this.tempProjection.set(e.x, e.id.startsWith('monster') ? 2 : 2.75, e.z).project(this.camera);
-      placeLabel(e.label, v, e.id==='championStatue' || !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
+      placeLabel(e.label, v, e.id==='championStatue'||e.id.startsWith('homeObject')&&e!==near || !!this.storyActivityFocus || !this.active || !showEntityLabel(e.id,near?.id??null,e.mesh.visible) || Math.abs(v.x)>1.15 || Math.abs(v.y)>1.1);
       if (phone && !e.label.hidden) {
         const bottom = (.5 - v.y * .5) * viewH;
         reserved.push({x:(.5 + v.x * .5) * viewW, top:bottom - 40, bottom, width:170});

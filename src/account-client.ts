@@ -1,3 +1,4 @@
+import {cleanPlus} from './home-plus';
 import {validateSave,type Save} from './rules';
 export const ACCOUNT_URL=(import.meta.env?.VITE_ACCOUNT_URL as string|undefined)||'https://berry-forest-school.yangyeontae.chatgpt.site/api/account/';
 export const ACCOUNT_SESSION_KEY='berry-forest-account-session-v1';
@@ -23,7 +24,7 @@ export class AdventureAccount {
  async logout(){const token=this.token;this.token='';this.username='';this.revision=0;this.keep();if(token)try{await this.fetcher(new URL('logout',ACCOUNT_URL),{method:'POST',credentials:'omit',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:'{}',signal:AbortSignal.timeout(5000)});}catch{}}
 }
 /** 계정 서버가 아직 옛 판이면 보관할 때 농장 칸을 버려요. 같은 모험을 다시 가져올 때 이 기기의 농장을 지켜요(2026-12-22). */
-export function keepLocalFarm(remote:Save|null,local:Save|null){if(remote&&!remote.farm&&local?.farm&&local.profileId===remote.profileId)remote.farm=structuredClone(local.farm);return remote;}
+export function keepLocalFarm(remote:Save|null,local:Save|null){if(remote&&!remote.homePlus&&local?.homePlus&&local.profileId===remote.profileId){remote.homePlus=structuredClone(local.homePlus);cleanPlus(remote);}if(remote&&!remote.farm&&local?.farm&&local.profileId===remote.profileId)remote.farm=structuredClone(local.farm);return remote;}
 export const LOCAL_ACCOUNT_BACKUPS='berry-forest-account-local-backups-v1';
 /** Never remove a local adventure when replacement cannot first be archived. */
 export function archiveAccountLocal(storage:Pick<Storage,'getItem'|'setItem'>,save:Save){

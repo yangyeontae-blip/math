@@ -33,6 +33,6 @@ test('Christmas greetings are opt-in, short, and do not repeat a single seasonal
 test('Christmas notice is temporary and sits first on the board, then the donation box, then the postbox (teacher decision 2026-11-26)', () => {
   const notice = VILLAGE_NOTICES.find(n => n.id === 'christmas-2026')!;
   assert.equal(notice.christmas, true); assert.equal(notice.pinned, true);
-  assert.deepEqual(sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20|(new-year|farm)-2026-12-22)$/.test(n.id)).slice(0, 7).map(n => n.id), ['move-2027-01-01', 'save-help-2026-12-12', 'feedback-thanks-2026-12-12', 'forest-update-2026-12-01', 'christmas-2026', 'fishing-donation-2026-11-26', 'postbox-2026-11-23']);
+  assert.deepEqual(sortedNotices().filter(n => !/^((update|sorry-hall)-2026-12-14|cheat-warning-2026-12-18|(arena-rule|save-file)-2026-12-20|(new-year|farm|home)-2026-12-22)$/.test(n.id)).slice(0, 7).map(n => n.id), ['move-2027-01-01', 'save-help-2026-12-12', 'feedback-thanks-2026-12-12', 'forest-update-2026-12-01', 'christmas-2026', 'fishing-donation-2026-11-26', 'postbox-2026-11-23']);
   assert.ok(!VILLAGE_NOTICES.filter(n => !n.christmas || christmasActive(CHRISTMAS_END, { search: '' })).includes(notice));
 });

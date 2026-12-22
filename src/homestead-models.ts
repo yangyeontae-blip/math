@@ -2,7 +2,8 @@ import { fountainModel, gardenBench } from './village-art';
 import { ENV_REMASTER, berryBloomFountain, outlineFor } from './remaster/village-details';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { HOME_ITEMS, type HomeObject } from './homestead';
+import {colors} from './home-plus';
+import { CATALOG as HOME_ITEMS, type HomeObject } from './homestead';
 const materials=new Map<number,T.MeshStandardMaterial>();
 function piece(g:T.Group,color:number,geometry:T.BufferGeometry,x:number,y:number,z:number){if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.85}));const m=new T.Mesh(geometry,materials.get(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
 const box=(g:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>piece(g,c,new T.BoxGeometry(w,h,d),x,y,z);
@@ -12,6 +13,30 @@ function baseItemModel(kind:number){
  if(kind===12)return ENV_REMASTER?berryBloomFountain({animated:false,scale:.86}).root:fountainModel();
  if(kind===18){const bench=new T.Group();gardenBench(bench,0,0);return bench;}
  const g=new T.Group(),wood=0xa7815d,green=0x91ba75,cream=0xf2dfb0,pink=0xefacc3,blue=0x89ccdb;
+ if(kind>=24){
+  const c=colors[Math.floor((kind-24)/6)%6],accent=kind>=60?colors[kind%6]:cream;
+  const cap=(y:number)=>{const m=piece(g,c,new T.CylinderGeometry(.08,.65,.55,5+Math.floor((kind-24)/6)),0,y,0);m.rotation.y=kind;ball(g,accent,0,y+.32,0,.12)};
+  if(kind>=60){post(g,wood,0,.15,0,.43,.3);piece(g,c,new T.OctahedronGeometry(.46),0,.76,0).scale.y=kind<66?1:1.5;ball(g,accent,0,1.3,0,.14)}
+  else switch(kind%6){
+   case 0:post(g,wood,0,.7,0,.09,1.4);ball(g,0xffec90,0,1.55,0,.38);cap(2);break;
+   case 1:post(g,wood,0,.35,0,.23,.7);post(g,c,0,.72,0,.72,.19);ball(g,c,0,1,-.52,.59).scale.z=.3;break;
+   case 2:post(g,c,0,.11,0,.94,.22);post(g,blue,0,.23,0,.8,.06);ball(g,cream,.45,.31,.2,.14);break;
+   case 3:box(g,c,0,.9,0,1.55,1.8,.64);for(let i=0;i<10;i++)box(g,colors[i%6],i%5*.26-.52,.52+Math.floor(i/5)*.82,.35,.22,.64,.33);break;
+   case 4:{for(const x of [-1.38,1.38])post(g,wood,x,1.35,0,.1,2.7);box(g,c,0,2.7,0,3,.2,.22);const seat=new T.Group();seat.name='swing';seat.userData.homeRotor=true;seat.position.y=2.6;g.add(seat);for(const x of [-.76,.76])post(seat,cream,x,-1,0,.04,2);box(seat,c,0,-2,0,1.9,.18,.78);break}
+   case 5:box(g,wood,0,.29,0,3.4,.55,1.6);box(g,c,.35,.65,0,2.65,.28,1.7);ball(g,cream,-1.18,.72,0,.6).scale.set(.6,.45,1.15);
+  }
+  if(kind<60){
+    const y=[2.5,1.5,.45,2.1,3,1.05][kind%6],theme=Math.floor((kind-24)/6);
+    const badge=new T.Group();badge.position.set(0,y,.24);g.add(badge);
+    if(theme===0){post(badge,cream,0,0,0,.12,.45);ball(badge,c,0,.25,0,.38).scale.y=.66;ball(badge,cream,.1,.34,.3,.08)}
+    if(theme===1)for(let j=-2;j<=2;j++)ball(badge,cream,j*.13,.16-.04*Math.abs(j),0,.12).scale.set(1,2,1);
+    if(theme===2){const star=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.18:.4;star[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}piece(badge,0xffdd73,new T.ShapeGeometry(star),0,0,0)}
+    if(theme===3){ball(badge,pink,0,0,0,.25);for(const d of [-1,1])piece(badge,cream,new T.ConeGeometry(.18,.32,5),d*.32,0,0).rotation.z=d*1.57}
+    if(theme===4)for(let i=0;i<3;i++)box(badge,0xffffff,0,0,0,.72,.08,.08).rotation.z=i*Math.PI/3;
+    if(theme===5){for(let j=0;j<5;j++)ball(badge,pink,.21*Math.cos(j*1.257),.21*Math.sin(j*1.257),0,.15);ball(badge,cream,0,0,.12,.14)}
+  }
+  return g;
+ }
  const flower=(x:number,z:number,c=pink)=>{post(g,green,x,.4,z,.035,.7);ball(g,c,x,.8,z,.22);ball(g,0xffe28f,x,.85,z+.08,.1);};
  if(kind<=1){const color=kind===0?0xcbaa81:0xd5d0bb;for(let row=0;row<2;row++)for(let col=0;col<2;col++){const slab=box(g,(row+col)%2?color:kind===0?0xd6b98f:0xdfd9c5,-.46+col*.92,.065,-.46+row*.92,.86,.13,.86);slab.rotation.y=((row+col)%2?1:-1)*.025;}}
  else if(kind===2){box(g,[0xd4b68b,0xc6c7ad,wood][kind],0,.06,0,kind===2?3.8:1.85,.12,1.85);if(kind===2)for(let i=0;i<5;i++)box(g,cream,-1.5+i*.75,.14,0,.035,.02,1.8);}
@@ -45,9 +70,33 @@ export function homeItemModel(kind:number){
 }
 export function homeScenery(objects:HomeObject[]){
  const root=new T.Group(),raw=new T.Group(),rotors:T.Group[]=[];
- for(const o of objects){const item=HOME_ITEMS[o.kind],w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,g=homeItemModel(o.kind);g.position.set((o.column+(w-1)/2-5.5)*2,0,(o.row+(h-1)/2-5.5)*2);g.rotation.y=o.rotation*Math.PI/2;raw.add(g);}
+ for(const o of objects){const item=HOME_ITEMS[o.kind],w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,g=homeItemModel(o.kind);g.position.set((o.column+(w-1)/2-5.5)*2,0,(o.row+(h-1)/2-5.5)*2);g.rotation.y=o.rotation*Math.PI/2;g.traverse(part=>part.userData.homeUid=o.uid);raw.add(g);}
  raw.updateMatrixWorld(true);const groups=new Map<T.Material,T.BufferGeometry[]>();
- raw.traverse(o=>{if(o.userData.homeRotor){const rotation=new T.Quaternion(),scale=new T.Vector3(),position=new T.Vector3();o.matrixWorld.decompose(position,rotation,scale);const copy=o.clone(true) as T.Group;copy.position.copy(position);copy.quaternion.copy(rotation);copy.scale.copy(scale);rotors.push(copy);}if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor){const m=o.material as T.Material;const list=groups.get(m)??[];list.push(o.geometry.clone().applyMatrix4(o.matrixWorld));groups.set(m,list);}});
+ raw.traverse(o=>{if(o.userData.homeRotor){const rotation=new T.Quaternion(),scale=new T.Vector3(),position=new T.Vector3();o.matrixWorld.decompose(position,rotation,scale);const copy=o.clone(true) as T.Group;copy.position.copy(position);copy.quaternion.copy(rotation);copy.scale.copy(scale);rotors.push(copy);}if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor){const m=o.material as T.Material;const list=groups.get(m)??[];const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);
+ // Keep picking exact even after combining meshes by material.
+ if(!geo.index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i));
+ geo.setAttribute('homeUid',new T.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(o.userData.homeUid),1));
+ list.push(geo);groups.set(m,list);}});
  for(const [material,list]of groups){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());if(geometry){const m=new T.Mesh(geometry,material);m.receiveShadow=true;m.castShadow=true;root.add(m);}}
  raw.traverse(o=>{if(o instanceof T.Mesh&&!o.parent?.userData.homeRotor)o.geometry.dispose();});rotors.forEach(r=>root.add(r));return {root,rotors};
+}
+
+/** Small garden visitors use the same palette and shared materials as garden props. */
+export function guestModel(i:number){
+ const g=new T.Group(),fur=[0xeec956,0xc88ad3,0xaa7352,0xb35d34,0xffeadc,0x7765a0,0xe67d3a,0x976b54,0xfcf4e2,0x7ab8bd,0x84b978,0xb3a6b2][i],ink=0x483840;
+ ball(g,fur,0,.48,0,.45);ball(g,fur,0,1,0,.55);ball(g,0xffedd4,0,.49,.29,.3);
+ for(const d of [-1,1]){
+  ball(g,ink,d*.21,1.06,.5,.055);
+  ball(g,fur,d*.21,.13,.15,.16);
+  if(i===1)ball(g,d<0?0x9481db:0xf69ab6,d*.6,.94,-.14,.47).scale.set(1,1.35,.25);
+  else if(i===2){piece(g,ink,new T.TorusGeometry(.19,.023,5,12),.21*d,1.06,.54);for(let j=0;j<3;j++)piece(g,0x764833,new T.ConeGeometry(.18,.5,5),d*(.1+j*.16),1.46-j*.07,0).rotation.z=-d*j*.3}
+  else if(i===5||i===6||i===9)piece(g,fur,new T.ConeGeometry(.22,.48,5),d*.32,1.48,0);
+  else if(i===10){ball(g,fur,d*.3,1.42,0,.2);ball(g,ink,d*.3,1.49,.17,.055)}
+  else if(i!==0)ball(g,fur,d*.36,1.42,0,i===11?.28:.19).scale.y=i===4?2.7:1;
+ }
+ if(i===3)ball(g,fur,.42,.75,-.48,.39).scale.y=1.7;
+ if(i===8)for(let j=-2;j<=2;j++)ball(g,0xfff9da,.17*j,1.45-.045*j*j,.18,.19);
+ if(i===0)for(const d of [-1,1]){ball(g,fur,.74*d,.26,.22,.26);ball(g,0xe88b45,.74*d,.27,.46,.1)}
+ ball(g,i===0?0xec8938:ink,0,.93,.55,.085).scale.x=i===0?3:1;
+ return g;
 }

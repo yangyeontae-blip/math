@@ -61,3 +61,8 @@
  .editor-catalog #editor-items .editor-item small{font-size:10px}
  .editor-catalog p{font-size:11px;margin:4px 0 0}
 }
+
+.editor-camera #editor-photo{width:auto!important;padding:0 9px!important;font-size:14px!important}
+.editor-view canvas{touch-action:none}
+.editor-controls button[hidden],.editor-nudge button[hidden]{display:none!important}
+@media(max-width:700px){.editor-controls #editor-cancel:not([hidden]){display:block}.editor-controls:has(#editor-row:not([hidden])){grid-template-columns:repeat(5,1fr)}}

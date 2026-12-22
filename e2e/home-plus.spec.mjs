@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+import {newSave} from '../src/rules.ts';
+test('내 집 그림에서 손님, 정원, 사진과 되돌리기',async({page,context})=>{
+ await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await context.routeWebSocket('**',s=>s.close());
+ const s=newSave('꽃길',1,3);s.berries=3000;s.settings.lowQuality=true;s.settings.music=s.settings.sound=false;
+ s.tutorial={collected:true,battle:true,shop:true};
+ s.homestead.owned[6]=3;s.homestead.nextId=4;
+ s.homestead.objects=[0,1,2].map(column=>({column,row:1,kind:6,uid:column+1,rotation:0}));
+ await page.addInitScript(s=>localStorage.setItem('berry-forest-save-v1',JSON.stringify(s)),s);
+ await page.goto('/');await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:60000});
+ await page.evaluate(()=>{window.__berry.closeModal();window.__berry.openHomeHub()});
+ await page.locator('[data-nav="guests"]').click();await expect(page.locator('.guest-book article')).toHaveCount(12);
+ await expect(page.locator('.guest-book')).toContainText('살랑 나비 요정');
+ await page.locator('[data-nav="home"]').click();await page.locator('[data-nav="design"]').click();
+ await page.locator('[data-editor-kind="24"]').click();await page.locator('#editor-craft').click();
+ await page.locator('#editor-rotate').click();await page.locator('#editor-place').click();
+ expect(await page.evaluate(()=>window.__berry.getState().homePlus.objects.length)).toBe(1);
+ const download=page.waitForEvent('download');await page.locator('#editor-photo').click();expect((await download).suggestedFilename()).toBe('berry-garden.png');
+ await page.locator('#editor-undo').click();expect(await page.evaluate(()=>window.__berry.getState().homePlus.objects.length)).toBe(0);
+});
