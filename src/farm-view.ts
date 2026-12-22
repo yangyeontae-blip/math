@@ -6,7 +6,7 @@ import { fruitGeometry, farmyardGeometry, shadowGeometry, soilGeometry, treeGeom
 import { fruitIcon, seedIcon } from './farm-icons';
 import { burningNow, forestClock } from './burning';
 import { answerCurriculumQuestion, curriculumWrongFeedback, type CurriculumQuestion } from './curriculum';
-import { curriculumVisualHtml } from './curriculum-visual';
+import { questionVisualHtml } from './curriculum-visual';
 import { mathTextHtml } from './math-format';
 import { applyWatercolorScene, disposeSky, mountSky, paintFloor, paperLayer } from './watercolor';
 import type { Save } from './rules';
@@ -144,7 +144,7 @@ export function showFarm(s: Save, h: FarmHooks) {
     const main = st.ripe ? `<button id="farm-pick" class="farm-main">열매 거두기<small>문제 하나 맞히면 ${Math.min(st.batch, st.ripe)}그루</small></button>` : '';
     const plant = fit ? `<button id="farm-plant" class="${main ? 'farm-second' : 'farm-main'}">빈 자리 모두 심기<small>${FARM_CROPS[chosen].fruit} ${fit}그루</small></button>` : '';
     const lone = !main && !plant; // 가게 단추가 큰 단추가 되면 땅 단추 혼자 한 줄을 써요.
-    const shop = `<button id="farm-shop" class="${main || plant ? 'farm-link' : 'farm-main'}">${!main && !plant ? fruits ? '열매 팔러 가기' : st.empty ? '씨앗 사러 가기' : '농수산물 가게 가기' : '농수산물 가게'}<small>${fruits ? `열매 ${n(fruits)}바구니를 팔 수 있어요` : '씨앗을 사고 열매를 팔아요'}</small></button>`;
+    const shop = `<button id="farm-shop" class="${main || plant ? 'farm-link' : 'farm-main'}">${!main && !plant ? fruits ? '열매 팔러 가기' : st.empty ? '씨앗 사러 가기' : '농수산물 가게' : '농수산물 가게'}<small>${fruits ? `열매 ${n(fruits)}바구니를 팔 수 있어요` : '씨앗을 사고 열매를 팔아요'}</small></button>`;
     $('farm-panel').innerHTML = `${seedRow}<div class="farm-actions${lone ? ' is-lone' : ''}">${main}${plant}${shop}${land ? `<button id="farm-land" class="farm-link">땅 넓히기<small>${land.plots}칸 · ${n(land.price)}베리</small></button>` : '<p class="farm-biggest">가장 넓은 농장이에요!</p>'}</div>
       <section class="farm-store" aria-label="내 창고"><h3>내 창고</h3><ul>${FARM_CROPS.map((c, k) => `<li>${fruitIcon(k)}<b>${c.fruit}</b><span>열매 ${n(f.fruits[k])}</span><span>씨앗 ${n(f.seeds[k])}</span></li>`).join('')}</ul></section>`;
     root.querySelectorAll<HTMLButtonElement>('[data-seed]').forEach(b => b.onclick = () => { chosen = Number(b.dataset.seed); panel(); });
@@ -172,7 +172,7 @@ export function showFarm(s: Save, h: FarmHooks) {
     const answers = q.kind === 'choice' ? `<div class="farm-choices">${q.choices!.map(c => `<button data-answer="${esc(c.value)}">${mathTextHtml(c.label)}</button>`).join('')}</div>`
       : `<form id="farm-form" class="farm-number"><input id="farm-answer" inputmode="decimal" autocomplete="off" aria-label="정답"><button type="submit" class="farm-main">확인</button></form>`;
     openSheet(`<div class="farm-question"><header><strong>수확 문제</strong><span>맞히면 ${Math.min(st.batch, st.ripe)}그루를 거둬요</span><button id="farm-later" class="farm-round" aria-label="나중에 풀기">×</button></header>
-      <h3>${mathTextHtml(q.prompt)}</h3>${q.detail ? `<p>${mathTextHtml(q.detail)}</p>` : ''}<div class="farm-visual">${curriculumVisualHtml(q.visual)}</div>
+      <h3>${mathTextHtml(q.prompt)}</h3>${q.detail ? `<p>${mathTextHtml(q.detail)}</p>` : ''}<div class="farm-visual">${questionVisualHtml(q)}</div>
       ${note ? `<p class="farm-note" role="alert">${note}</p>` : ''}${q.hints.slice(0, r.hints).some(t => !note.includes(mathTextHtml(t))) ? `<ol class="farm-hints">${q.hints.slice(0, r.hints).filter(t => !note.includes(mathTextHtml(t))).map(t => `<li>${mathTextHtml(t)}</li>`).join('')}</ol>` : ''}
       ${answers}${r.hints < 3 ? `<button id="farm-hint" class="farm-link">${r.hints ? '힌트 더 보기' : '힌트 보기'}</button>` : ''}</div>`, 'is-question');
     $('farm-later').onclick = closeSheet; $('farm-hint')?.addEventListener('click', () => { r.hints++; question(''); });
