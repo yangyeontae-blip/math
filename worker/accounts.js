@@ -95,6 +95,9 @@ export async function handleAccounts(request,env){
   if(action==='load')return reply({ok:true,snapshot:row.snapshot?JSON.parse(row.snapshot):null,revision:row.revision,updatedAt:row.updated_at});
   if(!Number.isSafeInteger(body.revision)||body.revision<0)return reply({error:'보관 버전을 확인해 주세요.'},400);
   let save;try{save=accountSave(body.snapshot);}catch{return reply({error:'게임 기록 형식을 확인해 주세요. 기기의 기록은 그대로 남아 있어요.'},400);}
+  const current=row.snapshot && JSON.parse(row.snapshot);
+  if(body.revision!==row.revision || (current && current.profileId===save.profileId && current.level>save.level))
+   return reply({error:'온라인에 더 앞선 기록이 있어요. 두 기록을 비교해 주세요.',conflict:true},409);
   const raw=JSON.stringify(save);if(enc.encode(raw).length>MAX_BYTES-1024)return reply({error:'기록이 너무 커요. 파일로 보관해 주세요.'},413);
   const result=await env.DB.prepare('UPDATE adventure_accounts SET previous_snapshot=snapshot,snapshot=?,revision=revision+1,updated_at=? WHERE username=? AND revision=?').bind(raw,now,session.username,body.revision).run();
   if(!result.meta?.changes)return reply({error:'다른 기기에서 새 기록을 보관했어요. 두 기록을 비교해 주세요.',conflict:true},409);

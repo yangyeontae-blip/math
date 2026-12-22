@@ -113,3 +113,24 @@ test('downloads are only the server-locked file; no plain save file is made any 
   assert.ok(account.includes('아이디는 부모님 동의가 필요해서 이제 저장 파일을 써요.'));
   assert.ok(account.includes('id="account-import"') && account.includes('id="account-login"'));
 });
+
+test('열린 창이 읽을 수 없는 새 판 기록으로 바뀌면 덮지 않는다', () => {
+  const m = memory(), s = newSave('시험', 0);
+  m.setItem(KEY, JSON.stringify(s));
+  const old = open(m); old.load();
+  const newer = JSON.stringify({...s, version: 29, level: 74});
+  m.setItem(KEY, newer);
+  assert.equal(old.write({...s, level: 52}), false);
+  assert.equal(old.status, 'stale');
+  assert.equal(m.getItem(KEY), newer);
+});
+
+test('공간 부족으로 원본 사본을 못 만들면 강제 불러오기도 멈춘다', () => {
+  const m = memory(), raw = '{'.repeat(50000);
+  m.setItem(KEY, raw);
+  m.setItem = (k, v) => { if (k !== KEY) throw Error('quota'); m.map.set(k,v); };
+  const store = open(m); store.load();
+  assert.equal(store.write(newSave('시험',0), Date.now(), {force:true}), false);
+  assert.equal(store.status, 'blocked');
+  assert.equal(m.getItem(KEY), raw);
+});

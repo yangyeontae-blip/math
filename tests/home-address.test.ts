@@ -86,3 +86,10 @@ test('이사 안내 화면은 이 주소의 저장을 쓰거나 지우지 않아
   const mod = readFileSync(new URL('../src/home-address.ts', import.meta.url), 'utf8');
   assert.ok(!/localStorage|removeItem|clear\(/.test(mod));
 });
+
+test('한국 시각 23:59에서 00:01로 넘어가면 옛 주소만 이사 안내로 바뀐다',()=>{
+ for(const {url:href} of KNOWN_ADDRESSES){
+  assert.equal(currentAddress({href},Date.parse('2026-12-31T23:59:00+09:00')).moved,false);
+  assert.equal(currentAddress({href},Date.parse('2027-01-01T00:01:00+09:00')).moved,href!==HOME_ADDRESS);
+ }
+});

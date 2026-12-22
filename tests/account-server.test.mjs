@@ -97,3 +97,25 @@ test('2026-12-20: only a verified operator can make a new account; existing acco
  const s=newSave('이미친구',0);assert.equal((await call('save',{snapshot:s,revision:0},login.token)).status,200);
  assert.equal((await call('load',{},login.token)).snapshot.nickname,'이미친구');
 });
+
+test('옛 주소 보관 후 새 주소 로그인, 최신 순번으로도 같은 모험 레벨 하락 금지',async t=>{
+ const DB=database();t.after(()=>DB.db.close());
+ const env={DB,ACCOUNT_PEPPER:'test-only-server-pepper-with-32-characters',PLAZA_SERVICE:plaza};
+ const home='https://yeontae.com', credentials={username:'MoveTest',password};
+ const call=async(action,body,key='',from=origin)=>{
+  const r=await handleAccounts(req(action,body,key,from),env);
+  return {status:r.status,...await r.json()};
+ };
+ assert.notEqual((await call('register',{...credentials,consent:true})).status,200);
+ const a=await call('register',{...credentials,operatorToken:OP,consent:true});
+ const snapshot={...newSave('시험',0),level:74};
+ assert.equal((await call('save',{snapshot,revision:0},a.token)).revision,1);
+ const b=await call('login',credentials,'',home);
+ const load=()=>call('load',{},b.token,home);
+ const remote=await load();
+ assert.equal(remote.snapshot.level,74);
+ const result=await call('save',{snapshot:{...snapshot,level:52},revision:remote.revision},b.token,home);
+ assert.equal(result.status,409);
+ assert.equal((await load()).snapshot.level,74);
+ assert.equal((await load()).revision,1);
+});

@@ -583,7 +583,9 @@ renderSaveStatus();
 if (saveStore.seal === 'edited') setTimeout(() => toast(SEAL_WARNING), 1200);
 selectedGrade = saved?.grade ?? 3;
 const account=mountAdventureAccount({current:()=>state??saved,open:openModal,close:closeModal,persist,export:()=>{void exportSave();},import:()=>$<HTMLInputElement>('#import-file').click(),toast,
- replace:incoming=>{const previous=state??saved;if(!saveStore.write(incoming,Date.now(),{force:true})&&saveStore.status==='error')throw Error('기기에 저장하지 못했어요. 기존 기록은 그대로예요.');
+ replace:incoming=>{const previous=state??saved;if(saveStore.changedSinceLoad())throw Error('다른 창에서 기록이 바뀌었어요. 새로고침한 뒤 다시 비교해 주세요.');
+  if(previous?.profileId===incoming.profileId&&previous.level>incoming.level)throw Error('이 기기의 레벨이 더 높아서 그대로 두었어요.');
+  if(!saveStore.write(incoming,Date.now(),{force:true})&&saveStore.status!=='saved')throw Error('기기에 저장하지 못했어요. 기존 기록은 그대로예요.');
   if(previous&&previous.profileId!==incoming.profileId){try{const key='berry-forest-learning-resolutions-v1',prefix='berry-forest-account-learning-v1:';localStorage.setItem(prefix+previous.profileId,localStorage.getItem(key)||'{"version":1,"units":{}}');localStorage.setItem(key,localStorage.getItem(prefix+incoming.profileId)||'{"version":1,"units":{}}');}catch{/* Archive already retains the previous local report. */}}
   saved=structuredClone(incoming);state=null;battle=null;audio.music=false;showStart();}
 
@@ -624,7 +626,7 @@ function persistState(force: boolean) {
   if (saveStore.status === 'stale' && !staleSaveError) showStaleLock();
   if (saveStore.status === 'blocked' && !document.getElementById('save-blocked')) showSaveBlocked();
   storageError = saveStore.status === 'error'; staleSaveError = saveStore.status === 'stale'; renderSaveStatus();
-  if(!storageError && !staleSaveError)account.changed(operatorCheckpoint(state));
+  if(!storageError && !staleSaveError && saveStore.status !== 'blocked')account.changed(operatorCheckpoint(state));
 }
 // 2026-12-19 코드 감사: 읽지 못한 예전 기록을 따로 지키지 못했다면 그 기록을 덮을 저장을 모두 멈추고,
 // 원본을 파일로 받을 수 있게 해요. 아이에게는 선생님께 알리도록 안내해요.
@@ -862,7 +864,7 @@ function showStart() {
   $('#start-screen').classList.toggle('still-forest', !!still);
   // 1/1 이사 뒤 옛 주소는 게임 대신 이사 안내만 보여요. 이 주소의 저장은 읽기만 하고 지우거나 바꾸지 않아요.
   const address = currentAddress();
-  if (address.moved && !moveBypassed()) { showMoveScreen(address); return; }
+  if (address.moved && !moveBypassed()) { showMoveScreen(address, storageError || saveStore.status === 'blocked'); return; }
   $('#start-screen').innerHTML = `<div class="forest-landscape" aria-hidden="true">
     <svg width="0" height="0" focusable="false"><filter id="crayon-edge">
       <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" result="grain"/>
@@ -954,8 +956,8 @@ function showStart() {
   if (storageError) startScreenError(saveStore.preservedUnreadable ? '이전 기록을 읽지 못해서 따로 지켜 두고 있어요. 선생님께 알려 주세요. 새 모험은 한 번 더 확인한 뒤에 시작돼요.' : '이전 저장을 읽지 못했어요. 선생님께 알려 주거나 새 모험을 시작할 수 있어요.',true);
   if (saveStore.preservedUnreadable) { const keep = document.createElement('button'); keep.type = 'button'; keep.id = 'start-unreadable'; keep.innerHTML = `${uiIcon('book')} 지켜 둔 기록 파일로 받기`; keep.onclick = exportUnreadable; $('.start-tools').append(keep); }
 }
-function showMoveScreen(address: AddressInfo) {
-  $('#start-screen').innerHTML = moveScreenHtml(address, saved ? { nickname: saved.nickname, grade: saved.grade, level: saved.level } : null, storageError);
+function showMoveScreen(address: AddressInfo, unreadable: boolean) {
+  $('#start-screen').innerHTML = moveScreenHtml(address, saved ? { nickname: saved.nickname, grade: saved.grade, level: saved.level } : null, unreadable);
   $('#start-screen').scrollTop = 0;
   const keep = document.getElementById('move-keep'); if (keep) keep.onclick = () => { void exportSave(); };
   const login = document.getElementById('move-export'); if (login) login.onclick = account.show;
@@ -980,6 +982,8 @@ async function begin(s: Save, fresh: boolean, imported = false) {
     $('#forest-reopen').onclick = () => location.reload();
     return;
   }
+  // 숲을 준비하는 동안 다른 창이 먼저 저장했을 수 있어요.
+  if ((fresh || imported) && saveStore.changedSinceLoad()) { showStaleLock(); return; }
   rememberChoices(null);
   if (fresh || imported || saveStore.status === 'recovered') { try { resetLearningRecords(localStorage); } catch { /* optional history */ } }
   adaptiveLevels.clear();
@@ -2490,6 +2494,10 @@ $<HTMLInputElement>('#import-file').onchange = async e => {
     try { opened = await openSaveFile(parsed); } finally { importing = false; }
     if (opened.kind !== 'ok') { refuseImport(opened.kind); return; }
     const incoming = validateSave(opened.save);
+    const here = state ?? saved;
+    if (here?.profileId === incoming.profileId && here.level > incoming.level) {
+      toast('이 기기의 레벨이 더 높아서 그대로 두었어요.'); return;
+    }
     confirmAction('저장된 모험을 불러올까요?', `${escape(incoming.nickname)} · 레벨 ${incoming.level}의 모험으로 바뀌어요. 지금 모험은 이 기기에 보관 사본으로 한 벌 남겨 두고 바꿔요.`, () => { if (!keepBeforeImport(localStorage, STORAGE) && (state ?? saved)) { toast('지금 모험을 먼저 보관하지 못했어요. 「현재 모험 내려받기」로 먼저 내려받아 주세요.'); return; } void begin(incoming, false, true); }, !!(state ?? saved));
   } catch (error) { toast(error instanceof SyntaxError ? '베리숲 저장 파일이 아니에요. 다른 파일을 골라 주세요.' : (error as Error).message); }
 };

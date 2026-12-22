@@ -63,7 +63,7 @@
     "src/report.ts": "982321b1000d2b9fdd623b015b720df3c52455b850e040edc7faeb876288de87",
     "src/salon.css": "f6e6a96a819f83f56d6373b45520feb1c50dc47c5a632013237b489d4ef30864",
     "src/save-status.css": "fc1b79a480aa4e4f1eb0ceb0a6d76d1d38716a86ffc0e234d7195b4ea9ca5f58",
-    "src/save-storage.ts": "f7f93cc7ec2a471d5d2d625f56d0f85e5ad7c1bf61e8ec8b1d27ca35a73a025b",
+    "src/save-storage.ts": "56d13e255a6b3d258d25a48d2675b5687b40813229e4a1d7928cca174a38c05d",
     "src/save-seal.ts": "8efe2e9586abb58b16710f18baa38c7cd718e3875acbd5bc2b87ca0cb9225282",
     "src/sha256.ts": "79f565d7ae6cf8dfaf121a9e354e54a3dc1ab4d017b747739a7b9b705ff1032d",
     "src/shop-signs.ts": "2a47ebbd29a287a55bb457c4fefb55403ace151e0d2f1306a261996aac2cc35a",
@@ -740,5 +740,5 @@
     "realtime/hall-ceiling.mjs": "fb48780cc347d557a924b0168e8b33e1ce6b63fa13a0032c2377be31e3e46c96",
     "tests/hall-ceiling.test.mjs": "1f8251f44ed1841e3989aae17f8e2556446254ae4833935ef54c3ccbda679e12"
   },
-  "generation": "b1daca4f44e995a2048f73684d976243c42232e1cdd98d2a9cc86083ba19338f"
+  "generation": "7f019fdcf0b3c0fbe961dfe078e20a0bd8a914a2b334b208f99c67fc396b16e5"
 }

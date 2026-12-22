@@ -72,7 +72,11 @@ export class SafeSaveStore<T> {
     try {
       const raw = JSON.stringify(value);
       const store = this.storage(), previous = store.getItem(this.key);
-      if (this.unprotected && !options?.force) { this.status = 'blocked'; return false; }
+      if (this.loaded && previous !== null && previous !== this.baseRaw && !options?.force) {
+        this.status = 'stale';
+        return false;
+      }
+      if (this.unprotected) { this.status = 'blocked'; return false; }
       // 레벨이 같아도 이름·주식·베리가 달라질 수 있어요. 읽은 뒤 다른 창이
       // 바꾼 정상 기록은 덮어쓰지 않아요. 명시적인 불러오기만 force로 허용해요.
       if (!options?.force && previous && previous !== this.lastRaw && this.isOlder) {

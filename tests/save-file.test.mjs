@@ -121,3 +121,16 @@ test('operator check asks the plaza server and closes on any doubt',async()=>{
  assert.equal(await operatorVerified({PLAZA_SERVICE:{fetch:async()=>{throw Error('down');}}},OP),false);
  assert.equal(await operatorVerified({PLAZA_SERVICE:{fetch:async()=>new Response('{"ok":true,"role":"player"}')}},OP),false);
 });
+
+test('가입 없이 세 옛 주소에서 내려받은 파일을 새 주소에서 연다',async t=>{
+ const e=env();t.after(()=>e.DB.db.close());
+ for(const from of [origin,'https://berry-forest.yangyeontae.workers.dev','https://berry-forest-school.vercel.app']){
+  const save=sample();
+  const packed=await call(e,'pack',{save},{from});
+  assert.equal(packed.status,200);
+  const opened=await call(e,'open',{file:packed.file},{from:'https://yeontae.com'});
+  assert.equal(opened.ok,true);
+  assert.equal(opened.save.level,save.level);
+  assert.equal(opened.save.profileId,save.profileId);
+ }
+});
