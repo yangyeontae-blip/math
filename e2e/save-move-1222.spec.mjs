@@ -10,7 +10,8 @@ const KEY='berry-forest-save-v1',SHOTS=process.env.BF_MOVE_SHOTS||'';
 const LOCAL=['http://127.0.0.1:',(process.env.BERRY_COMMUNITY_HTTP||'http://127.0.0.1:5190')];
 const before=new Date('2026-12-31T23:59:00+09:00'),after=new Date('2027-01-01T00:01:00+09:00');
 const OP='c'.repeat(64),ID='movetest',PW='TestOnly123!';
-test.describe.configure({timeout:240000});
+// 깃허브 검사 기기는 그래픽 카드가 없어 3D를 아주 느리게 그려요. 화면 두 개를 함께 그리면 4분을 넘겨서, 쉬는 화면은 park로 비워 둬요.
+test.describe.configure({timeout:process.env.CI?600000:240000});
 test.use({serviceWorkers:'block'});
 
 /** 진짜 계정 서버 코드 + 메모리 SQLite. 아이디는 '이미 있는 아이디'로 미리 만들어요. */
@@ -44,7 +45,9 @@ async function seed(page,save,url='/'){
  await page.goto(url,{waitUntil:'domcontentloaded'});
 }
 const levelOf=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k))?.level??null,KEY);
-async function play(page){await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:60000});}
+/** 저장 칸은 그대로 두고 3D 그리기만 멈춰요. */
+const park=page=>page.goto('about:blank');
+async function play(page){await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:120000});}
 async function login(page){
  await page.locator('#account-login').click();
  await page.locator('[name=username]').fill(ID);await page.locator('[name=password]').fill(PW);
@@ -61,20 +64,24 @@ for(const account of [true,false])test('자정 이사 · '+(account?'아이디 �
  await page.clock.setFixedTime(before);await home.clock.setFixedTime(before);
  await seed(page,kid(74),'/?bf-address=old');
  await expect(page.locator('#start-move-band')).toBeVisible();await expect(page.locator('#move-screen')).toHaveCount(0);
+ await park(page);
  await seed(home,null,'/?bf-address=home');
  await expect(home.locator('#start-account')).toBeVisible();await expect(home.locator('#start-move-band')).toHaveCount(0);
- for(const p of [page,home]){await p.clock.setFixedTime(after);await p.reload();}
+ await park(home);
+ for(const p of [page,home])await p.clock.setFixedTime(after);
+ await page.goto('/?bf-address=old',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#move-screen')).toContainText('Lv.74');
- await expect(home.locator('#move-screen')).toHaveCount(0);await expect(home.locator('#start-account')).toBeVisible();
+ const openHome=async()=>{await home.goto('/?bf-address=home',{waitUntil:'domcontentloaded'});await expect(home.locator('#start-account')).toBeVisible();await expect(home.locator('#move-screen')).toHaveCount(0);};
  if(account){
   await shot(page,info,'1-0101-old-address');
   await page.locator('#move-export').click();await login(page);
   await page.locator('#account-use-local').click();await page.locator('#account-confirm').click();
   await expect.poll(()=>server.level()).toBe(74);
-  await home.locator('#start-account').click();await login(home);
+  await openHome();await home.locator('#start-account').click();await login(home);
   await home.locator('#account-use-cloud').click();await home.locator('#account-confirm').click();
  }else{
   const download=page.waitForEvent('download');await page.locator('#move-keep').click();const file=await download;
+  await openHome();
   await home.locator('#start-account').click();
   await expect(home.locator('#account-register')).toHaveCount(0);
   const chooser=home.waitForEvent('filechooser');await home.locator('#account-import').click();
@@ -94,13 +101,14 @@ test('낮은 레벨 기록은 온라인 74를 덮지 못하고, 파일로도 이
  await page.locator('#account-use-local').click();await page.locator('#account-confirm').click();
  await expect(page.locator('#account-message')).toContainText('더 앞선 기록');expect(server.level()).toBe(74);
  // ② 높은 기기에서 낮은 파일 불러오기
+ await park(page);
  const other=await device(browser,info,server);await seed(other,low);await play(other);
  await other.locator('#settings').click();
  const wait=other.waitForEvent('download');await other.locator('#export').click();const file=await readFile(await (await wait).path());
+ await other.context().close();
  await seed(page,high);await play(page);await page.locator('#settings').click();
  await page.locator('#import-file').setInputFiles({name:'a.json',mimeType:'application/json',buffer:file});
  await expect(page.locator('#toast')).toContainText('레벨이 더 높아서');expect(await levelOf(page)).toBe(74);
- await other.context().close();
 });
 
 test('새 모험(레벨 1)을 계정에 보관하려 하면 온라인이 더 높다고 먼저 알린다',async({page,context},info)=>{
@@ -120,10 +128,10 @@ test('새로고침 뒤에도 로그인이 이어지고, 다른 기기가 앞서�
  await seed(page,s);await page.locator('#start-account').click();await login(page);
  await page.reload({waitUntil:'domcontentloaded'});await play(page);
  await page.evaluate(()=>{window.__berry.getState().level=31;window.__berry.persist();});
- await expect.poll(()=>server.level(),{timeout:45000}).toBe(31);
+ await expect.poll(()=>server.level(),{timeout:150000}).toBe(31);
  await server.put({...s,level:40});
  await page.reload({waitUntil:'domcontentloaded'});await play(page);
- await expect(page.locator('#account-status')).toHaveAttribute('data-state','conflict',{timeout:20000});
+ await expect(page.locator('#account-status')).toHaveAttribute('data-state','conflict',{timeout:90000});
  await page.waitForTimeout(4000);expect(server.level()).toBe(40);expect(await levelOf(page)).toBe(31);
 });
 
@@ -145,7 +153,7 @@ test('놀던 중 저장 공간이 가득 차면 알리고, 예전 기록은 남�
  await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v);};window.__berry.getState().level=53;window.__berry.persist();});
  await expect(page.locator('#toast')).toContainText('자동 저장에 실패');
  // 폰은 기본이 '화면 접기'라 이름표가 숨어요. 늘 보이는 알약이 실패를 알리고, 누르면 지금 레벨을 파일로 받아요.
- const pill=page.locator('#account-status');await expect(pill).toContainText('저장 실패',{timeout:10000});await expect(pill).toBeVisible();
+ const pill=page.locator('#account-status');await expect(pill).toContainText('저장 실패',{timeout:60000});await expect(pill).toBeVisible();
  expect(await levelOf(page)).toBe(52);
  await expect(page.locator('#toast')).not.toHaveClass(/show/);await shot(page,info,'3-save-failed');
  const wait=page.waitForEvent('download');await pill.click();await wait;
