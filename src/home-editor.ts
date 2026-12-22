@@ -49,6 +49,8 @@ export function showHomeEditor(s:Save,h:HomeHooks,initialKind?:number){
     // 폰에서는 정원 한쪽을 크게 보고, 끌어서 둘러봐요.
     near=tall?T.MathUtils.clamp((host.clientWidth<500?33:36)*35/host.clientWidth,1,3.1):1,zoom=near,frame=0,last=0,disposed=false,category='전체',cheerTimer=0,stale=false;
   const focus=new T.Vector3(),eye={angle,zoom,x:0,z:0};
+  /** 세로 화면은 처음에 정원 전체와 집을 한눈에 보여 준 뒤 다가가요. 손을 대면 바로 다가가요. */
+  let opening=0;
   const markMaterial=new T.MeshBasicMaterial({color:0x4c946c,transparent:true,opacity:.42,depthWrite:false});ownedMaterials.push(markMaterial);
   const mark=new T.Mesh(new T.BoxGeometry(1,.05,1),markMaterial);scene.add(mark);
   // 놓일 칸 둘레의 흰 테두리. 물건에 가려도 어느 칸인지 보여요.
@@ -80,7 +82,7 @@ export function showHomeEditor(s:Save,h:HomeHooks,initialKind?:number){
   const loop=(ms:number)=>{if(disposed)return;frame=requestAnimationFrame(loop);const still=!edit.selection&&!life.busy&&!fingers.size&&Math.abs(angle-eye.angle)+Math.abs(zoom-eye.zoom)<.004;
     // 가벼운 화면에서는 가만히 있을 때 쉬엄쉬엄 그려요(분수와 바람개비만 천천히).
     if(document.hidden||ms-last<(low?still?400:50:22))return;const dt=Math.min(still?.4:.1,(ms-last)/1000),time=ms/1000;last=ms;
-    const pull=calm?1:1-Math.exp(-dt*9);eye.angle+=(angle-eye.angle)*pull;eye.zoom+=(zoom-eye.zoom)*pull;eye.x+=(focus.x-eye.x)*pull;eye.z+=(focus.z-eye.z)*pull;aim();
+    if(opening&&(ms>opening||fingers.size||edit.selection))opening=0;const pull=calm?1:opening?0:1-Math.exp(-dt*9);eye.angle+=(angle-eye.angle)*pull;eye.zoom+=(zoom-eye.zoom)*pull;eye.x+=(focus.x-eye.x)*pull;eye.z+=(focus.z-eye.z)*pull;aim();
     for(const g of root.children)if(g.userData.parts)for(const part of g.userData.parts as T.Object3D[])tickPart(part,time,dt);
     // 손에 든 물건은 살짝 떠서 둥실거리고, 새 칸으로 미끄러져요.
     const hand=held();if(hand&&edit.selection){hand.rotation.y+=swing(edit.selection.rotation*Math.PI/2-hand.rotation.y)*(calm?1:1-Math.exp(-dt*11));const f=footprint(edit.selection),k=calm?1:1-Math.exp(-dt*20);hand.position.x+=(f.x-hand.position.x)*k;hand.position.z+=(f.z-hand.position.z)*k;hand.position.y=.24+(calm?0:Math.sin(time*4)*.07);markMaterial.opacity=.42+(calm?0:Math.sin(time*5)*.1);}
@@ -232,6 +234,6 @@ export function showHomeEditor(s:Save,h:HomeHooks,initialKind?:number){
   // 물건 칸 높이를 목록에 딱 맞춰, 카드가 반쪽으로 잘려 보이지 않게 해요.
   const fitRows=new ResizeObserver(()=>{const list=$('editor-items'),room=list.clientHeight-14,rows=Math.max(1,Math.round((room+10)/162));list.style.setProperty('--row',`${Math.floor((room+10)/rows-10)}px`);});fitRows.observe($('editor-items'));
   // 부탁에서 넘어왔으면 그 물건을 목록 맨 앞에 보이고 반짝여요.
-  const wanted=initialKind===undefined?null:document.querySelector<HTMLElement>(`[data-editor-kind="${initialKind}"]`);if(wanted){wanted.classList.add('wanted');const list=$('editor-items');list.scrollTo(wanted.offsetLeft-list.offsetLeft-8,wanted.offsetTop-list.offsetTop-8);}settle();resize();message(wanted?`반짝이는 ${HOME_ITEMS[initialKind!].name}, 눌러 볼까요?`:basket.returned?`어제 빌린 물건 ${basket.returned}개를 돌려주었어요. 고마워요!`:basket.lent?`부탁에 모자란 ${HOME_ITEMS[daily(s,burningNow()).kind].name} ${basket.lent}개를 빌려 왔어요!`:gardenObjects(s).length?(near>1?'물건은 톡! 빈 땅을 끌면 둘러봐요.':'놓인 물건을 눌러 보고, 끌어서 옮겨요.'):'마음에 드는 물건을 골라 보세요!');frame=requestAnimationFrame(loop);
+  const wanted=initialKind===undefined?null:document.querySelector<HTMLElement>(`[data-editor-kind="${initialKind}"]`);if(wanted){wanted.classList.add('wanted');const list=$('editor-items');list.scrollTo(wanted.offsetLeft-list.offsetLeft-8,wanted.offsetTop-list.offsetTop-8);}settle();if(tall&&!calm&&zoom>1.1){eye.zoom=.9;opening=performance.now()+1500;}resize();message(wanted?`반짝이는 ${HOME_ITEMS[initialKind!].name}, 눌러 볼까요?`:basket.returned?`어제 빌린 물건 ${basket.returned}개를 돌려주었어요. 고마워요!`:basket.lent?`부탁에 모자란 ${HOME_ITEMS[daily(s,burningNow()).kind].name} ${basket.lent}개를 빌려 왔어요!`:gardenObjects(s).length?(near>1?'물건은 톡! 빈 땅을 끌면 둘러봐요.':'놓인 물건을 눌러 보고, 끌어서 옮겨요.'):'마음에 드는 물건을 골라 보세요!');frame=requestAnimationFrame(loop);
   void warmUp(renderer,scene,camera).then(()=>{ready=true;host.classList.add('ready');draw();});
 }
