@@ -26,7 +26,7 @@ function paint() {
   const newYear = newYearActive();
   chip.classList.toggle('new-year', newYear);
   if (!newYear) document.querySelectorAll('[data-new-year]').forEach(el => el.remove()); // 켜 둔 채 1월 1일이 되어도 안내가 함께 사라져요
-  if (newYear) { chip.hidden = false; if (!chip.querySelector('[data-new-year-chip]')) chip.innerHTML = `${STAR}<span data-new-year-chip>새해 기원 · 수학숲 3배 · 12/31까지</span>`; return; }
+  if (newYear) { chip.hidden = false; if (!chip.querySelector('[data-new-year-chip]')) chip.innerHTML = `${STAR}<span data-new-year-chip>새해 기원 · 수학숲 3배<span class="until"> · 12/31까지</span></span>`; return; }
   const s = burningStatus();
   chip.hidden = !isBurningTime();
   if (s.active) chip.innerHTML = `${FLAME}<span>버닝타임 ${BURNING_KIND_NAME[s.kind]} 2배 · ${s.hour}:00까지</span>`;

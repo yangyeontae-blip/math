@@ -20,3 +20,10 @@ body:has(#hud:not([hidden])) .chip-stack{top:calc(env(safe-area-inset-top,0px) +
 /* 며칠 내내 떠 있는 새해 칩: 세로 폰에서는 장소 이름판·알림 위쪽 빈 하늘에, 태블릿에서는 달력 단추 왼쪽에 둬요 */
 @media(max-width:600px) and (min-height:501px){html body:has(#hud:not([hidden])):has(.burning-chip.new-year) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 42px)}}
 @media(min-width:601px) and (max-width:900px) and (min-height:501px){html body:has(#hud:not([hidden])):has(.burning-chip.new-year) .chip-stack{left:calc(50% - 60px)}}
+/* 눈 검사(12/22) 반영: 칩 글자를 키우고, 시작 화면에서는 위 단추들과 떨어뜨리고, PC에서는 이름판과 틈을 둬요 */
+html body .burning-chip.new-year{font-size:14px}
+@media(max-width:600px){html body:not(:has(#hud:not([hidden]))):has(.burning-chip.new-year) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 4px)}html body:not(:has(#hud:not([hidden]))) .burning-chip.new-year{font-size:14px;padding:3px 9px 3px 7px;gap:4px}html body:not(:has(#hud:not([hidden]))) .burning-chip.new-year .until{display:none}}
+@media(min-width:901px) and (min-height:501px){html body:has(#hud:not([hidden])):has(.burning-chip.new-year) .chip-stack{top:calc(env(safe-area-inset-top,0px) + 78px)}}
+.notice-poster-modal #poster-more{font-size:16px;color:#5d3a1e;opacity:1}
+.notice-poster-modal .poster-stamp{bottom:8px;right:6px;font-size:.82rem;padding:5px 10px}
+.reward-banner p{text-wrap:balance}
