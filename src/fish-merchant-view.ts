@@ -25,7 +25,7 @@ export function showFishMerchant(s: Save, h: MerchantHooks, message = '') {
     if (p.quiz) quiz = '<p class="sb-note merchant-quiz-done">오늘 거스름돈 문제는 풀었어요. 내일 또 만나요!</p>';
     else { const q = changeQuiz(today); quiz = `<section class="merchant-quiz"><h4>🪙 거스름돈 맞히기 <small>맞히면 +${QUIZ_BONUS}베리</small></h4><p>손님이 ${n(q.pay)}베리를 냈어요. 물고기 값은 ${n(q.cost)}베리예요. 거스름돈은 얼마일까요?</p><div class="merchant-choices">${q.choices.map(v => `<button class="secondary" data-fish-answer="${v}">${n(v)}베리</button>`).join('')}</div></section>`; }
   }
-  h.open(`<section class="sb-paper fishing-paper merchant-paper"><header class="sb-hero fishing-head merchant-head"><img src="${base}art/market/banner-fish.webp" alt="" decoding="async"><div class="sb-hero-text"><small>상점거리</small><h2>농수산물 가게</h2><p>“신선한 물고기는 언제나 환영이야! 크고 귀한 놈일수록 값을 후하게 쳐 주지.”</p></div></header>${shopTabs('fish')}
+  h.open(`<section class="sb-paper fishing-paper merchant-paper"><header class="sb-hero fishing-head merchant-head"><img src="${base}art/market/banner-fish.webp" alt="" decoding="async"><div class="sb-hero-text"><small>상점거리 · 쑥이네</small><h2>농수산물 가게</h2><p>“신선한 물고기는 언제나 환영이야! 크고 귀한 놈일수록 값을 후하게 쳐 주지.”</p></div></header>${shopTabs('fish')}
     <p class="sb-note fishing-status"><b>오늘 산 물고기 ${p.sold}/${SELL_DAILY_LIMIT}마리</b> · 오늘 번 돈 🍓 ${n(p.earned)} · 내 베리 ${n(s.berries)}<br>오늘의 인기: <b>${esc(star.name)}</b> ${FEATURED_BONUS}배 · 대어(최대 크기의 85% 이상)는 ${BIG_CATCH_BONUS}배</p>
     <div class="fish-body">${message}<ul class="merchant-list">${rows}</ul>
     <button class="primary wide" id="fish-sell-all" ${p.bag.length && left > 0 ? '' : 'disabled'}>비싼 것부터 한꺼번에 팔기 ${p.bag.length && left > 0 ? `(🍓 ${n(total)})` : ''}</button>${quiz}

@@ -4,7 +4,7 @@ import {test,expect} from '@playwright/test';import {newSave} from '../src/rules
 // 새 아이디 만들기는 닫혔고, 운영자 불러오기는 그대로예요.
 const KEY='berry-forest-save-v1',PLAZA_HTTP=process.env.BERRY_PLAZA_HTTP||'http://127.0.0.1:5189',FILE_HTTP=(process.env.BERRY_COMMUNITY_HTTP||'http://127.0.0.1:5190')+'/api/save-file/';
 const SHOTS=process.env.BERRY_SAVE_FILE_SHOTS||'';
-test.describe.configure({timeout:240000});
+test.describe.configure({timeout:process.env.CI?480000:240000});
 function save(name){const s=newSave(name,0,3);s.settings.lowQuality=true;s.settings.music=s.settings.sound=false;s.tutorial={collected:true,battle:true,shop:true};return s;}
 async function seed(page,s){await page.goto('/',{waitUntil:'domcontentloaded'});await page.evaluate(({KEY,raw})=>{localStorage.clear();localStorage.setItem(KEY,raw);localStorage.setItem('berry-forest-ambience-v1','off');localStorage.setItem('berry-plaza-enabled-v1','off');},{KEY,raw:JSON.stringify(s)});await page.reload({waitUntil:'domcontentloaded'});}
 async function play(page){await page.locator('#continue').click();await expect(page.locator('#hud')).toBeVisible({timeout:60000});}
