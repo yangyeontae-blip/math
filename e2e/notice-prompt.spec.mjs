@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 const READ='berry-forest-notice-read';
 test('접속 직후 새 소식 안내: 안 읽음 → 나중에/ESC → 읽기 → 다시 안 뜸',async({page,context},info)=>{
- test.setTimeout(180000);
+ test.setTimeout(process.env.CI?300000:180000); // 느린 깃허브 검사 기기에서 새로고침 네 번이 3분을 넘겨서(12/22)
  await context.route('**/*',route=>['GET','HEAD'].includes(route.request().method())&&new URL(route.request().url()).origin===new URL(info.project.use.baseURL).origin?route.continue():route.abort());
  await context.routeWebSocket('**',ws=>ws.close());
  await page.addInitScript(()=>{localStorage.setItem('berry-plaza-enabled-v1','off');localStorage.setItem('berry-forest-ambience-v1','off');});
