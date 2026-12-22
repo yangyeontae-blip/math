@@ -264,7 +264,7 @@ html:is([data-graphics="0"],[data-graphics="1"]) #modal .monster-icon img { filt
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) .number-pad { gap: 7px; margin-top: 6px }
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) .number-pad button { min-height: 47px !important }
 }
-@media (max-height: 700px) and (max-width: 679px) {
+@media (max-height: 780px) and (max-width: 679px) {
   #modal.battle-modal { --scene: 150px }
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) .battle-top { display: none }
   #modal.battle-modal .number-pad { gap: 6px }
@@ -273,7 +273,7 @@ html:is([data-graphics="0"],[data-graphics="1"]) #modal .monster-icon img { filt
   #modal.battle-modal .battle-footer { margin-top: 0 }
 }
 #modal.curriculum-play-modal .modal-heading .close { position: sticky !important; top: 7px !important }
-@media (max-height: 700px) and (max-width: 679px) {
+@media (max-height: 780px) and (max-width: 679px) {
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) { --scene: 78px }
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) #monster-portrait { padding: 4px 60px 24px 8px }
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) .monster-speech { padding: 3px 10px }
@@ -296,4 +296,13 @@ html:is([data-graphics="0"],[data-graphics="1"]) #modal .monster-icon img { filt
 @media (max-width: 679px) {
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) .monster-speech { flex: 0 1 auto; white-space: nowrap; padding: 5px 12px }
   #modal.battle-modal:has(#hint:not([hidden]):not(:empty)) .monster-speech span { font-size: 15px }
+}
+/* 이야기 글이 있는 문제(숲의 대왕 등): 폰에서 확인 단추까지 한 화면에 */
+@media (max-width: 679px) {
+  #modal.battle-modal:has(.battle-work :is(.word-problem,.expedition-story,.linked-equation,[class*=story])):not(:has(#battle-result:not([hidden]))) { --scene: 128px }
+  #modal.battle-modal:has(.battle-work :is(.word-problem,.expedition-story,.linked-equation,[class*=story])) #monster-portrait { padding: 10px 62px 28px 10px }
+  #modal.battle-modal:has(.battle-work :is(.word-problem,.expedition-story,.linked-equation,[class*=story])) .modal-heading .eyebrow { display: none }
+  #modal.battle-modal .battle-work :is(.word-problem,.expedition-story,.linked-equation,[class*=story]) { margin: 2px 0; padding: 7px 10px; font-size: 16px; line-height: 1.38 }
+  #modal.battle-modal:has(.battle-work :is(.word-problem,.expedition-story,.linked-equation,[class*=story])) .number-pad { gap: 7px; margin-top: 4px }
+  #modal.battle-modal:has(.battle-work :is(.word-problem,.expedition-story,.linked-equation,[class*=story])) .number-pad button { min-height: 47px !important }
 }
