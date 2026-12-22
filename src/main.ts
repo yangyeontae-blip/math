@@ -1,6 +1,6 @@
 import {book,album,paintBox} from './home-book';
 import {leaveHome,fillPhotos,hopRoomFurniture,mountHome,mountRoom,photo,repaintHome} from './home-stage';
-import {plus,visit,gardenObjects,guests} from './home-plus';
+import {plus,visit,gardenObjects,guests,returnBasket} from './home-plus';
 import {CATALOG} from './homestead';
 import { graphics, readGraphics, recommendGraphics, writeGraphics } from './graphics';
 import {claimIntro, classic, readLook, quietBackground, type Look} from './look';
@@ -311,6 +311,7 @@ function openHomeHub() {
   if (!state) return;
   rememberMenu('home', openHomeHub);
   const now=burningNow();
+  if(returnBasket(state,now)){persist();if(world.inHomestead)world.enterHomestead(state,true);}
   if(visit(state,now)!==undefined)persist();
   const s=state,toGuests=()=>{navPage('손님 도감',album(s),{home:openHomeHub});fillPhotos($('#modal-content'));},toRoom=()=>{leaveHome();if(enterHomeGarden()){s.homestead.inside=false;lendFurniture(s);world.enterRoom(s);refresh();persist();openRoom();}};
   navPage('나의 집',book(s,now),{guests:toGuests,design:()=>{leaveHome();if(enterHomeGarden())openHomestead();},room:toRoom,garden:openGardenHub,farm:openFarm,residents:openResidents});
@@ -2673,7 +2674,7 @@ function openForestWork(step: number) {
 
 function homesteadHooks(): HomeHooks { return {pop:()=>audio.play("berry"),cheer:()=>audio.play('victory'),
   open:html=>{rememberMenu(html.includes('data-home-editor')?'home-editor':'residents',html.includes('data-home-editor')?openHomestead:openResidents);openModal(html,html.includes('data-home-editor')?'homestead-modal home-editor-modal':'homestead-modal');},save:persist,changed:()=>{if(state&&world.inHomestead)world.enterHomestead(state,true);refresh();},
-  enter:()=>{if(!state)return;if(world.inRoom||state.expedition.active){toast('방이나 진행 중인 원정을 마치고 나의 집에 들어와요.');return;}const visitor=visit(state,burningNow());persist();world.enterHomestead(state);closeModal();refresh();persist();
+  enter:()=>{if(!state)return;if(world.inRoom||state.expedition.active){toast('방이나 진행 중인 원정을 마치고 나의 집에 들어와요.');return;}returnBasket(state,burningNow());const visitor=visit(state,burningNow());persist();world.enterHomestead(state);closeModal();refresh();persist();
     toast(visitor===undefined?'놓인 물건을 누르세요. 의자와 침대는 가까이 가서 쉬어요.':guests[visitor][0]+' 손님이 놀러 왔어요! '+guests[visitor][3]+' 장식을 선물로 받았어요.');},
   leave:leaveHomestead,full:()=>true,paywall:()=>toast('모든 도안을 무료로 즐길 수 있어요.'),notebook:openAdventureMap,back:previousMenu,
   react:()=>{audio.play('level');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)world.celebrate();},

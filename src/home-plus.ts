@@ -1,10 +1,12 @@
 import type {Save} from './rules';
-import {layoutError,type HomeObject} from './homestead';
+import {availableHome,layoutError,type HomeObject} from './homestead';
 import {farmDay} from './farm';
 
 import {extras,themes,guests} from './home-collection';
 export * from './home-collection';
-export interface Plus {owned:number[];objects:HomeObject[];seen:number[];day:number;done:number;paint:number[]}
+/** 부탁 바구니: 오늘의 부탁에 모자란 물건을 빌려준 기록. left는 아직 안 놓은 개수, uids는 정원에 놓은 빌린 물건이에요. */
+export interface Loan {day:number;kind:number;left:number;uids:number[]}
+export interface Plus {loan?:Loan;owned:number[];objects:HomeObject[];seen:number[];day:number;done:number;paint:number[]}
 export const emptyPlus=():Plus=>({owned:extras.map(()=>0),objects:[],seen:[],day:-1,done:-1,paint:[-1,-1,-1]});
 export const plus=(s:Save)=>s.homePlus??=emptyPlus();
 export const gardenObjects=(s:Save)=>s.homestead.objects.concat(s.homePlus?.objects??[]);
@@ -25,7 +27,35 @@ export function cleanPlus(s:Save){
     const {uid,kind,column,row,rotation}=o;objects.push({uid,kind,column,row,rotation});
   }
  }
- s.homePlus={objects,owned:p.owned,seen:p.seen,day:p.day,done:p.done,paint:p.paint};
+ const loan=cleanLoan(s,p.loan);
+ s.homePlus={objects,owned:p.owned,seen:p.seen,day:p.day,done:p.done,paint:p.paint,...(loan?{loan}:{})};
+}
+/** 바구니 기록이 정원과 맞지 않으면 기록만 버려요. 놓인 물건은 그대로 둬요. */
+function cleanLoan(s:Save,l:Loan|undefined):Loan|undefined{
+ const int=(v:unknown,max:number)=>Number.isSafeInteger(v)&&Number(v)>=0&&Number(v)<=max;
+ if(!l||typeof l!=='object'||!int(l.day,100000)||![3,6].includes(l.kind)||!int(l.left,60)||!Array.isArray(l.uids)||l.uids.length>60||new Set(l.uids).size!==l.uids.length)return;
+ if(!Array.from(l.uids).every(uid=>s.homestead.objects.some(o=>o.uid===uid&&o.kind===l.kind))||s.homestead.owned[l.kind]-s.homestead.objects.filter(o=>o.kind===l.kind).length<l.left)return;
+ return {day:l.day,kind:l.kind,left:l.left,uids:[...l.uids]};
+}
+/** 바구니에 남아 있는 빌린 물건 수. */
+export const basketLeft=(s:Save,kind:number)=>s.homePlus?.loan?.kind===kind?s.homePlus.loan.left:0;
+/** 빌린 것을 뺀 진짜 내 물건 수. */
+export const ownHome=(s:Save,kind:number)=>kind>=24?s.homePlus?.owned[kind-24]??0:(s.homestead.owned[kind]??0)-(s.homePlus?.loan?.kind===kind?s.homePlus.loan.left+s.homePlus.loan.uids.length:0);
+function giveBack(s:Save){
+ const l=s.homePlus?.loan;if(!l)return 0;const n=l.left+l.uids.length;
+ s.homestead.objects=s.homestead.objects.filter(o=>!l.uids.includes(o.uid));s.homestead.owned[l.kind]-=n;delete s.homePlus!.loan;return n;
+}
+/** 날이 바뀌었으면 어제 빌린 물건을 돌려줘요. 돌려준 개수를 알려 줘요. */
+export const returnBasket=(s:Save,now:number)=>s.homePlus?.loan&&s.homePlus.loan.day!==farmDay(now)?giveBack(s):0;
+/** 부탁이 열려 있으면 모자란 만큼 빌려주고, 해낸 뒤에는 바구니에 남은 것만 돌려받아요. 몇 번 불러도 부탁 개수보다 많이 빌려주지 않아요. */
+export function syncBasket(s:Save,now:number){
+ const p=plus(s);let returned=returnBasket(s,now);const q=daily(s,now);
+ if(p.done===q.day||q.ok){const l=p.loan;if(l){s.homestead.owned[l.kind]-=l.left;l.left=0;if(!l.uids.length)delete p.loan;}return {returned,lent:0};}
+ if(p.loan&&p.loan.kind!==q.kind)returned+=giveBack(s);
+ const l=p.loan,left=l?.left??0,mine=availableHome(s,q.kind)-left;
+ const lent=Math.max(0,Math.min(q.need-mine-(l?.uids.length??0)-left,240-s.homestead.owned[q.kind]));
+ if(lent){s.homestead.owned[q.kind]+=lent;if(l)l.left+=lent;else p.loan={day:q.day,kind:q.kind,left:lent,uids:[]};}
+ return {returned,lent};
 }
 export function visit(s:Save,now:number){
  const p=plus(s),day=farmDay(now);if(p.day>=day)return;
@@ -62,5 +92,5 @@ export function daily(s:Save,now:number){
   mode===2?['딸기꽃밭으로 '+n+'m 길을 만들어 볼까요? 한 칸은 1m예요.','1m씩 '+n+'칸 = '+n+'m']:
   mode===1&&g>=3?['딸기꽃밭 '+need+'개를 '+rows+'줄로 똑같이 놓아 볼까요?',need+' ÷ '+rows+' = '+width]:
   ['딸기꽃밭을 가로 '+width+'칸, 세로 '+rows+'칸으로 놓아 볼까요?',width+' × '+rows+' = '+need];
- return {day,ok,task,math,have,need,scattered,kind:fence?4:6};
+ return {day,ok,task,math,have,need,scattered,kind:fence?3:6};
 }

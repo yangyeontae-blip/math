@@ -2047,7 +2047,9 @@ export class World {
   private clearGuide() { this.guideTarget = null; this.guideElement.hidden = true; }
   moveStick(x: number, z: number) { if(this.textInputFocus&&Math.hypot(x,z)>.05&&!document.querySelector('dialog[open]')){(document.activeElement as HTMLElement|null)?.blur();this.setTextInputFocus(false);this.clearInput();}this.stick = { x, z }; }
   jump() { if(this.roomActivity)this.stopRoomActivity();if (this.active && !this.paused && !this.textInputFocus && !this.storyActivityFocus && this.grounded) { this.vy = 7.4; this.grounded = false; this.onJump(); } }
-  interact() { if (this.active && !this.paused && !this.textInputFocus && !this.storyActivityFocus) {if(this.inHomestead&&atHomeExit(this.player.position.x,this.player.position.z))this.onInteract('homeExit');else if(this.selectedId)this.onInteract(this.selectedId);} }
+  interact() { if (this.active && !this.paused && !this.textInputFocus && !this.storyActivityFocus) {if(this.inHomestead&&atHomeExit(this.player.position.x,this.player.position.z))this.onInteract('homeExit');else {const id=this.selectedId??this.nearestId();if(id)this.onInteract(id);}} }
+  /** 막 도착했거나 화면이 잠깐 멈칫해 '가까운 것'이 아직 정해지지 않았을 때, 누른 순간의 자리에서 바로 찾아요. 그래서 문 앞 E가 한 번에 열려요. */
+  private nearestId(){const p=this.player.position;let id:string|null=null,distance=2.8;for(const e of this.entities){const d=Math.hypot(p.x-e.x,p.z-e.z)+(e.id.startsWith('tree')?1.2:0);if(e.mesh.visible&&d<distance){id=e.id;distance=d;}}return id;}
   private beginAttack(skill?: SkillId) {
     const job = this.trainingOptions?.job ?? this.combatProfile.job;
     this.attackMotion = { style: attackStyle(job, Number(this.player.userData.weaponId ?? 0)), elapsed: 0, from: ((this.player.userData.shoulders ?? []) as T.Group[]).map(p => p.rotation.x) };

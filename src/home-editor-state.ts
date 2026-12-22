@@ -18,6 +18,17 @@ export class HomeEditorSession {
   private remember(s:Snapshot){this.history.push(s);if(this.history.length>20)this.history.shift();}
   craft(kind:number){const old=this.snapshot(),error=craftHome(this.save,kind,this.full());if(!error){this.remember(old);this.choose(kind);}return error;}
   place(){const o=this.selection;if(!o)return '놓을 물건을 골라 주세요.';const old=this.snapshot(),error=placeHome(this.save,o.kind,o.column,o.row,o.rotation,this.full(),o.uid||undefined);if(!error){this.remember(old);this.cancel();}return error;}
+  /** 놓을 수 있는 자리인지. 물건이 있는지는 따지지 않아요. */
+  spotError(o=this.selection){return o?layoutError(gardenObjects(this.save).filter(x=>x.uid!==o.uid).concat({...o,uid:o.uid||this.save.homestead.nextId})):'';}
+  /** 값을 내고 만들어 바로 놓기. 자리나 베리가 안 맞으면 아무것도 바꾸지 않아요. */
+  make(){const o=this.selection;if(!o||o.uid)return '놓을 물건을 골라 주세요.';const old=this.snapshot(),error=this.spotError()||craftHome(this.save,o.kind,this.full())||placeHome(this.save,o.kind,o.column,o.row,o.rotation,this.full());if(error){this.restore(old);return error;}this.remember(old);this.cancel();return '';}
+  /** 놓인 물건을 돌려 바로 저장해요. 옆 물건에 걸리면 자리를 한 칸 당기거나 다음 방향으로 넘어가요. */
+  turn(){
+    const o=this.selection;if(!o?.uid)return false;const old=this.snapshot();
+    for(let step=1;step<4;step++)for(const [dx,dz] of [[0,0],[-1,0],[0,-1]]){const next={...o,rotation:(o.rotation+step)%4,column:o.column+dx,row:o.row+dz};
+      if(this.spotError(next)||placeHome(this.save,o.kind,next.column,next.row,next.rotation,this.full(),o.uid))continue;this.remember(old);this.selection=next;return true;}
+    return false;
+  }
   store(){const o=this.selection;if(!o?.uid)return false;const old=this.snapshot();if(!storeHome(this.save,o.uid))return false;this.remember(old);this.cancel();return true;}
   sell(kind:number){
     if(!Number.isInteger(kind)||kind<24||kind>=60||availableHome(this.save,kind)<1)return 0;
@@ -55,7 +66,8 @@ export class HomeEditorSession {
     }
     if(count){this.remember(before);this.cancel()}return count;
   }
-  undo(){const old=this.history.pop();if(!old)return false;this.save.homePlus=old.extra;this.save.berries=old.berries;this.save.homestead.owned=old.owned;this.save.homestead.objects=old.objects;this.save.homestead.nextId=old.nextId;this.cancel();return true;}
+  private restore(old:Snapshot){this.save.homePlus=old.extra;this.save.berries=old.berries;this.save.homestead.owned=old.owned;this.save.homestead.objects=old.objects;this.save.homestead.nextId=old.nextId;}
+  undo(){const old=this.history.pop();if(!old)return false;this.restore(old);this.cancel();return true;}
 }
 
 export function homeCellAt(x:number,z:number){return {column:Math.floor((x+12)/2),row:Math.floor((z+12)/2)};}

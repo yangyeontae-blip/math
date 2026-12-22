@@ -18,7 +18,7 @@ export const paintBox=(s:Save,roof=true)=>`<div class="paint-box">${roof?swatche
 
 export function questCard(s:Save,now:number,button=true){
  const q=daily(s,now),done=plus(s).done===q.day;
- return `<section class="home-quest ${done?'done':''}">${photo('item:'+q.kind)}<div><small>${done?'오늘의 부탁을 해냈어요!':'오늘의 부탁'}</small><b>${done?q.math:q.task}</b>${!done&&q.scattered?'<em>개수는 넉넉해요. 줄을 나란히 맞춰 보세요!</em>':''}${done?'':`<div class="quest-bar" role="img" aria-label="${q.need}개 중 ${q.have}개 놓았어요"><i style="width:${q.have/q.need*100}%"></i><span>${q.have} / ${q.need}</span></div>`}</div>${button?`<button data-nav="design" class="primary">${done?'더 꾸미기':'꾸미러 가기'}</button>`:''}</section>`;
+ return `<section class="home-quest ${done?'done':''}">${photo('item:'+q.kind)}<div><small>${done?'오늘의 부탁을 해냈어요!':'오늘의 부탁'}</small><b>${done?q.math:q.task}</b>${!done&&q.scattered?'<em>개수는 넉넉해요. 줄을 나란히 맞춰 보세요!</em>':!done&&button?'<em>모자란 물건은 부탁 바구니로 빌려줘요.</em>':''}${done?'':`<div class="quest-bar" role="img" aria-label="${q.need}개 중 ${q.have}개 놓았어요"><i style="width:${q.have/q.need*100}%"></i><span>${q.have} / ${q.need}</span></div>`}</div>${button?`<button data-nav="design" class="primary">${done?'더 꾸미기':'꾸미러 가기'}</button>`:''}</section>`;
 }
 export function book(s:Save,now:number){
  const p=plus(s),id=p.day===daily(s,now).day?p.seen.at(-1):undefined,badge=farmBadge(s,now),full=completed(s);

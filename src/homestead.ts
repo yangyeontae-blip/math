@@ -1,5 +1,5 @@
 import {extras} from './home-collection';
-import {plus,gardenObjects} from './home-plus';
+import {basketLeft,ownHome,plus,gardenObjects} from './home-plus';
 import type { Save } from './rules';
 
 export const HOME_SIZE = 12, HOME_LIMIT = 60;
@@ -42,18 +42,21 @@ export function layoutError(objects: HomeObject[]) {
     if(!objectCells(o).some(c=>[[c.column-1,c.row],[c.column+1,c.row],[c.column,c.row-1],[c.column,c.row+1]].some(([x,y])=>x>=0&&x<12&&y>=0&&y<12&&reached.has(key(x,y)))))return '입구에서 시설까지 걸어갈 길을 남겨 주세요.';
   }return '';
 }
+/** 지금 하나 만드는 값. 처음 물건은 빌린 것을 빼고 첫 개가 공짜예요. */
+export const homePrice=(s:Save,kind:number)=>kind<24&&ownHome(s,kind)<=0?0:CATALOG[kind].price;
 export function craftHome(s: Save, kind: number, full: boolean) {
   if(!Number.isInteger(kind)||!CATALOG[kind])return '없는 제작물이에요.';
   if(kind>=24){
     if(!full||kind>=60)return '손님 선물은 만들 수 없어요.';
     const p=plus(s),price=CATALOG[kind].price;
-    if(p.owned[kind-24]>=240||s.berries<price)return '보유 한도와 베리 가격을 확인해 주세요.';
+    if(p.owned[kind-24]>=240)return '이 물건은 충분히 보유하고 있어요.';
+    if(s.berries<price)return `베리 ${price}개가 필요해요.`;
     s.berries-=price;p.owned[kind-24]++;return '';
   }
   if(!blueprintIds(s.exploration.solved.length).includes(kind))return '숲의 발견을 모아 도안을 열어 주세요.';
   if(!full&&!STARTER_BLUEPRINTS.includes(kind))return '완전판에서 만드는 도안이에요.';
   if(s.homestead.owned[kind]>=240)return '이 물건은 충분히 보유하고 있어요.';
-  const price=s.homestead.owned[kind]===0?0:CATALOG[kind].price;
+  const price=homePrice(s,kind);
   if(s.berries<price)return `베리 ${price}개가 필요해요.`;
   s.berries-=price;s.homestead.owned[kind]++;return '';
 }
@@ -63,11 +66,13 @@ export function placeHome(s: Save,kind:number,column:number,row:number,rotation:
   if(uid!==undefined&&(!old||old.kind!==kind))return '옮길 물건을 다시 골라 주세요.';
   if(!full&&!STARTER_BLUEPRINTS.includes(kind))return '완전판에서 배치하는 물건이에요.';
   if(!old&&availableHome(s,kind)<=0)return '먼저 이 물건을 만들어 주세요.';
+  const borrowed=!old&&basketLeft(s,kind)>0&&availableHome(s,kind)<=basketLeft(s,kind);
   const next=gardenObjects(s).filter(o=>o.uid!==uid),object={uid:uid??s.homestead.nextId,kind,column,row,rotation};next.push(object);
   if(kind>=24&&!old){object.uid=-1;while(plus(s).objects.some(x=>x.uid===object.uid))object.uid--;}
   const error=layoutError(next);if(error)return error;
   if(kind>=24){plus(s).objects=next.filter(x=>x.kind>=24);return '';}
-  s.homestead.objects=next.filter(x=>x.kind<24);if(!old)s.homestead.nextId++;return '';
+  s.homestead.objects=next.filter(x=>x.kind<24);if(!old)s.homestead.nextId++;
+  if(borrowed){const l=plus(s).loan!;l.left--;l.uids.push(object.uid);}return '';
 }
 /** 한 번에 꾸미기: 예쁘게 짜 둔 정원 배치. 열린 도안만, 원래 제작·배치 규칙 그대로 놓아요. */
 type PresetItem = { kind: number; column: number; row: number; rotation: number };
@@ -100,15 +105,20 @@ export function applyGardenPreset(s: Save, id: string, full: boolean) {
   const p = GARDEN_PRESETS.find(x => x.id === id); let placed = 0, skipped = 0, short = false, spent = 0;
   if (!p) return { placed, skipped, short, spent };
   const open = blueprintIds(s.exploration.solved.length);
+  // 빌린 물건은 부탁에 쓰도록 바구니에 그대로 둬요.
+  const loan = s.homePlus?.loan, hold = loan?.left ?? 0; if (loan) { s.homestead.owned[loan.kind] -= hold; loan.left = 0; }
   for (const it of p.items) {
     if (!open.includes(it.kind) || (!full && !STARTER_BLUEPRINTS.includes(it.kind))) { skipped++; continue; }
     if(layoutError([...gardenObjects(s),{...it,uid:s.homestead.nextId}])){skipped++;continue;}
     if (availableHome(s, it.kind) <= 0) { const before = s.berries, error = craftHome(s, it.kind, full); if (error) { skipped++; if (error.startsWith('베리')) short = true; continue; } spent += before - s.berries; }
     if (placeHome(s, it.kind, it.column, it.row, it.rotation, full)) skipped++; else placed++;
   }
+  if (loan) { s.homestead.owned[loan.kind] += hold; loan.left = hold; }
   return { placed, skipped, short, spent };
 }
-export function storeHome(s: Save,uid:number) { const list=uid<0?plus(s).objects:s.homestead.objects;const index=list.findIndex(o=>o.uid===uid);if(index<0)return false;list.splice(index,1);return true; }
+/** 도안대로 놓으면 드는 베리. 저장은 건드리지 않아요. */
+export function presetCost(s: Save, id: string, full: boolean) { const trial = structuredClone(s); trial.berries = 1e9; const r = applyGardenPreset(trial, id, full); return { cost: r.spent, placed: r.placed }; }
+export function storeHome(s: Save,uid:number) { const list=uid<0?plus(s).objects:s.homestead.objects;const index=list.findIndex(o=>o.uid===uid);if(index<0)return false;list.splice(index,1);const l=s.homePlus?.loan;if(l?.uids.includes(uid)){l.uids=l.uids.filter(id=>id!==uid);l.left++;}return true; }
 export const HOME_REQUESTS = [
   {title:'꽃을 보며 쉬고 싶어요',icon:'🌸',needs:[[6,7,8,9],[18]],memory:'꽃향기 속 첫 인사',line:'네가 만든 꽃밭 옆에서 쉬니 정말 포근해!'},
   {title:'처음 오는 친구를 위한 길',icon:'🪧',needs:[[0,1,2],[21]],memory:'우리 마을 길잡이',line:'표지판을 보고 찾아왔어. 네가 만든 길을 함께 걸어 보자!'},
