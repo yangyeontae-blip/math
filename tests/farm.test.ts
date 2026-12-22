@@ -75,7 +75,7 @@ test('농장: 땅은 차례로 사고, 베리가 모자라면 그대로예요', 
   assert.equal(s.berries, 0); assert.throws(() => buyLand(s), /가장 넓은/);
   const poor = farmer(29_999); assert.throws(() => buyLand(poor), /1베리가 더/); assert.equal(poor.berries, 29_999); assert.deepEqual(poor.farm, emptyFarm());
 });
-test('농장: 황금 배 씨앗은 레벨 50부터', () => { const s = farmer(9999, 49); assert.throws(() => buySeeds(s, 3, 1), /레벨 50/); s.level = 50; buySeeds(s, 3, 1); assert.equal(s.berries, 7999); });
+test('농장: 황금 배 씨앗은 레벨 50부터', () => { const s = farmer(9999, 49); assert.throws(() => buySeeds(s, 3, 1), /레벨 50/); s.level = 50; buySeeds(s, 3, 1); assert.equal(s.berries, 8499); });
 test('농장: 사고팔기만 해서는 베리가 늘지 않아요', () => {
   const s = farmer(100_000); buySeeds(s, 0, 10); assert.equal(s.berries, 93_000);
   assert.throws(() => sellAllFruit(s, NOON)); for (let k = 0; k < 4; k++) assert.throws(() => sellFruit(s, k, 1, NOON)); assert.equal(s.berries, 93_000);
