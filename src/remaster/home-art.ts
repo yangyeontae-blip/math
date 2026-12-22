@@ -64,14 +64,16 @@ function wallpaperTexture(){
  * 굴뚝(연기), 덩굴·베리가 감긴 아치 현관, 둥근 창과 꽃상자. 앞(+z)이 현관이에요.
  * 바닥 폭은 기존 충돌 원(반지름 2.7) 안이에요.
  */
-export function createHomeExterior(roofColor?:number){
+export function createHomeExterior(roofColor?:number,wallColor?:number){
+ // 벽지 색을 고르면 바깥 벽도 같은 색을 옅게 칠해요.
+ const plaster=wallColor===undefined?0xefcf9c:new T.Color(wallColor).lerp(new T.Color(0xfff1d6),.3).getHex();
  const root=new T.Group();root.name='berry-cottage';const outline:T.Mesh[]=[];
  // 꽃 모양 돌 기단
  const plinth=new T.Mesh(new T.ExtrudeGeometry(flowerShape(2.55,10,.1),{depth:.32,bevelEnabled:false,curveSegments:4}),paint(0xcdb995));plinth.rotation.x=-Math.PI/2;plinth.castShadow=plinth.receiveShadow=true;root.add(plinth);
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;sp(root,i%2?0xbfa985:0xd7c6a2,Math.cos(a)*2.18,.38,Math.sin(a)*2.18,.2,1.5,.5,1,6);}
  // 둥근 벽(크림 회벽) + 나무 기둥
  // 벽은 눈보다 진한 따뜻한 회벽 + 아래 돌 띠 + 가로 나무띠로 '두꺼운 집 벽'처럼 읽혀요.
- const wall=mk(root,new T.CylinderGeometry(2.04,2.12,2.5,28,1,false),paint(0xefcf9c,{flat:false}),0,1.55,0);outline.push(wall);
+ const wall=mk(root,new T.CylinderGeometry(2.04,2.12,2.5,28,1,false),paint(plaster,{flat:false}),0,1.55,0);outline.push(wall);
  outline.push(mk(root,new T.CylinderGeometry(2.2,2.26,.78,28),paint(0xa8957a),0,.7,0));
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+(i%2)*.07;const st=sp(root,i%3?0x9c876b:0xbcaa8c,Math.cos(a)*2.24,.52+(i%2)*.34,Math.sin(a)*2.24,.22,1.35,.7,.6,6);st.rotation.y=-a;}
  to(root,0x8a5a3a,0,2.05,0,2.09,.07,Math.PI*2,28).rotation.x=Math.PI/2;
@@ -100,13 +102,13 @@ export function createHomeExterior(roofColor?:number){
  const front=2.05;
  // 현관 앞벽: 두께 있는 네모 벽 + 박공 지붕(집 모양 실루엣) — 둥근 벽 앞에 붙은 불투명한 정면
  {const fw=2.5,fh=2.55,fz=1.72,fd=.66;
-  outline.push(bx(root,0xefcf9c,0,.32+fh/2,fz,fw,fh,fd));
+  outline.push(bx(root,plaster,0,.32+fh/2,fz,fw,fh,fd));
   for(const x of [-fw/2,fw/2])bx(root,0x8a5a3a,x,.32+fh/2,fz+fd/2+.02,.16,fh,.06);
   bx(root,0x8a5a3a,0,.32+fh-.06,fz+fd/2+.02,fw+.1,.14,.06);
   bx(root,0xa8957a,0,.62,fz-.03,fw+.12,.6,fd);
   const gable=new T.Shape();gable.moveTo(-fw/2-.3,0);gable.lineTo(fw/2+.3,0);gable.lineTo(0,1.05);gable.lineTo(-fw/2-.3,0);
-  const gableWall=mk(root,new T.ExtrudeGeometry(gable,{depth:fd+.05,bevelEnabled:false}),paint(0xefcf9c),0,.32+fh,fz-fd/2);outline.push(gableWall);
-  for(const side of [-1,1]){const roof=bx(root,0xc84f6b,side*.78,.32+fh+.55,fz+.02,1.78,.16,fd+.5);roof.rotation.z=-side*.6;outline.push(roof);}
+  const gableWall=mk(root,new T.ExtrudeGeometry(gable,{depth:fd+.05,bevelEnabled:false}),paint(plaster),0,.32+fh,fz-fd/2);outline.push(gableWall);
+  for(const side of [-1,1]){const roof=bx(root,roofColor??0xc84f6b,side*.78,.32+fh+.55,fz+.02,1.78,.16,fd+.5);roof.rotation.z=-side*.6;outline.push(roof);}
   sp(root,0xe9788b,0,.32+fh+1.12,fz+.05,.17);
   const vent=mk(root,new T.CircleGeometry(.2,14),glow(0xffe3a3,.55),0,.32+fh+.42,fz+fd/2+.06);vent.castShadow=false;to(root,0x8a5a3a,0,.32+fh+.42,fz+fd/2+.06,.21,.05,Math.PI*2,14);}
  const doorFrame=mk(root,new T.ExtrudeGeometry(archRing(1.05,1.75,.16),{depth:.16,bevelEnabled:false,curveSegments:10}),paint(0xbcaa8c),0,.32,front-.04);outline.push(doorFrame);

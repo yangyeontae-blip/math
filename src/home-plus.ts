@@ -50,6 +50,17 @@ export function daily(s:Save,now:number){
  const cells=new Set(pieces.map(o=>o.row*12+o.column));
  const stride=fence?2:1;
  const ok=pieces.some(o=>o.column+width*stride<=12&&Array.from({length:width*rows},(_,i)=>cells.has((o.row+Math.floor(i/width))*12+o.column+i%width*stride)).every(Boolean));
- const task=g===1?'딸기꽃밭 '+(n-1)+'개 옆에 1개 더 놓아요':g>=5&&mode===0?'딸기꽃밭을 세로 3칸, 넓이 '+width*rows+'칸인 직사각형으로 놓아요':g===6&&mode===1?'딸기꽃밭을 가로와 세로의 비가 7 대 3이 되게 3줄로 놓아요':fence?'가로 울타리를 '+n+'개씩 3줄로 놓아요':mode===2?'한 칸은 1m예요. 딸기꽃밭 길을 가로 '+n+'m로 만들어요':mode===1&&g>=3?'딸기꽃밭 '+width*rows+'개를 '+rows+'줄에 똑같이 나눠요':'딸기꽃밭을 가로 '+width+'칸, 세로 '+rows+'칸의 직사각형으로 놓아요';
- return {day,ok,task:task+' · 빈틈없이 왼쪽 끝을 맞춰요.'};
+ const need=width*rows;
+ // 모양에 맞게 놓인 개수. 개수는 찼는데 흩어져 있으면 줄을 맞추라고 알려 줘요.
+ const have=pieces.reduce((best,o)=>o.column+width*stride>12||o.row+rows>12?best:Math.max(best,Array.from({length:need},(_,i)=>cells.has((o.row+Math.floor(i/width))*12+o.column+i%width*stride)).filter(Boolean).length),Math.min(1,pieces.length));
+ const scattered=!ok&&pieces.length>=need;
+ // 부탁은 짧은 한 문장, 다 놓은 뒤에는 놓은 모양을 식으로 보여 줘요.
+ const [task,math]=g===1?['딸기꽃밭 '+(n-1)+'개 옆에 1개를 더 놓아 볼까요?',(n-1)+' + 1 = '+n]:
+  g>=5&&mode===0?['세로 3칸, 넓이 '+need+'칸인 딸기꽃밭을 만들어 볼까요?',width+' × 3 = '+need]:
+  g===6&&mode===1?['딸기꽃밭을 가로와 세로가 7 대 3이 되게 놓아 볼까요?','7 : 3']:
+  fence?['가로 울타리를 '+n+'개씩 3줄로 놓아 볼까요?',n+' × 3 = '+need]:
+  mode===2?['딸기꽃밭으로 '+n+'m 길을 만들어 볼까요? 한 칸은 1m예요.','1m씩 '+n+'칸 = '+n+'m']:
+  mode===1&&g>=3?['딸기꽃밭 '+need+'개를 '+rows+'줄로 똑같이 놓아 볼까요?',need+' ÷ '+rows+' = '+width]:
+  ['딸기꽃밭을 가로 '+width+'칸, 세로 '+rows+'칸으로 놓아 볼까요?',width+' × '+rows+' = '+need];
+ return {day,ok,task,math,have,need,scattered,kind:fence?4:6};
 }

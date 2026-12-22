@@ -41,6 +41,8 @@ import { shopSignText, shopInteraction } from './shop-signs';
 import { showEntityLabel } from './navigation';
 import { FINANCE_STALLS, POTION_WORKSHOP_SPOT, MARKET_SCALE, MARKET_RADIUS, MARKET_DOOR_OFFSET, MARKET_SHOPS, VILLAGE_SPOTS, HALL_GUIDE_SPOT, POSTBOX_SPOT, DONATION_SPOT, villageWelcomeClear, villageTreeSpot, villageMonsterSpot } from './village-layout';
 import { guestModel,homeScenery } from './homestead-models';
+import { animateGuest } from './home-guests';
+import { HomeLife,tickPart } from './home-life';
 import { CATALOG as HOME_ITEMS, objectCells, visitorTargets, homeRoute, homeReachable, type HomeObject } from './homestead';
 import { HOME_EXIT, HOME_PROJECT_SPOTS, HOME_VISITORS, atHomeExit } from './home-experience';
 import { discoveryHere, discoveryInfo, discoverySpot, discoveryId } from './exploration';
@@ -802,7 +804,7 @@ export class World {
   private trainingEffects = new Map<SkillId, Set<string>>(); private trainingSkillTargets = new Map<SkillId, Set<string>>();
   private trainingCastAt: Partial<Record<SkillId, number>> = {}; private trainingWindDistance = 0; private trainingLast = new T.Vector3();
   onHuntEvent = (_event: HuntEvent) => {};
-  inHomestead=false; private homeRoot:T.Group|null=null; private homeSave:Save|null=null; private homeTargets:ReturnType<typeof visitorTargets>=[]; private discoveryRoot:T.Group|null=null;
+  inHomestead=false; private homeRoot:T.Group|null=null; private homeLife:HomeLife|null=null; private homeSave:Save|null=null; private homeTargets:ReturnType<typeof visitorTargets>=[]; private discoveryRoot:T.Group|null=null;
   private homeVisitors:{entity:Entity;cell:number;path:number[];pause:number;turn:number;kind:number}[]=[];
   hallGuideDog: T.Group | null = null;
   active = false; paused = true; inRoom = false; onCollect = (_id: number) => {}; onStar = (_id: number) => {}; onInteract = (_id: string) => {}; onAttack = (_id: string | null) => {}; onNear = (_name: string | null, _id: string | null) => {}; onJump = () => {}; onRescue = () => {}; onStageLoaded = (_stage: number) => {};
@@ -1154,7 +1156,7 @@ export class World {
     this.inMarket=false;this.signResources.forEach(r=>{r.texture.dispose();r.material.dispose();r.geometry.dispose();});this.signResources=[];this.smallSigns=[];this.focusSign=null;
     this.endStoryActivity();
     if(this.discoveryRoot)this.disposeModel(this.discoveryRoot);this.discoveryRoot=null;this.homeTargets=[];this.homeVisitors.forEach(v=>this.disposeModel(v.entity.mesh));
-    if(this.homeRoot)this.disposeModel(this.homeRoot);this.homeRoot=null;this.homeVisitors=[];this.homeSave=null;this.inHomestead=false;
+    this.homeLife?.dispose();this.homeLife=null;if(this.homeRoot)this.disposeModel(this.homeRoot);this.homeRoot=null;this.homeVisitors=[];this.homeSave=null;this.inHomestead=false;
     if (this.trailScenery) this.disposeModel(this.trailScenery); this.trailScenery = null;
     if (this.storyScenery) this.disposeModel(this.storyScenery);
     this.storyScenery = null; this.craftAnimated = []; this.restoredBridge = false; this.butterflies = []; this.particles = [];
@@ -1397,12 +1399,13 @@ export class World {
     box(this.scene,VILLAGE_ART.grass,0,-.5,8,29,1,43, 'grass');this.scene.add(homesteadGarden());box(this.scene,0xe5d0a5,0,.02,20,3.8,.04,16, 'path');box(this.scene,0xe5d0a5,0,.02,12,4,.04,2, 'path');box(this.scene,0x8daf76,0,.2,-12.7,26,.4,.5);for(const side of [-1,1]){box(this.scene,0x8daf76,side*12.7,.2,0,.5,.4,26);box(this.scene,0x8daf76,side*8,.2,12.7,10,.4,.5);}
 
     const built=homeScenery(gardenObjects(s));this.homeRoot=built.root;this.scene.add(built.root);this.craftAnimated.push(...built.rotors);
+    this.homeLife=new HomeLife(s.settings.lowQuality);this.homeLife.root.userData.remasterFx=true;this.homeLife.flow(gardenObjects(s));this.scene.add(this.homeLife.root);
     for(const o of gardenObjects(s)){const item=HOME_ITEMS[o.kind],cells=objectCells(o),w=o.rotation%2?item.h:item.w,h=o.rotation%2?item.w:item.h,x=(o.column+(w-1)/2-5.5)*2,z=(o.row+(h-1)/2-5.5)*2;
       if(item.solid)cells.forEach(c=>this.colliders.push({x:(c.column-5.5)*2,z:(c.row-5.5)*2,r:.72}));
       this.addEntity(`homeObject${o.uid}`,item.name,x,z,new T.Group());
     }
     const editor=new T.Group();cylinder(editor,0xb98a62,0,.55,0,.6,.6,1.1,8);box(editor,0xf8ebbe,0,1.2,0,1.4,.12,1);this.addEntity('homeEditor','📐 마을 꾸미기 책상',-3,12,editor);
-    {const home=createHomeExterior(colors[s.homePlus?.paint[2]??-1]);home.root.position.set(-8,0,16.7);home.fx.position.set(-8,0,16.7);this.scene.add(home.root,home.fx);this.colliders.push({x:-8,z:16.7,r:2.7});}box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
+    {const home=createHomeExterior(colors[s.homePlus?.paint[2]??-1],colors[s.homePlus?.paint[0]??-1]);home.root.position.set(-8,0,16.7);home.fx.position.set(-8,0,16.7);this.scene.add(home.root,home.fx);this.colliders.push({x:-8,z:16.7,r:2.7});}box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
     const projects=new T.Group();projects.position.z=10;this.scene.add(projects);this.storyScenery=projects;this.buildVillageProjects(projects,s,10);
     // 내 농장 문: 나의 집 맞은편 길 끝에 있어요. 울타리 문을 지나면 농장 화면이 열려요.
     box(this.scene,0xe5d0a5,5.6,.04,21.3,8,.06,1.6,'path');{const farm=farmGateModel();farm.rotation.y=.45;this.sign(farm,'내 농장',0,5.7,0,4.6);this.addEntity('farmGate','🌳 내 농장',9.6,20.6,farm);}
@@ -1413,22 +1416,26 @@ export class World {
     if(!this.homeTargets.length)this.homeTargets=[{uid:0,kind:-1,cell:125},{uid:0,kind:-1,cell:126}];
     const guest=s.homePlus?.seen.at(-1);
     if(guest!==undefined&&s.homePlus?.day===farmDay(burningNow())){
-      const model=guestModel(guest);this.addEntity('gardenGuest'+guest,guests[guest][0],2.8,12.5,model);
+      const start=[...homeReachable(gardenObjects(s))].reduce((a,c)=>Math.abs(c-127)<Math.abs(a-127)?c:a,138),at={x:(start%12-5.5)*2,z:(Math.floor(start/12)-5.5)*2};
+      const model=guestModel(guest);model.scale.setScalar(1.25);this.addEntity('gardenGuest'+guest,guests[guest][0]+' 손님',at.x,at.z,model);
       model.traverse(o=>o.userData.guestId=guest);this.homeRoot?.attach(model);
+      this.homeVisitors.push({entity:this.entities[this.entities.length-1],cell:start,path:[],pause:3,turn:4,kind:-1});
     }
     const visitorCells=[...new Set([137,138,...homeReachable(gardenObjects(s))])];
     for(let i=0;i<Math.min(3,visitorCells.length);i++){const model=i===0?makePet(16):makeCharacter(i, i===1?4:7,0),cell=visitorCells[i];this.addEntity(`homeVisitor${i}`,`${HOME_VISITORS[i]} · 정원 구경`,(cell%12-5.5)*2,(Math.floor(cell/12)-5.5)*2,model);const entity=this.entities[this.entities.length-1];entity.mesh.visible=i<(s.settings.lowQuality?2:3);this.homeVisitors.push({entity,cell,path:[],pause:i+1,turn:i,kind:-1});}
     this.mergeStaticScenery();this.player.position.set(pos.x,0,pos.z);this.placePetNearPlayer();this.lastSafe.set(0,0,12);this.follow.copy(this.player.position);this.quality(s.settings.lowQuality);
   }
   private animateHomeVisitors(dt:number){
+    this.homeLife?.update(this.time);
     const s=this.homeSave;if(!s)return;const targets=this.homeTargets;
-    for(const visitor of this.homeVisitors){if(!visitor.entity.mesh.visible)continue;const model=visitor.entity.mesh;
+    for(const visitor of this.homeVisitors){if(!visitor.entity.mesh.visible)continue;const model=visitor.entity.mesh,guest=visitor.entity.id.startsWith('gardenGuest');
+      if(guest&&!matchMedia('(prefers-reduced-motion: reduce)').matches)animateGuest(model,this.time,visitor.pause<=0&&visitor.path.length>0);
       if(visitor.pause>0){visitor.pause-=dt;continue;}
-      if(!visitor.path.length){const turn=visitor.turn++,target=s.homestead.memories.includes(3)&&turn%3===0?targets.filter(t=>t.kind===14)[turn%Math.max(1,targets.filter(t=>t.kind===14).length)]??targets[turn%targets.length]:targets[turn%targets.length];if(!target)continue;visitor.kind=target.kind;visitor.path=homeRoute(gardenObjects(s),visitor.cell,target.cell).slice(1);if(!visitor.path.length){visitor.pause=s.homestead.memories.length?6:4;model.scale.y=1;}continue;}
-      model.scale.y=1;const next=visitor.path[0],x=(next%12-5.5)*2,z=(Math.floor(next/12)-5.5)*2,dx=x-model.position.x,dz=z-model.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.65);
+      if(!visitor.path.length){const turn=visitor.turn++,target=s.homestead.memories.includes(3)&&turn%3===0?targets.filter(t=>t.kind===14)[turn%Math.max(1,targets.filter(t=>t.kind===14).length)]??targets[turn%targets.length]:targets[turn%targets.length];if(!target)continue;visitor.kind=target.kind;visitor.path=homeRoute(gardenObjects(s),visitor.cell,target.cell).slice(1);if(!visitor.path.length){visitor.pause=s.homestead.memories.length?6:4;model.scale.y=guest?1.25:1;}continue;}
+      model.scale.y=guest?1.25:1;const next=visitor.path[0],x=(next%12-5.5)*2,z=(Math.floor(next/12)-5.5)*2,dx=x-model.position.x,dz=z-model.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.65);
       if(d>.01){model.position.x+=dx/d*step;model.position.z+=dz/d*step;model.rotation.y=Math.atan2(dx,dz);}visitor.entity.x=model.position.x;visitor.entity.z=model.position.z;
       model.traverse(o=>{if(o.userData.petTail)o.rotation.y=Math.sin(this.time*7)*.25;if(o.userData.petPaw)o.rotation.x=Math.sin(this.time*10+Number(o.userData.petPaw)*Math.PI/2)*.22;});
-      if(d<.05){visitor.cell=next;visitor.path.shift();if(!visitor.path.length){visitor.pause=s.homestead.memories.length?6:4;model.scale.y=1;visitor.entity.name=HOME_VISITORS[Number(visitor.entity.id.slice(11))]+' · '+(visitor.kind===18||visitor.kind===13?'잠깐 쉬는 중':visitor.kind===14?'소풍 자리 구경':visitor.kind===15?'펫 놀이터 구경':visitor.kind<0?'산책 중':'정원 구경');visitor.entity.label.textContent=visitor.entity.name;if(visitor.kind===15&&s.homestead.memories.includes(4)&&this.petIndex>=0)this.reactPet('spin');}}
+      if(d<.05){visitor.cell=next;visitor.path.shift();if(!visitor.path.length){visitor.pause=s.homestead.memories.length?6:4;model.scale.y=guest?1.25:1;if(visitor.entity.id.startsWith('gardenGuest'))continue;visitor.entity.name=HOME_VISITORS[Number(visitor.entity.id.slice(11))]+' · '+(visitor.kind===18||visitor.kind===13?'잠깐 쉬는 중':visitor.kind===14?'소풍 자리 구경':visitor.kind===15?'펫 놀이터 구경':visitor.kind<0?'산책 중':'정원 구경');visitor.entity.label.textContent=visitor.entity.name;if(visitor.kind===15&&s.homestead.memories.includes(4)&&this.petIndex>=0)this.reactPet('spin');}}
     }
   }
   private buildDiscovery(s:Save){
@@ -1717,51 +1724,12 @@ export class World {
   homeResponse='';
   playHome(o:HomeObject){
     const k=o.kind,id='homeObject'+o.uid,e=this.entities.find(x=>x.id===id);if(!e)return;
-    const form=k>=24&&k<60?k%6:-1;
-    this.homeResponse=['흙먼지가 퐁!','자갈이 또르르','발끝으로 톡톡','꽃잎이 살랑','나무를 똑똑','문 앞에서 인사해요','딸기향 따라 나비가 왔어!','해바라기 위로 나비가 팔랑','향기를 따라 나비가 왔어!','버섯 포자가 폴폴','나뭇잎 비가 내려요','열매가 툭툭','물장구를 쳐요','그늘에서 쉬어요','소풍 시간이야!','같이 뛰자!','새싹이 반짝','물살이 빨라져요','나란히 앉아요','등불을 켜요','편지가 도착했어!','이쪽으로 가요','바람이 분다!','꽃비가 내려요'][k]??['불이 켜졌어요','앉아서 쉬어요','물결이 퍼져요','책을 펼쳐요','하늘까지 흔들흔들','낮잠 시간'][form]??'친구의 선물이 반짝!';
-    const sit=k===18||form===1||form===5;
-    if(form===4){const seat=this.craftAnimated.find(m=>m.name==='swing'&&m.userData.homeUid===o.uid);if(seat)seat.userData.start=this.time}
-    if(sit&&Math.hypot(this.player.position.x-e.x,this.player.position.z-e.z)>3.2){this.homeResponse='가까이 다가가서 한 번 더 눌러요.';return}
+    const form=k>=24&&k<60?k%6:-1,sit=k===18||form===1||form===5;
+    this.homeResponse=this.homeLife?.play(o,this.homeRoot)??'';
+    if(sit&&Math.hypot(this.player.position.x-e.x,this.player.position.z-e.z)>3.2){this.homeResponse+=' 가까이 가면 '+(form===5?'누울':'앉을')+' 수 있어요.';return}
     if(sit){this.benchTurn.set(id,o.rotation*Math.PI/2);this.sitOnBench(id);if(form===5&&this.roomActivity){this.roomActivity.lie=true;this.renderRoomActivity()}}
     this.reactPet(form===5?'sleep':sit?'sit':k===15?'spin':'happy');
     if(k===15)this.jump();
-    const water=k===12||k===17||form===2;
-    this.burst(new T.Vector3(e.x,water?1.5:.85,e.z),water?0x68dfff:colors[k%6],8+k%8);
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const fx=new T.Group();fx.position.set(e.x,1.8,e.z);this.homeRoot?.add(fx);
-    const wings=k>=6&&k<=8,book=form===3;
-    if(wings||book)for(const side of [-1,1])box(fx,book?0xfff4ce:0xff9ada,side*.24,0,0,.48,.09,.52);
-    else if(k===19||form===0)box(fx,0xffec77,0,.22,0,.65,.65,.65);
-    else if(k===22||k===17)for(const m of this.craftAnimated)if(m.userData.homeRotor&&Math.hypot(m.position.x-e.x,m.position.z-e.z)<1.6)m.userData.fast=this.time+3;
-    if(!fx.children.length&&k!==22&&k!==17){
-      const count=this.lowQuality?3:6;
-      if(k===20||k===21){
-        box(fx,0xffedcd,0,0,0,1,.68,.08);
-        for(const side of [-1,1])box(fx,0xcc7569,.22*side,.12,.055,.57,.06,.04).rotation.z=.55*side;
-      }else for(let j=0;j<count;j++){
-        const shade=water?0x7dd9fa:k===11?0xd95262:k===10||k===16?0x88c66c:colors[(j+k)%6];
-        const drop=box(fx,shade,0,0,0,k<3?.32:.15,water?.25:.1,.16);
-        drop.userData.petal=j/count;
-      }
-    }
-    const start=this.time;
-    const tick=()=>{
-      const t=this.time-start;
-      if(t>2.8||fx.parent!==this.homeRoot||!this.active){fx.removeFromParent();this.disposeModel(fx);return}
-      fx.position.y=1.9+.2*Math.sin(t*4);
-      if(wings)fx.position.x=e.x+Math.sin(t*3);
-      fx.children.forEach((m,i)=>{
-        if(m.userData.petal!==undefined){
-          const a=m.userData.petal*6.28,phase=(t*(.55+.1*(k%5))+m.userData.petal)%1;
-          if(k<3)m.position.set((i%2?1:-1)*.22,-1.72+phase*.35,phase*1.7-.85);
-          else if(water)m.position.set(Math.cos(a)*phase*1.5,-.9+5*phase*(1-phase),Math.sin(a)*phase*1.5);
-          else if([3,10,11,23].includes(k))m.position.set(Math.cos(a+t),1.8-3.3*phase,Math.sin(a+t));
-          else m.position.set(Math.cos(a+t)*.85,phase*2-1,Math.sin(a+t)*.85);
-          m.rotation.z=t*(1+k%4);m.scale.setScalar(Math.sin(phase*Math.PI));
-        }else if(wings||book)m.rotation.z=(i?1:-1)*(wings?Math.sin(t*17):Math.max(.2,1.5-t*2));
-      });
-      requestAnimationFrame(tick);
-    };tick();
   }
   sitOnBench(id:string){const entity=this.entities.find(e=>e.id===id),turn=this.benchTurn.get(id);if(!entity||turn===undefined||!this.active||this.paused||Math.hypot(this.player.position.x-entity.x,this.player.position.z-entity.z)>3.2)return false;if(this.roomActivity?.bench===id){this.stopRoomActivity();return true;}this.stopRoomActivity();const stand=this.player.position.clone();this.clearInput();this.player.position.set(entity.x+Math.sin(turn)*.12,0,entity.z+Math.cos(turn)*.12);this.player.rotation.y=turn;this.roomActivity={id:-1,kind:'sit',stand,book:null,page:0,bench:id};this.renderRoomActivity();this.applyRoomActivityPose();this.renderOnce();return true;}
   beginRoomActivity(id:number){const action=roomAction(id),entity=this.entities.find(e=>e.id==='roomUse'+id);if(!this.inRoom||!action||!entity||!this.active||this.paused||Math.hypot(this.player.position.x-entity.x,this.player.position.z-entity.z)>3)return false;if(this.roomActivity?.id===id){this.stopRoomActivity();return true;}this.stopRoomActivity();const stand=this.player.position.clone();this.clearInput();this.player.position.set(entity.x,0,entity.z+(action.kind==='read'?1.15:0));this.player.rotation.y=0;let book:T.Group|null=null;if(action.kind==='read'){book=new T.Group();book.name='room-reading-book';for(const side of [-1,1]){const cover=box(book,0x769c86,side*.2,.79,.5,.44,.045,.47);cover.rotation.z=side*.2;const page=box(book,0xfff1cd,side*.2,.83,.5,.4,.035,.43);page.rotation.z=side*.2;}this.player.userData.body.add(book);}this.roomActivity={id,kind:action.kind,stand,book,page:0};this.renderRoomActivity();this.applyRoomActivityPose();this.renderOnce();return true;}
@@ -2248,13 +2216,11 @@ export class World {
     for (let left = Math.min(frame, .25); left > 1e-6; left -= .04) this.updateCombat(Math.min(.04, left));
     if (this.combatRuntime && this.combatAimUntil > this.time) this.player.rotation.y += Math.atan2(Math.sin(this.combatAimAngle - this.player.rotation.y), Math.cos(this.combatAimAngle - this.player.rotation.y)) * (1 - Math.exp(-dt * 18));
     if (this.storyActivityFocus && this.storyActivityRoot) this.storyActivityRoot.traverse(o => { if (o.userData.storyWheel && o.parent?.userData.storyActivity) { const water = this.storyActivityRoot!.userData.waterSolved; if (water) o.rotation.z -= dt; } });
-    for (const o of this.craftAnimated) { if(o.name==='swing'){
-      const t=this.time-o.userData.start;
-      if(t>=0&&t<=3&&!matchMedia('(prefers-reduced-motion: reduce)').matches)o.rotation.x=Math.sin(6*t)*.64*(1-t/3);
-    }else if(o.userData.theme!==undefined){
+    for (const o of this.craftAnimated) { if(o.userData.homeRotor)tickPart(o,this.time,dt);
+    else if(o.userData.theme!==undefined){
       const i=o.userData.theme,t=(matchMedia('(prefers-reduced-motion: reduce)').matches?0:this.time)+o.userData.phase;
       o.position.x=((t*(i===2?5:1)+6)%12)-6;o.position.y=3.7+.55*Math.sin(t*(1+i/3));o.rotation.z=i===2?-.35:t;
-    } else if (o.userData.homeRotor) { if(!matchMedia('(prefers-reduced-motion: reduce)').matches)o.rotation.z-=dt*(o.userData.fast>this.time?5:.8); } else if (o.userData.fieldWheel) { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) o.rotation.z -= dt * .7; } else if (o.userData.storyWheel) o.rotation.z -= dt * .7; else { o.rotation.y += dt * .6; o.scale.setScalar(1.5 + Math.sin(this.time * 1.7 + Number(o.userData.storySparkle)) * .12); } }
+    } else if (o.userData.fieldWheel) { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) o.rotation.z -= dt * .7; } else if (o.userData.storyWheel) o.rotation.z -= dt * .7; else { o.rotation.y += dt * .6; o.scale.setScalar(1.5 + Math.sin(this.time * 1.7 + Number(o.userData.storySparkle)) * .12); } }
     for (const c of this.coins) { c.mesh.rotation.y += dt; c.mesh.position.y = c.y + Math.sin(this.time * 2.8 + c.mesh.position.x) * .12; }
     // 화면 크기는 한 프레임에 한 번만 읽어요. 이름표마다 읽으면 그때마다 페이지 배치를 다시 계산해 태블릿에서 버벅여요.
     const viewW = this.container.clientWidth, viewH = this.container.clientHeight;

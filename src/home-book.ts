@@ -1,34 +1,33 @@
 import {farmBadge} from './farm';
-import {colors,completed,daily,gardenObjects,guests,plus,themes} from './home-plus';
+import {colors,completed,daily,guests,plus,themes} from './home-plus';
+import {photo} from './home-stage';
 import type {Save} from './rules';
-const ink=(i:number)=>i<0?'#ce6375':'#'+colors[i%6].toString(16);
-export function portrait(i:number,seen:boolean){
- const c=seen?['#f3c458','#bd92d9','#af805b','#cb7144','#eee0ca','#8875ac','#e48756','#986b52','#faf5eb','#90b9bb','#88bd75','#b4a0ba'][i]:'#736d69';
- const ears=[0,10].includes(i)?'':[-1,1].map(d=>'<ellipse cx="'+(40+d*(i===1?24:16))+'" cy="23" rx="'+(i===1?13:8)+'" ry="'+[0,20,9,12,21,10,14,8,7,13,0,10][i]+'" fill="'+c+'"/>').join('');
- return `<svg width="80" height="68" viewBox="0 0 80 68" aria-hidden="true">${ears}<ellipse cx="40" cy="39" rx="26" ry="23" fill="${c}"/>${seen?`<path d="M30 34v4m20-4v4" stroke="#47382e" stroke-width="4" stroke-linecap="round"/><ellipse cx="40" cy="45" rx="${i?4:13}" ry="3" fill="${i?'#754c49':'#dc8334'}"/>${i===2?'<g fill="none" stroke="#402e26" stroke-width="2"><circle cx="30" cy="36" r="10"/><circle cx="50" cy="36" r="10"/></g>':''}`:''}</svg>`;
-}
+
+const ink=(i:number)=>i<0?'':'#'+colors[i].toString(16).padStart(6,'0');
+/** 손님 그림. 정원에서 걷는 모습과 같은 모델을 찍어요. 아직 못 만난 손님은 몸 전체 그림자예요. */
+export const portrait=(i:number,seen:boolean)=>photo('guest:'+i,seen?guests[i][0]:'',seen?'guest-photo':'guest-photo shadow');
+
 export function album(s:Save){
- return '<div class="guest-book">'+guests.map(([name,hint,line,gift],i)=>{
- const seen=plus(s).seen.includes(i);
- return `<article>${portrait(i,seen)}<b>${seen?name:'누구일까요?'}</b><p>${hint}</p>${seen?line+'<br>선물 · '+gift+' 장식':''}</article>`
- }).join('')+'</div><button class="secondary wide" data-nav="home">집으로</button>';
+ const seen=plus(s).seen;
+ return `<p class="guest-count"><b>${seen.length}</b> / 12 친구를 만났어요</p><div class="guest-book">`+guests.map(([name,hint,line,gift],i)=>seen.includes(i)
+  ?`<article class="met">${portrait(i,true)}<b>${name}</b><p>“${line}”</p><small>${photo('item:'+(60+i))}${gift} 장식을 받았어요</small></article>`
+  :`<article>${portrait(i,false)}<b>누구일까요?</b><p>“${hint}”</p></article>`).join('')+'</div><button class="secondary wide" data-nav="home">집으로</button>';
+}
+const swatches=(s:Save,j:number,label:string,first:string)=>`<div class="paint-row" role="group" aria-label="${label} 색"><b>${label}</b><div>${[-1,0,1,2,3,4,5].map(k=>`<button type="button" data-paint="${j}" data-color="${k}" aria-pressed="${plus(s).paint[j]===k}" aria-label="${label} ${k<0?'처음 색':themes[k]+' 색'}"><i style="background:${k<0?first:ink(k)}"></i></button>`).join('')}</div></div>`;
+export const paintBox=(s:Save,roof=true)=>`<div class="paint-box">${roof?swatches(s,2,'지붕','#c84f6b'):''}${swatches(s,0,'벽',roof?'#efcf9c':'#fbefd6')}${swatches(s,1,'바닥','#e2c79c')}</div>`;
+
+export function questCard(s:Save,now:number,button=true){
+ const q=daily(s,now),done=plus(s).done===q.day;
+ return `<section class="home-quest ${done?'done':''}">${photo('item:'+q.kind)}<div><small>${done?'오늘의 부탁을 해냈어요!':'오늘의 부탁'}</small><b>${done?q.math:q.task}</b>${!done&&q.scattered?'<em>개수는 넉넉해요. 줄을 나란히 맞춰 보세요!</em>':''}${done?'':`<div class="quest-bar" role="img" aria-label="${q.need}개 중 ${q.have}개 놓았어요"><i style="width:${q.have/q.need*100}%"></i><span>${q.have} / ${q.need}</span></div>`}</div>${button?`<button data-nav="design" class="primary">${done?'더 꾸미기':'꾸미러 가기'}</button>`:''}</section>`;
 }
 export function book(s:Save,now:number){
- const p=plus(s),q=daily(s,now),id=p.day===q.day?p.seen.at(-1):undefined;
- const dots=gardenObjects(s).sort((a,b)=>a.row-b.row).map(o=>{
-  const k=o.kind,c=ink(k>=24?Math.floor((k-24)/6):k);
-  const garden=k<3?'<rect x="-10" y="-4" width="20" height="8" rx="3" fill="#ebd5ac"/>':
-    k===3||k===4?'<path d="M-8 -10V1M8 -10V1M-9 -6H9" stroke="#9b6949" stroke-width="4"/>':
-    k===10||k===11?'<path d="M0 0V-15" stroke="#875a43" stroke-width="5"/><circle cy="-20" r="12" fill="#649667"/>':
-    k===12||k===17||k>=24&&k<60&&k%6===2?'<ellipse rx="11" ry="5" fill="#72cde2" stroke="#fff6d2"/>':
-    k>=6&&k<=9?'<path d="M0 0V-8" stroke="#48794a" stroke-width="3"/><circle cy="-10" r="6" fill="'+c+'"/><circle cy="-10" r="2" fill="#fff4b8"/>':
-    '<rect x="-8" y="-12" rx="4" width="16" height="12" fill="'+c+'"/><path d="M-6 -9H6" stroke="#fff4d7"/>';
-  return `<g transform="translate(${101+o.column*25} ${138+o.row*8})"><ellipse rx="10" ry="4" fill="#58442155"/>${garden}</g>`;
- }).join('');
- return `<section class="home-book"><svg viewBox="0 0 480 250" aria-label="내 지붕과 정원 배치"><image href="${import.meta.env.BASE_URL}art/notices/home-2026-12-22.webp" width="480" height="250" preserveAspectRatio="xMidYMid slice"/><path d="M72 135Q244 94 405 135L435 239H46Z" fill="#bdd595" opacity=".91"/><path d="M190 126V72H290V126" fill="${p.paint[0]<0?'#ffe4bc':ink(p.paint[0])}"/><path d="M171 78L240 25L309 78Z" fill="${ink(p.paint[2])}"/><path d="M224 126V98Q240 75 256 98V126" fill="#80503c"/>${dots}</svg>
- <button data-nav="room">방</button><button data-nav="garden">정원</button><button data-nav="farm">농장</button><button data-nav="guests">손님 도감 ${p.seen.length}/12</button></section>
- ${id===undefined?'':portrait(id,true)+guests[id][0]+' · '+guests[id][2]+' 선물은 꾸미기 목록에 있어요.'}
- <small>${farmBadge(s,now)}</small><p>오늘의 부탁 · ${p.done===q.day?'완성했어요!':q.task}</p><button data-nav="design" class="primary wide">정원에 놓아 보기</button>
- <details><summary>집 색칠과 테마 수집</summary>${['벽지','바닥','지붕'].map((label,j)=>`<label>${label}<select data-paint="${j}">${['처음 색',...themes].map((t,k)=>`<option value="${k-1}" ${p.paint[j]===k-1?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}
- <p>여섯 종류를 모으면 방에 빛이 내려요.</p>${themes.map((t,i)=>t+' '+(completed(s)[i]?'완성':p.owned.slice(6*i,6*i+6).filter(Boolean).length+'/6')).join(' · ')}</details><button class="secondary wide" data-nav="residents">주민 부탁과 추억</button>`;
+ const p=plus(s),id=p.day===daily(s,now).day?p.seen.at(-1):undefined,badge=farmBadge(s,now),full=completed(s);
+ const door=(nav:string,picture:string,label:string,small='')=>`<button data-nav="${nav}" class="home-door">${photo(picture)}<b>${label}</b>${small?`<small>${small}</small>`:''}</button>`;
+ return `<section class="home-book"><div class="home-scene" id="home-scene" role="img" aria-label="내가 꾸민 집과 정원"></div><p class="home-say" id="home-say" role="status">${id===undefined?'물건을 톡 눌러 보세요!':guests[id][0]+' 손님이 놀러 왔어요!'}</p></section>
+ <nav class="home-doors">${door('room','room:0','내 방')}${door('garden','item:6','정원')}${door('farm','item:11','농장',badge)}${door('guests','guest:'+(id??p.seen.at(-1)??0),'손님 도감',p.seen.length+' / 12')}</nav>
+ ${questCard(s,now)}
+ ${id===undefined?'':`<section class="home-guest">${portrait(id,true)}<div><b>${guests[id][0]}</b><p>“${guests[id][2]}”</p><small>${photo('item:'+(60+id))}${guests[id][3]} 장식을 선물로 주었어요</small></div></section>`}
+ <section class="home-card"><h3>우리 집 색칠하기</h3>${paintBox(s)}</section>
+ <section class="home-card"><h3>모으는 재미, 테마 여섯 벌</h3><p>한 벌을 다 모으면 내 방에 테마 빛이 내려요.</p><div class="theme-shelf">${themes.map((t,i)=>{const have=p.owned.slice(i*6,i*6+6);return `<article class="${full[i]?'full':''}"><header><b>${t}</b><small>${full[i]?'다 모았어요!':have.filter(Boolean).length+' / 6'}</small></header><div>${have.map((n,k)=>photo('item:'+(24+i*6+k),'',n?'':'shadow')).join('')}</div></article>`;}).join('')}</div></section>
+ <button class="secondary wide" data-nav="residents">주민 부탁과 추억</button>`;
 }

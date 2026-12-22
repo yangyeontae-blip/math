@@ -24,7 +24,6 @@
 #start-screen .welcome-card h1{font-family:var(--font-brand,'Berry Ribbon',sans-serif);color:#3f5a2c;text-shadow:0 2px 0 #fffaf0}
 #start-screen .primary.start-button{background:linear-gradient(180deg,#7fb36b,#5f9450)!important;box-shadow:0 4px 0 #3f6e35!important;border-radius:999px!important;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
 /* 정원 꾸미기 편집 화면 머리 */
-[data-home-editor] .editor-header{border-radius:20px;border:3px solid #c9a46a;background:linear-gradient(90deg,#fbf3dcf2 0,#fbf3dcc8 40%,#fbf3dc10 70%),url('/art/ui-skin/banner-garden.webp') center right/cover no-repeat,#f7ecd2;box-shadow:0 3px 0 #8a5f3655}
 /* 화면 위 버튼(HUD): 크림 종이 + 나무 테두리 */
 #hud .top-actions button,#hud #adventure-menu{background:linear-gradient(180deg,#fffaf0,#f3e6c6)!important;border:2px solid #d9bd8a!important;box-shadow:0 3px 0 #b9935d88!important;color:#5a3d22!important}
 /* ── 2026-11-24 승인 시안(오늘의 미션·설정·HUD) 부품 세트 kit2 ──
@@ -81,9 +80,6 @@
 #modal[data-skin='settings'] .settings-list>label:has(#music-toggle)::before{content:'';flex:none;width:52px;height:52px;background:url('/art/ui-skin/med/set-sound.webp') center/contain no-repeat}
 /* 첫 화면·정원 편집기 버튼도 같은 알약 */
 #start-screen :is(#continue,.primary.wide,.primary.start-button){border:10px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-leaf.webp') 70 120 fill / 24px 40px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fffbea!important;text-shadow:0 1px 0 #3d6b1e,0 0 6px #3d6b1e88;font-family:var(--font-brand,'Berry Ribbon',sans-serif)}
-[data-home-editor] :is(.editor-header,.editor-tools,.editor-controls,.editor-camera,.editor-nudge) button:not(.editor-item):not(.editor-preset){border:8px solid transparent!important;border-image:url('/art/ui-skin/kit2/btn-honey.webp') 70 120 fill / 18px 30px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#5b3315!important}
-[data-home-editor] :is(.editor-item,.editor-preset){border:6px solid transparent!important;border-image:url('/art/ui-skin/kit2/card.webp') 60 fill / 16px stretch!important;color:#4a2c12!important;background:none!important;box-shadow:none!important;border-radius:0!important}
-[data-home-editor] .editor-item[aria-pressed=true],[data-home-editor] .editor-item.selected{filter:drop-shadow(0 0 5px #8cc152)}
 /* ── 게임 화면(HUD): 나무 현판 · 매달린 간판 · 그림 메달 버튼 · 쪽지 (PC) ── */
 @media (min-width:701px){
  #hud .player-card{border:14px solid transparent!important;border-image:url('/art/ui-skin/kit2/plaque.webp') 100 140 fill / 34px 48px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 4px 6px #4a321844)}
@@ -160,14 +156,6 @@
 #start-screen #continue{font-size:20px!important;min-height:58px}
 #start-screen .start-world-caption{padding:10px 14px!important;line-height:1.5}
 /* 정원 꾸미기 물건 카드: 알약 버튼 모양이 아니라 얇은 종이 카드, 글씨는 원래 크기 */
-:is(#modal,body) [data-home-editor] button:is(.editor-item,.editor-preset):not(.close){border:6px solid transparent!important;border-image:url('/art/ui-skin/kit2/card.webp') 60 fill / 16px stretch!important;background:none!important;border-radius:0!important;padding:4px 2px!important;min-height:0;font-family:inherit;line-height:1.25;color:#4a2c12!important;text-shadow:none!important}
-:is(#modal,body) [data-home-editor] .editor-item b{font-size:13px!important;word-break:keep-all}
-:is(#modal,body) [data-home-editor] .editor-item small{font-size:12px!important}
-:is(#modal,body) [data-home-editor] button.editor-item[aria-pressed=true]{border-image-source:url('/art/ui-skin/kit2/btn-leaf.webp')!important;color:#fffbea!important}
-button.editor-item.editor-item>b{font:800 13px/1.25 var(--font-brand,'Berry Ribbon',sans-serif)!important;word-break:keep-all}
-button.editor-item.editor-item>small{font-size:12px!important}
-button.editor-item.editor-item>span{font-size:22px!important}
-button.editor-item.editor-item>b>span{font-size:13px!important}
 /* ── 2026-11-24 오후 다듬기: ① 모든 큰 창을 같은 나무 틀로 ② 틀은 얇고 연한 꿀색 ③ HUD 간판 줄을 동그란 그림 버튼으로 ④ 글씨체 통일 ── */
 #modal[data-skin],#modal:is(.shop-modal,.pet-shop,.potion-shop,.salon-modal,.inventory-modal,.notice-modal):not(.postbox-modal){border:18px solid transparent!important;border-image:url('/art/ui-skin/kit2/window.webp') 150 fill / 56px stretch!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;outline:0!important;filter:drop-shadow(0 12px 22px #4a321844)}
 #modal:is(.shop-modal,.pet-shop,.potion-shop,.salon-modal,.inventory-modal,.notice-modal) #modal-content{background:transparent!important;box-shadow:none!important}
