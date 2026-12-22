@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # 옛 저장 호환 시험(tests/home-plus.test.mjs)이 비교할 지난 판 하나만 더 받아요.
+      - run: git fetch --depth=1 origin 2d0c8053996ce965eb0fd36f72c5b6a6f0e5aa85
       - uses: pnpm/action-setup@v6
         with:
           version: 10
