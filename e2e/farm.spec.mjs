@@ -9,7 +9,7 @@ async function start(page, s, { low = true, at = NOON } = {}) {
   const clock = { at, down: false };
   await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), r => r.abort());
   const { STOCKS } = await import('../src/stock-market.ts');
-  await page.route('**/__api/**', r => r.request().url().endsWith('/api/market') && !clock.down ? r.fulfill({ json: { ...quote(clock.at), prices: STOCKS.map(x => x.min) } }) : r.abort());
+  await page.route('**/api/**', r => r.request().url().endsWith('/api/market') && !clock.down ? r.fulfill({ json: { ...quote(clock.at), prices: STOCKS.map(x => x.min) } }) : r.abort());
   s.settings.lowQuality = low; s.settings.music = s.settings.sound = false; s.tutorial = { collected: true, battle: true, shop: true };
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(s => { localStorage.clear(); localStorage.setItem('berry-forest-save-v1', JSON.stringify(s)); localStorage.setItem('berry-forest-ambience-v1', 'off'); }, s);

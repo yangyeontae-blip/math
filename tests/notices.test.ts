@@ -63,6 +63,8 @@ test('공지 포스터: 상세는 포스터 + 접힌 자세히 본문, 포스터
 });
 test('공지 포스터: 첫 접속 팝업은 안 본 가장 새 포스터 공지 하나, 본 뒤에는 없다', () => {
   const s = mem();
+  assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'farm-2026-12-22');
+  markNoticeSeen(s, 'farm-2026-12-22');
   assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'new-year-2026-12-22');
   markNoticeSeen(s, 'new-year-2026-12-22');
   assert.equal(unseenPosterNotice(readSeenNotices(s))?.id, 'arena-rule-2026-12-20');
@@ -75,7 +77,7 @@ test('공지 포스터: 첫 접속 팝업은 안 본 가장 새 포스터 공지
   markNoticeSeen(s, 'feedback-thanks-2026-12-12');
   assert.equal(unseenPosterNotice(readSeenNotices(s)), undefined);
   assert.deepEqual(readSeenNotices({ getItem: () => '{깨짐' }), []);
-  assert.deepEqual(JSON.parse(s.getItem(NOTICE_SEEN_KEY)!), ['new-year-2026-12-22', 'arena-rule-2026-12-20', 'save-file-2026-12-20', 'move-2027-01-01', 'feedback-thanks-2026-12-12']);
+  assert.deepEqual(JSON.parse(s.getItem(NOTICE_SEEN_KEY)!), ['farm-2026-12-22', 'new-year-2026-12-22', 'arena-rule-2026-12-20', 'save-file-2026-12-20', 'move-2027-01-01', 'feedback-thanks-2026-12-12']);
 });
 test('공지 포스터: 그림 파일이 실제로 있다', async () => {
   const { existsSync } = await import('node:fs');
