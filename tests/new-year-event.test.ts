@@ -59,8 +59,11 @@ live('새해 이벤트: 물건을 팔거나 사고판 값에는 배수가 붙지
   assert.equal(at(DURING, sellPotion), at(BEFORE, sellPotion));
   const sellPond = () => { const s = newSave('탐험가', 0, 3), f = FISH[0], c = {id: f.id, cm: f.max ?? f.cm?.[1] ?? 10}; pondOf(s).bag.push(c); const b = s.berries; sellFish(s, 0, '2026-12-27'); assert.equal(s.berries - b, fishPrice(c, '2026-12-27')); return s.berries - b; };
   assert.equal(at(DURING, sellPond), at(BEFORE, sellPond));
+  // 농장 열매(12/22): 이벤트·버닝타임(10~14시) 안이어도 값은 그대로, 오늘의 인기 1.2배만 붙어요.
+  const {FARM_CROPS, featuredFruit, sellFruit} = await import('../src/farm.ts');
+  for (const t of [DURING, BEFORE, AFTER, kst('2027-01-04T11:00:00'), kst('2027-01-04T19:00:00')]) at(t, () => { for (const [k, c] of FARM_CROPS.entries()) { const s = newSave('탐험가', 0, 3); s.farm = {land: 0, seeds: [0, 0, 0, 0], fruits: [9, 9, 9, 9], plots: [], picked: 0}; sellFruit(s, k, 9, t); assert.equal(s.berries, 9 * c.price * (featuredFruit(t) === k ? 1.2 : 1), c.fruit); } return 0; });
 });
 test('새해 이벤트: 판매·거래·은행·주식·선물 코드는 이벤트 배수를 아예 쓰지 않아요', async () => {
   const {readFileSync} = await import('node:fs');
-  for (const f of ['resale', 'pond', 'fishing', 'trade', 'stock-market', 'bank', 'mail-gift', 'donation', 'berry-machine', 'fish-merchant-view']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /burning(Berry|Xp)?Multiplier|newYearActive/, f);
+  for (const f of ['resale', 'pond', 'fishing', 'trade', 'stock-market', 'bank', 'mail-gift', 'donation', 'berry-machine', 'fish-merchant-view', 'farm', 'farm-view', 'farm-shop-view']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /burning(Berry|Xp)?Multiplier|newYearActive/, f);
 });

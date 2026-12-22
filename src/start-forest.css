@@ -376,6 +376,17 @@
   gap: 10px;
   width: 100%;
 }
+/* 익은 열매 표시(2026-12-22 내 농장): 거둘 것이 있을 때만 한 줄 */
+#start-screen .returning-farm {
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #fff3d3;
+  border: 1.5px solid #e6c27a;
+  color: #6b4a18;
+  font: 700 16px/1.35 var(--font-body, sans-serif);
+  text-align: center;
+}
 #start-screen .returning-player {
   display: flex !important;
   flex-direction: column !important;

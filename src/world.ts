@@ -47,7 +47,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CHARACTERS, MONSTERS, OUTFITS, PETS, RIDES, WEAPONS, PLAYER_MOVE_SPEED, HERO_BREAD_PET_ID, berryWithinReach, petChaseSpeed, riderHeight, journeyFor, roomFurniturePosition, type ForestKind, type Save } from './rules';
 import { STAGES, stageBerries, stageMonsters, stagePlatforms, stageTrees, stageSize, isVillagePond, VILLAGE_POND } from './stages';
-import { lotusLake } from './village-art';
+import { farmGateModel, lotusLake } from './village-art';
 import { addGrandFountain, gateCrown } from './remaster/village-details';
 import { createHomeExterior, createRoomShell, roomFurnitureModel } from './remaster/home-art';
 import { EXPEDITION_STAR_SPOTS, expeditionLayout } from './expedition';
@@ -1020,7 +1020,7 @@ export class World {
         block(0xf0dfdf,0,1.4,0,3.8,2.8,3.4);const dome=cylinder(g,accent,0,3.12,0,1.25,2.4,1,12);dome.scale.z=.9;door();window(-1.15);
         ball(g,0xc5a477,1.2,1.63,1.8,.48,.7,.08);ball(g,0xc3e4e7,1.2,1.63,1.89,.36,.55,.04);ball(g,0xffffff,1.08,1.85,1.95,.04,.18,.01);
         for(let i=0;i<8;i++)cylinder(g,i%2?cream:accent,-1.83,.65+i*.18,2,.16,.16,.18,10);ball(g,0xe6c887,-1.83,2.12,2,.19);
-      }else{ // 수산물 가게(2026-12-18 다시 만듦): 바다빛 판자벽·줄무늬 차양·얼음 상자·물고기 간판·나무 부두 마루.
+      }else{ // 농수산물 가게(2026-12-18 다시 만듦): 바다빛 판자벽·줄무늬 차양·얼음 상자·물고기 간판·나무 부두 마루.
         g.add(seafoodShopModel());
       }
       // 기능이 바로 보이는 이름을 지붕 위에 두고, 앞줄 차양에도 가리지 않게 해요.
@@ -1391,6 +1391,8 @@ export class World {
     const editor=new T.Group();cylinder(editor,0xb98a62,0,.55,0,.6,.6,1.1,8);box(editor,0xf8ebbe,0,1.2,0,1.4,.12,1);this.addEntity('homeEditor','📐 마을 꾸미기 책상',-3,12,editor);
     {const home=createHomeExterior();home.root.position.set(-8,0,16.7);home.fx.position.set(-8,0,16.7);this.scene.add(home.root,home.fx);this.colliders.push({x:-8,z:16.7,r:2.7});}box(this.scene,0xe5d0a5,-4,0.04,20,9,.06,1.8, 'path');this.addEntity('room','🏠 나의 집 · 집 안으로',-8,19.8,new T.Group());
     const projects=new T.Group();projects.position.z=10;this.scene.add(projects);this.storyScenery=projects;this.buildVillageProjects(projects,s,10);
+    // 내 농장 문: 나의 집 맞은편 길 끝에 있어요. 울타리 문을 지나면 농장 화면이 열려요.
+    box(this.scene,0xe5d0a5,5.6,.04,21.3,8,.06,1.6,'path');{const farm=farmGateModel();farm.rotation.y=.45;this.sign(farm,'내 농장',0,5.7,0,4.6);this.addEntity('farmGate','🌳 내 농장',9.6,20.6,farm);}
     this.addEntity('homeExit','🚪 길 끝 · 마을로 돌아가기',HOME_EXIT.x,HOME_EXIT.z,this.gate(0x739e91));
     this.sign(this.scene,'마을로 돌아가기',HOME_EXIT.x,4.4,HOME_EXIT.z,6);
     for (const z of [16,20,24]) { const arrow=mesh(new T.ConeGeometry(.38,.75,3),0xfff4d4,0,.09,z,this.scene);arrow.rotation.x=Math.PI/2; }
