@@ -47,17 +47,19 @@ export function paintOutfit(id:number,k:SkywardKit) {
   return g;
 }
 
-function wings(g:T.Group,k:SkywardKit,width:number,y:number){
+function wings(g:T.Group,k:SkywardKit,width:number,y:number,root=g){
   for(const side of [-1,1]){
     const wing=new T.Group();
     wing.position.set(side*width,y,0);
     g.add(wing);
     for(let n=0;n<3;n++) k.ball(wing,cream,side*(.18-n*.025),.14-n*.11,0,.26-n*.035,.09,.09).rotation.z=side*(.52-.22*n);
-    motion(g,wing,'flap',0,side);
+    motion(root,wing,'flap',0,side);
   }
 }
 export function paintPet(id:number,k:SkywardKit) {
-  const i=id-V2_START.pet,pet=V2_PETS[i],c=pet.color,g=new T.Group();
+  const i=id-V2_START.pet,pet=V2_PETS[i],c=pet.color,root=new T.Group(),g=new T.Group();
+  // 몸통(petBody)이 있어야 목걸이와 앉기·자기 동작이 붙어요. 빠지면 숲을 불러오다 멈춰요(12/22 납작한 맵).
+  root.add(g);root.userData.petBody=g;
   k.ball(g,c,0,.32,0,.29,.3,.25);
   k.ball(g,cream,0,.3,.16,.18,.21,.12);
   k.ball(g,c,0,.69,.05,.4,.34,.32);
@@ -66,15 +68,15 @@ export function paintPet(id:number,k:SkywardKit) {
       k.ball(g,c,side*.23,1,.02,.14,i%3===1?.36:.15,.11);
     ear.rotation.z=-side*.32;
     k.ball(g,0xffb6ad,side*.24,1,.105,.07,i%3===1?.24:.07,.04).rotation.z=-side*.32;
-    motion(g,k.ball(g,ink,side*.14,.7,.35,.038,.053,.026),'blink');
+    motion(root,k.ball(g,ink,side*.14,.7,.35,.038,.053,.026),'blink');
     k.ball(g,0xff9999,side*.21,.63,.32,.055,.027,.022);
-    motion(g,k.ball(g,c,side*.17,.1,.09,.13,.1,.16),'gait',side<0?Math.PI:0);
+    motion(root,k.ball(g,c,side*.17,.1,.09,.13,.1,.16),'gait',side<0?Math.PI:0);
     k.ball(g,0xd74c52,side*.085,.43,.29,.1,.065,.04);
   }
   k.ball(g,gold,0,.43,.33,.05);
   k.ball(g,ink,0,.64,.37,.038,.023,.018);
-  if(pet.flying) wings(g,k,.25,.4);
-  return g;
+  if(pet.flying) wings(g,k,.25,.4,root);
+  return root;
 }
 export function paintRide(id:number,k:SkywardKit) {
   const i=id-V2_START.ride,ride=V2_RIDES[i],g=new T.Group(),c=ride.color;

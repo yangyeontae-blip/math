@@ -1770,7 +1770,7 @@ export class World {
     if (pet >= 0 && PETS[pet]) {
       this.petModel = makePet(pet); this.scene.add(this.petModel); this.placePetNearPlayer();
       this.petModel.traverse(o => { if (Object.keys(o.userData).some(k => ['petEye', 'petWing', 'petEar', 'petTail', 'petPaw', 'petCharm'].includes(k))) { o.userData.restRotation = o.rotation.clone(); o.userData.restScale = o.scale.clone(); this.petAnimated.push(o); } });
-      this.petCharm = new T.Group(); const ribbon = box(this.petCharm, 0xf19eb7, 0, .7, .48, .2, .1, .04); ribbon.rotation.z = .2; ball(this.petCharm, 0xffd888, 0, .63, .5, .06); this.petCharm.visible = false; (this.petModel.userData.petBody as T.Group).add(this.petCharm);
+      this.petCharm = new T.Group(); const ribbon = box(this.petCharm, 0xf19eb7, 0, .7, .48, .2, .1, .04); ribbon.rotation.z = .2; ball(this.petCharm, 0xffd888, 0, .63, .5, .06); this.petCharm.visible = false; ((this.petModel.userData.petBody as T.Group | undefined) ?? this.petModel).add(this.petCharm); // 몸통 표시가 없는 펫이라도 숲이 멈추지 않게 해요.
     }
   }
   dressPet(show: boolean) { if (this.petCharm) this.petCharm.visible = show; }

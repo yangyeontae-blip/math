@@ -75,3 +75,12 @@ test('2.0 previews have finite bounds and lightweight models',()=>{
     }
   }
 });
+
+test('2.0 pets expose the body that the necklace and poses attach to, so a saved companion never stops the forest from loading',()=>{
+  for(let id:number=V2_START.pet;id<catalog.pet.length;id++){
+    const pet=paintPet(id,kit),body=pet.userData.petBody;
+    assert.ok(body instanceof T.Group,`pet ${id}`);
+    assert.equal(body.parent,pet);
+    assert.ok(body.children.length>10);
+  }
+});
