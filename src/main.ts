@@ -1533,7 +1533,11 @@ function renderCurriculumQuestion() {
     ? `<div class="curriculum-answers">${q.choices!.map(choice => `<button data-curriculum-answer="${escape(choice.value)}">${mathTextHtml(choice.label)}</button>`).join('')}</div>`
     : `<div class="curriculum-number"><input id="curriculum-answer" inputmode="numeric" maxlength="4" readonly aria-label="답"><div class="number-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지우기', 0, '확인'].map(n => `<button data-curriculum-number="${n}" class="${n === '확인' ? 'primary' : ''}">${n}</button>`).join('')}</div></div>`;
   const activity = curriculumActivityHtml(q);
-  openModal(title(`${region.icon} ${missionName} · ${run.index + 1}/${run.total}`, titleLeaksAnswer(q) ? NEUTRAL_TITLE : q.skill) + `<div class="curriculum-question-card"><div class="curriculum-step"><span>${run.index + 1}</span>${Array.from({ length: run.total }, (_, id) => `<i class="${id < run.index ? 'done' : id === run.index ? 'now' : ''}"></i>`).join('')}</div><h3>${mathTextHtml(q.prompt)}</h3>${q.detail ? `<p class="question-detail">${mathTextHtml(q.detail)}</p>` : ''}${run.review && run.index === 0 && toolSpec(q) ? "" : activity || curriculumQuestionVisual(q)}<div id="learning-tool-slot"></div>${answers}<p id="curriculum-message" class="answer-message" role="status">${activity ? '활동판을 직접 움직여 답을 만들어 보세요. 틀려도 잃는 것은 없어요.' : '천천히 보고 답을 골라요. 틀려도 잃는 것은 없어요.'}</p><div id="curriculum-hint" class="curriculum-hint" hidden></div>${speechSupported() ? '<button id="curriculum-read" class="text-button wide" aria-label="문제 읽어주기">🔊 문제 읽어주기</button>' : ''}<button id="curriculum-hint-button" class="text-button wide">💡 단계별 힌트 보기</button><button class="text-button wide" data-close>잠깐 쉬기</button><div id="curriculum-result" hidden></div></div>`, 'curriculum-play-modal');
+  openModal(title(`${missionName} · ${run.index + 1}/${run.total}`, titleLeaksAnswer(q) ? NEUTRAL_TITLE : q.skill) + `<div class="curriculum-scene">
+    ${storyFriend(run.index % MONSTERS.length)}
+    <div class="monster-speech"><span>함께 풀어 볼까요?</span></div>
+    <div class="curriculum-step">${flowerTrail(run.index, run.total)} ${run.total-run.index}문제 남았어요</div>
+  </div><div class="curriculum-question-card"><h3>${mathTextHtml(q.prompt)}</h3>${q.detail ? `<p class="question-detail">${mathTextHtml(q.detail)}</p>` : ''}${run.review && run.index === 0 && toolSpec(q) ? "" : activity || curriculumQuestionVisual(q)}<div id="learning-tool-slot"></div>${answers}<p id="curriculum-message" class="answer-message" role="status">${activity ? '활동판을 직접 움직여 답을 만들어 보세요. 틀려도 잃는 것은 없어요.' : '천천히 보고 답을 골라요. 틀려도 잃는 것은 없어요.'}</p><div id="curriculum-hint" class="curriculum-hint" hidden></div>${speechSupported() ? '<button id="curriculum-read" class="text-button wide" aria-label="문제 읽어주기">🔊 문제 읽어주기</button>' : ''}<button id="curriculum-hint-button" class="text-button wide">💡 단계별 힌트 보기</button><button class="text-button wide" data-close>잠깐 쉬기</button><div id="curriculum-result" hidden></div></div>`, 'curriculum-play-modal');
   document.querySelectorAll<HTMLButtonElement>('[data-curriculum-answer]').forEach(button => button.onclick = () => submitCurriculumAnswer(button.dataset.curriculumAnswer!));
   document.querySelectorAll<HTMLButtonElement>('[data-curriculum-number]').forEach(button => button.onclick = () => enterCurriculumNumber(button.dataset.curriculumNumber!));
   setupCurriculumActivity();
@@ -1637,6 +1641,8 @@ async function submitCurriculumAnswer(value: string) {
       run.missedCurrent = true; run.wrong++; sessionWrong++; state.learning.wrong++; world.reactSad();
       recordCurriculumAttempt(state, q.unit, false, run.mission, run.recoveryTarget?.skill ?? q.skill);
     }
+    $('.curriculum-scene').classList.add('thinking');
+    $('.curriculum-scene .monster-speech span').textContent = '괜찮아요, 다시 볼까요?';
     $('#curriculum-message').innerHTML = mathTextHtml(module.curriculumWrongFeedback(q, value));
     document.querySelectorAll<HTMLButtonElement>('[data-curriculum-answer]').forEach(button => { if (button.dataset.curriculumAnswer === value) button.classList.add('wrong'); });
     audio.play('wrong'); persist(); return;
@@ -1653,7 +1659,11 @@ async function submitCurriculumAnswer(value: string) {
   const numberEntry = document.querySelector<HTMLElement>('.curriculum-number');
   if (numberEntry) numberEntry.hidden = true;
   const mathReward=!run.missedCurrent&&run.hintLevel===0?grantMathQuestionXp(state,12,Date.now(),q.unit):{xp:0,levels:0,berries:0};if(mathReward.xp)receipt({k:'u',u:q.unit,t:Math.floor(burningNow())});refresh();
-  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요! 정말 잘 풀었어요.'+(mathReward.xp?' 경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp',true)+' · 베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry',true):'');
+  $('.curriculum-scene').classList.remove('thinking');
+  $('.curriculum-scene').classList.add('solved');
+  $('.curriculum-scene .monster-speech span').textContent = '정말 잘 풀었어요!';
+  $('.curriculum-step').innerHTML = flowerTrail(run.index + 1, run.total) + (run.index + 1 === run.total ? ' 다 풀었어요!' : ` ${run.total-run.index-1}문제 남았어요`);
+  $('#curriculum-hint-button').hidden = true; $('#curriculum-message').textContent = '정답이에요!'+(mathReward.xp?'\n경험치 +'+mathReward.xp.toLocaleString()+burningX2Text('xp',true)+'\n베리 +'+mathReward.berries.toLocaleString()+burningX2Text('berry',true):'');
   const result = $('#curriculum-result'); result.hidden = false;
   result.innerHTML = `<div class="curriculum-explanation"><strong>🌟 이렇게 생각해요</strong><p>${mathTextHtml(q.explanation)}</p></div><button id="curriculum-next" class="primary wide">${run.story ? '이야기 의뢰로 돌아가기 ✉️' : run.index + 1 < run.total ? '다음 문제 →' : run.review ? '복습 마치기' : run.graduation ? '졸업 모험 마치기 🎓' : '임무 완료하기 ✨'}</button>`;
   const recoveryFinished = run.review && run.index + 1 === run.total;
@@ -1781,6 +1791,18 @@ function startExpeditionGate() {
   encounter.question = { ...active.gateQuestion };
   battle = { encounter, id: 'expGate', kind: 'expGate', round: 1, score: 0, result: null }; renderBattle();
 }
+function storyFriend(index: number) {
+  return `<div class="monster-icon" aria-hidden="true">
+    <img src="/art/battle/${index}.webp" alt="">
+    <img src="/art/battle/${index}-happy.webp" alt="">
+  </div>`;
+}
+
+function flowerTrail(done: number, total: number) {
+  return `<span class="flower-trail" aria-hidden="true">${Array.from({ length: total }, (_, i) =>
+    `<i class="${i < done ? 'bloom' : ''}"></i>`).join('')}</span>`;
+}
+
 function renderBattle() {
   prepareAdaptiveQuestion();
   if (!battle || !state) return; const b = battle, e = b.encounter, m = MONSTERS[e.monster], q = e.question, rewardReason = battleRewardReason(state, q, !!b.hintUsed, b.practice?.operation === q.operation ? (b.adaptiveTier ?? b.practice?.tier) : undefined), reward = rewardFor(state, e.monster, e.arena, burningNow(), !rewardReason), op = q.operation ?? 'division', info = OPERATION_INFO[op], multiplication = op === 'multiplication', symbol = info.symbol, operationName = info.name;
@@ -1798,18 +1820,23 @@ function renderBattle() {
   const challenge = !e.arena && (b.goalRounds ?? 1) > 1;
   const questionMarkup = q.remainder
     ? `<div class="question remainder-question" aria-label="${q.dividend} 나누기 ${q.divisor}의 몫과 나머지"><b>${q.dividend}</b><span>÷</span><b>${q.divisor}</b><span>=</span><label>몫<input id="answer" class="active" data-answer-part="answer" aria-label="몫" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="?" readonly></label><label>나머지<input id="remainder" data-answer-part="remainder" aria-label="나머지" inputmode="numeric" autocomplete="off" maxlength="1" placeholder="?" readonly></label></div>`
-    : `<div class="question" aria-label="${da} ${info.aria} ${db}"><b>${da}</b><span>${symbol}</span><b>${db}</b><span>=</span><input id="answer" class="active" data-answer-part="answer" aria-label="${operationName}의 답" inputmode="${dp ? 'decimal' : 'numeric'}" autocomplete="off" maxlength="${dp ? 6 : 4}" placeholder="?" readonly></div>`;
-  openModal('<div class="battle-paper">' + title(e.arena ? `시합장 · ${b.round} / 5` : b.kind === 'multiplicationGate' ? '구구단 햇살문' : challenge ? `${b.goalRounds === 5 ? '👑 숲의 대왕 시합' : '연속 수학 시합'} · ${b.round} / ${b.goalRounds}` : `숲속 친구와 ${operationName}`, m.name) + `<div class="battle-top"><span>${info.icon} ${e.arena ? `이번 도전 ${b.score}점` : challenge ? `${b.goalRounds}문제를 모두 풀면 통과해요` : `${e.stage ? `${e.stage}단계 난이도` : '마을 연습 문제'} · 천천히 생각해요`}</span><span id="battle-reward">${rewardReason === 'hint' ? '힌트 연습 · 베리와 경험치 없음' : rewardReason === 'easy' ? '쉬운 계산 연습 · 베리와 경험치 없음' : `🍓 ${reward.berries} · 경험치 ${reward.xp}`}</span></div><div class="battle-layout"><section class="battle-stage" aria-label="숲속 친구와 나의 상태"><div class="monster-portrait ${multiplication ? 'multiplication-portrait' : ''}" id="monster-portrait" style="--monster-color:#${m.color.toString(16).padStart(6, '0')}"><span class="battle-spark one">✦</span><span class="battle-spark two">✦</span><div class="monster-icon" aria-hidden="true">${b.kind === 'multiplicationGate' ? '🌻' : m.icon}</div><div class="monster-speech"><strong>${b.kind === 'multiplicationGate' ? '햇살문의 안내자' : m.name}</strong><span>${challenge ? `문제 ${b.round}/${b.goalRounds} · 끝까지 같이 풀어 봐!` : `${operationName}으로 힘을 보여 줘!`}</span></div>${!challenge ? heartsMarkup(1, 1) : ''}</div><p class="battle-health-note">틀려도 괜찮아요 · 아무것도 줄지 않아요</p></section><section class="battle-work" aria-label="수학 문제 풀기">${linked}${story}${questionMarkup}<p class="answer-message" id="answer-message" role="status">${q.remainder ? '몫과 나머지를 차례로 적어 볼까요?' : info.ask}</p><div id="hint" hidden></div><div class="number-pad" aria-label="숫자판">${(dp ? [1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0, '지우기'] : [1, 2, 3, 4, 5, 6, 7, 8, 9, '지우기', 0, '확인']).map(n => `<button data-number="${n}" class="${n === '확인' ? 'primary' : ''}" ${n === '.' ? 'aria-label="소수점"' : ''}>${n}</button>`).join('')}${dp ? '<button data-number="확인" class="primary" style="grid-column:1/-1">확인</button>' : ''}</div><div class="battle-footer"><button id="show-hint" class="text-button">💡 힌트 보기</button><button class="text-button" data-close>잠깐 쉬기</button></div><div id="battle-result" hidden></div></section></div></div>`, 'battle-modal');
+    : `<div class="question${da.length + db.length > 5 || dp ? ' long-sum' : ''}" aria-label="${da} ${info.aria} ${db}"><b>${da}</b><span>${symbol}</span><b>${db}</b><span>=</span><input id="answer" class="active" data-answer-part="answer" aria-label="${operationName}의 답" inputmode="${dp ? 'decimal' : 'numeric'}" autocomplete="off" maxlength="${dp ? 6 : 4}" placeholder="?" readonly></div>`;
+  openModal('<div class="battle-paper">' + title(e.arena ? `시합장 · ${b.round} / 5` : b.kind === 'multiplicationGate' ? '구구단 햇살문' : challenge ? `${b.goalRounds === 5 ? '숲의 대왕 시합' : '연속 수학 시합'} · ${b.round} / ${b.goalRounds}` : `숲속 친구와 ${operationName}`, m.name) + `<div class="battle-top"><span>${e.arena ? `이번 도전 ${b.score}점` : challenge ? `${b.goalRounds}문제를 모두 풀면 통과해요` : `${e.stage ? `${e.stage}단계 난이도` : '마을 연습 문제'} · 천천히 생각해요`}</span><span id="battle-reward">${rewardReason === 'hint' ? '힌트 연습 · 베리와 경험치 없음' : rewardReason === 'easy' ? '쉬운 계산 연습 · 베리와 경험치 없음' : `베리 ${reward.berries} · 경험치 ${reward.xp}`}</span></div><div class="battle-layout"><section class="battle-stage" aria-label="숲속 친구와 나의 상태"><div class="monster-portrait ${multiplication ? 'multiplication-portrait' : ''}" id="monster-portrait" style="--monster-color:#${m.color.toString(16).padStart(6, '0')}">${storyFriend(e.monster)}
+    <div class="monster-speech"><strong>${m.name}</strong><span>틀려도 괜찮아요. 같이 풀어요!</span></div>
+    ${battleFlowers(b, false)}</div></section><section class="battle-work" aria-label="수학 문제 풀기">
+    ${linked}${story}${questionMarkup}<p class="answer-message" id="answer-message" role="status">${q.remainder ? '몫과 나머지를 차례로 적어 볼까요?' : info.ask}</p><div id="hint" hidden></div>
+    <div class="number-pad" aria-label="숫자판">${(dp ? [1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0, '지우기'] : [1, 2, 3, 4, 5, 6, 7, 8, 9, '지우기', 0, '확인']).map(n => `<button data-number="${n}" class="${n === '확인' ? 'primary' : ''}" ${n === '.' ? 'aria-label="소수점"' : ''}>${n}</button>`).join('')}${dp ? '<button data-number="확인" class="primary" style="grid-column:1/-1">확인</button>' : ''}</div><div class="battle-footer"><button id="show-hint" class="text-button">💡 힌트 보기</button><button class="text-button" data-close>잠깐 쉬기</button></div><div id="battle-result" hidden></div></section></div></div>`, 'battle-modal');
   if (b.kind === 'multiplicationGate') {
     $('.modal-heading .eyebrow').textContent = `곱셈의 숲 마지막 문 · ${b.round}/2`;
     $('.modal-heading h2').textContent = b.round === 1 ? '곱셈으로 햇살을 밝혀요' : '나눗셈으로 짝을 찾아요';
-    $('.battle-top').innerHTML = '<span>🌻 두 식은 서로 이어져 있어요</span><span>틀려도 다시 풀 수 있어요</span>';
+    $('.monster-speech span').textContent = $('.modal-heading h2').textContent;
+    $('.battle-top').innerHTML = '<span>두 식은 서로 이어져 있어요</span><span id="battle-reward">틀려도 다시 풀 수 있어요</span>';
   } else if (b.kind !== 'normal') {
     $('.modal-heading .eyebrow').textContent = b.kind === 'expGate' ? '별빛 원정 출구' : '별빛 원정 시합';
     $('.modal-heading h2').textContent = b.kind === 'expGate' ? '마지막 이야기 문제' : m.name;
-    $('.battle-top').innerHTML = b.kind === 'expGate' ? `<span>✦ 천천히 풀어도 괜찮아요</span><span>완수 보상 🍓 ${expeditionBerryReward(state.expedition.active?.stage ?? 1)}베리</span>` : '<span>✦ 천천히 풀어도 괜찮아요</span><span>원정 시합 표식을 채워요</span>';
+    $('.battle-top').innerHTML = b.kind === 'expGate' ? `<span>✦ 천천히 풀어도 괜찮아요</span><span id="battle-reward">완수 보상 ${expeditionBerryReward(state.expedition.active?.stage ?? 1)}베리</span>` : '<span>✦ 천천히 풀어도 괜찮아요</span><span id="battle-reward">원정 시합 표식을 채워요</span>';
     if (b.kind === 'expGate') {
-      $('.monster-icon').textContent = '🌟'; $('.monster-speech strong').textContent = '별빛 친구의 부탁';
+      $('.monster-speech strong').textContent = '별빛 친구의 부탁';
       $('.monster-speech span').textContent = '이야기를 읽고 답을 찾아 주세요!';
       const kind = state.expedition.active?.storyKind ?? 0;
       const story = kind === 0 ? `별사탕 ${q.dividend}개를 친구 ${q.divisor}명에게 똑같이 나누어 주면 한 명이 몇 개씩 받을까요?` : `별사탕 ${q.dividend}개를 한 봉지에 ${q.divisor}개씩 담으면 봉지가 몇 개 필요할까요?`;
@@ -1819,18 +1846,26 @@ function renderBattle() {
   document.querySelectorAll<HTMLButtonElement>('[data-number]').forEach(button => button.onclick = () => enterAnswer(button.dataset.number!));
   document.querySelectorAll<HTMLInputElement>('[data-answer-part]').forEach(input => input.onclick = () => { document.querySelectorAll<HTMLInputElement>('[data-answer-part]').forEach(item => item.classList.toggle('active', item === input)); });
   audio.setBattle(true); // 시합 중에는 빠른 시합 음악
-  if (challenge) $('#monster-portrait').insertAdjacentHTML('beforeend', heartsMarkup(b.goalRounds! - b.round + 1, b.goalRounds!));
   if (b.hintQuestion !== q) { b.hint = new HintProgress(); b.hintQuestion = q; }
   $('#show-hint').onclick = () => showHint(); if (b.hint?.stage) showHint(false); $('#answer').focus();
 }
-/** 여러 문제 시합: 남은 문제를 하트로 보여 주고, 마지막 문제를 맞혀야 몬스터가 쓰러져요. */
-function heartsMarkup(left: number, total: number) { return `<div class="monster-hearts" id="monster-hearts"><div class="battle-health-label"><span>친구의 기운 · 남은 문제</span><span class="battle-health-count"><span class="battle-health-remaining">${left}</span><span class="battle-health-cleared">0</span> / ${total}</span></div><div class="battle-health-track" aria-hidden="true"><i class="battle-health-fill" style="width:${left / total * 100}%"></i></div><span class="battle-heart-icons" aria-hidden="true">${'❤️'.repeat(left)}${'🤍'.repeat(total - left)}</span></div>`; }
-function loseHeart() { const hearts = document.querySelector('#monster-hearts'); if (hearts && battle) hearts.outerHTML = heartsMarkup((battle.goalRounds ?? 1) - battle.round, battle.goalRounds ?? 1); }
+function battleFlowers(b: NonNullable<typeof battle>, answered: boolean) {
+  const total = b.encounter.arena ? 5 : b.kind === 'multiplicationGate' ? 2 : b.goalRounds ?? 1;
+  const left = total - b.round + (answered ? 0 : 1);
+  return `<div class="monster-hearts" id="monster-hearts">
+    ${flowerTrail(total - left, total)}
+    <span class="battle-health-count">${left ? `<span class="battle-health-remaining">${left}</span>문제 남았어요` : '다 풀었어요!'}</span>
+  </div>`;
+}
+
 /** 정답으로 몬스터를 맞히면 흔들리고 글자가 튀어 올라요. 연속 정답일수록 소리가 높아져요. */
 function hitMonster(streak: number) {
   audio.hit(streak); const portrait = document.querySelector<HTMLElement>('#monster-portrait'); if (!portrait) return;
-  portrait.classList.remove('hit'); void portrait.offsetWidth; portrait.classList.add('hit');
-  const pop = document.createElement('span'); pop.className = 'hit-pop'; pop.textContent = streak >= 2 ? `🔥 ${streak}연속!` : '✦ 맞았어요!'; portrait.append(pop); setTimeout(() => pop.remove(), 1000);
+  portrait.classList.remove('thinking');
+  portrait.classList.add('solved');
+  $('.monster-speech span').textContent = streak >= 2 ? `${streak}문제 연속 정답이에요!` : '맞았어요! 꽃이 피었어요!';
+  const flowers = portrait.querySelector('#monster-hearts');
+  if (flowers && battle) flowers.outerHTML = battleFlowers(battle, true);
 }
 const DECIMAL_STORIES = {
   addition: (a: string, b: string) => `리본이 ${a} m와 ${b} m 있어요. 모두 합하면 몇 m일까요?`,
@@ -1922,15 +1957,15 @@ function submitAnswer() {
   const submitted = b.encounter.question.remainder ? `${input.value}R${remainderInput!.value}` : input.value;
   const outcome = b.encounter.answer(submitted);
   if (outcome === 'ignored') return;
-  if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#answer-message').textContent = '괜찮아요! 묶음을 살펴보고 다시 풀어 볼까요?'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
+  if (outcome === 'wrong') { if (!b.missedCurrent) { b.missedCurrent = true; recordAdaptive(false); recordWrongAnswer(state, b.encounter.question); recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', false); sessionWrong++; } combo = 0; world.reactSad(); audio.play('wrong'); persist(); $('#monster-portrait').classList.add('thinking'); $('.monster-speech span').textContent = '괜찮아요, 다시 볼까요?'; $('#answer-message').textContent = '도움을 보고 다시 풀어 봐요.'; input.value = ''; if (remainderInput) remainderInput.value = ''; showHint(false); return; }
   {const trialOk=careerTrialCounts(state,b.encounter.question,!!b.hintUsed,b.practice?.operation===b.encounter.question.operation?(b.adaptiveTier??b.practice?.tier):undefined);if(b.encounter.arena){if(trialOk)career.recordMathAnswer('arena');}else if(b.kind==='normal'&&journeyFor(state).stage>0&&trialOk)career.recordMathAnswer('forest');}
   recordLearningResolution(b.encounter.question.operation ?? 'division', !!b.missedCurrent, !!b.hintUsed);
   if(b.kind!=='normal'&&!b.missedCurrent&&!b.hintUsed){const growth=grantMathQuestionXp(state,12,Date.now(),b.encounter.question.operation);if(growth.xp)receipt(battleReceipt(b.encounter.question,submitted,Math.floor(burningNow())));toast('경험치 +'+growth.xp.toLocaleString()+burningX2Text('xp',true)+' · 베리 +'+growth.berries.toLocaleString()+burningX2Text('berry',true));}
   sessionCorrect++; combo = b.missedCurrent ? 0 : combo + 1; hitMonster(combo); recordCorrectAnswer(state, b.encounter.monster, !b.missedCurrent && !b.hintUsed); if (!b.missedCurrent) { recordCurriculumAttempt(state, b.encounter.question.operation ?? 'division', true); if (!b.hintUsed) { addBossDamage(localStorage); recordAdaptive(true); } } state.discoveries.outfits.includes(state.outfit) || state.discoveries.outfits.push(state.outfit); if (state.pet >= 0 && !state.discoveries.pets.includes(state.pet)) state.discoveries.pets.push(state.pet);
   if (!b.encounter.arena && !['multiplicationGate', 'expGate'].includes(b.kind) && b.round < (b.goalRounds ?? 1)) {
     audio.play('correct'); world.celebrate(); persist();
-    $('#answer-message').textContent = combo >= 2 ? `🔥 ${combo}문제 연속 정답! 다음 문제도 함께 풀어요.` : '정답이에요! 다음 문제도 함께 풀어요.'; loseHeart(); $('.number-pad').hidden = true; $('.battle-footer').hidden = true; $('#hint').hidden = true; $('#battle-result').hidden = false;
-    $('#battle-result').innerHTML = `<div class="reward-banner"><strong>✨ ${b.round}번째 문제 성공!</strong><p>${MONSTERS[b.encounter.monster].name} 친구와 ${b.goalRounds! - b.round}문제를 더 풀면 보상을 받아요.</p></div><button class="primary wide" id="next-battle">다음 문제 풀기 →</button>`;
+    $('#answer-message').textContent = combo >= 2 ? `🔥 ${combo}문제 연속 정답! 다음 문제도 함께 풀어요.` : '정답이에요! 다음 문제도 함께 풀어요.'; $('.number-pad').hidden = true; $('.battle-footer').hidden = true; $('#hint').hidden = true; $('#battle-result').hidden = false;
+    $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.round}번째 문제 성공!</strong><p>이제 ${b.goalRounds! - b.round}문제를 더 풀면 보상을 받아요.</p></div><button class="primary wide" id="next-battle">다음 문제 풀기 →</button>`;
     $('#next-battle').onclick = continueFriendBattle; $('#next-battle').focus(); return;
   }
   if (b.kind === 'multiplicationGate') {
@@ -1955,7 +1990,7 @@ function submitAnswer() {
   b.score += b.result.score;
   if (b.encounter.arena) state.best = Math.max(state.best, b.score); else if (b.kind === 'normal' || b.kind === 'expMonster') world.defeat(b.id);
   audio.setBattle(false); audio.play(b.result.levels ? 'level' : 'victory'); world.celebrate(); persist(); refresh();
-  $('#answer-message').textContent = '정답이에요! 정말 잘했어요!'; $('#monster-portrait').classList.add('defeated');
+  $('#answer-message').textContent = '정답이에요!'; $('#monster-portrait').classList.add('defeated');
   $('.number-pad').hidden = true; $('.battle-footer').hidden = true; $('#hint').hidden = true;
   $('#battle-result').hidden = false;
   const clearReward = (b.result as ReturnType<typeof grantReward> & { clearReward?: number }).clearReward ?? 0, completionReward = (b.result as ReturnType<typeof grantReward> & { completionReward?: number }).completionReward ?? 0;
@@ -1967,10 +2002,10 @@ function submitAnswer() {
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
   }
   if (b.kind !== 'normal') {
-    $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.kind === 'expGate' ? '🌟 별빛 원정 완수!' : '✦ 별빛 시합 성공!'}</strong><p>${b.kind === 'expGate' ? `🍓 완주 보상 +${b.result.berries}베리! 원정 ${state.expedition.completed}번을 완료했어요. ${b.newTitle && b.newTitle > 0 ? `새 칭호 「${EXPEDITION_TITLES[b.newTitle].name}」도 얻었어요!` : '다음 원정도 바로 떠날 수 있어요.'}` : `시합 ${state.expedition.active?.monsters.length ?? 2} / 2 · 출구까지 가 볼까요?`}</p><p>${b.kind === 'expGate' ? '원정을 끝까지 해냈어요! 다음 원정도 떠나 볼까요?' : '출구 문제까지 풀면 원정 완주 베리를 받아요.'}</p></div><button class="primary wide" id="next-battle">${b.kind === 'expGate' ? '다음 원정 고르기 →' : '숲으로 돌아가기'}</button>`;
+    $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${b.kind === 'expGate' ? '🌟 별빛 원정 완수!' : '✦ 별빛 시합 성공!'}</strong><p>${b.kind === 'expGate' ? `완주 보상 +${b.result.berries}베리!<br>원정 ${state.expedition.completed}번을 완료했어요. ${b.newTitle && b.newTitle > 0 ? `새 칭호 「${EXPEDITION_TITLES[b.newTitle].name}」도 얻었어요!` : '다음 원정도 바로 떠날 수 있어요.'}` : `시합 ${state.expedition.active?.monsters.length ?? 2} / 2 · 출구까지 가 볼까요?`}</p><p>${b.kind === 'expGate' ? '원정을 끝까지 해냈어요! 다음 원정도 떠나 볼까요?' : '출구 문제까지 풀면 원정 완주 베리를 받아요.'}</p></div><button class="primary wide" id="next-battle">${b.kind === 'expGate' ? '다음 원정 고르기 →' : '숲으로 돌아가기'}</button>`;
     $('#next-battle').onclick = nextBattle; $('#next-battle').focus(); return;
   }
-  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>${OPERATION_INFO[b.encounter.question.operation ?? 'division'].icon} 멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p>🍓 +${b.result.berries}베리${b.result.berries>0?burningX2Html('berry',!b.encounter.arena&&journeyFor(state).stage>0):''} · 경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp',!b.encounter.arena&&journeyFor(state).stage>0):''}${b.encounter.arena ? ` · +${b.result.score}점` : ''}</p>${ingredientDropText(b.result.ingredients) ? `<p class="note">🌿 ${ingredientDropText(b.result.ingredients)} · 물약 공방에서 써요</p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}${trialNote}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
+  $('#battle-result').innerHTML = `<div class="reward-banner"><strong>멋진 ${OPERATION_INFO[b.encounter.question.operation ?? 'division'].name}!</strong><p class="berry-line">+${b.result.berries}베리${b.result.berries>0?burningX2Html('berry',!b.encounter.arena&&journeyFor(state).stage>0):''}</p><p>경험치 +${b.result.xp}${b.result.xp>0?burningX2Html('xp',!b.encounter.arena&&journeyFor(state).stage>0):''}</p>${b.encounter.arena ? `<p>+${b.result.score}점</p>` : ''}${ingredientDropText(b.result.ingredients) ? `<p class="note">${ingredientDropText(b.result.ingredients).split(' · ').join('<br>')}<br><small>물약 공방에서 써요</small></p>` : ''}${practiceMessage ? `<p class="note">${practiceMessage}${trialNote}</p>` : ''}${!b.encounter.arena && clearReward ? `<p class="level-up">단계 통과! 추가 +${clearReward}베리와 다음 길을 받았어요.</p>` : ''}${completionReward ? `<p class="level-up">🎉 ${FOREST_INFO[state.forest].name} 완주 선물 +${completionReward}베리!</p>` : ''}${b.result.levels ? `<p class="level-up">레벨 ${state.level}! 선물 ${b.result.levels * 20}베리도 받았어요.</p>` : ''}${b.result.milestones.map(gift => `<p class="level-easter-egg">🎁 비밀 선물 발견! 레벨 ${gift.level} 달성 · ${gift.berries.toLocaleString()}베리를 받았어요!</p>`).join('')}</div><button class="primary wide" id="next-battle">${b.encounter.arena ? b.round < 5 ? '다음 친구 만나기 →' : '시합 결과 보기' : '숲으로 돌아가기'}</button>`;
   $('#next-battle').onclick = nextBattle; $('#next-battle').focus();
 }
 function nextBattle() {
