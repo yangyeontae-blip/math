@@ -27,13 +27,14 @@ test('cumulative gifts across several donations unlock the title and berries are
 });
 
 test('max donation follows the held berries and the presets include 10M, 50M and 100M', () => {
+  const OPEN = Date.parse('2026-12-20T12:00:00+09:00'); // 기부함이 열려 있던 날
   assert.equal(DONATION_MAX, 1_000_000_000);
   assert.ok([10_000_000, 50_000_000, 100_000_000].every(v => DONATION_PRESETS.includes(v)));
   assert.ok(DONATION_PRESETS.every(v => v <= DONATION_MAX));
   const s = newSave('나눔', 0, 3); s.berries = 100_000_000;
-  assert.equal(donationError(s, 100_000_000), '');
-  assert.match(donationError(s, 100_000_001), /1개 모자라요/);
-  assert.match(donationError(s, DONATION_MAX + 1), /한 번에/);
+  assert.equal(donationError(s, 100_000_000, OPEN), '');
+  assert.match(donationError(s, 100_000_001, OPEN), /1개 모자라요/);
+  assert.match(donationError(s, DONATION_MAX + 1, OPEN), /한 번에/);
 });
 
 test('selecting, switching and clearing donation titles; locked ones are refused and drop out when the record is gone', () => {

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleDonation, DONATION_MAX } from '../worker/donation.js';
+// 기부함이 열려 있던 날로 고정해요. 실제 날짜를 쓰면 12월 26일부터 이 시험이 모두 실패해요.
+const OPEN = Date.parse('2026-12-20T12:00:00+09:00');
 
 const origin = 'https://yangyeontae-blip.github.io';
 const cors = request => request.headers.get('origin') === origin ? { 'access-control-allow-origin': origin } : {};
@@ -22,24 +24,24 @@ function fakeDb() {
 
 test('donation box starts at zero and adds each gift once', async () => {
   const DB = fakeDb(), env = { DB };
-  assert.deepEqual(await (await handleDonation(get(), env, tools())).json(), { total: 0, gifts: 0 });
-  assert.deepEqual(await (await handleDonation(post({ amount: 300, requestId: id(1) }), env, tools())).json(), { ok: true, total: 300, gifts: 1 });
-  assert.deepEqual(await (await handleDonation(post({ amount: 300, requestId: id(1) }), env, tools())).json(), { ok: true, total: 300, gifts: 1 });
-  assert.deepEqual(await (await handleDonation(post({ amount: 50, requestId: id(2) }), env, tools())).json(), { ok: true, total: 350, gifts: 2 });
+  assert.deepEqual(await (await handleDonation(get(), env, tools(), OPEN)).json(), { total: 0, gifts: 0 });
+  assert.deepEqual(await (await handleDonation(post({ amount: 300, requestId: id(1) }), env, tools(), OPEN)).json(), { ok: true, total: 300, gifts: 1 });
+  assert.deepEqual(await (await handleDonation(post({ amount: 300, requestId: id(1) }), env, tools(), OPEN)).json(), { ok: true, total: 300, gifts: 1 });
+  assert.deepEqual(await (await handleDonation(post({ amount: 50, requestId: id(2) }), env, tools(), OPEN)).json(), { ok: true, total: 350, gifts: 2 });
   assert.ok(DB.seen.every(row => !JSON.stringify(row).includes('nickname')));
 });
 
 test('donation box rejects bad amounts, other sites, floods and a missing database', async () => {
   assert.equal(DONATION_MAX, 1_000_000_000);
   const env = { DB: fakeDb() };
-  for (const body of [{ amount: 0, requestId: id(3) }, { amount: 1.5, requestId: id(3) }, { amount: DONATION_MAX + 1, requestId: id(3) }, { amount: '10', requestId: id(3) }, { amount: 10, requestId: 'x' }]) assert.equal((await handleDonation(post(body), env, tools())).status, 400);
-  assert.equal((await handleDonation(post({ amount: 10, requestId: id(4) }, 'https://other.example'), env, tools())).status, 403);
-  assert.equal((await handleDonation(post({ amount: 10, requestId: id(4) }), env, tools(true))).status, 429);
-  assert.equal((await handleDonation(get(), {}, tools())).status, 503);
+  for (const body of [{ amount: 0, requestId: id(3) }, { amount: 1.5, requestId: id(3) }, { amount: DONATION_MAX + 1, requestId: id(3) }, { amount: '10', requestId: id(3) }, { amount: 10, requestId: 'x' }]) assert.equal((await handleDonation(post(body), env, tools(), OPEN)).status, 400);
+  assert.equal((await handleDonation(post({ amount: 10, requestId: id(4) }, 'https://other.example'), env, tools(), OPEN)).status, 403);
+  assert.equal((await handleDonation(post({ amount: 10, requestId: id(4) }), env, tools(true), OPEN)).status, 429);
+  assert.equal((await handleDonation(get(), {}, tools(), OPEN)).status, 503);
   assert.equal(env.DB.box.total, 0);
-  assert.equal((await handleDonation(post({ amount: DONATION_MAX, requestId: id(5) }), env, tools())).status, 200);
+  assert.equal((await handleDonation(post({ amount: DONATION_MAX, requestId: id(5) }), env, tools(), OPEN)).status, 200);
   assert.equal(env.DB.box.total, 1_000_000_000);
-  assert.equal((await handleDonation(post({ amount: 100_000_000, requestId: id(6) }), env, tools())).status, 200);
+  assert.equal((await handleDonation(post({ amount: 100_000_000, requestId: id(6) }), env, tools(), OPEN)).status, 200);
 });
 
 test('donation box stops taking berries after Christmas but still shows the total', async () => {

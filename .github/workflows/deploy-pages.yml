@@ -36,7 +36,7 @@ jobs:
       - run: pnpm test
       - run: pnpm test:plaza
       - run: pnpm build
-      - run: test -z "$(rg -l testBattleQuestion dist/assets/*.js || true)"
+      - run: "! grep -l testBattleQuestion dist/assets/*.js"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -4,16 +4,17 @@ import { newSave, validateSave } from '../src/rules.ts';
 import { DONATION_GOALS, DONATION_MAX, applyDonation, donationError, donationOf, fetchDonationTotal, goalsReached, sendDonation } from '../src/donation.ts';
 
 test('donating checks the amount and only changes berries after the server accepts', () => {
+  const OPEN = Date.parse('2026-12-20T12:00:00+09:00'); // 기부함이 열려 있던 날
   assert.equal(DONATION_MAX, 1_000_000_000);
   const s = newSave('베리', 0, 3); s.berries = 500;
-  assert.match(donationError(s, 0), /1베리 이상/);
-  assert.match(donationError(s, 1.5), /1베리 이상/);
-  assert.match(donationError(s, 600), /100개 모자라요/);
-  assert.match(donationError(s, DONATION_MAX + 1), /한 번에/);
-  assert.equal(donationError(s, 500), '');
+  assert.match(donationError(s, 0, OPEN), /1베리 이상/);
+  assert.match(donationError(s, 1.5, OPEN), /1베리 이상/);
+  assert.match(donationError(s, 600, OPEN), /100개 모자라요/);
+  assert.match(donationError(s, DONATION_MAX + 1, OPEN), /한 번에/);
+  assert.equal(donationError(s, 500, OPEN), '');
   s.berries = 1_000_000_000;
-  assert.equal(donationError(s, 1_000_000_000), '');
-  assert.match(donationError(s, 1_000_000_001), /한 번에/);
+  assert.equal(donationError(s, 1_000_000_000, OPEN), '');
+  assert.match(donationError(s, 1_000_000_001, OPEN), /한 번에/);
   s.berries = 500;
   applyDonation(s, 300);
   assert.equal(s.berries, 200); assert.deepEqual(donationOf(s), { given: 300, gifts: 1 });
